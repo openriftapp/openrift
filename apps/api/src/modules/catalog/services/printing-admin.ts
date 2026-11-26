@@ -440,10 +440,9 @@ export async function facePrintedFieldConflicts(
   return conflicts;
 }
 
-export async function newPrintingConflict(
+async function otherCardOwnerConflict(
   repos: Pick<Repos, "catalogMutations">,
-  identity: PrintingIdentityKey,
-  secondFaceId: string | null = null,
+  identity: Omit<PrintingIdentityKey, "size">,
 ): Promise<string | null> {
   const { cardId, shortCode, finish, markerSlugs, language } = identity;
   const owner = await repos.catalogMutations.getPrintingCardIdByComposite(
@@ -452,8 +451,19 @@ export async function newPrintingConflict(
     markerSlugs,
     language,
   );
-  if (owner && owner.cardId !== cardId) {
-    return `Printing "${shortCode}:${finish}:${language}" already belongs to a different card`;
+  return owner && owner.cardId !== cardId
+    ? `Printing "${shortCode}:${finish}:${language}" already belongs to a different card`
+    : null;
+}
+
+export async function newPrintingConflict(
+  repos: Pick<Repos, "catalogMutations">,
+  identity: PrintingIdentityKey,
+  secondFaceId: string | null = null,
+): Promise<string | null> {
+  const ownerConflict = await otherCardOwnerConflict(repos, identity);
+  if (ownerConflict) {
+    return ownerConflict;
   }
   const identical = await repos.catalogMutations.findPrintingIdByIdentity(identity, secondFaceId);
   return identical ? existingPrintingMessage(identity) : null;
@@ -500,10 +510,10 @@ export async function createNewPrinting(
   cardId: string,
   printingFields: NewPrintingFields,
   candidatePrintingIds: readonly string[],
-  options: { secondFaceId?: string | null } = {},
+  options: { secondSide?: NewSecondSide | null } = {},
 ): Promise<NewPrinting> {
   const [created] = await createNewPrintings(transact, cardId, [
-    { printingFields, candidatePrintingIds, secondFaceId: options.secondFaceId },
+    { printingFields, candidatePrintingIds, secondSide: options.secondSide },
   ]);
   if (!created) {
     throw new Error("createNewPrintings returned no printing");
@@ -519,7 +529,7 @@ export async function createNewPrintings(
   groups: readonly {
     printingFields: NewPrintingFields;
     candidatePrintingIds: readonly string[];
-    secondFaceId?: string | null;
+    secondSide?: NewSecondSide | null;
   }[],
 ): Promise<NewPrinting[]> {
   let current: NewPrintingFields | undefined;
@@ -530,7 +540,7 @@ export async function createNewPrintings(
         current = group.printingFields;
         created.push(
           await insertNewPrinting(trx, cardId, group.printingFields, group.candidatePrintingIds, {
-            secondFaceId: group.secondFaceId ?? null,
+            secondSide: group.secondSide ?? null,
           }),
         );
       }
@@ -567,91 +577,177 @@ async function pinEditedCandidateLinks(
   }
 }
 
-export async function insertNewPrinting(
+export type NewSecondSide =
+  | { faceId: string }
+  | { cardId: string; printingFields: NewPrintingFields; candidatePrintingIds: readonly string[] };
+
+interface CheckedFace {
+  cardId: string;
+  fields: NewPrintingFields & { setId: string };
+  artist: string;
+  rarity: Rarity;
+  identity: PrintingIdentityKey;
+  faceIdentity: Omit<PrintingIdentityKey, "size">;
+}
+
+async function checkFaceFields(
   trx: NewPrintingRepos,
   cardId: string,
   providedFields: NewPrintingFields,
-  candidatePrintingIds: readonly string[],
-  options: { secondFaceId?: string | null } = {},
-): Promise<NewPrinting> {
-  const printingFields = {
+): Promise<CheckedFace> {
+  const fields = {
     ...providedFields,
     shortCode: providedFields.shortCode.trim(),
     publicCode: providedFields.publicCode.trim(),
   };
-  const secondFaceId = options.secondFaceId ?? null;
-  const artist = trimToNull(printingFields.artist);
+  const artist = trimToNull(fields.artist);
   const required: Record<RequiredAcceptPrintingField, string | null | undefined> = {
-    shortCode: printingFields.shortCode,
-    setId: printingFields.setId,
-    rarity: printingFields.rarity,
-    finish: resolveFinish(printingFields.finish, printingFields.rarity),
+    shortCode: fields.shortCode,
+    setId: fields.setId,
+    rarity: fields.rarity,
+    finish: resolveFinish(fields.finish, fields.rarity),
     artist,
-    publicCode: printingFields.publicCode,
+    publicCode: fields.publicCode,
   };
   const missingFields = REQUIRED_ACCEPT_PRINTING_FIELDS.filter((field) => !required[field]);
-  const { setId } = printingFields;
+  const { setId } = fields;
   if (missingFields.length > 0 || !setId || !artist) {
     throw badRequest(
       `A printing needs ${missingFields.join(", ")}; a missing finish is inferred from the rarity`,
     );
   }
 
-  const mut = trx.catalogMutations;
-
-  const markerSlugs = [...(printingFields.markerSlugs ?? [])].sort();
-  const channelSlugs = printingFields.distributionChannelSlugs ?? [];
-
-  const known = await loadKnownPrintingRefs(trx, channelSlugs);
-  const unknown = unknownPrintingRefs({ ...printingFields, finish: required.finish }, known);
+  const known = await loadKnownPrintingRefs(trx, fields.distributionChannelSlugs ?? []);
+  const unknown = unknownPrintingRefs({ ...fields, finish: required.finish }, known);
   if (unknown.length > 0) {
     throw badRequest(`Printing ${describeUnknownRefs(unknown)}`);
   }
-  const normalizedRarity = knownRarity(known, printingFields.rarity) as Rarity;
-  const channelRows = await trx.distributionChannels.listBySlugs(channelSlugs);
 
-  const card = await mut.getCardById(cardId);
-  assertFound(card, "Card not found");
+  assertFound(await trx.catalogMutations.getCardById(cardId), "Card not found");
 
-  const identity = newPrintingIdentity(cardId, printingFields);
-  const { finish, size, language } = identity;
+  const identity = newPrintingIdentity(cardId, fields);
   const { size: _size, ...faceIdentity } = identity;
+  return {
+    cardId,
+    fields: { ...fields, setId },
+    artist,
+    rarity: knownRarity(known, fields.rarity) as Rarity,
+    identity,
+    faceIdentity,
+  };
+}
 
+async function faceInsertValues(trx: NewPrintingRepos, face: CheckedFace) {
+  await trx.sets.upsert(face.fields.setId, face.fields.setName ?? face.fields.setId);
+  const faceConflict = await facePrintedFieldConflict(trx, face.cardId, {
+    ...face.fields,
+    rarity: face.rarity,
+  });
+  if (faceConflict) {
+    throw conflict(faceConflict);
+  }
+  const printed = await printedFaceValues(trx, face.fields, face.rarity, face.artist);
+  const { finish, language, markerSlugs } = face.faceIdentity;
+  return {
+    ...printed,
+    rarity: face.rarity,
+    cardId: face.cardId,
+    shortCode: face.fields.shortCode,
+    markerSlugs,
+    finish,
+    artist: face.artist,
+    language,
+  };
+}
+
+async function attachFaceImage(
+  trx: NewPrintingRepos,
+  printingId: string,
+  face: CheckedFace,
+): Promise<string | null> {
+  if (!face.fields.imageUrl) {
+    return null;
+  }
+  const row = await trx.catalogMutations.findFaceIdByIdentity(face.faceIdentity);
+  assertFound(row, "Created printing face not found");
+  return trx.printingImages.insertImage(
+    printingId,
+    face.fields.imageUrl,
+    "main",
+    await faceForNewImage(trx, printingId, { faceId: row.id }),
+  );
+}
+
+async function linkFaceCandidates(
+  trx: NewPrintingRepos,
+  printing: { id: string; size: CardSize },
+  face: CheckedFace,
+  candidatePrintingIds: readonly string[],
+): Promise<void> {
+  if (candidatePrintingIds.length === 0) {
+    return;
+  }
+  const printingId = printing.id;
+  await trx.candidateCards.linkAndCheckCandidatePrintings([...candidatePrintingIds], printingId);
+  const { size } = printing;
+  const { shortCode, finish, markerSlugs, language } = face.identity;
+  await pinEditedCandidateLinks(trx, candidatePrintingIds, printingId, {
+    cardId: face.cardId,
+    shortCode,
+    finish,
+    rarity: face.rarity,
+    markerSlugs,
+    language,
+    size,
+  });
+}
+
+export async function insertNewPrinting(
+  trx: NewPrintingRepos,
+  cardId: string,
+  providedFields: NewPrintingFields,
+  candidatePrintingIds: readonly string[],
+  options: { secondSide?: NewSecondSide | null } = {},
+): Promise<NewPrinting> {
+  const mut = trx.catalogMutations;
+  const first = await checkFaceFields(trx, cardId, providedFields);
+  const secondSide = options.secondSide ?? null;
+  const newSecond =
+    secondSide !== null && "cardId" in secondSide
+      ? await checkFaceFields(trx, secondSide.cardId, secondSide.printingFields)
+      : null;
+  if (newSecond !== null && newSecond.faceIdentity.language !== first.faceIdentity.language) {
+    throw badRequest("Both sides of a printing must be in the same language");
+  }
+
+  let secondFaceId: string | null = null;
+  if (secondSide !== null && "faceId" in secondSide) {
+    assertFound(await mut.findFaceById(secondSide.faceId), "Second face not found");
+    secondFaceId = secondSide.faceId;
+  } else if (newSecond !== null) {
+    const ownerConflict = await otherCardOwnerConflict(trx, newSecond.faceIdentity);
+    if (ownerConflict) {
+      throw conflict(ownerConflict);
+    }
+    secondFaceId = await mut.findOrInsertFace(await faceInsertValues(trx, newSecond));
+  }
   if (secondFaceId !== null) {
-    assertFound(await mut.findFaceById(secondFaceId), "Second face not found");
-    const firstFace = await mut.findFaceIdByIdentity(faceIdentity);
+    const firstFace = await mut.findFaceIdByIdentity(first.faceIdentity);
     if (firstFace?.id === secondFaceId) {
       throw badRequest("The two faces must be different");
     }
   }
 
-  const identityConflict = await newPrintingConflict(trx, identity, secondFaceId);
+  const identityConflict = await newPrintingConflict(trx, first.identity, secondFaceId);
   if (identityConflict) {
     throw conflict(identityConflict);
   }
 
-  await trx.sets.upsert(setId, printingFields.setName ?? setId);
-  const faceConflict = await facePrintedFieldConflict(trx, cardId, {
-    ...printingFields,
-    rarity: normalizedRarity,
-  });
-  if (faceConflict) {
-    throw conflict(faceConflict);
-  }
-  const printed = await printedFaceValues(trx, printingFields, normalizedRarity, artist);
-
+  const channelRows = await trx.distributionChannels.listBySlugs(
+    first.fields.distributionChannelSlugs ?? [],
+  );
   const printingId = await mut.insertPrinting(
-    {
-      ...printed,
-      rarity: normalizedRarity,
-      cardId,
-      shortCode: printingFields.shortCode,
-      markerSlugs,
-      finish,
-      size,
-      artist,
-      language,
-    },
+    { ...(await faceInsertValues(trx, first)), size: first.identity.size },
     secondFaceId,
   );
   await trx.distributionChannels.setForPrinting(
@@ -663,31 +759,17 @@ export async function insertNewPrinting(
   await trx.cardTokens.recomputeForPrintingCard(printingId);
 
   const imageIds: string[] = [];
-  if (printingFields.imageUrl) {
-    const face = await mut.findFaceIdByIdentity(faceIdentity);
-    assertFound(face, "Created printing face not found");
-    const imageId = await trx.printingImages.insertImage(
-      printingId,
-      printingFields.imageUrl,
-      "main",
-      await faceForNewImage(trx, printingId, { faceId: face.id }),
-    );
+  for (const face of newSecond === null ? [first] : [first, newSecond]) {
+    const imageId = await attachFaceImage(trx, printingId, face);
     if (imageId) {
       imageIds.push(imageId);
     }
   }
 
-  if (candidatePrintingIds.length > 0) {
-    await trx.candidateCards.linkAndCheckCandidatePrintings([...candidatePrintingIds], printingId);
-    await pinEditedCandidateLinks(trx, candidatePrintingIds, printingId, {
-      cardId,
-      shortCode: printingFields.shortCode,
-      finish,
-      rarity: normalizedRarity,
-      markerSlugs,
-      language,
-      size,
-    });
+  const printing = { id: printingId, size: first.identity.size };
+  await linkFaceCandidates(trx, printing, first, candidatePrintingIds);
+  if (newSecond !== null && secondSide !== null && "cardId" in secondSide) {
+    await linkFaceCandidates(trx, printing, newSecond, secondSide.candidatePrintingIds);
   }
 
   return { printingId, imageIds };

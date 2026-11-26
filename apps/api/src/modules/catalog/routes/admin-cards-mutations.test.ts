@@ -2083,7 +2083,7 @@ describe("POST /cards/:cardId/accept-printing", () => {
           "a0000000-0000-4000-a000-0000000000c1",
           "a0000000-0000-4000-a000-0000000000c2",
         ],
-        secondFaceId: null,
+        secondSide: null,
       },
     ]);
     expect(mockFinishPrintingAccepts).toHaveBeenCalledWith(expect.anything(), mockIo, [created]);
@@ -2100,6 +2100,55 @@ describe("POST /cards/:cardId/accept-printing", () => {
     });
     expect(res.status).toBe(400);
     expect(mockCreateNewPrintings).not.toHaveBeenCalled();
+  });
+
+  it("400s a body that names the second side with an unknown key", async () => {
+    const res = await app.request(`/api/admin/v1/cards/${CARD_ID2}/accept-printing`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        printingFields: {
+          shortCode: "FD",
+          rarity: "common",
+          artist: "Alice",
+          publicCode: "OGS-001",
+        },
+        candidatePrintingIds: ["a0000000-0000-4000-a000-0000000000c1"],
+        secondSideFaceId: CARD_ID,
+      }),
+    });
+    expect(res.status).toBe(400);
+    expect(mockCreateNewPrintings).not.toHaveBeenCalled();
+  });
+
+  it("passes a new second side through with its own card and candidates", async () => {
+    mockCreateNewPrintings.mockResolvedValue([{ printingId: "printing-uuid", imageIds: [] }]);
+    mockMut.getCardById.mockResolvedValue({ id: CARD_ID2, slug: "fire-dragon" });
+    const secondSide = {
+      cardId: CARD_ID,
+      printingFields: { shortCode: "RAD-T05", rarity: "common", artist: "B", publicCode: "T05" },
+      candidatePrintingIds: [CP_ID],
+    };
+
+    const res = await app.request(`/api/admin/v1/cards/${CARD_ID2}/accept-printing`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        printingFields: { shortCode: "FD", rarity: "common", artist: "Alice", publicCode: "OGS" },
+        candidatePrintingIds: [PRINTING_ID],
+        secondSide,
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    expect(mockCreateNewPrintings.mock.calls[0]?.[2]).toEqual([
+      expect.objectContaining({
+        secondSide: {
+          ...secondSide,
+          printingFields: expect.objectContaining(secondSide.printingFields),
+        },
+      }),
+    ]);
   });
 });
 
@@ -2135,7 +2184,7 @@ describe("POST /cards/:cardId/accept-printings", () => {
       {
         printingFields: fields("OGN-002"),
         candidatePrintingIds: [PRINTING_ID],
-        secondSideFaceId: CARD_ID,
+        secondSide: { faceId: CARD_ID },
       },
     ]);
 
@@ -2143,8 +2192,11 @@ describe("POST /cards/:cardId/accept-printings", () => {
     expect(await readJson(res)).toEqual({ printingIds: ["p-1", "p-2"] });
     expect(mockCreateNewPrintings).toHaveBeenCalledOnce();
     expect(mockCreateNewPrintings.mock.calls[0]?.[2]).toEqual([
-      expect.objectContaining({ candidatePrintingIds: [CP_ID], secondFaceId: null }),
-      expect.objectContaining({ candidatePrintingIds: [PRINTING_ID], secondFaceId: CARD_ID }),
+      expect.objectContaining({ candidatePrintingIds: [CP_ID], secondSide: null }),
+      expect.objectContaining({
+        candidatePrintingIds: [PRINTING_ID],
+        secondSide: { faceId: CARD_ID },
+      }),
     ]);
     expect(mockFinishPrintingAccepts).toHaveBeenCalledOnce();
     expect(mockFinishPrintingAccepts).toHaveBeenCalledWith(expect.anything(), mockIo, created);

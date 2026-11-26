@@ -152,6 +152,26 @@ async function isImageFileReferenced(db: Kysely<Database>, imageFileId: string):
   return pin !== undefined;
 }
 
+interface NewFaceValues {
+  cardId: string;
+  setId: string;
+  shortCode: string;
+  rarity: Rarity;
+  artVariant: ArtVariant;
+  isSigned: boolean;
+  isOvernumbered: boolean;
+  markerSlugs: string[];
+  finish: Finish;
+  artist: string;
+  publicCode: string;
+  printedRulesText: string | null;
+  printedEffectText: string | null;
+  flavorText: string | null;
+  language: string;
+  printedName: string | null;
+  printedYear: number | null;
+}
+
 export function catalogMutationsRepo(db: Kysely<Database>) {
   function findFaceIdByIdentity(
     identity: Omit<PrintingIdentityKey, "size">,
@@ -719,27 +739,21 @@ export function catalogMutationsRepo(db: Kysely<Database>) {
       };
     },
 
+    async findOrInsertFace(values: NewFaceValues): Promise<string> {
+      const existing = await findFaceIdByIdentity(values);
+      if (existing) {
+        return existing.id;
+      }
+      const inserted = await db
+        .insertInto("faces")
+        .values(values)
+        .returning("id")
+        .executeTakeFirstOrThrow();
+      return inserted.id;
+    },
+
     async insertPrinting(
-      values: {
-        cardId: string;
-        setId: string;
-        shortCode: string;
-        rarity: Rarity;
-        artVariant: ArtVariant;
-        isSigned: boolean;
-        isOvernumbered: boolean;
-        markerSlugs: string[];
-        finish: Finish;
-        size: CardSize;
-        artist: string;
-        publicCode: string;
-        printedRulesText: string | null;
-        printedEffectText: string | null;
-        flavorText: string | null;
-        language: string;
-        printedName: string | null;
-        printedYear: number | null;
-      },
+      values: NewFaceValues & { size: CardSize },
       secondFaceId: string | null = null,
     ): Promise<string> {
       const { size, ...faceValues } = values;

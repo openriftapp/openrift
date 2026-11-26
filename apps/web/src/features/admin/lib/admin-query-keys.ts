@@ -35,6 +35,7 @@ export const adminKeys = {
     all: ["admin", "cards"] as const,
     list: ["admin", "cards", "list"] as const,
     errataAnnouncements: ["admin", "cards", "errata-announcements"] as const,
+    details: ["admin", "cards", "detail"] as const,
     detail: (cardSlug: string) => ["admin", "cards", "detail", cardSlug] as const,
     unmatched: (name: string) => ["admin", "cards", "unmatched", name] as const,
     allCards: ["admin", "cards", "all-cards"] as const,

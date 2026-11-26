@@ -178,6 +178,7 @@ describe.skipIf(!ctx)("insertNewPrinting (integration)", () => {
 
   let setId = "";
   let cardId = "";
+  let otherCardId = "";
   let printingId = "";
 
   beforeAll(async () => {
@@ -206,6 +207,19 @@ describe.skipIf(!ctx)("insertNewPrinting (integration)", () => {
     });
     cardId = cardRow!.id;
 
+    const [otherCardRow] = await insertCards(db, {
+      slug: "PADM2-T01",
+      name: "Printing Admin Back-Only Token",
+      types: ["unit"],
+      might: null,
+      energy: null,
+      power: null,
+      mightBonus: null,
+      keywords: [],
+      tags: [],
+    });
+    otherCardId = otherCardRow!.id;
+
     await db
       .insertInto("cardDomains")
       .values({ cardId, domainSlug: "fury", sortOrder: 0 })
@@ -228,9 +242,64 @@ describe.skipIf(!ctx)("insertNewPrinting (integration)", () => {
   });
 
   afterAll(async () => {
-    await deletePrintingsByFace(db, "cardId", "=", cardId);
-    await db.deleteFrom("cards").where("id", "=", cardId).execute();
+    await deletePrintingsByFace(db, "cardId", "in", [cardId, otherCardId]);
+    await db.deleteFrom("cards").where("id", "in", [cardId, otherCardId]).execute();
     await db.deleteFrom("sets").where("id", "=", setId).execute();
+  });
+
+  it("creates a second face that exists nowhere else together with the pair", async () => {
+    const { printingId: pairId } = await transact((trx) =>
+      insertNewPrinting(trx, cardId, { ...fields, finish: "foil", language: "FR" }, [], {
+        secondSide: {
+          cardId: otherCardId,
+          printingFields: {
+            ...fields,
+            shortCode: "PADM2-T01",
+            publicCode: "PADM2-T01",
+            language: "FR",
+          },
+          candidatePrintingIds: [],
+        },
+      }),
+    );
+
+    const printings = await db
+      .selectFrom("printings as p")
+      .innerJoin("faces as f", "f.id", "p.face2Id")
+      .select(["p.id", "f.cardId", "f.shortCode"])
+      .where("p.id", "=", pairId)
+      .execute();
+    const otherCardFaces = await db
+      .selectFrom("faces")
+      .select("shortCode")
+      .where("cardId", "=", otherCardId)
+      .execute();
+    expect(printings).toEqual([{ id: pairId, cardId: otherCardId, shortCode: "PADM2-T01" }]);
+    expect(otherCardFaces).toEqual([{ shortCode: "PADM2-T01" }]);
+  });
+
+  it("drops a deleted printing's pending announcement", async () => {
+    const { printingId: doomedId } = await transact((trx) =>
+      insertNewPrinting(trx, cardId, { ...fields, language: "SC" }, []),
+    );
+    await db.insertInto("printingEvents").values({ printingId: doomedId }).execute();
+
+    await deletePrinting(
+      transact,
+      {} as Io,
+      {
+        catalogMutations: catalogMutationsRepo(db),
+        catalogDeleteGuards: catalogDeleteGuardsRepo(db),
+      },
+      doomedId,
+    );
+
+    const events = await db
+      .selectFrom("printingEvents")
+      .select("id")
+      .where("printingId", "=", doomedId)
+      .execute();
+    expect(events).toEqual([]);
   });
 
   it("rejects a duplicate of an existing printing instead of overwriting it", async () => {

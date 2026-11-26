@@ -287,10 +287,23 @@ export const acceptPrintingFieldsSchema = createPrintingFieldsSchema.extend({
 
 const MAX_ACCEPT_PRINTING_GROUPS = 100;
 
-const acceptPrintingGroupSchema = z.object({
+const candidatePrintingIdsSchema = z.array(z.uuid()).max(MAX_BATCH_CHECK_IDS);
+
+const acceptSecondSideSchema = z.union([
+  z.strictObject({ faceId: z.uuid() }),
+  z.strictObject({
+    cardId: z.uuid(),
+    printingFields: acceptPrintingFieldsSchema.omit({ size: true, distributionChannelSlugs: true }),
+    candidatePrintingIds: candidatePrintingIdsSchema,
+  }),
+]);
+
+export type AcceptSecondSide = z.infer<typeof acceptSecondSideSchema>;
+
+const acceptPrintingGroupSchema = z.strictObject({
   printingFields: acceptPrintingFieldsSchema,
-  candidatePrintingIds: z.array(z.uuid()).max(MAX_BATCH_CHECK_IDS),
-  secondSideFaceId: z.uuid().optional(),
+  candidatePrintingIds: candidatePrintingIdsSchema,
+  secondSide: acceptSecondSideSchema.optional(),
 });
 
 export type AcceptPrintingGroup = z.infer<typeof acceptPrintingGroupSchema>;
@@ -758,7 +771,7 @@ export const adminCardMutationsContract = {
       BAD_REQUEST: { message: "Invalid printing fields" },
       CONFLICT: { message: "Printing already exists" },
     })
-    .input(cardIdParam.extend(acceptPrintingGroupSchema.shape))
+    .input(cardIdParam.extend(acceptPrintingGroupSchema.shape).strict())
     .output(z.object({ printingId: z.string() })),
   acceptPrintings: authedRoute
     .route({ method: "POST", path: `${CARDS}/{cardId}/accept-printings`, tags: [TAG] })

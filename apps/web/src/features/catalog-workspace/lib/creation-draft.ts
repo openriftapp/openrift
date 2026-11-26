@@ -1,5 +1,8 @@
 import { hasFieldValue } from "@openrift/shared/catalog-field-compare";
-import type { AcceptPrintingBody } from "@openrift/shared/contracts/admin/card-mutations";
+import type {
+  AcceptPrintingBody,
+  AcceptSecondSide,
+} from "@openrift/shared/contracts/admin/card-mutations";
 import type {
   DeskCreateInput,
   DeskPrintingRow,
@@ -592,7 +595,7 @@ export interface AcceptInput {
   cardId: string;
   printingFields: AcceptPrintingBody["printingFields"];
   candidatePrintingIds: string[];
-  secondSideFaceId?: string;
+  secondSide?: AcceptSecondSide;
 }
 
 export function toAcceptInput(draft: CreationDraft, cardId?: string): AcceptInput {
@@ -654,7 +657,7 @@ export function toAcceptInput(draft: CreationDraft, cardId?: string): AcceptInpu
     cardId: resolvedCardId,
     printingFields,
     candidatePrintingIds: [...draft.candidatePrintingIds],
-    ...(second === undefined ? {} : { secondSideFaceId: second }),
+    ...(second === undefined ? {} : { secondSide: { faceId: second } }),
   };
 }
 

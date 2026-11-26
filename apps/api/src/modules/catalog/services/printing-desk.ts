@@ -267,7 +267,7 @@ export async function createDeskPrinting(
       printedName: base?.printedName ?? null,
     },
     [],
-    { secondFaceId: secondSideFaceId ?? null },
+    { secondSide: secondSideFaceId === undefined ? null : { faceId: secondSideFaceId } },
   );
   const { printingId } = created;
 

@@ -693,7 +693,7 @@ describe("insertNewPrinting", () => {
       "card-uuid",
       { shortCode: "SGN-T01", setId: "sgn", rarity: "common", artist: "A", publicCode: "T01" },
       ["cp-1"],
-      { secondFaceId: "face-gold" },
+      { secondSide: { faceId: "face-gold" } },
     );
 
     expect(repos.catalogMutations!.findPrintingIdByIdentity).toHaveBeenCalledWith(
@@ -712,7 +712,9 @@ describe("insertNewPrinting", () => {
     });
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", FIELDS, [], { secondFaceId: "face-bird" }),
+      insertNewPrinting(repos as any, "card-uuid", FIELDS, [], {
+        secondSide: { faceId: "face-bird" },
+      }),
     ).rejects.toMatchObject({ status: 400 });
   });
 
@@ -720,8 +722,133 @@ describe("insertNewPrinting", () => {
     const repos = trxRepos({ catalogMutations: { findFaceById: vi.fn(async () => undefined) } });
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", FIELDS, [], { secondFaceId: "face-missing" }),
+      insertNewPrinting(repos as any, "card-uuid", FIELDS, [], {
+        secondSide: { faceId: "face-missing" },
+      }),
     ).rejects.toMatchObject({ status: 404 });
+  });
+
+  const GOLD_SIDE = {
+    cardId: "gold-card",
+    printingFields: {
+      shortCode: "RAD-T05",
+      setId: "rad",
+      rarity: "common",
+      artist: "B",
+      publicCode: "T05",
+      language: "DE",
+      imageUrl: "https://example.com/gold.png",
+    },
+    candidatePrintingIds: ["cp-gold"],
+  };
+
+  it("creates a second face that has no printing yet and pairs it in the same call", async () => {
+    const findOrInsertFace = vi.fn(async () => "face-gold");
+    const repos = trxRepos({ catalogMutations: { findOrInsertFace } });
+
+    const result = await insertNewPrinting(
+      repos as any,
+      "card-uuid",
+      { ...FIELDS, language: "DE", imageUrl: "https://example.com/bomb.png" },
+      ["cp-1"],
+      { secondSide: GOLD_SIDE },
+    );
+
+    expect(findOrInsertFace).toHaveBeenCalledWith(
+      expect.objectContaining({ cardId: "gold-card", shortCode: "RAD-T05", language: "DE" }),
+    );
+    expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledWith(
+      expect.objectContaining({ cardId: "card-uuid", shortCode: "OGN-001" }),
+      "face-gold",
+    );
+    expect(repos.sets!.upsert).toHaveBeenCalledWith("rad", "rad");
+    expect(repos.printingImages!.insertImage).toHaveBeenCalledWith(
+      "p-uuid",
+      "https://example.com/gold.png",
+      "main",
+      "front",
+    );
+    expect(result.imageIds).toHaveLength(2);
+    expect(repos.candidateCards!.linkAndCheckCandidatePrintings).toHaveBeenCalledWith(
+      ["cp-1"],
+      "p-uuid",
+    );
+    expect(repos.candidateCards!.linkAndCheckCandidatePrintings).toHaveBeenCalledWith(
+      ["cp-gold"],
+      "p-uuid",
+    );
+  });
+
+  it("400s a new second face in another language before writing anything", async () => {
+    const findOrInsertFace = vi.fn(async () => "face-gold");
+    const repos = trxRepos({ catalogMutations: { findOrInsertFace } });
+
+    await expect(
+      insertNewPrinting(repos as any, "card-uuid", FIELDS, [], { secondSide: GOLD_SIDE }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(findOrInsertFace).not.toHaveBeenCalled();
+  });
+
+  it("judges the new second face's links by the printing's size", async () => {
+    const goldRow = {
+      id: "cp-gold",
+      liveCardId: "gold-card",
+      shortCode: "RAD-T05",
+      finish: "normal",
+      rarity: "common",
+      markerSlugs: [],
+      language: "DE",
+      size: "oversized",
+    };
+    const repos = trxRepos({
+      catalogMutations: { findOrInsertFace: vi.fn(async () => "face-gold") },
+      candidateCards: {
+        linkIdentitiesForCandidatePrintings: vi.fn(async (ids: readonly string[]) =>
+          ids.includes("cp-gold") ? [goldRow] : [],
+        ),
+      },
+    });
+
+    await insertNewPrinting(
+      repos as any,
+      "card-uuid",
+      { ...FIELDS, language: "DE", size: "oversized" },
+      [],
+      { secondSide: GOLD_SIDE },
+    );
+
+    expect(repos.candidateCards!.linkAndCheckCandidatePrintings).toHaveBeenCalledWith(
+      ["cp-gold"],
+      "p-uuid",
+    );
+    expect(repos.candidateCards!.upsertPrintingLinkOverrides).not.toHaveBeenCalled();
+  });
+
+  it("409s a new second face whose code belongs to another card", async () => {
+    const findOrInsertFace = vi.fn(async () => "face-gold");
+    const getPrintingCardIdByComposite = vi.fn(async (shortCode: string) =>
+      shortCode === "RAD-T05" ? { cardId: "someone-else" } : null,
+    );
+    const repos = trxRepos({
+      catalogMutations: { findOrInsertFace, getPrintingCardIdByComposite },
+    });
+
+    await expect(
+      insertNewPrinting(repos as any, "card-uuid", { ...FIELDS, language: "DE" }, [], {
+        secondSide: GOLD_SIDE,
+      }),
+    ).rejects.toThrow('Printing "RAD-T05:normal:DE" already belongs to a different card');
+    expect(findOrInsertFace).not.toHaveBeenCalled();
+  });
+
+  it("400s a new second face that misses a required field", async () => {
+    const repos = trxRepos({ catalogMutations: { findOrInsertFace: vi.fn() } });
+
+    await expect(
+      insertNewPrinting(repos as any, "card-uuid", { ...FIELDS, language: "DE" }, [], {
+        secondSide: { ...GOLD_SIDE, printingFields: { ...GOLD_SIDE.printingFields, artist: "" } },
+      }),
+    ).rejects.toThrow("artist");
   });
 
   it("creates a printing, syncs the channel join, attaches the image and links candidates", async () => {
@@ -831,7 +958,7 @@ describe("insertNewPrinting", () => {
       "card-uuid",
       { ...FIELDS, imageUrl: "https://example.com/gold.png" },
       [],
-      { secondFaceId: "face-bird" },
+      { secondSide: { faceId: "face-bird" } },
     );
 
     expect(repos.catalogMutations!.sideOfFace).toHaveBeenCalledWith("p-uuid", "face-1");

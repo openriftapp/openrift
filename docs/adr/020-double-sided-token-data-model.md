@@ -213,7 +213,7 @@ What changes for users:
 
 - **Cards list page**: unchanged.
 - **Card detail page**: the printings list annotates double-sided printings with their pairing.
-- **Add printing flow**: the form creates the printing's own side and can pick an existing side, by its code, as the second. Single-sided printings look as before. Picking an existing face is how a recurring side is reused. A second side that does not exist yet is added as a printing of its card first.
+- **Add printing flow**: the form creates the printing's own side and can pick an existing side, by its code, as the second. Single-sided printings look as before. Picking an existing face is how a recurring side is reused. In card review, a second side that does not exist yet is picked from another card's unlinked source rows and created in the same accept call under its own card, so a side that is never sold one-sided never gets a one-sided printing.
 - **Printing detail page**: for two-faced printings, renders both sides with their own face-edit panels. Each panel lists the other printings that share the face.
 - **Printing Desk (ADR-047) and the card admin pages**: edit printed attributes per face and physical attributes per printing.
 - **Candidate review queue**: `candidate_printings` keeps one row per source product. "Add double-sided" accepts a candidate as a printing whose other side is an existing side picked by its code, which is how a candidate named "Bird // Gold" is accepted.

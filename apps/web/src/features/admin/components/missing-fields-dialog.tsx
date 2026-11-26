@@ -23,12 +23,16 @@ export function MissingFieldsDialog({
   open,
   onOpenChange,
   sourceLabel,
+  title,
+  confirmLabel = "Add printing",
   missing,
   onConfirm,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sourceLabel: string;
+  title?: string;
+  confirmLabel?: string;
   missing: readonly RequiredPrintingField[];
   onConfirm: (overrides: PrintingFieldOverrides) => void;
 }) {
@@ -58,7 +62,7 @@ export function MissingFieldsDialog({
       <DialogContent>
         <DialogForm onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Add the printing from {sourceLabel}</DialogTitle>
+            <DialogTitle>{title ?? `Add the printing from ${sourceLabel}`}</DialogTitle>
             <DialogDescription>
               This row is missing values a printing cannot be created without. Fill them in and the
               rest comes from the row.
@@ -83,7 +87,7 @@ export function MissingFieldsDialog({
           <DialogFooter>
             <DialogCancel />
             <Button type="submit" disabled={!complete}>
-              Add printing
+              {confirmLabel}
             </Button>
           </DialogFooter>
         </DialogForm>

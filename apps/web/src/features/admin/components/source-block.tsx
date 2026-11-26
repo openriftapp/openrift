@@ -1,15 +1,18 @@
 import { getOrientation } from "@openrift/shared/card-orientation";
+import type { AcceptSecondSide } from "@openrift/shared/contracts/admin/card-mutations";
 import { pluralize } from "@openrift/shared/strings";
 import type {
   AdminCardDetailResponse,
   CandidatePrintingResponse,
 } from "@openrift/shared/types/api/admin";
+import { WellKnown } from "@openrift/shared/well-known";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AttentionChangeList } from "@/features/admin/components/attention-change-list";
+import { CandidateSideSearch } from "@/features/admin/components/candidate-side-search";
 import { MissingFieldsDialog } from "@/features/admin/components/missing-fields-dialog";
 import { PrintingImageBox } from "@/features/admin/components/printing-image-box";
 import { PrintingTargetMenu } from "@/features/admin/components/printing-target-menu";
@@ -29,23 +32,19 @@ import {
   unlinkedCandidatesForSource,
   unlinkedGroupCandidates,
 } from "@/features/admin/lib/candidate-groups";
-import type {
-  PrintingFieldOverrides,
-  RequiredPrintingField,
-} from "@/features/admin/lib/printing-fields";
+import type { AddStep, PendingAdd, SecondPick } from "@/features/admin/lib/pair-add-steps";
+import {
+  confirmAddStep,
+  secondSideMissing,
+  startAddStep,
+} from "@/features/admin/lib/pair-add-steps";
+import type { PrintingFieldOverrides } from "@/features/admin/lib/printing-fields";
 import {
   buildPrintingFieldsFromCandidate,
   candidateRowSummary,
-  missingPrintingFields,
 } from "@/features/admin/lib/printing-fields";
 import { printingBlockTitle } from "@/features/admin/lib/printing-summary";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
-
-interface PendingAdd {
-  candidate: CandidatePrintingResponse;
-  missing: RequiredPrintingField[];
-  secondSideFaceId?: string;
-}
 
 function summaryText(changedFields: number, newPrintings: number): string {
   const parts: string[] = [];
@@ -76,7 +75,10 @@ export function SourceBlock({
   const scope = [adminKeys.cards.detail(cardSlug), adminKeys.reviewQueue];
   const checkCards = useCheckCandidateCards(scope);
   const checkPrintings = useCheckAllCandidatePrintings(scope);
-  const acceptPrintingGroup = useAcceptPrintingGroup(scope);
+  const acceptPrintingGroup = useAcceptPrintingGroup([
+    adminKeys.cards.details,
+    adminKeys.reviewQueue,
+  ]);
   const linkCandidatePrintings = useLinkCandidatePrintings(scope);
   const [pendingAdd, setPendingAdd] = useState<PendingAdd | null>(null);
   const [pairingId, setPairingId] = useState<string | null>(null);
@@ -113,7 +115,7 @@ export function SourceBlock({
   function addPrinting(
     candidate: CandidatePrintingResponse,
     overrides?: PrintingFieldOverrides,
-    secondSideFaceId?: string,
+    secondSide?: AcceptSecondSide,
   ) {
     if (cardId === undefined) {
       return;
@@ -122,7 +124,7 @@ export function SourceBlock({
       cardId,
       printingFields: buildPrintingFieldsFromCandidate(candidate, overrides),
       candidatePrintingIds: unlinkedGroupCandidates(detail, candidate.id).map((entry) => entry.id),
-      secondSideFaceId,
+      secondSide,
     });
   }
 
@@ -133,14 +135,25 @@ export function SourceBlock({
     });
   }
 
-  function startAdd(candidate: CandidatePrintingResponse, secondSideFaceId?: string) {
-    setPairingId(null);
-    const missing = missingPrintingFields(buildPrintingFieldsFromCandidate(candidate));
-    if (missing.length === 0) {
-      addPrinting(candidate, undefined, secondSideFaceId);
+  function runStep(step: AddStep) {
+    if (step.kind === "ask") {
+      setPendingAdd(step.pending);
       return;
     }
-    setPendingAdd({ candidate, missing, secondSideFaceId });
+    addPrinting(step.candidate, step.overrides, step.secondSide);
+  }
+
+  function startAdd(candidate: CandidatePrintingResponse, second?: SecondPick) {
+    setPairingId(null);
+    runStep(startAddStep(candidate, second));
+  }
+
+  function confirmMissing(overrides: PrintingFieldOverrides) {
+    const pending = pendingAdd;
+    setPendingAdd(null);
+    if (pending !== null) {
+      runStep(confirmAddStep(pending, overrides));
+    }
   }
 
   function entryBody(entry: AttentionSourceEntry) {
@@ -203,8 +216,19 @@ export function SourceBlock({
                     />
                   </div>
                   {pairingId === candidate.id && (
-                    <div className="mt-2 pl-11">
-                      <SideSearch onPick={(side) => startAdd(candidate, side.faceId)} />
+                    <div className="mt-2 space-y-2 pl-11">
+                      <SideSearch onPick={(side) => startAdd(candidate, { faceId: side.faceId })} />
+                      <p className="text-muted-foreground text-sm">
+                        Or a face with no printing yet, from unlinked source rows on another card:
+                      </p>
+                      <CandidateSideSearch
+                        language={
+                          buildPrintingFieldsFromCandidate(candidate).language ??
+                          WellKnown.language.EN
+                        }
+                        disabled={acceptPrintingGroup.isPending}
+                        onPick={(pick) => startAdd(candidate, pick)}
+                      />
                     </div>
                   )}
                 </li>
@@ -262,14 +286,18 @@ export function SourceBlock({
           }
         }}
         sourceLabel={block.provider}
+        title={
+          pendingAdd?.stage === "second" && pendingAdd.second && "candidate" in pendingAdd.second
+            ? `Add the other face, ${pendingAdd.second.candidate.shortCode}`
+            : undefined
+        }
+        confirmLabel={
+          pendingAdd?.stage === "first" && secondSideMissing(pendingAdd.second).length > 0
+            ? "Next"
+            : undefined
+        }
         missing={pendingAdd?.missing ?? []}
-        onConfirm={(overrides) => {
-          const candidate = pendingAdd?.candidate;
-          setPendingAdd(null);
-          if (candidate !== undefined) {
-            addPrinting(candidate, overrides, pendingAdd?.secondSideFaceId);
-          }
-        }}
+        onConfirm={confirmMissing}
       />
     </>
   );

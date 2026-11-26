@@ -7,6 +7,7 @@ import {
   candidateRowSummary,
   missingPrintingFields,
   printingAsAccepted,
+  secondSideFromCandidate,
   summarizeCandidatePrinting,
 } from "./printing-fields";
 
@@ -137,5 +138,36 @@ describe("printingAsAccepted", () => {
   it("states the set as the slug an accept takes", () => {
     const printing = makeAdminPrinting({ setId: "019cfc3b-0369", setSlug: "OGN", artist: "Kudos" });
     expect(printingAsAccepted(printing)).toMatchObject({ setId: "OGN", artist: "Kudos" });
+  });
+});
+
+describe("secondSideFromCandidate", () => {
+  it("keeps the side's printed fields and leaves size and channels to the printing", () => {
+    const candidate = makeCandidatePrinting({
+      shortCode: "RAD-T05",
+      publicCode: "RAD-T05",
+      rarity: "common",
+      artist: "",
+      language: "FR",
+      size: "oversized",
+      distributionChannelSlugs: ["worlds-2025"],
+    });
+
+    const side = secondSideFromCandidate(
+      { cardId: "gold", candidate, candidatePrintingIds: ["cp-1", "cp-2"] },
+      { artist: "Kudos" },
+    );
+
+    expect(side).toEqual({
+      cardId: "gold",
+      candidatePrintingIds: ["cp-1", "cp-2"],
+      printingFields: expect.objectContaining({
+        shortCode: "RAD-T05",
+        artist: "Kudos",
+        language: "FR",
+      }),
+    });
+    expect(side.printingFields).not.toHaveProperty("size");
+    expect(side.printingFields).not.toHaveProperty("distributionChannelSlugs");
   });
 });

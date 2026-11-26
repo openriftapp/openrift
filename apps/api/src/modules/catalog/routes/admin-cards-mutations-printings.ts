@@ -37,12 +37,18 @@ async function acceptPrintingGroups(
   if (scope !== null) {
     // Without candidate ids this is de-facto manual printing creation
     // (createPrinting), which the card-review section excludes.
-    if (groups.some((group) => group.candidatePrintingIds.length === 0)) {
+    const candidateIdLists = groups.flatMap((group) => [
+      group.candidatePrintingIds,
+      ...(group.secondSide !== undefined && "cardId" in group.secondSide
+        ? [group.secondSide.candidatePrintingIds]
+        : []),
+    ]);
+    if (candidateIdLists.some((ids) => ids.length === 0)) {
       throw forbidden("Forbidden");
     }
     await assertCandidatePrintingsInScope(
       context.repos.candidateCards,
-      [...new Set(groups.flatMap((group) => group.candidatePrintingIds))],
+      [...new Set(candidateIdLists.flat())],
       scope,
     );
   }
@@ -53,7 +59,7 @@ async function acceptPrintingGroups(
     groups.map((group) => ({
       printingFields: group.printingFields,
       candidatePrintingIds: group.candidatePrintingIds,
-      secondFaceId: group.secondSideFaceId ?? null,
+      secondSide: group.secondSide ?? null,
     })),
   );
 
@@ -70,7 +76,7 @@ async function acceptPrintingGroups(
         newValues: {
           printingFields: group?.printingFields,
           candidatePrintingIds: group?.candidatePrintingIds,
-          secondSideFaceId: group?.secondSideFaceId,
+          secondSide: group?.secondSide,
         },
       };
     });

@@ -419,6 +419,27 @@ describe.skipIf(!adminCtx || !grantCtx)("card-review grant (integration)", () =>
       expect(empty.status).toBe(403);
     });
 
+    it("rejects accept-printing whose new second side has denied or no candidate ids", async () => {
+      const sideFields = {
+        shortCode: "CRG-T01",
+        setId: "CRG-TEST",
+        rarity: "common",
+        finish: "normal",
+        artist: "CRG Artist",
+        publicCode: "CRG",
+      };
+      for (const candidatePrintingIds of [[cpDeniedId], []]) {
+        const res = await grantApp.fetch(
+          adminReq("POST", `/cards/${card1Id}/accept-printing`, {
+            printingFields: { ...sideFields, shortCode: "CRG-001f" },
+            candidatePrintingIds: [cpAllowedUnlinked2Id],
+            secondSide: { cardId: card2Id, printingFields: sideFields, candidatePrintingIds },
+          }),
+        );
+        expect(res.status).toBe(403);
+      }
+    });
+
     it("rejects set-image on a denied provider's candidate printing", async () => {
       const res = await grantApp.fetch(
         adminReq("POST", `/cards/candidate-printings/${cpDeniedId}/set-image`, { mode: "main" }),

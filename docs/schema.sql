@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ax2CBE33cWR081csi9y74YG1LajygfpectB5tLmw7gS8VuJFwbVSLrE8y04nEes
+\restrict MDTZjZlI6U8q2Ojqo4ZF6xqt8gkwDYKygahD6xKe3UV0eTRrvwGHRCfQfxOpbpI
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -11333,6 +11333,14 @@ ALTER TABLE ONLY public.printing_distribution_channels
 
 
 --
+-- Name: printing_events fk_printing_events_printing_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.printing_events
+    ADD CONSTRAINT fk_printing_events_printing_id FOREIGN KEY (printing_id) REFERENCES public.printings(id) ON DELETE CASCADE;
+
+
+--
 -- Name: printing_link_overrides fk_printing_link_overrides_printing_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11784,5 +11792,5 @@ ALTER TABLE ONLY public.uvsgames_format_mappings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ax2CBE33cWR081csi9y74YG1LajygfpectB5tLmw7gS8VuJFwbVSLrE8y04nEes
+\unrestrict MDTZjZlI6U8q2Ojqo4ZF6xqt8gkwDYKygahD6xKe3UV0eTRrvwGHRCfQfxOpbpI
 

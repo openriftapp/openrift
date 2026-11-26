@@ -1,5 +1,8 @@
 import { hasFieldValue } from "@openrift/shared/catalog-field-compare";
-import type { AcceptPrintingBody } from "@openrift/shared/contracts/admin/card-mutations";
+import type {
+  AcceptPrintingBody,
+  AcceptSecondSide,
+} from "@openrift/shared/contracts/admin/card-mutations";
 import type { RequiredAcceptPrintingField } from "@openrift/shared/printing-accept";
 import { REQUIRED_ACCEPT_PRINTING_FIELDS, resolveFinish } from "@openrift/shared/printing-accept";
 import { setSlugFromShortCode, shortCodeFromPublicCode } from "@openrift/shared/printing-code";
@@ -74,6 +77,25 @@ export function buildPrintingFieldsFromCandidate(
   }
 
   return fields;
+}
+
+export interface CandidateSidePick {
+  cardId: string;
+  candidate: CandidatePrintingResponse;
+  candidatePrintingIds: string[];
+}
+
+/** Size and distribution channels belong to the printing, so side one carries them. */
+export function secondSideFromCandidate(
+  pick: CandidateSidePick,
+  overrides: PrintingFieldOverrides = {},
+): Extract<AcceptSecondSide, { cardId: string }> {
+  const {
+    size: _size,
+    distributionChannelSlugs: _channels,
+    ...printingFields
+  } = buildPrintingFieldsFromCandidate(pick.candidate, overrides);
+  return { cardId: pick.cardId, printingFields, candidatePrintingIds: pick.candidatePrintingIds };
 }
 
 export function missingPrintingFields(fields: AcceptPrintingFields): RequiredPrintingField[] {

@@ -2,7 +2,6 @@ import type { DismissedValue } from "@openrift/shared/contracts/admin/card-detai
 import type {
   AcceptCardField,
   AcceptNewCardBody,
-  AcceptPrintingBody,
   AcceptPrintingField,
   AcceptPrintingGroup,
   CreateCardBody,
@@ -274,22 +273,10 @@ const deleteCardFn = createServerFn({ method: "POST" })
   });
 
 const acceptPrintingGroupFn = createServerFn({ method: "POST" })
-  .validator(
-    (input: {
-      cardId: string;
-      printingFields: AcceptPrintingBody["printingFields"];
-      candidatePrintingIds: string[];
-      secondSideFaceId?: string;
-    }) => input,
-  )
+  .validator((input: AcceptPrintingGroup & { cardId: string }) => input)
   .middleware([withCookies])
   .handler(({ context, data }) =>
-    apiOrpcClient(adminCardMutationsContract, context.cookie).acceptPrinting({
-      cardId: data.cardId,
-      printingFields: data.printingFields,
-      candidatePrintingIds: data.candidatePrintingIds,
-      secondSideFaceId: data.secondSideFaceId,
-    }),
+    apiOrpcClient(adminCardMutationsContract, context.cookie).acceptPrinting(data),
   );
 
 const acceptPrintingGroupsFn = createServerFn({ method: "POST" })
@@ -666,24 +653,8 @@ export function useDeleteCard() {
 export function useAcceptPrintingGroup(invalidates: Scope = defaultScope, meta?: MutationMeta) {
   return useMutationWithInvalidation({
     meta,
-    mutationFn: (
-      {
-        cardId,
-        printingFields,
-        candidatePrintingIds,
-        secondSideFaceId,
-      }: {
-        cardId: string;
-        printingFields: AcceptPrintingBody["printingFields"];
-        candidatePrintingIds: string[];
-        secondSideFaceId?: string;
-      },
-      signal,
-    ) =>
-      acceptPrintingGroupFn({
-        data: { cardId, printingFields, candidatePrintingIds, secondSideFaceId },
-        signal,
-      }),
+    mutationFn: (input: AcceptPrintingGroup & { cardId: string }, signal) =>
+      acceptPrintingGroupFn({ data: input, signal }),
     invalidates,
   });
 }

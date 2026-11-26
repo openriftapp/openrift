@@ -628,7 +628,7 @@ describe("toAcceptInput", () => {
     );
 
     expect(input.cardId).toBe("new-id");
-    expect(input.secondSideFaceId).toBe("face-gold");
+    expect(input.secondSide).toEqual({ faceId: "face-gold" });
   });
 
   it("throws for a new card without an id", () => {
