@@ -171,7 +171,6 @@ function wireResponse(): ProductDetailResponse {
         finishes: ["foil", "normal"],
         markerSlugs: [[]],
         signed: [false],
-        otherSides: [],
       },
     },
   };

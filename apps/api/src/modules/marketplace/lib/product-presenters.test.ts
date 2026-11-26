@@ -5,13 +5,11 @@ import { toVariantSiblings } from "./product-presenters.js";
 function row(overrides: Partial<Parameters<typeof toVariantSiblings>[0][number]> = {}) {
   return {
     cardId: "jinx",
-    shortCode: "OGN-001",
     language: "EN",
     rarity: "Epic" as const,
     finish: "normal" as const,
     isSigned: false,
     markerSlugs: [],
-    otherSide: null,
     ...overrides,
   };
 }
@@ -22,13 +20,7 @@ describe("toVariantSiblings", () => {
       [
         row(),
         row({ language: "FR", finish: "foil" }),
-        row({ cardId: "recruit", shortCode: "OGN-271", rarity: "Common" as const }),
-        row({
-          cardId: "recruit",
-          shortCode: "OGN-271",
-          rarity: "Common" as const,
-          otherSide: { cardName: "Sprite", shortCode: "OGN-274" },
-        }),
+        row({ cardId: "recruit", rarity: "Common" as const }),
       ],
       new Set(),
     );
@@ -39,7 +31,6 @@ describe("toVariantSiblings", () => {
         finishes: ["normal", "foil"],
         markerSlugs: [[]],
         signed: [false],
-        otherSides: [],
       },
       recruit: {
         languages: ["EN"],
@@ -47,7 +38,6 @@ describe("toVariantSiblings", () => {
         finishes: ["normal"],
         markerSlugs: [[]],
         signed: [false],
-        otherSides: [{ shortCode: "OGN-271", cardName: "Sprite", otherShortCode: "OGN-274" }],
       },
     });
   });

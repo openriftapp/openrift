@@ -149,7 +149,6 @@ describe("GET /api/v1/products/:slug", () => {
         finishes: ["foil", "normal"],
         markerSlugs: [["promo"], []],
         signed: [false],
-        otherSides: [],
       },
     });
     expect(json.printings.map((p: { printingId: string }) => p.printingId)).toEqual([PRINTING_ID]);

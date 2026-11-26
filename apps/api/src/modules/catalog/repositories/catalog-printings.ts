@@ -98,8 +98,8 @@ type CatalogPrintingSubsetRow = CatalogPrintingRow & { otherSide: OtherSideRow |
 
 export type VariantSiblingRow = Pick<
   PrintingSidesOrderedView,
-  "cardId" | "shortCode" | "language" | "rarity" | "finish" | "isSigned" | "markerSlugs"
-> & { otherSide: { cardName: string; shortCode: string } | null };
+  "cardId" | "language" | "rarity" | "finish" | "isSigned" | "markerSlugs"
+>;
 
 /** Only the card detail read carries the slug;the bulk read is one row per printing of every card. */
 type CatalogPrintingDetailRow = CatalogPrintingSubsetRow & { slug: string };
@@ -264,22 +264,7 @@ export function catalogPrintingsRepo(db: Kysely<Database>) {
       }
       return db
         .selectFrom("printingSidesOrdered as s")
-        .select([
-          "s.cardId",
-          "s.shortCode",
-          "s.language",
-          "s.rarity",
-          "s.finish",
-          "s.isSigned",
-          "s.markerSlugs",
-          sql<{ cardName: string; shortCode: string } | null>`(
-            SELECT json_build_object('cardName', oc.name, 'shortCode', ofc.short_code)
-            FROM printings op
-            JOIN faces ofc ON ofc.id = CASE WHEN s.position = 1 THEN op.face2_id ELSE op.face1_id END
-            JOIN cards oc ON oc.id = ofc.card_id
-            WHERE op.id = s.printing_id
-          )`.as("otherSide"),
-        ])
+        .select(["s.cardId", "s.language", "s.rarity", "s.finish", "s.isSigned", "s.markerSlugs"])
         .where("s.cardId", "in", cardIds)
         .orderBy("s.canonicalRank")
         .execute();

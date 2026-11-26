@@ -69,19 +69,6 @@ export const variantSiblingSummarySchema = z.object({
     .array(z.array(z.string()))
     .meta({ description: "Each distinct marker set, as slugs.", examples: [[[], ["promo"]]] }),
   signed: z.array(z.boolean()).meta({ examples: [[false]] }),
-  otherSides: z
-    .array(
-      z.object({
-        shortCode: z.string().meta({ examples: ["OGN-271"] }),
-        cardName: z.string().meta({ examples: ["Recruit"] }),
-        otherShortCode: z.string().meta({ examples: ["OGN-272"] }),
-      }),
-    )
-    .meta({
-      description:
-        "Each double-sided printing's own short code with the other face's card name and short code.",
-      examples: [[]],
-    }),
 });
 
 export const productDetailResponseSchema = z.object({

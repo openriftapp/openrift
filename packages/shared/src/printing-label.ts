@@ -35,13 +35,12 @@ export interface VariantLabelEnumLabels {
   onOneSide?: (part: string) => string;
 }
 
-export interface VariantSiblingSummary<ShortCode extends string | undefined = string | undefined> {
+export interface VariantSiblingSummary {
   languages: string[];
   rarities: string[];
   finishes: string[];
   markerSlugs: string[][];
   signed: boolean[];
-  otherSides: { shortCode: ShortCode; cardName: string; otherShortCode: string }[];
 }
 
 export type VariantSiblings = readonly VariantLabelPrinting[] | VariantSiblingSummary;
@@ -56,30 +55,16 @@ function slugsOf(markers: readonly { slug: string }[]): string[] {
 
 type VariantSiblingFacts = Pick<VariantLabelPrinting, "language" | "finish" | "isSigned"> & {
   rarity?: string;
-  shortCode?: string;
   markers: readonly { slug: string }[];
-  otherSide?: { cardName: string; shortCode: string };
 };
 
-export function summarizeVariantSiblings<Facts extends VariantSiblingFacts>(
-  siblings: readonly Facts[],
-): VariantSiblingSummary<Facts["shortCode"]> {
+export function summarizeVariantSiblings(
+  siblings: readonly VariantSiblingFacts[],
+): VariantSiblingSummary {
   const markerSlugs = new Map<string, string[]>();
-  const otherSides = new Map<
-    string,
-    VariantSiblingSummary<Facts["shortCode"]>["otherSides"][number]
-  >();
   for (const sibling of siblings) {
     const slugs = slugsOf(sibling.markers);
     markerSlugs.set(markerKey(slugs), slugs);
-    if (sibling.otherSide) {
-      const entry = {
-        shortCode: sibling.shortCode,
-        cardName: sibling.otherSide.cardName,
-        otherShortCode: sibling.otherSide.shortCode,
-      };
-      otherSides.set(JSON.stringify(entry), entry);
-    }
   }
   const distinct = <T>(fn: (sibling: (typeof siblings)[number]) => T | undefined): T[] => [
     ...new Set(siblings.flatMap((sibling) => fn(sibling) ?? [])),
@@ -90,7 +75,6 @@ export function summarizeVariantSiblings<Facts extends VariantSiblingFacts>(
     finishes: distinct((s) => s.finish),
     markerSlugs: [...markerSlugs.values()],
     signed: distinct((s) => s.isSigned),
-    otherSides: [...otherSides.values()],
   };
 }
 

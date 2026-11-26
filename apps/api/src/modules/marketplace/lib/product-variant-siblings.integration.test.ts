@@ -31,7 +31,6 @@ function sorted(summary: VariantSiblingSummary | undefined) {
     finishes: summary.finishes.toSorted(),
     markerSlugs: byJson(summary.markerSlugs),
     signed: summary.signed.toSorted(),
-    otherSides: byJson(summary.otherSides),
   };
 }
 
@@ -118,9 +117,6 @@ describe.skipIf(!ctx)("product variant siblings (integration)", () => {
     const rows = await repos.catalog.variantSiblingRowsByCardIds(cardIdList);
     const actual = toVariantSiblings(rows, new Set(catalog.markers.map((m) => m.slug)));
 
-    expect(actual[cardIds.Sprite!]?.otherSides).toEqual([
-      { shortCode: "PVS-T02", cardName: "Recruit", otherShortCode: "PVS-T01" },
-    ]);
     expect(actual[cardIds.Recruit!]?.languages.toSorted()).toEqual(["EN", "FR"]);
     for (const [cardId, siblings] of expected) {
       expect(sorted(actual[cardId]), cardId).toEqual(sorted(summarizeVariantSiblings(siblings)));

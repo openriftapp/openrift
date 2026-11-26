@@ -33,14 +33,13 @@ export function toCoverCards(rows: ProductCoverRow[] = []): ProductCoverCard[] {
 export function toVariantSiblings(
   rows: readonly VariantSiblingRow[],
   knownMarkerSlugs: ReadonlySet<string>,
-): Record<string, VariantSiblingSummary<string>> {
-  const summaries: Record<string, VariantSiblingSummary<string>> = {};
+): Record<string, VariantSiblingSummary> {
+  const summaries: Record<string, VariantSiblingSummary> = {};
   for (const [cardId, sides] of Map.groupBy(rows, (row) => row.cardId)) {
     summaries[cardId] = summarizeVariantSiblings(
-      sides.map(({ markerSlugs, otherSide, ...side }) => ({
+      sides.map(({ markerSlugs, ...side }) => ({
         ...side,
         markers: markerSlugs.filter((slug) => knownMarkerSlugs.has(slug)).map((slug) => ({ slug })),
-        ...(otherSide === null ? {} : { otherSide }),
       })),
     );
   }

@@ -413,7 +413,6 @@ describe("variant sibling summaries", () => {
       { ...stub({ shortCode: "OGN-001" }), rarity: "common" },
       { ...stub({ shortCode: "OGN-001", language: "FR" }), rarity: "common" },
       { ...stub({ shortCode: "OGN-301", markers: [PROMO, JUDGE] }), rarity: "epic" },
-      stub({ otherSide: { cardName: "Recruit", shortCode: "OGN-272" } }),
     ]);
     expect(summary).toEqual({
       languages: ["EN", "FR"],
@@ -421,7 +420,6 @@ describe("variant sibling summaries", () => {
       finishes: ["normal"],
       markerSlugs: [[], ["promo", "judge"]],
       signed: [false],
-      otherSides: [{ shortCode: undefined, cardName: "Recruit", otherShortCode: "OGN-272" }],
     });
   });
 });
