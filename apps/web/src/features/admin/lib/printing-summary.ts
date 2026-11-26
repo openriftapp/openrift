@@ -30,12 +30,3 @@ export function printingKindLabel(printing: KindPrinting, labels: PrintingKindLa
   }
   return parts.length > 0 ? parts.join(" · ") : "Base";
 }
-
-function printingCodeLabel(printing: AdminPrintingResponse): string {
-  return `${printing.shortCode} · ${printing.language.toUpperCase()}`;
-}
-
-export function printingBlockTitle(printing: AdminPrintingResponse): string {
-  const markers = [printing.finish, ...printing.markerSlugs].filter(Boolean).join(" + ");
-  return markers ? `${printingCodeLabel(printing)} · ${markers}` : printingCodeLabel(printing);
-}

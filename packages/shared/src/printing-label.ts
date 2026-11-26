@@ -1,5 +1,6 @@
 import { enumLabel } from "./enum-label.js";
 import type { LabelMap } from "./enum-label.js";
+import { formatPrintingCode } from "./printing-code.js";
 import { WellKnown } from "./well-known.js";
 
 /** Structural on purpose: both the web `Printing` and the Discord bot's compact wire shape satisfy it. */
@@ -12,6 +13,7 @@ export interface VariantLabelPrinting {
   isOvernumbered: boolean;
   markers: readonly { slug: string; label: string }[];
   shortCode?: string;
+  side?: 1 | 2;
   cardId?: string;
   otherSide?: {
     cardName: string;
@@ -104,8 +106,37 @@ export function toVariantSiblingSummary(
 export interface PrintingVariantLabelParts {
   language: string | null;
   rest: string[];
-  otherSide: string | null;
-  otherSideIsSelf: boolean;
+  code: string | null;
+  paired: boolean;
+}
+
+interface CodedPrinting {
+  shortCode: string;
+  side?: 1 | 2;
+  cardId?: string;
+  otherSide?: { shortCode: string; cardId?: string };
+}
+
+export interface PrintingCodePart {
+  code: string;
+  own: boolean;
+}
+
+export function printingCodeParts(printing: CodedPrinting): PrintingCodePart[] {
+  const own = { code: formatPrintingCode(printing.shortCode), own: true };
+  const otherCode = printing.otherSide?.shortCode;
+  if (otherCode === undefined) {
+    return [own];
+  }
+  const sameCard = printing.cardId !== undefined && printing.otherSide?.cardId === printing.cardId;
+  const other = { code: formatPrintingCode(otherCode), own: sameCard };
+  return printing.side === 2 ? [other, own] : [own, other];
+}
+
+export function printingCode(printing: CodedPrinting): string {
+  return printingCodeParts(printing)
+    .map((part) => part.code)
+    .join(" // ");
 }
 
 function otherFaceOf(printing: VariantLabelPrinting): VariantLabelPrinting | undefined {
@@ -172,27 +203,20 @@ export function formatPrintingVariantLabelParts(
     ...theirs.filter((part) => !own.includes(part)).map((part) => onOneSide(part)),
   ];
   const language =
-    summary && !allSame(summary.languages, printing.language) ? printing.language : null;
-  const otherSideIsSelf =
-    printing.cardId !== undefined && printing.otherSide?.cardId === printing.cardId;
-  return { language, rest, otherSide: otherSideLabel(printing, summary), otherSideIsSelf };
-}
-
-export function otherSideLabel(
-  printing: VariantLabelPrinting,
-  siblings: VariantSiblings | undefined,
-): string | null {
-  const other = printing.otherSide;
-  if (!other) {
-    return null;
-  }
-  const nameRepeats = toVariantSiblingSummary(siblings)?.otherSides.some(
-    (s) =>
-      s.shortCode === printing.shortCode &&
-      s.cardName === other.cardName &&
-      s.otherShortCode !== other.shortCode,
-  );
-  return nameRepeats ? `${other.cardName} (${other.shortCode})` : other.cardName;
+    printing.language !== WellKnown.language.EN &&
+    summary &&
+    !allSame(summary.languages, printing.language)
+      ? printing.language
+      : null;
+  const code =
+    printing.shortCode === undefined
+      ? null
+      : printingCode({
+          shortCode: printing.shortCode,
+          side: printing.side,
+          otherSide: printing.otherSide,
+        });
+  return { language, rest, code, paired: printing.otherSide !== undefined };
 }
 
 export function printingVariantPartsEnglish(
@@ -200,18 +224,10 @@ export function printingVariantPartsEnglish(
   siblings: VariantSiblings | undefined,
   labels: VariantLabelEnumLabels & { languages: LabelMap },
 ): string[] {
-  const { language, rest, otherSide, otherSideIsSelf } = formatPrintingVariantLabelParts(
-    printing,
-    siblings,
-    labels,
-  );
+  const { language, rest } = formatPrintingVariantLabelParts(printing, siblings, labels);
   const shownLanguage =
     language ?? (printing.language === WellKnown.language.EN ? null : printing.language);
-  const parts = shownLanguage ? [enumLabel(labels.languages, shownLanguage), ...rest] : [...rest];
-  if (otherSide) {
-    parts.push(otherSideIsSelf ? `${otherSide} on both sides` : `with ${otherSide}`);
-  }
-  return parts;
+  return shownLanguage ? [enumLabel(labels.languages, shownLanguage), ...rest] : [...rest];
 }
 
 export function printingLabelParts(

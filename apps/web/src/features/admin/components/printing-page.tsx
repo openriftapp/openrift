@@ -47,7 +47,11 @@ import {
 import { adminKeys, IMAGE_FILE_SCOPE } from "@/features/admin/lib/admin-query-keys";
 import { hasAdminSection } from "@/features/admin/lib/admin-sections";
 import type { DeskFaceOption } from "@/features/admin/lib/desk-face-options";
-import { deskFaceOptions, deskPrintingName } from "@/features/admin/lib/desk-face-options";
+import {
+  deskFaceOptions,
+  deskPrintingCodes,
+  deskPrintingName,
+} from "@/features/admin/lib/desk-face-options";
 import { EMPTY_VALUE_TEXT } from "@/features/admin/lib/field-value-text";
 import { deskImageSrc } from "@/features/admin/lib/printing-desk-image";
 import { deskPrintingPeriod } from "@/features/admin/lib/printing-desk-status";
@@ -138,7 +142,7 @@ export function PrintingPage({ printingId }: { printingId: string }) {
       <div className="flex flex-wrap items-center gap-2">
         {channelPath.length > 0 && <Badge variant="neutral">{channelPath}</Badge>}
         <Badge variant="outline" className="font-mono">
-          {faces.map((face) => formatPrintingCode(face.publicCode)).join(" // ")}
+          {deskPrintingCodes(printing)}
         </Badge>
         <DeskStatusBadge row={printing} />
       </div>

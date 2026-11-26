@@ -57,13 +57,13 @@ describe("printingChoices", () => {
   it("lists the default printing first, marked as default, with printing ids as values", () => {
     const choices = printingChoices(snapshotWith(), card, "");
     expect(choices.map((c) => c.value)).toEqual(["p1", "p2", "p3"]);
-    expect(choices[0]?.name).toBe("OGN-202/298 · Origins · EN (default)");
-    expect(choices[1]?.name).toBe("SFB-011/120 · Spirit Blossom · EN");
+    expect(choices[0]?.name).toBe("OGN-202 · Origins · Standard (default)");
+    expect(choices[1]?.name).toBe("SFB-011 · Spirit Blossom · Standard");
   });
 
   it("appends the language for non-EN printings", () => {
     const choices = printingChoices(snapshotWith(), card, "");
-    expect(choices[2]?.name).toBe("OGN-202/298 · Origins · DE");
+    expect(choices[2]?.name).toBe("OGN-202 · Origins · DE");
   });
 
   it("names the language with its catalog label", () => {
@@ -82,7 +82,7 @@ describe("printingChoices", () => {
         },
       },
     );
-    expect(printingChoices(snapshot, card, "")[2]?.name).toBe("OGN-202/298 · Origins · German");
+    expect(printingChoices(snapshot, card, "")[2]?.name).toBe("OGN-202 · Origins · German");
   });
 
   it("shortens the set name of a long choice and keeps the language", () => {
@@ -94,8 +94,8 @@ describe("printingChoices", () => {
     );
     const names = printingChoices(snapshot, card, "").map((choice) => choice.name);
     expect(names.every((name) => name.length <= 100)).toBe(true);
-    expect(names[0]).toMatch(/^OGN-202\/298 · A+… · EN \(default\)$/u);
-    expect(names[2]).toMatch(/^OGN-202\/298 · A+… · DE$/u);
+    expect(names[0]).toMatch(/^OGN-202 · A+… · Standard \(default\)$/u);
+    expect(names[2]).toMatch(/^OGN-202 · A+… · DE$/u);
   });
 
   it("filters by the language code as well as its label", () => {
@@ -112,7 +112,7 @@ describe("printingChoices", () => {
       },
     );
     expect(printingChoices(snapshot, card, "de").map((choice) => choice.name)).toEqual([
-      "OGN-202/298 · Origins · German",
+      "OGN-202 · Origins · German",
     ]);
     expect(printingChoices(snapshot, card, "german")).toHaveLength(1);
   });
@@ -129,10 +129,10 @@ describe("printingChoices", () => {
       }),
     ];
     const names = printingChoices(snapshotWith(printings), card, "").map((c) => c.name);
-    expect(names[0]).toBe("OGN-202/298 · Origins · DE (default)");
+    expect(names[0]).toBe("OGN-202 · Origins · DE (default)");
   });
 
-  it("names the other side of each double-sided printing", () => {
+  it("joins both sides' codes on each double-sided printing", () => {
     const catalog = makeCatalogResponse(
       [
         card,
@@ -156,17 +156,14 @@ describe("printingChoices", () => {
     const snapshot = buildSnapshot(catalog, makePricesResponse(), makeInitResponse());
     const names = printingChoices(snapshot, card, "").map((c) => c.name);
     expect(names).toEqual([
-      "OGN-202/298 · Origins · with Recruit (default)",
-      "OGN-202/298 · Origins · with Sprite",
+      "OGN-202 // OGN-271 · Origins · Standard (default)",
+      "OGN-202 // OGN-274 · Origins · Standard",
     ]);
   });
 
   it("tells a foil printing from its standard twin in the same set", () => {
     const names = printingChoices(snapshotWith(finishPrintings()), card, "").map((c) => c.name);
-    expect(names).toEqual([
-      "OGN-202/298 · Origins · Standard (default)",
-      "OGN-202/298 · Origins · Foil",
-    ]);
+    expect(names).toEqual(["OGN-202 · Origins · Standard (default)", "OGN-202 · Origins · Foil"]);
   });
 
   it("names the other variant attributes the site's picker names", () => {
@@ -183,13 +180,13 @@ describe("printingChoices", () => {
       }),
     ];
     const names = printingChoices(snapshotWith(printings), card, "").map((c) => c.name);
-    expect(names[1]).toBe("OGN-202/298 · Origins · Alt Art · Promo · Oversized · Signed");
+    expect(names[1]).toBe("OGN-202 · Origins · Alt Art · Promo · Oversized · Signed");
   });
 
   it("omits the variant label for a card with a single plain printing", () => {
     const printings = [makeBotPrinting({ printingId: "p1", cardId: "c1", canonicalRank: 1 })];
     expect(printingChoices(snapshotWith(printings), card, "")[0]?.name).toBe(
-      "OGN-202/298 · Origins (default)",
+      "OGN-202 · Origins (default)",
     );
   });
 

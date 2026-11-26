@@ -1,5 +1,5 @@
 import { formatCents, moneyFormatOptions } from "@openrift/shared/money";
-import { formatPrintingVariantLabelParts } from "@openrift/shared/printing-label";
+import { formatPrintingVariantLabelParts, printingCode } from "@openrift/shared/printing-label";
 import type { Currency } from "@openrift/shared/types/api/trade-preferences";
 import type { Printing } from "@openrift/shared/types/catalog";
 import type { Marketplace } from "@openrift/shared/types/pricing";
@@ -8,10 +8,6 @@ import { WellKnown } from "@openrift/shared/well-known";
 
 import type { EnumLabels } from "@/lib/enum-labels";
 import { getLocale } from "@/paraglide/runtime.js";
-
-export function formatCardId(printing: Printing): string {
-  return printing.shortCode;
-}
 
 export interface ImportPrintingLabelParts {
   code: string;
@@ -25,7 +21,7 @@ export function formatImportPrintingLabelParts(
 ): ImportPrintingLabelParts {
   const { rest } = formatPrintingVariantLabelParts(printing, undefined, labels);
   return {
-    code: formatCardId(printing),
+    code: printingCode(printing),
     language: printing.language === WellKnown.language.EN ? null : printing.language,
     rest,
   };
@@ -36,7 +32,7 @@ export function formatImportPrintingLabel(printing: Printing, labels: EnumLabels
   const { code, language, rest } = formatImportPrintingLabelParts(printing, labels);
   const parts = [code];
   if (language) {
-    parts.push(`[${language}]`);
+    parts.push(language);
   }
   if (rest.length > 0) {
     parts.push(rest.join(" · "));

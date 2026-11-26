@@ -1,6 +1,7 @@
 import type { AdminPrintingImageResponse } from "@openrift/shared/types/api/admin";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { adminPrintingCode } from "@/features/admin/lib/face-rows";
 import {
   makeAdminCard,
   makeAdminCardDetail,
@@ -15,18 +16,18 @@ import {
   buildCardPass,
   imageOrigin,
   newPrintingGroups,
-  passRowCodes,
-  placeNewPrintings,
+  pendingWork,
   seededPrintingDraft,
-  showsFaceOnStop,
 } from "./card-pass";
-import { buildFaceSuggestions } from "./face-suggestion-rows";
+import type { PassRow } from "./card-pass";
 
 function otherFaceOf(face: ReturnType<typeof makeAdminPrinting>) {
   return {
     faceId: face.faceId,
+    cardId: "other-card",
     cardName: "Poro",
     cardSlug: "poro",
+    shortCode: face.shortCode,
     publicCode: face.publicCode,
     imageUrl: null,
   };
@@ -252,8 +253,8 @@ describe("buildCardPass rows", () => {
   });
 
   it("names each face of a two-faced printing once, front first", () => {
-    const front = makeAdminPrinting({ id: "printing-1", faceId: "f1", side: 1, publicCode: "A" });
-    const back = makeAdminPrinting({ id: "printing-1", faceId: "f2", side: 2, publicCode: "B" });
+    const front = makeAdminPrinting({ id: "printing-1", faceId: "f1", side: 1, shortCode: "A-1" });
+    const back = makeAdminPrinting({ id: "printing-1", faceId: "f2", side: 2, shortCode: "B-1" });
     const detail = makeAdminCardDetail({
       printings: [
         { ...front, otherFace: { ...otherFaceOf(back) } },
@@ -263,20 +264,22 @@ describe("buildCardPass rows", () => {
 
     const [row] = buildCardPass(detail, OPTIONS).rows;
 
-    expect(row && passRowCodes(row)).toEqual(["A", "B"]);
+    expect(row && adminPrintingCode(row.entry.printing)).toBe("A-1 // B-1");
   });
 
   it("puts another card's front before this card's back", () => {
-    const back = makeAdminPrinting({ id: "printing-1", faceId: "f2", side: 2, publicCode: "B" });
+    const back = makeAdminPrinting({ id: "printing-1", faceId: "f2", side: 2, shortCode: "B-1" });
     const detail = makeAdminCardDetail({
       printings: [
         {
           ...back,
           otherFace: {
             faceId: "f-gold",
+            cardId: "other-card",
             cardName: "Gold",
             cardSlug: "gold",
-            publicCode: "A",
+            shortCode: "A-1",
+            publicCode: "A-1/2",
             imageUrl: null,
           },
         },
@@ -285,7 +288,7 @@ describe("buildCardPass rows", () => {
 
     const [row] = buildCardPass(detail, OPTIONS).rows;
 
-    expect(row && passRowCodes(row)).toEqual(["A", "B"]);
+    expect(row && adminPrintingCode(row.entry.printing)).toBe("A-1 // B-1");
   });
 
   it("shows a shared face on every printing that carries it", () => {
@@ -303,56 +306,6 @@ describe("buildCardPass rows", () => {
     ]);
   });
 
-  it("shows the reviewed card's face on its stop and another card's face only with work", () => {
-    const quiet = makeAdminCardDetail({
-      printings: [makeAdminPrinting({ id: "printing-1", faceId: "f1" })],
-    });
-    const busy = makeAdminCardDetail({
-      printings: [makeAdminPrinting({ id: "printing-1", faceId: "f1" })],
-      printingImages: [waiting("printing-1", "front")],
-    });
-    const context = { costKeywords: [], setTotals: {}, hiddenProviders: new Set<string>() };
-    const quietModel = buildFaceSuggestions(quiet, "f1", context);
-    const busyModel = buildFaceSuggestions(busy, "f1", context);
-
-    expect(showsFaceOnStop("chaos-rune", quietModel, "chaos-rune")).toBe(true);
-    expect(showsFaceOnStop("bird", quietModel, "chaos-rune")).toBe(false);
-    expect(showsFaceOnStop("bird", busyModel, "chaos-rune")).toBe(true);
-    expect(showsFaceOnStop("bird", buildFaceSuggestions(quiet, "missing", context))).toBe(false);
-  });
-
-  it("places a new printing after its closest listed printing and an unmatched one first", () => {
-    const source = makeCandidateCard({ provider: "provider-a" });
-    const listed = makeAdminPrinting({
-      id: "printing-1",
-      faceId: "f1",
-      shortCode: "VEN-R05",
-      language: "EN",
-    });
-    const near = makeCandidatePrinting({
-      candidateCardId: source.id,
-      printingId: null,
-      shortCode: "VEN-R05",
-      language: "EN",
-    });
-    const far = makeCandidatePrinting({
-      candidateCardId: source.id,
-      printingId: null,
-      shortCode: "RAD-R05",
-      language: "EN",
-    });
-    const detail = makeAdminCardDetail({ sources: [source], printings: [listed] });
-    const row = (candidate: typeof near) => ({
-      group: { key: candidate.id, candidates: [candidate], providers: [], hasContributor: false },
-    });
-    const pass = buildCardPass(detail, OPTIONS);
-
-    const placed = placeNewPrintings(detail, pass.rows, [row(near), row(far)]);
-
-    expect(placed.after.get("printing-1")?.map((entry) => entry.group.key)).toEqual([near.id]);
-    expect(placed.ordered.map((entry) => entry.group.key)).toEqual([far.id, near.id]);
-  });
-
   it("lists only this card's face on a printing paired with another card", () => {
     const detail = makeAdminCardDetail({
       printings: [
@@ -362,8 +315,10 @@ describe("buildCardPass rows", () => {
           side: 1,
           otherFace: {
             faceId: "other",
+            cardId: "other-card",
             cardName: "Bird",
             cardSlug: "bird",
+            shortCode: "SGN-T01",
             publicCode: "SGN-T01",
             imageUrl: null,
           },
@@ -463,5 +418,61 @@ describe("seededPrintingDraft", () => {
 
     expect(group?.hasContributor).toBe(true);
     expect(group && seededPrintingDraft(detail, group, {}, new Set()).ready).toBe(false);
+  });
+});
+
+describe("pendingWork", () => {
+  function passRow(overrides: {
+    printingFields?: string[];
+    faceFields?: string[][];
+    sourceImages?: number;
+    paired?: boolean;
+  }): PassRow {
+    const printing = makeAdminPrinting(
+      overrides.paired === true ? { otherFace: otherFaceOf(makeAdminPrinting()) } : {},
+    );
+    const faces = (overrides.faceFields ?? [[]]).map((fields, index) => ({
+      face: printing,
+      model: {
+        suggestions: fields.map((label) => ({ label })),
+        sourceImages: index === 0 ? Array.from({ length: overrides.sourceImages ?? 0 }) : [],
+      },
+      uploads: [],
+      failedRehosts: [],
+      pending: true,
+    }));
+    return {
+      entry: {
+        printing,
+        model: { suggestions: (overrides.printingFields ?? []).map((label) => ({ label })) },
+        pending: true,
+      },
+      faces,
+      pending: true,
+    } as unknown as PassRow;
+  }
+
+  it("lists printing fields, face fields and new images", () => {
+    const row = passRow({
+      printingFields: ["Public code"],
+      faceFields: [["Artist"]],
+      sourceImages: 2,
+    });
+    expect(pendingWork(row, "Buff")).toEqual(["Public code", "Artist", "2 new images"]);
+  });
+
+  it("names the face on a printing paired with another card", () => {
+    const row = passRow({ faceFields: [["Artist", "Artist"]], paired: true });
+    expect(pendingWork(row, "Buff")).toEqual(["Artist on Buff's face"]);
+  });
+
+  it("says both faces when the card is on both", () => {
+    const row = passRow({ faceFields: [["Artist"], ["Artist"]] });
+    expect(pendingWork(row, "Buff")).toEqual(["Artist on both faces"]);
+  });
+
+  it("names the one face that has the field when the card is on both", () => {
+    const row = passRow({ faceFields: [[], ["Artist"]] });
+    expect(pendingWork(row, "Buff")).toEqual(["Artist on Buff's face 2"]);
   });
 });

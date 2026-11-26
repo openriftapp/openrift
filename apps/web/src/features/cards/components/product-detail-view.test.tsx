@@ -216,8 +216,7 @@ describe("ProductDetailView", () => {
     renderPage(client);
 
     expect(screen.queryByText("suspended")).toBeNull();
-    const line = screen.getByText("OGN-001/298").closest("div")?.textContent;
-    expect(line).toContain("EN");
+    const line = screen.getByText("OGN-001").closest("div")?.textContent;
     expect(line).toContain("Foil");
     expect(line).toMatch(/ · ×2$/u);
     expect(client.getQueryCache().find({ queryKey: catalogKeys.all, exact: true })).toBeUndefined();

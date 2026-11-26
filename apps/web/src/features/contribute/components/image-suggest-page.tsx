@@ -1,8 +1,10 @@
 import { enumLabel } from "@openrift/shared/enum-label";
 import { printingOnSide } from "@openrift/shared/printing-side";
+import { WellKnown } from "@openrift/shared/well-known";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { notFound, getRouteApi } from "@tanstack/react-router";
 
+import { LanguageChip } from "@/components/language-chip";
 import { cardDetailQueryOptions } from "@/features/cards/lib/card-detail-queries";
 import { printingName } from "@/features/cards/lib/card-meta";
 import {
@@ -42,7 +44,13 @@ export function ImageSuggestPage() {
         <>
           {m.contribute_page_suggest_image_for()}{" "}
           <span className="text-foreground font-medium">{printingName(printing, data.card)}</span> ·{" "}
-          {setName} · {enumLabel(labels.finishes, printing.finish)} · {printing.language || "EN"}
+          {setName} · {enumLabel(labels.finishes, printing.finish)}
+          {printing.language && printing.language !== WellKnown.language.EN && (
+            <>
+              {" "}
+              <LanguageChip code={printing.language} className="align-middle" />
+            </>
+          )}
         </>
       }
     >

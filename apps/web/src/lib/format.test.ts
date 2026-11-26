@@ -9,7 +9,6 @@ import {
   formatterForCurrency,
   formatterForMarketplace,
   describePriceChange,
-  formatCardId,
   formatCentsInLocale,
   formatCount,
   formatImportPrintingLabel,
@@ -92,12 +91,6 @@ function stub(overrides: Partial<Printing> = {}): Printing {
     ...overrides,
   } satisfies Printing;
 }
-
-describe("formatCardId", () => {
-  it("returns the source id", () => {
-    expect(formatCardId(stub({ shortCode: "OGS-042" }))).toBe("OGS-042");
-  });
-});
 
 describe("formatPublicCode", () => {
   it("returns the public code", () => {
@@ -221,7 +214,7 @@ describe("formatImportPrintingLabel", () => {
   it("tags a non-English standard printing with its language", () => {
     expect(
       formatImportPrintingLabel(stub({ shortCode: "OGS-021", language: "SC" }), TEST_LABELS),
-    ).toBe("OGS-021 · [SC]");
+    ).toBe("OGS-021 · SC");
   });
 
   it("distinguishes English and Chinese printings that share a code", () => {
@@ -236,13 +229,13 @@ describe("formatImportPrintingLabel", () => {
     expect(en).not.toBe(sc);
   });
 
-  it("appends the variant label after the language tag", () => {
+  it("appends the variant label after the language", () => {
     expect(
       formatImportPrintingLabel(
         stub({ shortCode: "OGS-021", language: "SC", finish: "foil" }),
         TEST_LABELS,
       ),
-    ).toBe("OGS-021 · [SC] · Foil");
+    ).toBe("OGS-021 · SC · Foil");
   });
 
   it("appends the variant label for an English printing without a language tag", () => {

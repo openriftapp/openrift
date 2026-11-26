@@ -1,8 +1,10 @@
 import { matchesCardQuery } from "@openrift/shared/card-search";
 import { formatPrintingCode } from "@openrift/shared/printing-code";
 import type { Printing } from "@openrift/shared/types/catalog";
+import { WellKnown } from "@openrift/shared/well-known";
 import { useState } from "react";
 
+import { LanguageChip } from "@/components/language-chip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCards } from "@/features/cards/hooks/use-cards";
@@ -60,7 +62,8 @@ export function SideSearch({
             setQuery("");
           }}
         >
-          {side.card.name} · {formatPrintingCode(side.publicCode)} · {side.finish} · {side.language}
+          {side.card.name} · {formatPrintingCode(side.publicCode)} · {side.finish}
+          {side.language !== WellKnown.language.EN && <LanguageChip code={side.language} />}
         </Button>
       ))}
     </div>

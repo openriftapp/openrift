@@ -8,6 +8,7 @@
 
 ### Other
 
+- feat(Cards): **One label for double-sided printings** — printing lists, pickers and the Discord bot now name a double-sided printing by both codes, like RAD-T03 // RAD-T07, and leave out English as a language.
 - feat(Contribute): **Daily limits shown up front** — new contributors get 50 submissions and photos a day, 500 after an accepted one, and the pages say when you can continue.
 
 ## 2026-11-25

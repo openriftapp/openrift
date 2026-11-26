@@ -4,29 +4,26 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import type { ReactNode } from "react";
 import { use } from "react";
 
+import { PrintingCode } from "@/features/cards/components/printing-code";
 import { PrintingVariantLabel } from "@/features/cards/components/printing-label";
 import { PrintingThumbnail } from "@/features/cards/components/printing-option-content";
 import { RarityIcon } from "@/features/cards/components/rarity-icon";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { VariantSiblingsContext } from "@/features/cards/lib/variant-siblings-context";
-import { formatCardId } from "@/lib/format";
 
 export function PrintingVariantLine({
   printing,
   siblings,
   hideLanguage,
-  publicCode,
   className,
 }: {
   printing: Printing;
   siblings?: readonly Printing[] | VariantSiblingSummary;
   hideLanguage?: boolean;
-  publicCode?: boolean;
   className?: string;
 }) {
   const summary = toVariantSiblingSummary(siblings);
   const hasMixedRarities = summary ? summary.rarities.length > 1 : false;
-  const code = publicCode ? printing.publicCode : formatCardId(printing);
 
   return (
     <PrintingVariantLabel
@@ -39,7 +36,9 @@ export function PrintingVariantLine({
           {hasMixedRarities && (
             <RarityIcon rarity={printing.rarity} labelled className="size-3.5 self-center" />
           )}
-          <span className="text-muted-foreground font-mono text-xs">{code}</span>
+          <span className="text-muted-foreground font-mono text-xs">
+            <PrintingCode printing={printing} />
+          </span>
         </span>
       }
     />
@@ -49,12 +48,10 @@ export function PrintingVariantLine({
 export function CatalogPrintingVariantLine({
   printing,
   hideLanguage,
-  publicCode,
   className,
 }: {
   printing: Printing;
   hideLanguage?: boolean;
-  publicCode?: boolean;
   className?: string;
 }) {
   const summary = use(VariantSiblingsContext)?.[printing.cardId];
@@ -64,7 +61,6 @@ export function CatalogPrintingVariantLine({
         printing={printing}
         siblings={summary}
         hideLanguage={hideLanguage}
-        publicCode={publicCode}
         className={className}
       />
     );
@@ -73,7 +69,6 @@ export function CatalogPrintingVariantLine({
     <CatalogSiblingsVariantLine
       printing={printing}
       hideLanguage={hideLanguage}
-      publicCode={publicCode}
       className={className}
     />
   );
@@ -82,12 +77,10 @@ export function CatalogPrintingVariantLine({
 function CatalogSiblingsVariantLine({
   printing,
   hideLanguage,
-  publicCode,
   className,
 }: {
   printing: Printing;
   hideLanguage?: boolean;
-  publicCode?: boolean;
   className?: string;
 }) {
   const { printingsByCardId } = useCards();
@@ -96,7 +89,6 @@ function CatalogSiblingsVariantLine({
       printing={printing}
       siblings={printingsByCardId.get(printing.cardId)}
       hideLanguage={hideLanguage}
-      publicCode={publicCode}
       className={className}
     />
   );

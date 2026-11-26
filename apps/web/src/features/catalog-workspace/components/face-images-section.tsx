@@ -32,7 +32,6 @@ import { Pressable } from "@/components/ui/pressable";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Spinner } from "@/components/ui/spinner";
 import { TextLink } from "@/components/ui/text-link";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { findDerivedArtPrinting } from "@/features/admin/components/card-detail-shared";
 import { ImageEditMenuItems } from "@/features/admin/components/image-edit-menu-items";
 import { PrintingImageBox } from "@/features/admin/components/printing-image-box";
@@ -63,6 +62,11 @@ import { siblingImagesOf } from "@/features/admin/lib/sibling-images";
 import { DeskImageControls } from "@/features/catalog-workspace/components/desk-image-controls";
 import { ContributionBlock } from "@/features/catalog-workspace/components/pass/pass-parts";
 import { useSubmissionDecisions } from "@/features/catalog-workspace/components/pass/submission-decisions";
+import type { CompareMode } from "@/features/catalog-workspace/components/record/image-compare";
+import {
+  CompareImage,
+  CompareModeToggle,
+} from "@/features/catalog-workspace/components/record/image-compare";
 import { RecordSection } from "@/features/catalog-workspace/components/record/record-pane";
 import { sourceImageUndo } from "@/features/catalog-workspace/hooks/source-image-undo";
 import { useDismissSuggestion } from "@/features/catalog-workspace/hooks/use-dismiss-suggestion";
@@ -266,21 +270,7 @@ export function FaceImagesSection({
 
         <div className="min-w-0 space-y-3 lg:w-64 lg:shrink-0">
           {(selectedStored !== undefined || selectedSource !== undefined) && (
-            <ToggleGroup
-              variant="outline"
-              size="sm"
-              spacing={0}
-              aria-label="Compare"
-              value={[mode]}
-              onValueChange={([next]) => {
-                if (next === "side" || next === "flip") {
-                  setMode(next);
-                }
-              }}
-            >
-              <ToggleGroupItem value="side">Side by side</ToggleGroupItem>
-              <ToggleGroupItem value="flip">Flip</ToggleGroupItem>
-            </ToggleGroup>
+            <CompareModeToggle mode={mode} onChange={setMode} />
           )}
           {inactive.length > 0 && (
             <CandidateGroup title="Stored">
@@ -526,7 +516,15 @@ function StoredCandidate({
 
   return (
     <div className="w-full max-w-96 min-w-0 space-y-2 text-sm">
-      <CandidateImage url={url} currentUrl={currentUrl} mode={mode} landscape={landscape} />
+      <CompareImage
+        url={url}
+        otherUrl={currentUrl}
+        label="Candidate"
+        otherLabel="Current"
+        mode={mode}
+        className="w-full"
+        landscape={landscape}
+      />
       <span className="text-muted-foreground block break-words">{caption}</span>
       <span className="flex flex-wrap gap-1">
         <Badge variant={image.isReviewed ? "secondary" : "warning"}>
@@ -750,46 +748,8 @@ function DeskWaitingImage({
   );
 }
 
-type CompareMode = "side" | "flip";
-
 function hostOf(url: string): string {
   return URL.canParse(url) ? new URL(url).hostname : url;
-}
-
-function CandidateImage({
-  url,
-  currentUrl,
-  mode,
-  landscape,
-}: {
-  url: string | null;
-  currentUrl: string | null;
-  mode: CompareMode;
-  landscape: boolean;
-}) {
-  const [showsCurrent, setShowsCurrent] = useState(false);
-  if (mode === "side") {
-    return (
-      <PrintingImageBox url={url} alt="Candidate image" className="w-full" landscape={landscape} />
-    );
-  }
-  return (
-    <Pressable
-      aria-label="Flip between the candidate and the current image"
-      className="relative block w-full"
-      onClick={() => setShowsCurrent(!showsCurrent)}
-    >
-      <PrintingImageBox
-        url={showsCurrent ? currentUrl : url}
-        alt={showsCurrent ? "Current image" : "Candidate image"}
-        className="w-full"
-        landscape={landscape}
-      />
-      <span className="bg-background/85 absolute top-2 left-2 rounded-md px-2 py-0.5 text-sm">
-        {showsCurrent ? "Current" : "Candidate"} · click to flip
-      </span>
-    </Pressable>
-  );
 }
 
 function CandidateGroup({ title, children }: { title: string; children: ReactNode }) {
@@ -892,7 +852,15 @@ function SourceCandidate({
 
   return (
     <div className="w-full max-w-96 min-w-0 space-y-2 text-sm">
-      <CandidateImage url={image.url} currentUrl={currentUrl} mode={mode} landscape={landscape} />
+      <CompareImage
+        url={image.url}
+        otherUrl={currentUrl}
+        label="Candidate"
+        otherLabel="Current"
+        mode={mode}
+        className="w-full"
+        landscape={landscape}
+      />
       <span className="text-muted-foreground block break-words">
         From {image.provider},{" "}
         <TextLink variant="muted" href={image.url} target="_blank" rel="noreferrer">

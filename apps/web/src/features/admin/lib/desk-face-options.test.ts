@@ -5,14 +5,14 @@ import { deskFaceOptions, deskPrintingCodes, deskPrintingName } from "./desk-fac
 
 function row(
   side: 1 | 2,
-  secondSide: { cardName: string; publicCode?: string } | null,
+  secondSide: { cardName: string; shortCode?: string } | null,
 ): DeskPrintingRow {
-  return { cardName: "Bird", publicCode: "SGN-T01", side, secondSide } as DeskPrintingRow;
+  return { cardName: "Bird", shortCode: "SGN-T01", side, secondSide } as DeskPrintingRow;
 }
 
 describe("deskPrintingCodes", () => {
   it("lists both faces' codes, face 1 first, from either face", () => {
-    const gold = { cardName: "Gold", publicCode: "SGN-T05" };
+    const gold = { cardName: "Gold", shortCode: "SGN-T05" };
 
     expect(deskPrintingCodes(row(1, gold))).toBe("SGN-T01 // SGN-T05");
     expect(deskPrintingCodes(row(2, gold))).toBe("SGN-T05 // SGN-T01");

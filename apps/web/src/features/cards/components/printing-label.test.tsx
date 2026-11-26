@@ -71,43 +71,44 @@ describe("PrintingVariantLabel", () => {
     expect(container.textContent).toBe("Standard");
   });
 
-  it("names the other side in place of the fallback", () => {
+  it("shows both sides' codes in place of the fallback", () => {
     const printing = stubPrinting({
+      shortCode: "OGN-271",
       otherSide: {
         faceId: "face-buff",
         cardId: "buff",
         cardName: "Buff",
         cardSlug: "buff",
-        shortCode: "OGN",
-      },
-    });
-    const { container } = render(
-      <PrintingVariantLabel printing={printing} code={<span>OGN-271</span>} />,
-      { wrapper: makeWrapper() },
-    );
-    expect(container.textContent).toContain("with Buff");
-    expect(container.textContent).not.toContain("Standard");
-  });
-
-  it("says the card is on both sides when the other side is the same card", () => {
-    const printing = stubPrinting({
-      cardId: "buff",
-      otherSide: {
-        faceId: "face-buff-2",
-        cardId: "buff",
-        cardName: "Buff",
-        cardSlug: "buff",
-        shortCode: "OGN",
+        shortCode: "OGN-272",
       },
     });
     const { container } = render(<PrintingVariantLabel printing={printing} />, {
       wrapper: makeWrapper(),
     });
-    expect(container.textContent).toBe("Buff on both sides");
+    expect(container.textContent).toBe("OGN-271 // OGN-272");
   });
 
-  it("marks a finish only one side has", () => {
+  it("puts the other side's code first on side 2", () => {
     const printing = stubPrinting({
+      shortCode: "OGN-272",
+      side: 2,
+      otherSide: {
+        faceId: "face-buff",
+        cardId: "buff",
+        cardName: "Buff",
+        cardSlug: "buff",
+        shortCode: "OGN-271",
+      },
+    });
+    const { container } = render(<PrintingVariantLabel printing={printing} />, {
+      wrapper: makeWrapper(),
+    });
+    expect(container.textContent).toBe("OGN-271 // OGN-272");
+  });
+
+  it("marks a finish only one side has after the codes", () => {
+    const printing = stubPrinting({
+      shortCode: "OGN-271",
       cardId: "buff",
       finish: "foil",
       otherSide: {
@@ -115,14 +116,14 @@ describe("PrintingVariantLabel", () => {
         cardId: "buff",
         cardName: "Buff",
         cardSlug: "buff",
-        shortCode: "OGN",
+        shortCode: "OGN-272",
         finish: "normal",
       },
     });
     const { container } = render(<PrintingVariantLabel printing={printing} />, {
       wrapper: makeWrapper(),
     });
-    expect(container.textContent).toBe("Foil on one side·Buff on both sides");
+    expect(container.textContent).toBe("OGN-271 // OGN-272·Foil on one side");
   });
 
   it("leaves out the language chip when asked to", () => {

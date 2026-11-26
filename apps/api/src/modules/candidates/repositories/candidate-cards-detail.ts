@@ -150,8 +150,10 @@ export function candidateCardDetailRepo(db: Kysely<Database>) {
           "ps.printingId",
           sql<1 | 2>`ps.position`.as("side"),
           "ps.faceId",
+          "ps.cardId",
           "c.name as cardName",
           "c.slug as cardSlug",
+          "ps.shortCode",
           "ps.publicCode",
           sql<string | null>`(
             select coalesce(i.rehosted_url || '-full.webp', i.original_url)

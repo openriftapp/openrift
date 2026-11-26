@@ -5,7 +5,7 @@ import type { LabelMap } from "@openrift/shared/enum-label";
 import { enumLabel } from "@openrift/shared/enum-label";
 import { imageUrl } from "@openrift/shared/image-url";
 import type { Logger } from "@openrift/shared/logger";
-import { printingVariantPartsEnglish } from "@openrift/shared/printing-label";
+import { printingCode, printingVariantPartsEnglish } from "@openrift/shared/printing-label";
 import { cardUrl } from "@openrift/shared/site-paths";
 import { errorMessage } from "@openrift/shared/strings";
 import { WellKnown } from "@openrift/shared/well-known";
@@ -135,6 +135,14 @@ export function printingVariantParts(
   );
 }
 
+function eventCode(event: EnrichedPrintingEvent, shortCode: string): string {
+  return printingCode({
+    shortCode,
+    side: 1,
+    otherSide: event.secondShortCode === null ? undefined : { shortCode: event.secondShortCode },
+  });
+}
+
 export function buildNewPrintingMessages(
   events: EnrichedPrintingEvent[],
   appBaseUrl: string,
@@ -149,7 +157,7 @@ export function buildNewPrintingMessages(
   const embeds = events.map((event): { embed: DiscordEmbed; eventId: string } => {
     const infoParts = [
       ...(event.setName ? [event.setName] : []),
-      ...(event.shortCode ? [event.shortCode] : []),
+      ...(event.shortCode ? [eventCode(event, event.shortCode)] : []),
       ...printingVariantParts(event, labels),
       ...(event.rarity ? [enumLabel(labels.rarities, event.rarity)] : []),
     ];
@@ -205,7 +213,7 @@ function setBlock(
   const rows = [...byCard.values()].map((cardPrintings) => {
     const links = cardPrintings.map(({ event, parts }) => {
       const text = [
-        ...(event.shortCode ? [event.shortCode] : []),
+        ...(event.shortCode ? [eventCode(event, event.shortCode)] : []),
         ...parts.filter((part) => !shared.includes(part)),
       ].join(" · ");
       const url = printingUrl(appBaseUrl, event);

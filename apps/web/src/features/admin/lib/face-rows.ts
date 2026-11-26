@@ -1,3 +1,4 @@
+import { printingCode } from "@openrift/shared/printing-label";
 import type { AdminPrintingResponse } from "@openrift/shared/types/api/admin";
 
 export interface FaceRow {
@@ -22,6 +23,19 @@ export function printingPairName(printing: AdminPrintingResponse, cardName: stri
   return printing.side === 2
     ? `${other.cardName} // ${cardName}`
     : `${cardName} // ${other.cardName}`;
+}
+
+export function adminCodedPrinting(printing: AdminPrintingResponse) {
+  return {
+    shortCode: printing.shortCode,
+    side: printing.side,
+    cardId: printing.cardId,
+    otherSide: printing.otherFace ?? undefined,
+  };
+}
+
+export function adminPrintingCode(printing: AdminPrintingResponse): string {
+  return printingCode(adminCodedPrinting(printing));
 }
 
 export function pairNamesByPrinting(

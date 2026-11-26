@@ -152,8 +152,10 @@ export const adminPrintingDistributionChannelResponseSchema = z.object({
 
 export const adminPrintingOtherFaceSchema = z.object({
   faceId: z.string(),
+  cardId: z.string(),
   cardName: z.string(),
   cardSlug: z.string(),
+  shortCode: z.string(),
   publicCode: z.string(),
   imageUrl: z.string().nullable(),
 });

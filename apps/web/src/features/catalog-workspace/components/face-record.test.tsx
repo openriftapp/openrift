@@ -48,6 +48,10 @@ function deskRow(printingId: string): DeskPrintingRow {
 const state = vi.hoisted(() => ({ fromPrintingId: "p-1" }));
 const rows = [deskRow("p-1"), deskRow("p-2")];
 
+vi.mock("@/components/language-chip", () => ({
+  LanguageChip: ({ code }: { code: string }) => <span>{code}</span>,
+}));
+
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   Link: ({ children }: { children: ReactNode }) => <a href="/printing">{children}</a>,

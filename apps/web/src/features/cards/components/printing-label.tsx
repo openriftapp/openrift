@@ -4,6 +4,7 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import type { ReactNode } from "react";
 
 import { LanguageChip } from "@/components/language-chip";
+import { PrintingCode } from "@/features/cards/components/printing-code";
 import { useEnumOrders } from "@/hooks/use-enums";
 import { formatImportPrintingLabelParts } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -58,9 +59,10 @@ export function PrintingVariantLabel({
     flags: { overnumbered: m.cards_flag_overnumbered(), signed: m.cards_flag_signed() },
     onOneSide: (part) => m.cards_printing_part_one_side({ part }),
   });
-  const { rest, otherSide } = parts;
+  const { rest } = parts;
   const language = hideLanguage ? null : parts.language;
-  const isPlain = !language && rest.length === 0 && !otherSide;
+  const pairCode = code === undefined && parts.paired ? printing.shortCode : undefined;
+  const isPlain = !language && rest.length === 0 && !pairCode;
   if (isPlain && code === undefined) {
     return fallback;
   }
@@ -71,16 +73,18 @@ export function PrintingVariantLabel({
   if (code !== undefined) {
     pieces.push({ key: "code", node: code });
   }
+  if (pairCode) {
+    pieces.push({
+      key: "code",
+      node: (
+        <span className="font-mono">
+          <PrintingCode printing={{ ...printing, shortCode: pairCode }} />
+        </span>
+      ),
+    });
+  }
   for (const part of rest) {
     pieces.push({ key: part, node: part });
-  }
-  if (otherSide) {
-    pieces.push({
-      key: "other-side",
-      node: parts.otherSideIsSelf
-        ? m.cards_printing_same_both_sides({ name: otherSide })
-        : m.cards_printing_with_side({ name: otherSide }),
-    });
   }
   if (isPlain) {
     pieces.push({ key: "fallback", node: fallback });

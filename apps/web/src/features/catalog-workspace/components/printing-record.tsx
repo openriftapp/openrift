@@ -7,9 +7,9 @@ import { formatPrintingCode } from "@openrift/shared/printing-code";
 import { pluralize } from "@openrift/shared/strings";
 import type { CardType } from "@openrift/shared/types/enums";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRightIcon, Share2Icon } from "lucide-react";
-import { Fragment, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +30,7 @@ import {
 import type { AdminCardDetail } from "@/features/admin/lib/admin-card-queries";
 import { adminKeys } from "@/features/admin/lib/admin-query-keys";
 import { hasAdminSection } from "@/features/admin/lib/admin-sections";
-import { deskPrintingName } from "@/features/admin/lib/desk-face-options";
+import { deskPrintingCodes, deskPrintingName } from "@/features/admin/lib/desk-face-options";
 import { EMPTY_VALUE_TEXT, formatCatalogFieldValue } from "@/features/admin/lib/field-value-text";
 import { deskImageSrc } from "@/features/admin/lib/printing-desk-image";
 import { deskPrintingQueryOptions } from "@/features/admin/lib/printing-desk-queries";
@@ -68,7 +68,7 @@ import { ReviewStopBar } from "@/features/catalog-workspace/components/record/re
 import { WorkspaceHistorySection } from "@/features/catalog-workspace/components/record/workspace-history-section";
 import { useValueLabels } from "@/features/catalog-workspace/hooks/use-value-labels";
 import { useQueueWorkspaceWrite } from "@/features/catalog-workspace/hooks/workspace-writes";
-import { dismissTargets, showsFaceOnStop } from "@/features/catalog-workspace/lib/card-pass";
+import { dismissTargets } from "@/features/catalog-workspace/lib/card-pass";
 import {
   buildFaceSuggestions,
   faceCompareCandidates,
@@ -177,9 +177,6 @@ function PrintingRecordBody({
       ? null
       : encodePostSlides([{ printingId, imageFileId: postImage.imageFileId }]);
 
-  const reviewedCard = useLocation({
-    select: (location) => location.state.workspaceReview?.cardSlug,
-  });
   const faceReviews = canReview
     ? faces.flatMap((face) => {
         const detail = cardDetails.find((entry) => entry.slug === face.cardSlug)?.detail;
@@ -191,9 +188,7 @@ function PrintingRecordBody({
           setTotals: detail.setTotals,
           hiddenProviders,
         });
-        return showsFaceOnStop(face.cardSlug, model, reviewedCard) && model.face !== null
-          ? [{ printingFace: face, face: model.face, model, detail }]
-          : [];
+        return model.face === null ? [] : [{ printingFace: face, face: model.face, model, detail }];
       })
     : [];
 
@@ -261,9 +256,9 @@ function PrintingRecordBody({
           subtitle={
             <VariantFacts
               rarity={printing.rarity}
-              code={faces.map((face) => formatPrintingCode(face.publicCode)).join(" // ")}
+              code={deskPrintingCodes(printing)}
               language={printing.language}
-              finish={formatCatalogFieldValue("finish", printing.finish, labels)}
+              finish={printing.finish}
               extras={variantExtras(
                 {
                   markerSlugs: printing.markerSlugs,
@@ -319,70 +314,72 @@ function PrintingRecordBody({
         />
       }
     >
-      <RecordSection title={faces.length === 1 ? "Face" : "Faces"}>
-        <div className={cn("grid gap-3", faces.length > 1 && "xl:grid-cols-2")}>
-          {faces.map((face) => (
-            <FaceSummary
-              key={face.faceId}
-              printing={printing}
-              face={face}
-              images={data.images}
-              faceCount={faces.length}
-              isAdmin={isAdmin}
-            />
-          ))}
-          {canAddFace && addingFace && (
-            <Suspense fallback={<Skeleton className="h-32" />}>
-              <AddFace printing={printing} onCancel={() => setAddingFace(false)} />
-            </Suspense>
-          )}
-        </div>
-      </RecordSection>
-
-      {faceReviews.map(({ printingFace, face, model, detail }) => {
-        const suffix = faces.length > 1 ? ` · Face ${printingFace.position}` : "";
-        return (
-          <Fragment key={face.faceId}>
-            <FaceImagesSection
-              cardSlug={printingFace.cardSlug}
-              face={face}
-              detail={detail}
-              images={model.images}
-              printings={model.printings}
-              sourceImages={model.sourceImages}
-              providerSettings={providerData?.providerSettings ?? []}
-              isAdmin={isAdmin}
-              landscape={getOrientation(detail.card?.types ?? []) === "landscape"}
-              title={`Images${suffix}`}
-            />
-            <FaceFieldsSection
-              cardSlug={printingFace.cardSlug}
-              face={face}
-              canEdit={isAdmin}
-              isAdmin={isAdmin}
-              detail={detail}
-              suggestions={model.suggestions}
-              title={`Face fields${suffix}`}
-              compareDisabledReason={
-                faceCompareCandidates(detail, face.faceId, hiddenProviders).length === 0
-                  ? "No source lists this face"
-                  : undefined
-              }
-              compare={
-                <FaceCompareGrid
-                  cardSlug={printingFace.cardSlug}
-                  faceId={face.faceId}
-                  detail={detail}
-                  providerSettings={providerData?.providerSettings ?? []}
-                  hiddenProviders={hiddenProviders}
-                  costKeywords={costKeywords}
+      <div className={cn("grid gap-4", faces.length > 1 && "xl:grid-cols-2")}>
+        {faces.map((face) => {
+          const title = faceTitle(face, faces);
+          const review = faceReviews.find((entry) => entry.printingFace.faceId === face.faceId);
+          return (
+            <div key={face.faceId} className="min-w-0 space-y-4">
+              <RecordSection title={title}>
+                <FaceSummary
+                  printing={printing}
+                  face={face}
+                  images={data.images}
+                  faceCount={faces.length}
                   isAdmin={isAdmin}
                 />
-              }
-            />
-          </Fragment>
-        );
-      })}
+              </RecordSection>
+              {review !== undefined && (
+                <>
+                  <FaceImagesSection
+                    cardSlug={face.cardSlug}
+                    face={review.face}
+                    detail={review.detail}
+                    images={review.model.images}
+                    printings={review.model.printings}
+                    sourceImages={review.model.sourceImages}
+                    providerSettings={providerData?.providerSettings ?? []}
+                    isAdmin={isAdmin}
+                    landscape={getOrientation(review.detail.card?.types ?? []) === "landscape"}
+                    title={`Images · ${title}`}
+                  />
+                  <FaceFieldsSection
+                    cardSlug={face.cardSlug}
+                    face={review.face}
+                    canEdit={isAdmin}
+                    isAdmin={isAdmin}
+                    detail={review.detail}
+                    suggestions={review.model.suggestions}
+                    title={`Fields · ${title}`}
+                    compareDisabledReason={
+                      faceCompareCandidates(review.detail, face.faceId, hiddenProviders).length ===
+                      0
+                        ? "No source lists this face"
+                        : undefined
+                    }
+                    compare={
+                      <FaceCompareGrid
+                        cardSlug={face.cardSlug}
+                        faceId={face.faceId}
+                        detail={review.detail}
+                        providerSettings={providerData?.providerSettings ?? []}
+                        hiddenProviders={hiddenProviders}
+                        costKeywords={costKeywords}
+                        isAdmin={isAdmin}
+                      />
+                    }
+                  />
+                </>
+              )}
+            </div>
+          );
+        })}
+        {canAddFace && addingFace && (
+          <Suspense fallback={<Skeleton className="h-32" />}>
+            <AddFace printing={printing} onCancel={() => setAddingFace(false)} />
+          </Suspense>
+        )}
+      </div>
 
       <RecordSection
         title="Printing fields"
@@ -493,6 +490,11 @@ function PrintingRecordBody({
   );
 }
 
+function faceTitle(face: PrintingFace, faces: readonly PrintingFace[]): string {
+  const sameCard = faces.filter((entry) => entry.cardName === face.cardName).length > 1;
+  return sameCard ? `${face.cardName}'s face ${face.position}` : `${face.cardName}'s face`;
+}
+
 function FaceSummary({
   printing,
   face,
@@ -554,10 +556,6 @@ function FaceSummary({
         className="w-16 shrink-0 self-start"
       />
       <div className="min-w-0 flex-1 space-y-1">
-        <p className="font-medium">
-          {faceCount > 1 && `Face ${face.position} · `}
-          {face.cardName}
-        </p>
         <p className="text-muted-foreground font-mono text-sm">
           {formatPrintingCode(face.publicCode)}
         </p>

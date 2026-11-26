@@ -64,7 +64,7 @@ describe("toVariantLabelPrinting", () => {
       printing({ language: "EN", finish: "foil" }),
       printing({ language: "FR", finish: "normal" }),
     ];
-    expect(siblings.map((p) => labelOf(p, siblings))).toEqual(["English", "English · Foil", "FR"]);
+    expect(siblings.map((p) => labelOf(p, siblings))).toEqual(["Standard", "Foil", "FR"]);
   });
 
   it("labels a lone plain printing Standard", () => {

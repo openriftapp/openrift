@@ -3,7 +3,6 @@ import {
   REQUIRED_PRINTING_FIELD_KEYS,
 } from "@openrift/shared/contracts/admin/card-mutations";
 import { enumLabel, labelMap } from "@openrift/shared/enum-label";
-import { formatPrintingCode } from "@openrift/shared/printing-code";
 import { isPrintingLevelField } from "@openrift/shared/printing-field-level";
 import type {
   AdminPrintingCitation,
@@ -66,7 +65,7 @@ import { getProviderLabel } from "@/features/admin/lib/candidate-rows";
 import type { SourceSubmitter } from "@/features/admin/lib/candidate-submitter";
 import { faceScrollKey } from "@/features/admin/lib/card-page-focus";
 import type { FaceRow } from "@/features/admin/lib/face-rows";
-import { printingPairName } from "@/features/admin/lib/face-rows";
+import { adminPrintingCode, printingPairName } from "@/features/admin/lib/face-rows";
 import { printingImageDisplayUrl } from "@/features/admin/lib/printing-image-display-url";
 import { activeImageSourceUrl, imagesOnSide } from "@/features/admin/lib/printing-side-images";
 import { printingKindLabel } from "@/features/admin/lib/printing-summary";
@@ -76,6 +75,7 @@ import {
   useAdminCardFoldStore,
 } from "@/features/admin/stores/admin-card-fold-store";
 import { RarityIcon } from "@/features/cards/components/rarity-icon";
+import { adminPrintingLabel } from "@/features/catalog-workspace/lib/variant-facts";
 import { useEnumOrders } from "@/hooks/use-enums";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 
@@ -181,6 +181,7 @@ export function PrintingReviewCard({
     rarities: labels.rarities,
     finishes: labels.finishes,
     artVariants: labels.artVariants,
+    cardSizes: labels.cardSizes,
     markers: labelMap(markersData.markers),
   };
   const setAndFinish = [
@@ -233,12 +234,7 @@ export function PrintingReviewCard({
           {canOpenPrintingPages && (
             <span className="flex flex-wrap items-center gap-1.5 pl-6 font-normal">
               {face.printings.map((row) => (
-                <FacePrintingLink
-                  key={row.id}
-                  printing={row}
-                  cardName={cardName}
-                  code={printing.publicCode}
-                />
+                <FacePrintingLink key={row.id} printing={row} cardName={cardName} />
               ))}
             </span>
           )}
@@ -435,10 +431,7 @@ export function PrintingReviewCard({
                   <PrintingSourceColumnActions
                     targets={[...new Map(printings.map((p) => [p.id, p])).values()].map((p) => ({
                       id: p.id,
-                      label:
-                        p.otherFace === null
-                          ? p.expectedPrintingId
-                          : `${printingPairName(p, cardName)} ${p.expectedPrintingId}`,
+                      label: adminPrintingLabel(p, summaryLabels),
                     }))}
                     sourceLabels={sourceLabels}
                     onAssign={(input) => linkPrintingSources.mutate(input)}
@@ -468,19 +461,11 @@ export function PrintingReviewCard({
 function FacePrintingLink({
   printing,
   cardName,
-  code,
 }: {
   printing: AdminPrintingResponse;
   cardName: string;
-  code: string;
 }) {
   const other = printing.otherFace;
-  const codes =
-    other === null
-      ? formatPrintingCode(code)
-      : printing.side === 2
-        ? `${formatPrintingCode(other.publicCode)} // ${formatPrintingCode(code)}`
-        : `${formatPrintingCode(code)} // ${formatPrintingCode(other.publicCode)}`;
   return (
     <Link
       to="/admin/printings/$printingId"
@@ -493,7 +478,7 @@ function FacePrintingLink({
       ) : (
         <span>{printingPairName(printing, cardName)}</span>
       )}
-      <span className="text-muted-foreground font-mono">{codes}</span>
+      <span className="text-muted-foreground font-mono">{adminPrintingCode(printing)}</span>
       <ArrowRightIcon className="size-3" />
     </Link>
   );

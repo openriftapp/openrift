@@ -3,6 +3,7 @@ import type { DeskPrintingRow } from "@openrift/shared/contracts/admin/printing-
 import { formatPrintingCode } from "@openrift/shared/printing-code";
 import { pluralize } from "@openrift/shared/strings";
 import type { AdminPrintingResponse } from "@openrift/shared/types/api/admin";
+import { WellKnown } from "@openrift/shared/well-known";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
@@ -14,6 +15,7 @@ import {
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 
+import { LanguageChip } from "@/components/language-chip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,12 +33,14 @@ import { useAdminCardDetail } from "@/features/admin/hooks/use-admin-card-querie
 import { useDeskCardPrintings, useDeskPrinting } from "@/features/admin/hooks/use-printing-desk";
 import { useProviderSettings } from "@/features/admin/hooks/use-provider-settings";
 import { hasAdminSection } from "@/features/admin/lib/admin-sections";
-import { printingPairName } from "@/features/admin/lib/face-rows";
+import { deskPrintingCodes } from "@/features/admin/lib/desk-face-options";
+import { adminCodedPrinting, printingPairName } from "@/features/admin/lib/face-rows";
 import { formatCatalogFieldValue } from "@/features/admin/lib/field-value-text";
 import { deskCardPrintingsQueryOptions } from "@/features/admin/lib/printing-desk-queries";
 import { deskRowForFace, printingFaces } from "@/features/admin/lib/printing-faces";
 import { printingImageDisplayUrl } from "@/features/admin/lib/printing-image-display-url";
 import { hiddenProviders as hiddenProvidersFor } from "@/features/admin/lib/source-compare";
+import { PrintingCode } from "@/features/cards/components/printing-code";
 import { FaceCompareGrid } from "@/features/catalog-workspace/components/compare-grids";
 import {
   DeskFaceImagesSection,
@@ -155,9 +159,9 @@ function ReviewFaceRecord({
           subtitle={
             <VariantFacts
               rarity={face.rarity}
-              code={formatPrintingCode(face.publicCode)}
+              code={formatPrintingCode(face.shortCode)}
               language={face.language}
-              finish={formatCatalogFieldValue("finish", face.finish, labels)}
+              finish={face.finish}
               extras={variantExtras(face, labels)}
             />
           }
@@ -252,8 +256,8 @@ function FacePrintingsSection({
               className="inline-flex items-center gap-1.5 underline"
             >
               {printingPairName(printing, cardName)}
-              <span className="text-muted-foreground font-mono">
-                {formatPrintingCode(printing.publicCode)}
+              <span className="font-mono">
+                <PrintingCode printing={adminCodedPrinting(printing)} />
               </span>
             </Link>
             <DeskStatusBadge row={printing} />
@@ -366,22 +370,20 @@ function DeskFaceBody({
   const onPrintings = [
     {
       printingId,
-      code: faces.map((entry) => formatPrintingCode(entry.publicCode)).join(" // "),
+      code: deskPrintingCodes(printing),
       canEdit,
     },
     ...face.sharedWith.map((shared) => ({
       printingId: shared.printingId,
-      code: formatPrintingCode(shared.publicCode),
+      code: formatPrintingCode(face.shortCode),
       canEdit: editableIds.has(shared.printingId),
     })),
   ];
   const fieldRows = [
     { label: "Code", value: formatPrintingCode(face.publicCode) },
     { label: "Set", value: face.setName },
-    {
-      label: "Finish · Language",
-      value: `${formatCatalogFieldValue("finish", face.finish, labels)} · ${face.language}`,
-    },
+    { label: "Finish", value: formatCatalogFieldValue("finish", face.finish, labels) },
+    { label: "Language", value: <LanguageChip code={face.language} /> },
     { label: "Rarity", value: formatCatalogFieldValue("rarity", face.rarity, labels) },
     { label: "Markers", value: formatCatalogFieldValue("markerSlugs", face.markerSlugs, labels) },
     { label: "Artist", value: formatCatalogFieldValue("artist", face.artist, labels) },
@@ -402,7 +404,13 @@ function DeskFaceBody({
           title={face.cardName}
           subtitle={
             <>
-              {formatPrintingCode(face.publicCode)} · {face.language} · from{" "}
+              {formatPrintingCode(face.shortCode)}{" "}
+              {face.language !== WellKnown.language.EN && (
+                <>
+                  <LanguageChip code={face.language} className="align-middle" />{" "}
+                </>
+              )}
+              · from{" "}
               <Link
                 to="/admin/workspace/printings/$printingId"
                 params={{ printingId }}

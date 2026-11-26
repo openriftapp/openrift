@@ -1,4 +1,5 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
+import { printingCode } from "@openrift/shared/printing-label";
 import type { ListKind } from "@openrift/shared/types/api/list";
 import { XIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -11,7 +12,6 @@ import { useCollections } from "@/features/collections/hooks/use-collections";
 import { useCopies } from "@/features/collections/hooks/use-copies";
 import type { CopyPinWording } from "@/features/rules/lib/rule-wording";
 import { useRuleEditorStore } from "@/features/rules/stores/rule-editor-store";
-import { formatCardId } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 
 function ExclusionChip({
@@ -121,7 +121,7 @@ function KeptCopies({
           const copy = copyById.get(copyId);
           const printing = copy ? printingsById[copy.printingId] : undefined;
           const label = printing
-            ? `${printingDisplayName(printing)} ${formatCardId(printing)}`
+            ? `${printingDisplayName(printing)} ${printingCode(printing)}`
             : m.lists_rule_removed_copy();
           return (
             <li

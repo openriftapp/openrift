@@ -501,7 +501,7 @@ function LightboxTile({
       <div className="space-y-0.5 px-1">
         <div className="flex items-baseline justify-between gap-2">
           <span className="min-w-0">
-            <PrintingVariantLine printing={printing} siblings={siblings} publicCode />
+            <PrintingVariantLine printing={printing} siblings={siblings} />
           </span>
           {stats && (
             <span className="shrink-0 font-semibold tabular-nums">

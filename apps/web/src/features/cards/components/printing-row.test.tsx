@@ -156,7 +156,7 @@ describe("CatalogPrintingVariantLine", () => {
     const { container, unmount } = render(
       <QueryClientProvider client={new QueryClient()}>
         <CatalogSubsetContext value={buildCardsResult({}, ALL, [])}>
-          <CatalogPrintingVariantLine printing={printing} publicCode />
+          <CatalogPrintingVariantLine printing={printing} />
         </CatalogSubsetContext>
       </QueryClientProvider>,
     );
@@ -172,7 +172,7 @@ describe("CatalogPrintingVariantLine", () => {
     };
     const { container, unmount } = render(
       <VariantSiblingsContext value={summaries}>
-        <CatalogPrintingVariantLine printing={printing} publicCode />
+        <CatalogPrintingVariantLine printing={printing} />
       </VariantSiblingsContext>,
     );
     const html = container.innerHTML;
@@ -184,7 +184,7 @@ describe("CatalogPrintingVariantLine", () => {
     for (const printing of ALL) {
       expect(renderFromSummary(printing)).toBe(renderFromCatalog(printing));
     }
-    expect(renderFromSummary(RECRUIT[1]!)).toContain("Sprite (OGN-272)");
+    expect(renderFromSummary(RECRUIT[1]!)).toContain("OGN-272");
     expect(renderFromSummary(JINX[4]!)).toContain('alt="Rare"');
   });
 

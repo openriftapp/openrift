@@ -156,6 +156,7 @@ const released = row({
   printingId: "p-2",
   cardName: "Yasuo, Windchaser",
   cardSlug: "yasuo-windchaser",
+  shortCode: "OGN-202",
   publicCode: "OGN-202",
   releasedAt: "2020-01-01",
   releasePrecision: "day",
@@ -200,7 +201,7 @@ describe("PrintingDeskPage", () => {
   });
 
   it("renders an unannounced code as Code TBA", () => {
-    captured.rows = [row({ publicCode: "OGN-TBA" })];
+    captured.rows = [row({ shortCode: "OGN-TBA-annie", publicCode: "OGN-TBA" })];
     render(<PrintingDeskPage />);
 
     expect(screen.getByText("Code TBA")).toBeInTheDocument();

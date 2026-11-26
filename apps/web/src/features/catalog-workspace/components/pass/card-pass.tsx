@@ -64,7 +64,6 @@ import { useQueueWorkspaceWrite } from "@/features/catalog-workspace/hooks/works
 import {
   buildCardPass,
   newPrintingGroups,
-  placeNewPrintings,
   seededPrintingDraft,
 } from "@/features/catalog-workspace/lib/card-pass";
 import {
@@ -191,8 +190,6 @@ function CardPassBody({
   const navigate = useNavigate();
   const [allFields, setAllFields] = useState<boolean | null>(null);
   const showAll = allFields ?? !navigation.inReview;
-  const [allPrintings, setAllPrintings] = useState<boolean | null>(null);
-  const printingsShown = allPrintings ?? !navigation.inReview;
   const [compare, setCompare] = useState(false);
 
   const submissions: AttentionSubmission[] = buildAttentionSubmissions(detail, costKeywords);
@@ -237,11 +234,7 @@ function CardPassBody({
 
   const dismissCount = pass.dismiss.suggestions;
   const canDismiss = isAdmin && dismissCount > 0;
-  const firstReady = placeNewPrintings(
-    detail,
-    pass.rows.filter((row) => row.pending),
-    newRows,
-  ).ordered.find((row) => row.ready);
+  const firstReady = newRows.find((row) => row.ready);
   const firstDraft = firstReady?.draft ?? null;
 
   useRegisterRecordActions({
@@ -262,6 +255,8 @@ function CardPassBody({
   const shownFailures = pass.faces.reduce((sum, entry) => sum + entry.failedRehosts.length, 0);
   const substituteFailures = (navigation.reviewCard?.pending.failedImages ?? 0) - shownFailures;
   const landscape = getOrientation(card.types) === "landscape";
+  const printingCount = new Set(detail.printings.map((printing) => printing.id)).size;
+  const faceCount = new Set(detail.printings.map((printing) => printing.faceId)).size;
 
   return (
     <>
@@ -306,8 +301,8 @@ function CardPassBody({
             ...card.types.map((type) => enumLabel(labels.cardTypes, type)),
           ].join(" "),
           card.domains.map((domain) => enumLabel(labels.domains, domain)).join(" / "),
-          countNoun(new Set(detail.printings.map((printing) => printing.id)).size, "printing"),
-          countNoun(new Set(detail.printings.map((printing) => printing.faceId)).size, "face"),
+          countNoun(printingCount, "printing"),
+          ...(faceCount === printingCount ? [] : [countNoun(faceCount, "face")]),
         ].join(" · ")}
         badges={isBanned && <Badge variant="destructive">Banned</Badge>}
         actions={
@@ -338,16 +333,21 @@ function CardPassBody({
         title="Card"
         titleAction={
           !compare && (
-            <Button
-              variant="link"
-              size="xs"
-              onClick={() => {
-                focusRecordPane();
-                setAllFields(!showAll);
-              }}
-            >
-              {showAll ? "Hide all fields" : "Show all fields"}
-            </Button>
+            <span className="flex flex-wrap items-center gap-x-3">
+              {pendingDefs.length === 0 && (
+                <span className="text-muted-foreground text-sm">Nothing pending</span>
+              )}
+              <Button
+                variant="link"
+                size="xs"
+                onClick={() => {
+                  focusRecordPane();
+                  setAllFields(!showAll);
+                }}
+              >
+                {showAll ? "Hide all fields" : "Show all fields"}
+              </Button>
+            </span>
           )
         }
         actions={
@@ -374,9 +374,6 @@ function CardPassBody({
             isAdmin={isAdmin}
             cardDestination={workspaceCardDestination}
           />
-        )}
-        {!compare && shownDefs.length === 0 && (
-          <p className="text-muted-foreground">No card field has a pending suggestion.</p>
         )}
         {(compare ? [] : shownDefs).map((def) => {
           const suggestions = rowsByField.get(def.field) ?? [];
@@ -434,11 +431,6 @@ function CardPassBody({
         newRows={newRows}
         trail={trail}
         acceptKey={firstReady?.group.key}
-        showAll={printingsShown}
-        onToggleAll={() => {
-          focusRecordPane();
-          setAllPrintings(!printingsShown);
-        }}
         isAdmin={isAdmin}
         landscape={landscape}
         labels={valueLabels}

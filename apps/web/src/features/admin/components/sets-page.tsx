@@ -10,6 +10,7 @@ import { Link } from "@tanstack/react-router";
 import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
+import { LanguageChip } from "@/components/language-chip";
 import { PageDescription } from "@/components/layout/page-top-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -74,12 +75,14 @@ function ReleasesCell({ row }: AdminCellSlotProps<AdminSetResponse>) {
   return (
     <div className="flex flex-wrap gap-1">
       {languages.map((language) => (
-        <Badge
-          key={language}
-          variant={isReleased(row.releases[language]) ? "default" : "secondary"}
-        >
-          {language} {formatReleasePeriod(row.releases[language])}
-        </Badge>
+        <span key={language} className="inline-flex items-center gap-1 text-xs">
+          <LanguageChip code={language} />
+          <span
+            className={isReleased(row.releases[language]) ? undefined : "text-muted-foreground"}
+          >
+            {formatReleasePeriod(row.releases[language])}
+          </span>
+        </span>
       ))}
     </div>
   );
@@ -259,7 +262,7 @@ function ReleaseLanguageCell({ row }: AdminCellSlotProps<ReleaseRow>) {
   if (!row) {
     return null;
   }
-  return <span className="text-muted-foreground font-mono">{row.language}</span>;
+  return <LanguageChip code={row.language} />;
 }
 
 type RowBusy = (row: ReleaseRow) => boolean;

@@ -122,7 +122,7 @@ export function WorkspaceOwnerPage({ owner }: { owner: WorkspaceOwner }) {
     <>
       <AdminPageTopBar
         back={<WorkspaceBack owner={owner} history={!keyboardRoute} />}
-        title={keyboardRoute || reviewing ? "Review" : OWNER_LABELS[owner]}
+        title={OWNER_LABELS[owner]}
         actions={<WorkspaceUndoButton />}
       />
       {keyboardRoute || (recordKeyRoute && !stopBarKeys) ? <RecordKeyboard /> : null}

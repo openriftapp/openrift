@@ -74,7 +74,13 @@ const face = {
   faceId: "f-1",
   side: 1,
   setSlug: "ogn",
+  shortCode: "OGN-001",
   publicCode: "OGN-001",
+  language: "EN",
+  finish: "normal",
+  artVariant: "normal",
+  size: "standard",
+  markerSlugs: [],
   expectedPrintingId: "OGN-001",
   otherFace: null,
 } as unknown as AdminPrintingResponse;
@@ -102,6 +108,18 @@ const detail = {
   sources: [],
   setTotals: {},
 } as unknown as AdminCardDetailResponse;
+
+vi.mock("@/features/catalog-workspace/hooks/use-value-labels", () => ({
+  useValueLabels: () => ({
+    rarities: {},
+    finishes: {},
+    artVariants: {},
+    cardSizes: {},
+    languages: {},
+    markers: {},
+    channels: {},
+  }),
+}));
 
 vi.mock("@/features/catalog-workspace/lib/face-suggestion-rows", () => ({
   faceCompareCandidates: () => [candidate],

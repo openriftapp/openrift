@@ -1,4 +1,5 @@
 import { enumLabel } from "@openrift/shared/enum-label";
+import { printingCode } from "@openrift/shared/printing-label";
 import type { CardTradeLiveAnnotation } from "@openrift/shared/types/api/card-trade";
 import type {
   CopyLink,
@@ -41,7 +42,6 @@ import { useLiveTradesByPrinting } from "@/features/groups/hooks/use-card-trades
 import { liveTradeStatus, tradeStatusTitle } from "@/features/groups/lib/trade-status-labels";
 import { useConditionList, useEnumOrders, useGraderList } from "@/hooks/use-enums";
 import type { EnumLabels } from "@/lib/enum-labels";
-import { formatCardId } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 
 // Select sentinels for the two non-slug condition states. Real condition
@@ -145,7 +145,7 @@ function PrintingDescriptor({ printing, siblings }: { printing: Printing; siblin
         printing={printing}
         siblings={siblings}
         code={
-          <span className="text-muted-foreground font-mono text-xs">{formatCardId(printing)}</span>
+          <span className="text-muted-foreground font-mono text-xs">{printingCode(printing)}</span>
         }
       />
       {hasMixedRarities && <RarityIcon rarity={printing.rarity} labelled className="size-3.5" />}

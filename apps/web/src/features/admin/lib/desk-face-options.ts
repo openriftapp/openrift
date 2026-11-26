@@ -1,5 +1,5 @@
 import type { DeskImage, DeskPrintingRow } from "@openrift/shared/contracts/admin/printing-desk";
-import { formatPrintingCode } from "@openrift/shared/printing-code";
+import { printingCode } from "@openrift/shared/printing-label";
 
 export interface DeskFaceOption {
   value: DeskImage["face"];
@@ -34,11 +34,9 @@ export function deskPrintingName(printing: DeskPrintingRow): string {
 }
 
 export function deskPrintingCodes(printing: DeskPrintingRow): string {
-  const own = formatPrintingCode(printing.publicCode);
-  const second = printing.secondSide;
-  if (!second) {
-    return own;
-  }
-  const other = formatPrintingCode(second.publicCode);
-  return printing.side === 2 ? `${other} // ${own}` : `${own} // ${other}`;
+  return printingCode({
+    shortCode: printing.shortCode,
+    side: printing.side,
+    otherSide: printing.secondSide ?? undefined,
+  });
 }

@@ -1,5 +1,5 @@
 import { buildCodeIndex, lookupCode } from "@openrift/shared/card-search";
-import { printingVariantPartsEnglish } from "@openrift/shared/printing-label";
+import { printingCode, printingVariantPartsEnglish } from "@openrift/shared/printing-label";
 import { matchesTextPhrase } from "@openrift/shared/search-fold";
 
 import type { CatalogCard, CatalogPrinting, CatalogSnapshot } from "./catalog-cache.js";
@@ -62,7 +62,12 @@ function printingLabel(
 ): string {
   const set = snapshot.setsById.get(printing.setId);
   const variants = choiceVariantParts(snapshot, printing, siblings).join(" · ");
-  return fitChoiceName(printing.publicCode, set?.name, variants, isDefault ? DEFAULT_SUFFIX : "");
+  return fitChoiceName(
+    printingCode(printing),
+    set?.name,
+    variants,
+    isDefault ? DEFAULT_SUFFIX : "",
+  );
 }
 
 export function printingChoices(

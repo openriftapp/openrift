@@ -739,8 +739,10 @@ describe("existingPrintingFor", () => {
     const paired = makeAdminPrinting({
       otherFace: {
         faceId: "f-2",
+        cardId: "other-card",
         cardName: "Gold",
         cardSlug: "gold",
+        shortCode: "T05",
         publicCode: "T05",
         imageUrl: null,
       },

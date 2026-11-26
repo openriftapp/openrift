@@ -286,7 +286,7 @@ export function CardTableRow({
           {cardName}
         </div>
         <div className="text-muted-foreground min-w-0 truncate text-xs">
-          <CatalogPrintingVariantLine printing={printing} publicCode className="flex-nowrap" />
+          <CatalogPrintingVariantLine printing={printing} className="flex-nowrap" />
         </div>
       </div>
     ),

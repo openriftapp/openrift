@@ -39,7 +39,8 @@ import {
   linkedGroupCandidateIds,
   unlinkedGroupCandidates,
 } from "@/features/admin/lib/candidate-groups";
-import { printingBlockTitle } from "@/features/admin/lib/printing-summary";
+import { useValueLabels } from "@/features/catalog-workspace/hooks/use-value-labels";
+import { adminPrintingLabel } from "@/features/catalog-workspace/lib/variant-facts";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 import { cn } from "@/lib/utils";
 
@@ -199,9 +200,10 @@ export function SubmissionBlock({
   const [replying, setReplying] = useState(false);
   const [moving, setMoving] = useState(false);
 
+  const valueLabels = useValueLabels();
   const printingTargets = detail.printings.map((printing) => ({
     id: printing.id,
-    label: printingBlockTitle(printing),
+    label: adminPrintingLabel(printing, valueLabels),
   }));
 
   // A blocked printing is off the ledger: it can be neither ticked nor counted.

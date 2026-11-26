@@ -1,3 +1,5 @@
+import { enumLabel } from "@openrift/shared/enum-label";
+import { WellKnown } from "@openrift/shared/well-known";
 import { Link } from "@tanstack/react-router";
 import { ExternalLinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -10,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { RarityIcon } from "@/features/cards/components/rarity-icon";
 import { useRegisterRecordActions } from "@/features/catalog-workspace/hooks/use-register-record-actions";
+import { useEnumOrders } from "@/hooks/use-enums";
 import { cn } from "@/lib/utils";
 
 export function RecordPane({
@@ -96,13 +99,17 @@ export function VariantFacts({
   rarity?: string;
   extras?: readonly string[];
 }) {
+  const { labels } = useEnumOrders();
+  const shown = [
+    ...(finish === WellKnown.finish.NORMAL ? [] : [enumLabel(labels.finishes, finish)]),
+    ...extras,
+  ];
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
       {rarity !== undefined && <RarityIcon rarity={rarity} labelled />}
       <span className="font-mono">{code}</span>
-      <LanguageChip code={language} />
-      <span>{finish}</span>
-      {extras.length > 0 && <span>· {extras.join(" · ")}</span>}
+      {language !== WellKnown.language.EN && <LanguageChip code={language} />}
+      {shown.length > 0 && <span>· {shown.join(" · ")}</span>}
     </span>
   );
 }

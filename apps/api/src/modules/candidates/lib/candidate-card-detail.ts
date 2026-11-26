@@ -111,8 +111,10 @@ async function buildDetailResponse(
     return other
       ? {
           faceId: other.faceId,
+          cardId: other.cardId,
           cardName: other.cardName,
           cardSlug: other.cardSlug,
+          shortCode: other.shortCode,
           publicCode: other.publicCode,
           imageUrl: other.imageUrl,
         }

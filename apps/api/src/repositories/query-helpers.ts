@@ -315,9 +315,10 @@ export function cardTypesColumn() {
 
 /** Requires `printings as p` joined through its first side; null on a single-sided printing. */
 export function secondSideCard() {
-  return sql<CardNameParts | null>`(
+  return sql<(CardNameParts & { shortCode: string }) | null>`(
     SELECT json_build_object(
       'name', sc.name,
+      'shortCode', sf.short_code,
       'tags', sc.tags,
       'types', coalesce(
         (SELECT array_agg(cct.type_slug ORDER BY cct.sort_order) FROM card_card_types cct WHERE cct.card_id = sc.id),

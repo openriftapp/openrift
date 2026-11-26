@@ -919,25 +919,25 @@ describe("computeDeckBoxPlan sibling printings", () => {
     expect(labelFor(plan, "card-1")).toEqual({
       language: null,
       rest: [],
-      otherSide: null,
-      otherSideIsSelf: false,
+      code: printing.shortCode,
+      paired: false,
     });
   });
 
   it("gathers both printings when a card's copies span two languages", () => {
-    const english = stubPrinting({ cardId: "card-1", language: "EN" });
+    const french = stubPrinting({ cardId: "card-1", language: "FR" });
     const german = stubPrinting({ cardId: "card-1", language: "DE" });
     const plan = computeDeckBoxPlan(
       inputFor({
-        printings: [english, german],
+        printings: [french, german],
         copies: [
-          stubCopy({ printingId: english.printingId, collectionId: BINDER }),
+          stubCopy({ printingId: french.printingId, collectionId: BINDER }),
           stubCopy({ printingId: german.printingId, collectionId: SHOEBOX }),
         ],
       }),
     );
-    expect(plan.siblingPrintingsByCardId.get("card-1")).toEqual([english, german]);
-    expect(labelFor(plan, "card-1").language).toBe("EN");
+    expect(plan.siblingPrintingsByCardId.get("card-1")).toEqual([french, german]);
+    expect(labelFor(plan, "card-1").language).toBe("FR");
   });
 
   it("counts a blocked copy's printing, since the box lists it too", () => {
@@ -980,30 +980,30 @@ describe("computeDeckBoxPlan sibling printings", () => {
   });
 
   it("scopes siblings to each card", () => {
-    const english = stubPrinting({ cardId: "card-1", language: "EN" });
+    const french = stubPrinting({ cardId: "card-1", language: "FR" });
     const german = stubPrinting({ cardId: "card-1", language: "DE" });
     const plain = stubPrinting({ cardId: "card-2", language: "EN" });
     const plan = computeDeckBoxPlan({
-      ...inputFor({ printings: [english, german], copies: [] }),
+      ...inputFor({ printings: [french, german], copies: [] }),
       cards: [
         stubDeckBuilderCard({ cardId: "card-1", cardName: "Fire Dragon" }),
         stubDeckBuilderCard({ cardId: "card-2", cardName: "Ice Golem" }),
       ],
       printingsByCardId: new Map([
-        ["card-1", [english, german]],
+        ["card-1", [french, german]],
         ["card-2", [plain]],
       ]),
       printingsById: Object.fromEntries(
-        [english, german, plain].map((printing) => [printing.printingId, printing]),
+        [french, german, plain].map((printing) => [printing.printingId, printing]),
       ),
       copies: [
-        stubCopy({ printingId: english.printingId, collectionId: BINDER }),
+        stubCopy({ printingId: french.printingId, collectionId: BINDER }),
         stubCopy({ printingId: german.printingId, collectionId: BINDER }),
         stubCopy({ printingId: plain.printingId, collectionId: BINDER }),
       ],
     });
     expect(plan.siblingPrintingsByCardId.get("card-2")).toEqual([plain]);
-    expect(labelFor(plan, "card-1").language).toBe("EN");
+    expect(labelFor(plan, "card-1").language).toBe("DE");
     expect(labelFor(plan, "card-2").language).toBeNull();
   });
 

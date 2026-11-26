@@ -5,6 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { stubPrinting } from "@/test/factories";
 
+vi.mock("@/components/language-chip", () => ({
+  LanguageChip: ({ code }: { code: string }) => <span>{code}</span>,
+}));
+
 vi.mock("@/hooks/use-enums", () => ({
   useLanguageLabels: () => ({ EN: "English", JA: "Japanese", DE: "German" }),
 }));

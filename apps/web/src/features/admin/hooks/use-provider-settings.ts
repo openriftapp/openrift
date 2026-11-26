@@ -2,7 +2,7 @@ import { adminProviderSettingsContract } from "@openrift/shared/contracts/admin/
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import { adminKeys } from "@/features/admin/lib/admin-query-keys";
+import { adminKeys, CANDIDATE_REVIEW_SCOPE } from "@/features/admin/lib/admin-query-keys";
 import { providerSettingsQueryOptions } from "@/features/admin/lib/provider-settings-queries";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { withCookies } from "@/lib/server-fns/middleware";
@@ -56,11 +56,6 @@ export function useUpdateProviderSetting() {
     }) => {
       await updateProviderSettingFn({ data: vars });
     },
-    invalidates: [
-      adminKeys.providerSettings,
-      adminKeys.cards.list,
-      adminKeys.sources,
-      adminKeys.reviewQueue,
-    ],
+    invalidates: [adminKeys.providerSettings, adminKeys.sources, ...CANDIDATE_REVIEW_SCOPE],
   });
 }

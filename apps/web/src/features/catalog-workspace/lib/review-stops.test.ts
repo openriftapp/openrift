@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nextPendingStop, reviewStops, stopPosition } from "./review-stops";
+import { nextPendingStop, reviewStops } from "./review-stops";
 
 const row = (id: string, pending: boolean) => ({ entry: { printing: { id } }, pending });
 const stops = reviewStops({
@@ -22,22 +22,6 @@ describe("nextPendingStop", () => {
   it("continues from a stop whose work was just finished", () => {
     expect(nextPendingStop(stops, { kind: "printing", printingId: "p2" })).toMatchObject({
       printingId: "p3",
-    });
-  });
-});
-
-describe("stopPosition", () => {
-  it("counts only stops with work", () => {
-    expect(stopPosition(stops, { kind: "printing", printingId: "p3" })).toEqual({
-      index: 2,
-      total: 4,
-    });
-  });
-
-  it("keeps a finished stop in the count while it is open", () => {
-    expect(stopPosition(stops, { kind: "printing", printingId: "p2" })).toEqual({
-      index: 2,
-      total: 5,
     });
   });
 });

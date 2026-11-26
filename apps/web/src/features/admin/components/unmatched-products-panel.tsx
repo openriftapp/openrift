@@ -12,6 +12,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { BanIcon, EllipsisVerticalIcon, LinkIcon, XIcon } from "lucide-react";
 import React, { useState } from "react";
 
+import { LanguageChip } from "@/components/language-chip";
 import { SearchInput } from "@/components/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -263,6 +264,7 @@ function UnmatchedProductRow({
   const config = SOURCE_CONFIGS[marketplace];
 
   const filteredResults = useAssignableCardSearch(allCards, cardSearchQuery);
+  const productLanguage = displayedProductLanguage(marketplace, product.language);
 
   return (
     <>
@@ -278,8 +280,10 @@ function UnmatchedProductRow({
           </span>
         </TableCell>
         <TableCell className="text-muted-foreground w-16">
-          {displayedProductLanguage(marketplace, product.language) ?? (
+          {productLanguage === null ? (
             <span className="text-muted-foreground/50">—</span>
+          ) : (
+            <LanguageChip code={productLanguage} />
           )}
         </TableCell>
         <TableCell className="text-muted-foreground max-w-0">

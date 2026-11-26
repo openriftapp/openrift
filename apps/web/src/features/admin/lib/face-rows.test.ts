@@ -11,8 +11,10 @@ import {
 
 const empowered = {
   faceId: "fe",
+  cardId: "other-card",
   cardName: "Empowered",
   cardSlug: "e",
+  shortCode: "VEN-T01",
   publicCode: "VEN-T01",
   imageUrl: null,
 };

@@ -40,8 +40,8 @@ The surface lives under `/admin/workspace/` behind the `catalog-workspace` featu
 
 ### Card pass
 
-- A card is reviewed as stops: the card itself, then each printing with pending work on the printing or on one of its faces. The card stop shows card field suggestions, contributions on card fields, one Printings list and the card's listings. In the Printings list a new printing sits after the existing printing it most resembles, and printings without pending work show only in the full grid.
-- Each listed printing is one review stop. The printing page shows the images and face fields of the card's faces on it next to the printing fields, so face and printing suggestions are settled in one place. A face on several printings shows on each of them.
+- A card is reviewed as stops: the card itself, then each printing with pending work on the printing or on one of its faces. The card stop shows card field suggestions, contributions on card fields, one Printings list and the card's listings. The Printings list shows new printings from sources, then printings with pending work, above a matrix of every printing by set and language. Each new printing has a placeholder in the matrix where adding it would put it; when an existing printing already holds that slot apart from the partner face, that printing is outlined as the one to assign the entry to. The stops are not named in the UI: a printing opened from a card under review shows a link back to the card and a Next button, and Next on the last printing moves to the next card. Top bars title the page by its record type (Cards, Printings).
+- Each listed printing is one review stop. The printing page shows every face it carries as a block named by its card ("Buff's face"), with the face's images and fields, above the printing fields, so face and printing suggestions are settled in one place. A face on several printings shows on each of them.
 - A source suggestion is one button that applies the value. "Hide value" hides one value until the source reports another. "Dismiss all N" checks every remaining source row on the card, or on the printing or face page where it is pressed. "Checked" is stored per source row (`checked_at`), so a dismissal covers all fields of that row.
 - A contribution shows on the field it concerns with the contributor's name and note. It is settled by Use, by Reject with a reply, by Mark as applied, or by moving it to another card. Dismissing never settles it, and the card stays in Review while one is open.
 - A new printing is created from its row with the source's values. Linking it to an existing printing and ignoring it sit in the row's menu.
@@ -52,7 +52,7 @@ The surface lives under `/admin/workspace/` behind the `catalog-workspace` featu
 ### Record areas
 
 - Cards, Printings and Faces are tables with one record page each. A record page edits its own fields and shows the source suggestions for them. A printing record links to its card.
-- Card fields are edited on the card. Face fields and images are edited on the face, and on a printing page for the faces it carries while they have pending work or the printing is a review stop. Size, channel, release dates and the pair of faces are edited on the printing.
+- Card fields are edited on the card. Face fields and images are edited on the face and on every printing page that carries the face. Size, channel, release dates and the pair of faces are edited on the printing.
 
 ### Grants
 

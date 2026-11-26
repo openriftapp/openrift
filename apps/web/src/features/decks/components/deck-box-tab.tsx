@@ -875,12 +875,12 @@ function printingVariantText(
   siblings: readonly VariantLabelPrinting[],
   labels: BoxRowLabels,
 ): string {
-  const { language, rest, otherSide } = formatPrintingVariantLabelParts(printing, siblings, labels);
-  const parts: string[] = language === null ? [...rest] : [language, ...rest];
-  if (otherSide) {
-    parts.push(m.cards_printing_with_side({ name: otherSide }));
-  }
-  return parts.join(" · ");
+  const { language, rest, code, paired } = formatPrintingVariantLabelParts(
+    printing,
+    siblings,
+    labels,
+  );
+  return [...(paired && code ? [code] : []), ...(language ? [language] : []), ...rest].join(" · ");
 }
 
 function BoxRow({

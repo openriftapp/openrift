@@ -1,5 +1,5 @@
 import { USER_SUBMISSION_PROVIDER } from "@openrift/shared/contracts/card-submissions";
-import { formatPrintingCode } from "@openrift/shared/printing-code";
+import { countNoun } from "@openrift/shared/strings";
 import type {
   AdminCardDetailResponse,
   AdminPrintingImageResponse,
@@ -27,7 +27,6 @@ import type {
   SuggestionSource,
 } from "@/features/catalog-workspace/lib/face-suggestion-rows";
 import { buildFaceSuggestions } from "@/features/catalog-workspace/lib/face-suggestion-rows";
-import { closestPrintings } from "@/features/catalog-workspace/lib/printing-matches";
 import type { PrintingSuggestionModel } from "@/features/catalog-workspace/lib/printing-suggestion-rows";
 import { buildPrintingSuggestions } from "@/features/catalog-workspace/lib/printing-suggestion-rows";
 import type { CardSuggestions } from "@/features/catalog-workspace/lib/suggestion-rows";
@@ -207,60 +206,6 @@ export function dismissTargets(
   };
 }
 
-export function passRowCodes(row: PassRow): string[] {
-  const { printing } = row.entry;
-  const faces = row.faces.map((entry) => ({
-    side: entry.face.side,
-    code: formatPrintingCode(entry.face.publicCode),
-  }));
-  const other = printing.otherFace;
-  if (other !== null && !row.faces.some((entry) => entry.face.faceId === other.faceId)) {
-    faces.push({ side: printing.side === 1 ? 2 : 1, code: formatPrintingCode(other.publicCode) });
-  }
-  return faces.toSorted((a, b) => a.side - b.side).map((face) => face.code);
-}
-
-export function showsFaceOnStop(
-  faceCardSlug: string,
-  model: FaceSuggestionModel,
-  reviewedCardSlug?: string,
-): boolean {
-  return model.face !== null && (reviewedCardSlug === faceCardSlug || faceImageWork(model).pending);
-}
-
-export interface PlacedNewPrintings<T> {
-  after: Map<string | null, T[]>;
-  ordered: T[];
-}
-
-export function placeNewPrintings<T extends { group: NewPrintingGroup }>(
-  detail: AdminCardDetailResponse,
-  shownRows: readonly PassRow[],
-  newRows: readonly T[],
-): PlacedNewPrintings<T> {
-  const shownIds = new Set(shownRows.map((row) => row.entry.printing.id));
-  const existing = uniquePrintingsByRank(detail.printings);
-  const after = Map.groupBy(newRows, (row): string | null => {
-    const [lead] = row.group.candidates;
-    if (lead === undefined) {
-      return null;
-    }
-    const match = closestPrintings(lead, existing).matches[0]?.printing.id;
-    if (match !== undefined && shownIds.has(match)) {
-      return match;
-    }
-    return (
-      shownRows.findLast((entry) => entry.entry.printing.shortCode === lead.shortCode)?.entry
-        .printing.id ?? null
-    );
-  });
-  const ordered = [
-    ...(after.get(null) ?? []),
-    ...shownRows.flatMap((row) => after.get(row.entry.printing.id) ?? []),
-  ];
-  return { after, ordered };
-}
-
 export interface NewPrintingGroup {
   key: string;
   candidates: CandidatePrintingResponse[];
@@ -375,4 +320,32 @@ export function passContributor(
     note: source?.submissionNote ?? submission?.note ?? null,
     otherChanges: submission === undefined ? 0 : Math.max(0, submissionChangeCount(submission) - 1),
   };
+}
+
+function uniqueLabels(suggestions: readonly { label: string }[]): string[] {
+  return [...new Set(suggestions.map((suggestion) => suggestion.label))];
+}
+
+export function pendingWork(row: PassRow, cardName: string): string[] {
+  const printingFields = uniqueLabels(row.entry.model.suggestions);
+  const fieldsByFace = row.faces.map((entry) => uniqueLabels(entry.model.suggestions));
+  const faceFields = [...new Set(fieldsByFace.flat())];
+  const where = (field: string): string => {
+    if (row.faces.length < 2) {
+      return row.entry.printing.otherFace === null ? "" : ` on ${cardName}'s face`;
+    }
+    const on = fieldsByFace.flatMap((fields, index) => (fields.includes(field) ? [index + 1] : []));
+    return on.length === row.faces.length ? " on both faces" : ` on ${cardName}'s face ${on[0]}`;
+  };
+  const newImages = row.faces.reduce(
+    (sum, entry) => sum + entry.model.sourceImages.length + entry.uploads.length,
+    0,
+  );
+  const failed = row.faces.reduce((sum, entry) => sum + entry.failedRehosts.length, 0);
+  return [
+    ...printingFields,
+    ...faceFields.map((field) => `${field}${where(field)}`),
+    ...(newImages > 0 ? [countNoun(newImages, "new image")] : []),
+    ...(failed > 0 ? [countNoun(failed, "failed rehost")] : []),
+  ];
 }

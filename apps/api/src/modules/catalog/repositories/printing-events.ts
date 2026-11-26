@@ -22,6 +22,7 @@ export interface EnrichedPrintingEvent {
   printingSlug: string;
   setName: string | null;
   shortCode: string | null;
+  secondShortCode: string | null;
   rarity: string | null;
   finish: string | null;
   finishLabel: string | null;
@@ -80,12 +81,18 @@ export function printingEventsRepo(db: Kysely<Database>) {
       "pimg.id as frontImageId",
     ]);
 
-  function withPairedName<T extends Parameters<typeof pairedCardName>[0]>(
+  function withPairedName<
+    T extends Parameters<typeof pairedCardName>[0] & { secondSide: { shortCode: string } | null },
+  >(
     rows: T[],
-  ): (Omit<T, "name" | "tags" | "types" | "secondSide"> & { cardName: string })[] {
+  ): (Omit<T, "name" | "tags" | "types" | "secondSide"> & {
+    cardName: string;
+    secondShortCode: string | null;
+  })[] {
     return rows.map(({ name, tags, types, secondSide, ...row }) => ({
       ...row,
       cardName: pairedCardName({ name, tags, types, secondSide }),
+      secondShortCode: secondSide?.shortCode ?? null,
     }));
   }
 

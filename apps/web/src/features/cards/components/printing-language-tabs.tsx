@@ -3,6 +3,7 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { LanguageChip } from "@/components/language-chip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { groupPrintingsByLanguage } from "@/features/cards/lib/printing-languages";
 import { useLanguageLabels } from "@/hooks/use-enums";
@@ -72,9 +73,8 @@ export function PrintingLanguageTabs({
                 key={language}
                 value={language}
                 title={enumLabel(languageLabels, language)}
-                className="font-mono"
               >
-                {language}
+                <LanguageChip code={language} />
                 <span className="text-muted-foreground">{items.length}</span>
               </TabsTrigger>
             ))}

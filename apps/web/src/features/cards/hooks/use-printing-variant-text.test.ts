@@ -39,11 +39,11 @@ describe("usePrintingVariantText", () => {
     expect(result.current(foil, [normal, foil])).toBe("OGN-042 · FR · Foil");
   });
 
-  it("names a token by its other side when two share the side's name", () => {
+  it("tells two tokens apart by their other side's code", () => {
     const first = stubPrinting({ shortCode: "OGN", otherSide: otherSide("OGN-271") });
     const second = stubPrinting({ shortCode: "OGN", otherSide: otherSide("OGN-272") });
     const { result } = renderHook(() => usePrintingVariantText());
 
-    expect(result.current(second, [first, second])).toBe("OGN · with Recruit (OGN-272)");
+    expect(result.current(second, [first, second])).toBe("OGN // OGN-272");
   });
 });

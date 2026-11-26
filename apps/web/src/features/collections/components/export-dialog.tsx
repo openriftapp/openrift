@@ -32,7 +32,6 @@ import {
   formatCardmarketWants,
   formatCardtraderWishlist,
 } from "@/lib/export-text";
-import { formatCardId } from "@/lib/format";
 import { m } from "@/paraglide/messages.js";
 
 /** `cards` has no printing, so only the plain text formats render it; `printings` fills copy columns only when `copiesById` is given. */
@@ -93,7 +92,7 @@ function detailedLines(stacks: readonly StackedEntry[], labels: EnumLabels): Det
     return {
       name: stackCardName(stack),
       quantity: stack.copyIds.length,
-      details: [formatCardId(printing), printing.language, ...rest],
+      details: [printing.shortCode, printing.language, ...rest],
     };
   });
 }

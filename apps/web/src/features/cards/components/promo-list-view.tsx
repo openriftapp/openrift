@@ -128,7 +128,7 @@ export function PromoMobileCard({
         </div>
         <div className="space-y-1 text-sm">
           <div className="text-muted-foreground min-w-0">
-            <CatalogPrintingVariantLine printing={printing} publicCode />
+            <CatalogPrintingVariantLine printing={printing} />
           </div>
           {showChannel && <PrintingChannelCell channels={printing.distributionChannels} />}
           <PrintingNotesCell

@@ -9,8 +9,8 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { ConfirmActionButton } from "@/components/confirm-action-dialog";
+import { LanguageChip } from "@/components/language-chip";
 import { SettingsSection } from "@/components/layout/settings-section";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { RowList, RowListItem } from "@/components/ui/row-list";
@@ -357,7 +357,7 @@ function MissingImagesSection() {
         <ToggleGroupItem value={ALL_LANGUAGES}>All {cards.length}</ToggleGroupItem>
         {summaries.map((summary) => (
           <ToggleGroupItem key={summary.language} value={summary.language}>
-            {summary.language} {summary.cards}
+            <LanguageChip code={summary.language} /> {summary.cards}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
@@ -371,9 +371,10 @@ function MissingImagesSection() {
               <span className="text-muted-foreground/60">{card.slug}</span> {card.name}
             </TextLink>
             {card.byLanguage.map((entry) => (
-              <Badge key={entry.language} variant="neutral">
-                {entry.language} {entry.count}
-              </Badge>
+              <span key={entry.language} className="inline-flex items-center gap-1 text-xs">
+                <LanguageChip code={entry.language} />
+                {entry.count}
+              </span>
             ))}
           </RowListItem>
         ))}

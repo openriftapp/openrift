@@ -43,6 +43,10 @@ vi.mock("@/features/admin/hooks/use-markers", () => ({
   useMarkers: () => ({ data: { markers: [] } }),
 }));
 
+vi.mock("@/features/catalog-workspace/hooks/use-value-labels", () => ({
+  useValueLabels: () => ({ markers: {}, channels: {} }),
+}));
+
 vi.mock("@/features/admin/hooks/use-languages", () => ({
   useLanguages: () => ({ data: { languages: [{ code: "EN", name: "English" }] } }),
 }));

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { closestPrintings } from "./printing-matches";
+import type { PrintingValueLabels } from "@/features/admin/lib/field-value-text";
+import { makeAdminPrinting, makeCandidatePrinting } from "@/test/factories";
+
+import { closestPrintings, compareRows, differsSummary } from "./printing-matches";
 
 const candidate = {
   shortCode: "OGN-193b",
@@ -74,5 +77,42 @@ describe("closestPrintings", () => {
     ]);
     expect(result.matches).toHaveLength(1);
     expect(result.sameCodeOtherLanguages).toBe(0);
+  });
+});
+
+describe("compareRows", () => {
+  const labels = {
+    finishes: {},
+    artVariants: {},
+    markers: { promo: "Promo" },
+    rarities: {},
+    cardSizes: {},
+    languages: {},
+    channels: {},
+  } as unknown as PrintingValueLabels;
+
+  it("flags a field the source states differently and ignores one it leaves empty", () => {
+    const source = makeCandidatePrinting({ markerSlugs: [], size: null });
+    const existing = makeAdminPrinting({ markerSlugs: ["promo"], size: "oversized" });
+    const rows = compareRows(source, existing, labels);
+
+    expect(rows.find((row) => row.field === "markerSlugs")?.differs).toBe(true);
+    expect(rows.find((row) => row.field === "size")?.differs).toBe(false);
+  });
+
+  it("summarises the differing fields, or says everything matches", () => {
+    const source = makeCandidatePrinting({ markerSlugs: [] });
+    const differing = compareRows(source, makeAdminPrinting({ markerSlugs: ["promo"] }), labels);
+    const same = compareRows(source, makeAdminPrinting({ markerSlugs: [] }), labels);
+
+    expect(differsSummary(differing)).toContain("markers");
+    expect(differsSummary(same)).toBe("matches everything the source states");
+  });
+
+  it("treats the same markers in another order as equal", () => {
+    const source = makeCandidatePrinting({ markerSlugs: ["promo", "judge"] });
+    const existing = makeAdminPrinting({ markerSlugs: ["judge", "promo"] });
+
+    expect(compareRows(source, existing, labels).some((row) => row.differs)).toBe(false);
   });
 });

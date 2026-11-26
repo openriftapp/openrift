@@ -11,7 +11,7 @@ export function firstPrintingSetLabel(printings: readonly AdminPrintingResponse[
   return first.setName ?? first.setSlug;
 }
 
-function adminFaceDesignKey(printing: AdminPrintingResponse): string {
+export function adminFaceDesignKey(printing: AdminPrintingResponse): string {
   return [
     printing.setId,
     printing.shortCode,

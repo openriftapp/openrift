@@ -1,7 +1,7 @@
 import { labelMapOf } from "@openrift/shared/enum-label";
 import { describe, expect, it } from "vitest";
 
-import { printingBlockTitle, printingKindLabel } from "@/features/admin/lib/printing-summary";
+import { printingKindLabel } from "@/features/admin/lib/printing-summary";
 import { makeAdminPrinting } from "@/test/factories";
 
 const kindLabels = {
@@ -44,23 +44,5 @@ describe("printingKindLabel", () => {
   it("falls back to the slug for an unknown marker", () => {
     const printing = basePrinting({ markerSlugs: ["launch-party"] });
     expect(printingKindLabel(printing, kindLabels)).toBe("launch-party");
-  });
-});
-
-describe("printingBlockTitle", () => {
-  it("titles a printing with its code, language and finish", () => {
-    expect(
-      printingBlockTitle(
-        makeAdminPrinting({ shortCode: "OGN-001", language: "en", finish: "foil" }),
-      ),
-    ).toBe("OGN-001 · EN · foil");
-  });
-
-  it("appends the markers", () => {
-    expect(
-      printingBlockTitle(
-        makeAdminPrinting({ finish: "nonfoil", markerSlugs: ["prerelease", "stamped"] }),
-      ),
-    ).toBe("OGN-001 · EN · nonfoil + prerelease + stamped");
   });
 });

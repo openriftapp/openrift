@@ -48,6 +48,7 @@ const PRINTINGS = [
   stubPrinting({
     printingId: "p1",
     cardId: "c1",
+    shortCode: "OGN-001",
     publicCode: "OGN-001/298",
     images: [{ imageId: "img-1" }],
     card: { slug: "jinx-rebel", name: "Jinx, Rebel", types: ["unit"] },
@@ -55,6 +56,7 @@ const PRINTINGS = [
   stubPrinting({
     printingId: "p2",
     cardId: "c2",
+    shortCode: "OGN-002",
     publicCode: "OGN-002/298",
     images: [{ imageId: "img-2" }],
     card: { slug: "hextech-ray", name: "Hextech Ray", types: ["spell"] },
@@ -89,15 +91,15 @@ describe("ProductContentsPreview", () => {
       <ProductContentsPreview printings={PRINTINGS} quantityByPrintingId={QUANTITIES} />,
     );
     expect(getByText("Jinx, Rebel")).toBeTruthy();
-    expect(getByText("OGN-001/298").closest("div")?.textContent).toMatch(/ · ×2$/u);
-    expect(getByText("OGN-002/298").closest("div")?.textContent).toMatch(/ · ×1$/u);
+    expect(getByText("OGN-001").closest("div")?.textContent).toMatch(/ · ×2$/u);
+    expect(getByText("OGN-002").closest("div")?.textContent).toMatch(/ · ×1$/u);
   });
 
   it("omits the quantity suffix for a printing with no recorded quantity", () => {
     const { getByText } = render(
       <ProductContentsPreview printings={PRINTINGS} quantityByPrintingId={{}} />,
     );
-    expect(getByText("OGN-001/298").closest("div")?.textContent).not.toContain("×");
+    expect(getByText("OGN-001").closest("div")?.textContent).not.toContain("×");
   });
 
   it("falls back to a placeholder box and keeps the link when a printing has no image", () => {

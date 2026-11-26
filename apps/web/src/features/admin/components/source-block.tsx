@@ -43,7 +43,8 @@ import {
   buildPrintingFieldsFromCandidate,
   candidateRowSummary,
 } from "@/features/admin/lib/printing-fields";
-import { printingBlockTitle } from "@/features/admin/lib/printing-summary";
+import { useValueLabels } from "@/features/catalog-workspace/hooks/use-value-labels";
+import { adminPrintingLabel } from "@/features/catalog-workspace/lib/variant-facts";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 
 function summaryText(changedFields: number, newPrintings: number): string {
@@ -94,9 +95,10 @@ export function SourceBlock({
         candidateCardIds.has(candidate.candidateCardId) && candidate.checkedAt === null,
     )
     .map((candidate) => candidate.id);
+  const valueLabels = useValueLabels();
   const printingTargets = detail.printings.map((printing) => ({
     id: printing.id,
-    label: printingBlockTitle(printing),
+    label: adminPrintingLabel(printing, valueLabels),
   }));
 
   async function markChecked() {

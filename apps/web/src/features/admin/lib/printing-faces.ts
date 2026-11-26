@@ -11,6 +11,7 @@ export interface PrintingFace {
   cardName: string;
   cardSlug: string;
   setName: string;
+  shortCode: string;
   publicCode: string;
   rarity: string;
   finish: string;
@@ -27,6 +28,7 @@ export function printingFaces(row: DeskPrintingRow): PrintingFace[] {
     cardName: row.cardName,
     cardSlug: row.cardSlug,
     setName: row.setName,
+    shortCode: row.shortCode,
     publicCode: row.publicCode,
     rarity: row.rarity,
     finish: row.finish,
@@ -44,6 +46,7 @@ export function printingFaces(row: DeskPrintingRow): PrintingFace[] {
     cardName: second.cardName,
     cardSlug: second.cardSlug,
     setName: second.setName,
+    shortCode: second.shortCode,
     publicCode: second.publicCode,
     rarity: second.rarity,
     finish: second.finish,

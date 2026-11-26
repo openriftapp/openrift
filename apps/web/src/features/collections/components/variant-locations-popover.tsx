@@ -1,4 +1,5 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
+import { printingCode } from "@openrift/shared/printing-label";
 import { sideKey } from "@openrift/shared/printing-side";
 import type { CollectionResponse } from "@openrift/shared/types/api/collection";
 import type { Printing } from "@openrift/shared/types/catalog";
@@ -20,7 +21,6 @@ import { RarityIcon } from "@/features/cards/components/rarity-icon";
 import { useCollectionsList } from "@/features/collections/hooks/use-collections";
 import { useOwnedCollectionsByVariants } from "@/features/collections/hooks/use-owned-count";
 import type { VariantPopoverIntent } from "@/features/collections/stores/add-mode-store";
-import { formatCardId } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -305,7 +305,7 @@ export function VariantLocationsPopover({
                             className="size-3.5"
                           />
                         )}
-                        {formatCardId(group.printing)}
+                        {printingCode(group.printing)}
                       </>
                     }
                   />

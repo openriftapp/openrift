@@ -45,10 +45,10 @@ import { markFieldAccept, revertAcceptedField } from "@/features/admin/lib/accep
 import { IMAGE_FILE_SCOPE } from "@/features/admin/lib/admin-query-keys";
 import { getProviderLabel } from "@/features/admin/lib/candidate-rows";
 import { PRINTING_FIELD_LABELS } from "@/features/admin/lib/catalog-field-labels";
-import { printingPairName } from "@/features/admin/lib/face-rows";
 import { printingImageDisplayUrl } from "@/features/admin/lib/printing-image-display-url";
 import { activeImageSourceUrl, imagesOnSide } from "@/features/admin/lib/printing-side-images";
 import { usePrintingFieldAccept } from "@/features/catalog-workspace/hooks/use-suggestion-writes";
+import { useValueLabels } from "@/features/catalog-workspace/hooks/use-value-labels";
 import { useWorkspaceUndo } from "@/features/catalog-workspace/hooks/use-workspace-undo";
 import { useQueueWorkspaceWrite } from "@/features/catalog-workspace/hooks/workspace-writes";
 import { faceCompareCandidates } from "@/features/catalog-workspace/lib/face-suggestion-rows";
@@ -58,6 +58,7 @@ import {
   cardRecordScope,
   printingRecordScope,
 } from "@/features/catalog-workspace/lib/record-scopes";
+import { adminPrintingLabel } from "@/features/catalog-workspace/lib/variant-facts";
 import { undoScope, usedUndoText } from "@/features/catalog-workspace/lib/workspace-undo";
 import { withWriteSignal } from "@/lib/write-signal";
 
@@ -267,13 +268,11 @@ function SourceSpreadsheet({
   const copySource = useCopyCandidatePrinting(scope);
   const deleteSource = useDeleteCandidatePrinting(scope);
   const ignoreSource = useIgnoreCandidatePrinting(scope);
+  const valueLabels = useValueLabels();
   const targets = [...new Map(detail.printings.map((row) => [row.id, row])).values()].map(
     (row) => ({
       id: row.id,
-      label:
-        row.otherFace === null
-          ? row.expectedPrintingId
-          : `${printingPairName(row, detail.displayName)} ${row.expectedPrintingId}`,
+      label: adminPrintingLabel(row, valueLabels),
     }),
   );
 

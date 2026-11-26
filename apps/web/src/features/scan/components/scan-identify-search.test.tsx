@@ -104,7 +104,7 @@ describe("ScanIdentifySearch", () => {
     expect(onPick).toHaveBeenCalledWith(chinese);
   });
 
-  it("marks each row's language when the viewer reads several", async () => {
+  it("marks a non-English row's language when the viewer reads several", async () => {
     useDisplayStore.setState({ languages: ["EN", "ZH"] });
     const english = stubPrinting({ printingId: "p-en", cardId: "c-swarm", card: swarm });
     const chinese = stubPrinting({
@@ -120,7 +120,7 @@ describe("ScanIdentifySearch", () => {
     await userEvent.type(screen.getByLabelText("Search the catalog"), "swarm");
 
     expect(screen.getAllByText("Bloodscent Swarm")).toHaveLength(2);
-    expect(screen.getByText("EN")).toBeInTheDocument();
+    expect(screen.queryByText("EN")).toBeNull();
     expect(screen.getByText("ZH")).toBeInTheDocument();
   });
 

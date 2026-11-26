@@ -1,4 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { ChevronLeftIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
@@ -16,7 +17,6 @@ import {
   nextPendingStop,
   reviewStops,
   stopNavigation,
-  stopPosition,
 } from "@/features/catalog-workspace/lib/review-stops";
 import { useCostKeywords } from "@/hooks/use-keyword-styles";
 
@@ -54,23 +54,19 @@ function StopBar({ trail, current }: { trail: ReviewTrail; current: ReviewStop }
   if (detail === undefined) {
     return null;
   }
-  const position = stopPosition(stops, current);
-
   return (
     <RecordBanner>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="min-w-0 flex-1">
-          Reviewing{" "}
-          <TextLink render={<Link {...stopNavigation({ kind: "card" }, trail)} />}>
-            {detail.displayName}
-          </TextLink>
-          <span className="text-muted-foreground">
-            {" "}
-            · stop {position.index + 1} of {position.total}
-          </span>
-        </span>
+        <TextLink
+          variant="muted"
+          className="inline-flex min-w-0 flex-1 items-center gap-1"
+          render={<Link {...stopNavigation({ kind: "card" }, trail)} />}
+        >
+          <ChevronLeftIcon className="size-4" />
+          Back to {detail.displayName}
+        </TextLink>
         <Button size="sm" onClick={() => navigation.goNext()}>
-          {next === null ? "Next card" : "Next"}
+          {next === null ? "Next card" : "Next printing"}
           <Kbd>↵</Kbd>
         </Button>
       </span>

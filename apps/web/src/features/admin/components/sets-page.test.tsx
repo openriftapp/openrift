@@ -6,6 +6,10 @@ const releases = vi.hoisted(() => ({
   put: vi.fn((_input: unknown): Promise<void> => Promise.reject(new Error("aborted"))),
 }));
 
+vi.mock("@/components/language-chip", () => ({
+  LanguageChip: ({ code }: { code: string }) => <span>{code}</span>,
+}));
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
   createLink: (component: unknown) => component,

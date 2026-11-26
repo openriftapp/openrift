@@ -3,6 +3,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-
 import { CSS } from "@dnd-kit/utilities";
 import { legendDisplayName } from "@openrift/shared/card-name";
 import { getOrientation } from "@openrift/shared/card-orientation";
+import { printingCode } from "@openrift/shared/printing-label";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { ChevronDownIcon, ChevronUpIcon, GripVerticalIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
@@ -17,7 +18,6 @@ import type {
   StageQueueRowData,
   StageQueueSlotDropData,
 } from "@/features/stage/lib/stage-dnd-types";
-import { formatPublicCode } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -123,7 +123,7 @@ function QueueRow({
         <PrintingVariantLabel
           printing={printing}
           siblings={siblings}
-          code={<span className="font-mono">{formatPublicCode(printing)}</span>}
+          code={<span className="font-mono">{printingCode(printing)}</span>}
           className="text-muted-foreground text-sm"
         />
       </div>

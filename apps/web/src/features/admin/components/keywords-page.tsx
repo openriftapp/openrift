@@ -2,6 +2,7 @@ import { pluralize } from "@openrift/shared/strings";
 import { WellKnown } from "@openrift/shared/well-known";
 
 import { Heading } from "@/components/heading";
+import { LanguageChip } from "@/components/language-chip";
 import { PageDescription } from "@/components/layout/page-top-bar";
 import { SettingsRow } from "@/components/layout/settings-row";
 import { SettingsSection } from "@/components/layout/settings-section";
@@ -99,8 +100,12 @@ function TranslationsCell({ row }: AdminCellSlotProps<KeywordRow>) {
   return (
     <div className="flex flex-wrap gap-1">
       {row.translations.map((t) => (
-        <span key={t.language} className="text-muted-foreground text-xs">
-          {t.language}: {t.label}
+        <span
+          key={t.language}
+          className="text-muted-foreground inline-flex items-center gap-1 text-xs"
+        >
+          <LanguageChip code={t.language} />
+          {t.label}
         </span>
       ))}
     </div>
@@ -342,7 +347,8 @@ export function KeywordsPage() {
             {discoverTranslations.data.conflicts.map((conflict) => (
               <RowListItem key={`${conflict.keyword}-${conflict.language}`}>
                 <span>
-                  <span className="font-medium">{conflict.keyword}</span> ({conflict.language}):{" "}
+                  <span className="font-medium">{conflict.keyword}</span>{" "}
+                  <LanguageChip code={conflict.language} className="align-middle" />{" "}
                   {conflict.labels.join(" / ")}
                 </span>
               </RowListItem>

@@ -1,9 +1,8 @@
 import { deckCardKey } from "@openrift/shared/deck-cards";
 import type { VariantLabelEnumLabels } from "@openrift/shared/printing-label";
-import { formatPrintingVariantLabelParts } from "@openrift/shared/printing-label";
+import { formatPrintingVariantLabelParts, printingCode } from "@openrift/shared/printing-label";
 import type { Printing } from "@openrift/shared/types/catalog";
 
-import { distinctPrintingCode } from "@/features/cards/lib/printing-search-link";
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 
 export function printingRowLabel(
@@ -12,7 +11,7 @@ export function printingRowLabel(
   labels: VariantLabelEnumLabels,
 ): string {
   const { language, rest } = formatPrintingVariantLabelParts(printing, siblings, labels);
-  return [distinctPrintingCode(printing), ...(language ? [language] : []), ...rest].join(" · ");
+  return [printingCode(printing), ...(language ? [language] : []), ...rest].join(" · ");
 }
 
 export function entryPrintingLabels(
@@ -33,8 +32,7 @@ export function entryPrintingLabels(
       printing: resolvePrinting(entry.cardId, entry.preferredPrintingId),
     }));
     const siblings = resolved.flatMap(({ printing }) => (printing ? [printing] : []));
-    const codesDiffer =
-      new Set(siblings.map((printing) => distinctPrintingCode(printing))).size > 1;
+    const codesDiffer = new Set(siblings.map((printing) => printingCode(printing))).size > 1;
     for (const { entry, printing } of resolved) {
       if (entry.preferredPrintingId === null) {
         result.set(deckCardKey(entry), defaultLabel);
@@ -45,7 +43,7 @@ export function entryPrintingLabels(
       }
       const { language, rest } = formatPrintingVariantLabelParts(printing, siblings, labels);
       const parts = [
-        ...(codesDiffer ? [distinctPrintingCode(printing)] : []),
+        ...(codesDiffer ? [printingCode(printing)] : []),
         ...(language ? [language] : []),
         ...rest,
       ];

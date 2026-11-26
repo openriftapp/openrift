@@ -63,14 +63,3 @@ export function nextPendingStop(
   const index = stops.findIndex((stop) => sameStop(stop, current));
   return stops.slice(index + 1).find((stop) => stop.pending) ?? null;
 }
-
-export function stopPosition(
-  stops: readonly ListedStop[],
-  current: ReviewStop,
-): { index: number; total: number } {
-  const counted = stops.filter((stop) => stop.pending || sameStop(stop, current));
-  return {
-    index: counted.findIndex((stop) => sameStop(stop, current)),
-    total: counted.length,
-  };
-}

@@ -97,7 +97,6 @@ export function ProductContentsPreview({
                   <div className="text-muted-foreground flex min-w-0 items-center gap-1">
                     <CatalogPrintingVariantLine
                       printing={printing}
-                      publicCode
                       className="min-w-0 flex-nowrap overflow-hidden"
                     />
                     {quantityByPrintingId[printing.printingId] === undefined
