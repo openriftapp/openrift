@@ -32,6 +32,7 @@ import { createMetricsMiddleware } from "./middleware/metrics.js";
 import { otelRequestMiddleware } from "./middleware/otel-request.js";
 import { requireAdmin, sectionsFromRoute } from "./middleware/require-admin.js";
 import { versionHeadersMiddleware } from "./middleware/version-headers.js";
+import { mountAdminSubmissionUploadPreview } from "./modules/candidates/routes/admin-submission-upload-preview.js";
 import { mountCardSubmissionsMiddleware } from "./modules/candidates/routes/authenticated-card-submissions.js";
 import { mountAdminPrintingPostImage } from "./modules/catalog/routes/admin-printing-post-image.js";
 import { createPublicChatRoute } from "./modules/chat/routes/public-chat.js";
@@ -360,6 +361,7 @@ export function createApp(deps: AppDeps) {
   // Registered before the oRPC catch-all so these plain-Hono routes win the path match.
   mountAdminSentryTest(app);
   mountAdminPrintingPostImage(app);
+  mountAdminSubmissionUploadPreview(app);
   app
     .route("/api", healthRoute)
     .route("/api", swaggerAssetsRoute)

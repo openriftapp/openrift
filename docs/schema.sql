@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict MDTZjZlI6U8q2Ojqo4ZF6xqt8gkwDYKygahD6xKe3UV0eTRrvwGHRCfQfxOpbpI
+\restrict sOQHfnIVglaZnhjOzfU33PNgxtNviPVgWsKbQGiRQDCypfSZE7o8sOqw2c07J1M
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -4353,6 +4353,26 @@ CREATE TABLE public.stage_presets (
 
 
 --
+-- Name: submission_uploads; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.submission_uploads (
+    url text NOT NULL,
+    user_id text NOT NULL,
+    width integer NOT NULL,
+    height integer NOT NULL,
+    bytes integer NOT NULL,
+    quad jsonb,
+    rotation smallint DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT chk_submission_uploads_quad_shape CHECK (((quad IS NULL) OR (jsonb_typeof(quad) = 'array'::text))),
+    CONSTRAINT chk_submission_uploads_rotation CHECK ((rotation = ANY (ARRAY[0, 90, 180, 270]))),
+    CONSTRAINT chk_submission_uploads_size CHECK (((width > 0) AND (height > 0) AND (bytes > 0))),
+    CONSTRAINT chk_submission_uploads_url CHECK ((url ~~ '/media/submissions/%'::text))
+);
+
+
+--
 -- Name: super_types; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6210,6 +6230,14 @@ ALTER TABLE ONLY public.stage_presets
 
 
 --
+-- Name: submission_uploads pk_submission_uploads; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.submission_uploads
+    ADD CONSTRAINT pk_submission_uploads PRIMARY KEY (url);
+
+
+--
 -- Name: super_types pk_super_types; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7899,6 +7927,13 @@ CREATE INDEX idx_scan_reports_user_created ON public.scan_reports USING btree (u
 --
 
 CREATE INDEX idx_sessions_user_id ON public.sessions USING btree (user_id);
+
+
+--
+-- Name: idx_submission_uploads_user_id_created_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_submission_uploads_user_id_created_at ON public.submission_uploads USING btree (user_id, created_at);
 
 
 --
@@ -11445,6 +11480,14 @@ ALTER TABLE ONLY public.stage_presets
 
 
 --
+-- Name: submission_uploads fk_submission_uploads_user_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.submission_uploads
+    ADD CONSTRAINT fk_submission_uploads_user_id FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: tag_definitions fk_tag_definitions_category_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11792,5 +11835,5 @@ ALTER TABLE ONLY public.uvsgames_format_mappings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict MDTZjZlI6U8q2Ojqo4ZF6xqt8gkwDYKygahD6xKe3UV0eTRrvwGHRCfQfxOpbpI
+\unrestrict sOQHfnIVglaZnhjOzfU33PNgxtNviPVgWsKbQGiRQDCypfSZE7o8sOqw2c07J1M
 

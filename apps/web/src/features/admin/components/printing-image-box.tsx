@@ -3,6 +3,7 @@ import type { SyntheticEvent } from "react";
 
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { useLoadedImageSize } from "@/features/admin/hooks/use-loaded-image-size";
+import { reviewImageSrc } from "@/features/admin/lib/review-image-src";
 import { cn } from "@/lib/utils";
 
 /** `landscape: null` means the card type is unknown; the frame then follows the image.
@@ -40,7 +41,7 @@ export function PrintingImageBox({
       placeholder
     ) : (
       <ImgWithFallback
-        src={url}
+        src={reviewImageSrc(url)}
         alt={alt}
         className="size-full object-contain"
         fallback={placeholder}

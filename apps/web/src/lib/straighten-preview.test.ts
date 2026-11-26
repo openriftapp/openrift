@@ -2,7 +2,7 @@
 import type { ImageQuad } from "@openrift/shared/contracts/admin/card-images";
 import { describe, expect, it, vi } from "vitest";
 
-import { previewSize, readPreviewSource } from "@/features/admin/lib/straighten-preview";
+import { previewSize, readPreviewSource, rotatedSize } from "@/lib/straighten-preview";
 
 function rect(width: number, height: number): ImageQuad {
   return [
@@ -29,6 +29,17 @@ describe("previewSize", () => {
   it("never returns a zero dimension", () => {
     const point = rect(0, 0);
     expect(previewSize(point)).toEqual({ width: 1, height: 1 });
+  });
+});
+
+describe("rotatedSize", () => {
+  it("swaps the sides on a quarter turn", () => {
+    expect(rotatedSize(200, 280, 90)).toEqual({ width: 280, height: 200 });
+    expect(rotatedSize(200, 280, 270)).toEqual({ width: 280, height: 200 });
+  });
+
+  it("keeps the sides on a half turn", () => {
+    expect(rotatedSize(200, 280, 180)).toEqual({ width: 200, height: 280 });
   });
 });
 

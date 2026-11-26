@@ -1,9 +1,15 @@
 import type { Io } from "../../../io.js";
-import type { MediaUploadResult } from "../../../lib/media-upload.js";
+import type {
+  EncodedImage,
+  MediaUploadLimits,
+  MediaUploadResult,
+} from "../../../lib/media-upload.js";
 import { createMediaUploadStore } from "../../../lib/media-upload.js";
 import { GROUP_BANNER_WIDTH, isGroupBannerUrl } from "../lib/group-banner.js";
 
 const WEBP_QUALITY = 82;
+
+const GROUP_BANNER_LIMITS: MediaUploadLimits = { count: 30, bytes: 100 * 1024 * 1024 };
 
 export type GroupBannerUploadResult = MediaUploadResult;
 
@@ -13,7 +19,7 @@ interface SaveGroupBannerArgs {
   now: Date;
 }
 
-async function reencode(io: Io, buffer: Buffer): Promise<{ data: Buffer; ext: string } | null> {
+async function reencode(io: Io, buffer: Buffer): Promise<EncodedImage | null> {
   try {
     const { format } = await io.sharp(buffer).metadata();
     if (!format) {
@@ -21,13 +27,13 @@ async function reencode(io: Io, buffer: Buffer): Promise<{ data: Buffer; ext: st
     }
     // Re-encoding is what drops EXIF, GPS included: sharp writes no metadata
     // unless asked to.
-    const data = await io
+    const { data, info } = await io
       .sharp(buffer)
       .rotate()
       .resize(GROUP_BANNER_WIDTH, undefined, { withoutEnlargement: true })
       .webp({ quality: WEBP_QUALITY })
-      .toBuffer();
-    return { data, ext: "webp" };
+      .toBuffer({ resolveWithObject: true });
+    return { data, ext: "webp", width: info.width, height: info.height };
   } catch {
     return null;
   }
@@ -35,7 +41,6 @@ async function reencode(io: Io, buffer: Buffer): Promise<{ data: Buffer; ext: st
 
 const store = createMediaUploadStore({
   subdir: "group-banners",
-  dailyLimit: 30,
   encode: reencode,
 });
 
@@ -46,7 +51,7 @@ export function saveGroupBanner(
   io: Io,
   args: SaveGroupBannerArgs,
 ): Promise<GroupBannerUploadResult> {
-  return store.save(io, args);
+  return store.save(io, { ...args, limits: GROUP_BANNER_LIMITS });
 }
 
 export async function deleteGroupBanner(io: Io, url: string | null): Promise<void> {

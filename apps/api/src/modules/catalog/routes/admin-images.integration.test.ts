@@ -21,6 +21,7 @@ const mockIo: Io = {
     rename: async () => undefined as any,
     unlink: async () => undefined as any,
     stat: async () => ({ size: 1024 }) as any,
+    statfs: async () => ({ bavail: 1e9, bsize: 4096 }) as any,
   },
   fetch: async () => new Response(FAKE_BUFFER, { headers: { "content-type": "image/png" } }),
   // Resolve every host to a public documentation-range address so the SSRF

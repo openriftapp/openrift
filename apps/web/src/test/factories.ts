@@ -1,7 +1,10 @@
 import type { AdminAuditEventResponse } from "@openrift/shared/contracts/admin/audit-events";
 import type { CardBanResponse } from "@openrift/shared/contracts/admin/card-bans";
 import type { ReviewQueueItem } from "@openrift/shared/contracts/admin/catalog-review";
-import type { MissingImagePrinting } from "@openrift/shared/contracts/card-submissions";
+import type {
+  CardSubmissionSummaryResponse,
+  MissingImagePrinting,
+} from "@openrift/shared/contracts/card-submissions";
 import { makeCard, makePrinting } from "@openrift/shared/test-factories";
 import type {
   AdminCardDetailResponse,
@@ -535,6 +538,18 @@ export function stubCardTrade(overrides: Partial<CardTradeResponse> = {}): CardT
     autoAccepted: false,
     recipientSeenAt: null,
     actionNeeded: null,
+    ...overrides,
+  };
+}
+
+export function makeSubmissionSummary(
+  overrides: Partial<CardSubmissionSummaryResponse> = {},
+): CardSubmissionSummaryResponse {
+  return {
+    pending: 0,
+    accepted: 0,
+    submissions: { used: 0, limit: 50, freesAt: null },
+    photos: { used: 0, limit: 50, freesAt: null, bytesUsed: 0, bytesLimit: 200 * 1024 * 1024 },
     ...overrides,
   };
 }

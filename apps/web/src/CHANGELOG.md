@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-26
+
+### Highlights
+
+- feat(Contribute): **Crop and straighten your photos** — when suggesting a card image, drag the corners onto the card and turn it upright before you send it.
+
+### Other
+
+- feat(Contribute): **Daily limits shown up front** — new contributors get 50 submissions and photos a day, 500 after an accepted one, and the pages say when you can continue.
+
 ## 2026-11-25
 
 ### Highlights

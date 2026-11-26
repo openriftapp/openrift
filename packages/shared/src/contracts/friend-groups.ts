@@ -545,6 +545,7 @@ export const friendGroupsContract = {
       PAYLOAD_TOO_LARGE: { message: "File exceeds 20 MB limit" },
       BAD_REQUEST: { message: "File is not an image" },
       TOO_MANY_REQUESTS: { message: "Daily upload limit reached" },
+      SERVICE_UNAVAILABLE: { message: "Uploads are paused. Please try again later." },
     })
     .input(friendGroupSlugParamSchema.extend({ file: z.instanceof(File) }))
     .output(friendGroupResponseSchema),

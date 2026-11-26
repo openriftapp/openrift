@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Repos } from "../../../deps.js";
+import type { Repos, Transact } from "../../../deps.js";
 import { defaultIo } from "../../../io.js";
 import type { Io } from "../../../io.js";
 import {
@@ -9,6 +9,7 @@ import {
   mockReadFile,
   mockReaddir,
   mockStat,
+  mockStatfs,
   mockUnlink,
   mockWriteFile,
   resetImageMocks,
@@ -19,6 +20,7 @@ import {
   readSubmissionUpload,
   saveSubmissionUpload,
   sweepSubmissionUploads,
+  uploadSubmissionPhoto,
 } from "./submission-uploads.js";
 
 const io: Io = { ...defaultIo, fs: { ...defaultIo.fs, ...mockedFs() } };
@@ -29,6 +31,7 @@ function mockedFs() {
     readFile: mockReadFile as never,
     readdir: mockReaddir as never,
     stat: mockStat as never,
+    statfs: mockStatfs as never,
     unlink: mockUnlink as never,
     writeFile: mockWriteFile as never,
   };
@@ -77,6 +80,9 @@ describe("saveSubmissionUpload", () => {
       url: expect.stringMatching(
         /^\/media\/submissions\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$/u,
       ),
+      width: 300,
+      height: 420,
+      bytes: expect.any(Number),
     });
     expect(mockMkdir).toHaveBeenCalledWith(SUBMISSION_MEDIA_DIR, { recursive: true });
     expect(writtenPath().startsWith(SUBMISSION_MEDIA_DIR)).toBe(true);
@@ -130,7 +136,11 @@ describe("saveSubmissionUpload", () => {
     const sourceMeta = await sharp(source).metadata();
     expect(sourceMeta.exif).toBeDefined();
 
-    await saveSubmissionUpload(io, { userId: "exif-user", buffer: source, now: NOW });
+    await saveSubmissionUpload(io, {
+      userId: "exif-user",
+      buffer: source,
+      now: NOW,
+    });
 
     const meta = await writtenMeta();
     expect(meta.exif).toBeUndefined();
@@ -144,7 +154,11 @@ describe("saveSubmissionUpload", () => {
       .jpeg()
       .toBuffer();
 
-    await saveSubmissionUpload(io, { userId: "rotate-user", buffer: source, now: NOW });
+    await saveSubmissionUpload(io, {
+      userId: "rotate-user",
+      buffer: source,
+      now: NOW,
+    });
 
     const meta = await sharp(writtenBuffer()).metadata();
     expect(meta.width).toBe(200);
@@ -172,35 +186,83 @@ describe("saveSubmissionUpload", () => {
 
     expect(result).toStrictEqual({ status: "not_an_image" });
   });
+});
 
-  it("caps one user at 200 uploads in a rolling 24h window", async () => {
+describe("uploadSubmissionPhoto", () => {
+  const LIMITS = { count: 50, bytes: 1000 };
+
+  function harness(used: { count: number; bytes: number }) {
+    const uploads = {
+      lockUser: vi.fn(async () => undefined),
+      recentWindowByUser: vi.fn(async () => ({ ...used, oldestAt: null })),
+      insert: vi.fn(async () => undefined),
+    };
+    const transact = ((run: (repos: Repos) => Promise<unknown>) =>
+      run({ submissionUploads: uploads } as unknown as Repos)) as Transact;
+    return { uploads, transact };
+  }
+
+  it("records the stored photo under the user's lock", async () => {
+    const { uploads, transact } = harness({ count: 0, bytes: 0 });
     const buffer = await photo({ width: 8, height: 8, format: "png" });
-    for (let i = 0; i < 200; i++) {
-      const ok = await saveSubmissionUpload(io, { userId: "busy-user", buffer, now: NOW });
-      expect(ok.status).toBe("ok");
-    }
 
-    expect(await saveSubmissionUpload(io, { userId: "busy-user", buffer, now: NOW })).toStrictEqual(
-      { status: "rate_limited", limit: 200 },
-    );
-
-    const nextDay = new Date(NOW.getTime() + 24 * 60 * 60 * 1000 + 1);
-    const afterWindow = await saveSubmissionUpload(io, {
-      userId: "busy-user",
+    const result = await uploadSubmissionPhoto(transact, io, {
+      userId: "photo-user",
       buffer,
-      now: nextDay,
+      now: NOW,
+      limits: { count: 50, bytes: 1024 * 1024 },
     });
-    expect(afterWindow.status).toBe("ok");
+
+    expect(result.status).toBe("ok");
+    expect(uploads.lockUser).toHaveBeenCalledWith("photo-user");
+    expect(uploads.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "photo-user", width: 8, height: 8 }),
+    );
   });
 
-  it("counts the cap per user", async () => {
+  it("removes the stored file when the upload cannot be recorded", async () => {
+    const { uploads, transact } = harness({ count: 0, bytes: 0 });
+    uploads.insert.mockRejectedValue(new Error("connection lost"));
     const buffer = await photo({ width: 8, height: 8, format: "png" });
-    for (let i = 0; i < 200; i++) {
-      await saveSubmissionUpload(io, { userId: "capped-user", buffer, now: NOW });
-    }
 
-    const other = await saveSubmissionUpload(io, { userId: "other-user", buffer, now: NOW });
-    expect(other.status).toBe("ok");
+    await expect(
+      uploadSubmissionPhoto(transact, io, {
+        userId: "photo-user",
+        buffer,
+        now: NOW,
+        limits: { count: 50, bytes: 1024 * 1024 },
+      }),
+    ).rejects.toThrow("connection lost");
+    expect(mockUnlink).toHaveBeenCalledWith(writtenPath());
+  });
+
+  it("refuses once the photo count is used up", async () => {
+    const { uploads, transact } = harness({ count: 50, bytes: 0 });
+
+    const result = await uploadSubmissionPhoto(transact, io, {
+      userId: "busy-user",
+      buffer: Buffer.alloc(10),
+      now: NOW,
+      limits: LIMITS,
+    });
+
+    expect(result).toStrictEqual({ status: "rate_limited", limit: 50 });
+    expect(uploads.insert).not.toHaveBeenCalled();
+  });
+
+  it("refuses a photo that would go over the byte budget before encoding it", async () => {
+    const { uploads, transact } = harness({ count: 3, bytes: 950 });
+
+    const result = await uploadSubmissionPhoto(transact, io, {
+      userId: "full-user",
+      buffer: Buffer.alloc(60),
+      now: NOW,
+      limits: LIMITS,
+    });
+
+    expect(result).toStrictEqual({ status: "volume_limited", limitBytes: 1000 });
+    expect(mockWriteFile).not.toHaveBeenCalled();
+    expect(uploads.insert).not.toHaveBeenCalled();
   });
 });
 
@@ -269,6 +331,7 @@ describe("sweepSubmissionUploads", () => {
       printingImages: {
         originalUrlsInUse: vi.fn(async () => new Set(refs.imageFiles)),
       },
+      submissionUploads: { deleteByUrls: vi.fn(async () => undefined) },
     } as unknown as Repos;
   }
 
@@ -325,10 +388,12 @@ describe("sweepSubmissionUploads", () => {
     const name = upload("4");
     onDisk([{ name, ageDays: 8 }]);
 
-    const result = await sweepSubmissionUploads(io, stubRepos(), { now: NOW });
+    const repos = stubRepos();
+    const result = await sweepSubmissionUploads(io, repos, { now: NOW });
 
     expect(result).toStrictEqual({ scanned: 1, deleted: 1, cutoff: CUTOFF });
     expect(String(mockUnlink.mock.calls[0]?.[0])).toBe(`${SUBMISSION_MEDIA_DIR}/${name}`);
+    expect(repos.submissionUploads.deleteByUrls).toHaveBeenCalledWith([urlOf(name)]);
   });
 
   it("ignores a file whose name is not an upload", async () => {

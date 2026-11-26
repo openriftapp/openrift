@@ -5,6 +5,7 @@ import { defaultIo } from "../../../io.js";
 import type { Io } from "../../../io.js";
 import {
   mockMkdir,
+  mockStatfs,
   mockUnlink,
   mockWriteFile,
   resetImageMocks,
@@ -16,6 +17,7 @@ const io: Io = {
   fs: {
     ...defaultIo.fs,
     mkdir: mockMkdir as never,
+    statfs: mockStatfs as never,
     unlink: mockUnlink as never,
     writeFile: mockWriteFile as never,
   },
@@ -56,6 +58,9 @@ describe("saveGroupBanner", () => {
       url: expect.stringMatching(
         /^\/media\/group-banners\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/u,
       ),
+      width: expect.any(Number),
+      height: expect.any(Number),
+      bytes: expect.any(Number),
     });
     expect(mockMkdir).toHaveBeenCalledWith(GROUP_BANNER_MEDIA_DIR, { recursive: true });
     expect(String(mockWriteFile.mock.calls[0]?.[0]).startsWith(GROUP_BANNER_MEDIA_DIR)).toBe(true);

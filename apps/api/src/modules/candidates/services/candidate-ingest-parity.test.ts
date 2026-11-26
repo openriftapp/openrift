@@ -82,7 +82,8 @@ async function linkedPrintingIds(
       countRecentSubmissionsByUser: vi.fn().mockResolvedValue(0),
     },
     cardSubmissions: {
-      countRecentByUser: vi.fn().mockResolvedValue(0),
+      recentWindowByUser: vi.fn().mockResolvedValue({ count: 0, oldestAt: null }),
+      hasAcceptedByUser: vi.fn().mockResolvedValue(false),
       liveSnapshot: vi.fn().mockResolvedValue({
         snapshot: { card: null, printings: new Map(), printingsById: new Map() },
         cardSlug: null,

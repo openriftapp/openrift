@@ -5,6 +5,7 @@ import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
 import { cardSubmissionsKeys } from "@/features/contribute/lib/contribute-query-keys";
+import { msUntilAllowanceFrees } from "@/features/contribute/lib/submission-allowance";
 import { useUserId } from "@/hooks/use-session";
 import { withCookies } from "@/lib/server-fns/middleware";
 import { apiOrpcClient } from "@/lib/server-fns/orpc-client";
@@ -24,6 +25,8 @@ function cardSubmissionSummaryQueryOptions(userId: string | null) {
         ? skipToken
         : (): Promise<CardSubmissionSummaryResponse> => fetchCardSubmissionSummaryFn(),
     staleTime: MINUTE_MS,
+    refetchInterval: (query) =>
+      query.state.data === undefined ? false : msUntilAllowanceFrees(query.state.data),
   });
 }
 

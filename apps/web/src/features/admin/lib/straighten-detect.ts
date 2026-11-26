@@ -5,7 +5,7 @@ import { quadArea } from "@openrift/shared/scan/geometry";
 import { toGray } from "@openrift/shared/scan/image";
 import type { CardCandidate, Point, Quad, RgbaImage } from "@openrift/shared/scan/types";
 
-import { clampQuad, orderQuadFromOrigin } from "@/features/admin/lib/straighten-quad";
+import { clampQuad, orderQuadFromOrigin } from "@/lib/straighten-quad";
 
 type Detect = (image: RgbaImage) => Promise<CardCandidate[]>;
 

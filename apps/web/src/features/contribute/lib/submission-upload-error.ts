@@ -11,6 +11,9 @@ export function uploadImageErrorMessage(status: number): string {
     case 429: {
       return m.contribute_upload_error_rate_limited();
     }
+    case 503: {
+      return m.contribute_upload_error_unavailable();
+    }
     default: {
       return m.contribute_upload_error_generic();
     }

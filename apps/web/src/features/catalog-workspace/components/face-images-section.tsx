@@ -60,7 +60,6 @@ import { buildAttentionSubmissions } from "@/features/admin/lib/attention-items"
 import { deskImageSrc } from "@/features/admin/lib/printing-desk-image";
 import { printingImageDisplayUrl } from "@/features/admin/lib/printing-image-display-url";
 import { siblingImagesOf } from "@/features/admin/lib/sibling-images";
-import { imageQuadOf } from "@/features/admin/lib/straighten-quad";
 import { DeskImageControls } from "@/features/catalog-workspace/components/desk-image-controls";
 import { ContributionBlock } from "@/features/catalog-workspace/components/pass/pass-parts";
 import { useSubmissionDecisions } from "@/features/catalog-workspace/components/pass/submission-decisions";
@@ -78,6 +77,7 @@ import { undoScope } from "@/features/catalog-workspace/lib/workspace-undo";
 import { useCostKeywords } from "@/hooks/use-keyword-styles";
 import { errorText } from "@/lib/error-text";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
+import { imageQuadOf } from "@/lib/straighten-quad";
 import { cn } from "@/lib/utils";
 import { withWriteSignal } from "@/lib/write-signal";
 

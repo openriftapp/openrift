@@ -273,7 +273,8 @@ describe("ingestUserSubmission printing links", () => {
         insertCandidatePrinting,
       },
       cardSubmissions: {
-        countRecentByUser: vi.fn().mockResolvedValue(0),
+        recentWindowByUser: vi.fn().mockResolvedValue({ count: 0, oldestAt: null }),
+        hasAcceptedByUser: vi.fn().mockResolvedValue(false),
         liveSnapshot,
         insert: insertSubmission,
       },
@@ -343,7 +344,10 @@ describe("ingestUserSubmission duplicate printings", () => {
         lockCardAndMetaSubmissions: vi.fn().mockResolvedValue(undefined),
         insertCandidateCard,
       },
-      cardSubmissions: { countRecentByUser: vi.fn().mockResolvedValue(0) },
+      cardSubmissions: {
+        recentWindowByUser: vi.fn().mockResolvedValue({ count: 0, oldestAt: null }),
+        hasAcceptedByUser: vi.fn().mockResolvedValue(false),
+      },
     };
     const transact = ((fn: (r: unknown) => Promise<unknown>) => fn(repos)) as Transact;
     const card = buildUserSubmissionCard(
@@ -369,5 +373,124 @@ describe("ingestUserSubmission duplicate printings", () => {
       errors: ["printings: two printings have the same code, finish and language"],
     });
     expect(insertCandidateCard).not.toHaveBeenCalled();
+  });
+});
+
+describe("ingestUserSubmission image edits", () => {
+  const UPLOAD_URL = "/media/submissions/0198f000-0000-7000-8000-00000000000a.jpg";
+  const QUAD = [
+    { x: 10, y: 10 },
+    { x: 590, y: 10 },
+    { x: 590, y: 830 },
+    { x: 10, y: 830 },
+  ];
+
+  async function ingestWithEdit(
+    edit: { quad: typeof QUAD | null; rotation: 0 | 90 | 180 | 270 },
+    owned: { url: string; width: number; height: number; quad: unknown; rotation: number }[],
+  ) {
+    const setEdit = vi.fn().mockResolvedValue(undefined);
+    const ownedByUser = vi.fn().mockResolvedValue(owned);
+    const repos = {
+      ingest: {
+        lockCardAndMetaSubmissions: vi.fn().mockResolvedValue(undefined),
+        allCardNorms: vi.fn().mockResolvedValue([]),
+        allCardNameAliases: vi.fn().mockResolvedValue([]),
+        allPrintingKeys: vi.fn().mockResolvedValue([]),
+        allPrintingLinkOverrides: vi.fn().mockResolvedValue([]),
+        printingSideCards: vi.fn().mockResolvedValue([]),
+        insertCandidateCard: vi.fn().mockResolvedValue("new-cc-id"),
+        insertCandidatePrinting: vi.fn().mockResolvedValue(undefined),
+      },
+      cardSubmissions: {
+        recentWindowByUser: vi.fn().mockResolvedValue({ count: 0, oldestAt: null }),
+        hasAcceptedByUser: vi.fn().mockResolvedValue(false),
+        liveSnapshot: vi.fn().mockResolvedValue({
+          snapshot: { card: null, printings: new Map(), printingsById: new Map() },
+          cardSlug: null,
+        }),
+        insert: vi.fn().mockResolvedValue("submission-id"),
+      },
+      submissionUploads: { ownedByUser, setEdit },
+    };
+    const transact = ((fn: (r: unknown) => Promise<unknown>) => fn(repos)) as Transact;
+    const card = buildUserSubmissionCard(
+      submission({
+        printings: [
+          {
+            public_code: "OGN-066/298",
+            rarity: "rare",
+            image_url: UPLOAD_URL,
+            image_edit: edit as never,
+          },
+        ],
+      }),
+      USER_ID,
+      STAMP,
+    );
+    const result = await ingestUserSubmission(transact, {
+      userId: USER_ID,
+      submissionNote: null,
+      card,
+      now: new Date("2026-07-02T09:00:00.000Z"),
+    });
+    return { result, setEdit, ownedByUser };
+  }
+
+  it("stores corners and rotation on the submitter's own upload", async () => {
+    const edit = { quad: QUAD, rotation: 90 as const };
+
+    const { result, setEdit, ownedByUser } = await ingestWithEdit(edit, [
+      { url: UPLOAD_URL, width: 600, height: 840, quad: null, rotation: 0 },
+    ]);
+
+    expect(result.status).toBe("ok");
+    expect(ownedByUser).toHaveBeenCalledWith(USER_ID, [UPLOAD_URL]);
+    expect(setEdit).toHaveBeenCalledWith(UPLOAD_URL, edit);
+  });
+
+  it("refuses an edit on a photo the submitter did not upload", async () => {
+    const { result, setEdit } = await ingestWithEdit({ quad: null, rotation: 180 }, []);
+
+    expect(result).toEqual({
+      status: "invalid",
+      errors: ["printings.OGN-066.image_edit: only your own uploaded photo can be edited"],
+    });
+    expect(setEdit).not.toHaveBeenCalled();
+  });
+
+  it("refuses corners outside the stored photo", async () => {
+    const { result, setEdit } = await ingestWithEdit({ quad: QUAD, rotation: 0 }, [
+      { url: UPLOAD_URL, width: 400, height: 560, quad: null, rotation: 0 },
+    ]);
+
+    expect(result).toEqual({
+      status: "invalid",
+      errors: ["printings.OGN-066.image_edit: the corners must lie inside the photo"],
+    });
+    expect(setEdit).not.toHaveBeenCalled();
+  });
+
+  it("refuses corners that would mirror the card", async () => {
+    const mirrored = [QUAD[0]!, QUAD[3]!, QUAD[2]!, QUAD[1]!];
+
+    const { result, setEdit } = await ingestWithEdit({ quad: mirrored, rotation: 0 }, [
+      { url: UPLOAD_URL, width: 600, height: 840, quad: null, rotation: 0 },
+    ]);
+
+    expect(result).toEqual({
+      status: "invalid",
+      errors: ["printings.OGN-066.image_edit: the corners must outline the card"],
+    });
+    expect(setEdit).not.toHaveBeenCalled();
+  });
+
+  it("keeps the crop a pending submission was sent with", async () => {
+    const { result, setEdit } = await ingestWithEdit({ quad: null, rotation: 180 }, [
+      { url: UPLOAD_URL, width: 600, height: 840, quad: QUAD, rotation: 0 },
+    ]);
+
+    expect(result.status).toBe("invalid");
+    expect(setEdit).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 import { getOrientation } from "@openrift/shared/card-orientation";
 import type { ImageQuad } from "@openrift/shared/contracts/admin/card-images";
+import { isSubmissionUploadUrl } from "@openrift/shared/contribute-schema";
 import type { CardFace, FallbackArtMode } from "@openrift/shared/types/enums";
 import type { Kysely, RawBuilder } from "kysely";
 import { sql } from "kysely";
@@ -100,9 +101,16 @@ export function printingImagesRepo(db: Kysely<Database>) {
 
   /** `ON CONFLICT`'s `where` must match `uq_image_files_original_url`'s partial predicate. */
   async function findOrCreateImageFile(originalUrl: string): Promise<string> {
+    const edit = isSubmissionUploadUrl(originalUrl)
+      ? await db
+          .selectFrom("submissionUploads")
+          .select(["quad", "rotation"])
+          .where("url", "=", originalUrl)
+          .executeTakeFirst()
+      : undefined;
     const inserted = await db
       .insertInto("imageFiles")
-      .values({ originalUrl })
+      .values({ originalUrl, quad: edit?.quad ?? null, rotation: edit?.rotation ?? 0 })
       .onConflict((oc) => oc.column("originalUrl").where("originalUrl", "is not", null).doNothing())
       .returning("id")
       .executeTakeFirst();

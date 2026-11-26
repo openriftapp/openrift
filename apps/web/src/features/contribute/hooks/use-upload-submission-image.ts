@@ -1,17 +1,24 @@
-import { useMutation } from "@tanstack/react-query";
+import type { CardSubmissionImageUploadResponse } from "@openrift/shared/contracts/card-submissions";
 
+import { cardSubmissionsKeys } from "@/features/contribute/lib/contribute-query-keys";
 import { uploadImageErrorMessage } from "@/features/contribute/lib/submission-upload-error";
+import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
+import { useUserId } from "@/hooks/use-session";
 import { postMultipart } from "@/lib/server-fns/upload";
 
-async function uploadSubmissionImage(file: File): Promise<string> {
+function uploadSubmissionImage(file: File): Promise<CardSubmissionImageUploadResponse> {
   const body = new FormData();
   body.append("file", file);
-  const { url } = await postMultipart<{ url: string }>("/api/v1/card-submissions/images", body, {
+  return postMultipart<CardSubmissionImageUploadResponse>("/api/v1/card-submissions/images", body, {
     messageForStatus: uploadImageErrorMessage,
   });
-  return url;
 }
 
 export function useUploadSubmissionImage() {
-  return useMutation({ mutationFn: uploadSubmissionImage, meta: { inlineError: true } });
+  const userId = useUserId();
+  return useMutationWithInvalidation({
+    mutationFn: uploadSubmissionImage,
+    invalidates: [cardSubmissionsKeys.summary(userId ?? "")],
+    meta: { inlineError: true },
+  });
 }

@@ -4,7 +4,7 @@ import { formatCompactUtcStamp } from "@openrift/shared/format-date";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { createTransact } from "../../../deps.js";
-import { createTestContext } from "../../../test/integration-context.js";
+import { createTestContext, seedTestUser } from "../../../test/integration-context.js";
 import { buildUserSubmissionCard, ingestUserSubmission } from "./ingest-user-submission.js";
 
 // Unlike ingestCandidates, this never full-replaces the provider: two users (or one
@@ -132,6 +132,26 @@ describe.skipIf(!ctx)("ingestUserSubmission integration", () => {
     expect(rows).toHaveLength(2);
   });
 
+  it("raises the daily cap once one of the user's submissions was accepted", async () => {
+    const now = new Date();
+    await db
+      .insertInto("cardSubmissions")
+      .values(
+        Array.from({ length: 60 }, (_, index) => ({
+          userId: USER_ID,
+          provider: USER_SUBMISSION_PROVIDER,
+          externalId: `trusted-seed--${index}`,
+          kind: "new_card",
+          cardName: `Seed ${index}`,
+          ...(index === 0 ? { status: "accepted", resolvedAt: now } : {}),
+        })),
+      )
+      .execute();
+
+    const result = await submit(transact, submission("trusted", null), now);
+    expect(result.status).toBe("ok");
+  });
+
   it("enforces the daily cap under concurrent submissions (advisory lock)", async () => {
     /**
      * The cap is an unexported constant: seed past any plausible limit and read the cap back
@@ -151,11 +171,11 @@ describe.skipIf(!ctx)("ingestUserSubmission integration", () => {
         )
         .execute();
 
-    await seedRows(500, 0);
+    await seedRows(60, 0);
     const flooded = await submit(transact, submission("over-cap", null), new Date());
     expect(flooded.status).toBe("rate_limited");
     const limit = flooded.status === "rate_limited" ? flooded.limit : 0;
-    expect(limit).toBeGreaterThan(0);
+    expect(limit).toBe(50);
 
     await db.deleteFrom("cardSubmissions").where("userId", "=", USER_ID).execute();
     await seedRows(limit - 1, 1000);
@@ -178,5 +198,48 @@ describe.skipIf(!ctx)("ingestUserSubmission integration", () => {
       .where("userId", "=", USER_ID)
       .execute();
     expect(remaining).toHaveLength(limit);
+  });
+
+  it("stores an image edit only on the submitter's own upload", async () => {
+    const other = await seedTestUser(db);
+    const ownUrl = "/media/submissions/0198f000-0000-7000-8000-0000000000a1.jpg";
+    const otherUrl = "/media/submissions/0198f000-0000-7000-8000-0000000000a2.jpg";
+    await db
+      .insertInto("submissionUploads")
+      .values([
+        { url: ownUrl, userId: USER_ID, width: 600, height: 840, bytes: 4096 },
+        { url: otherUrl, userId: other.id, width: 600, height: 840, bytes: 4096 },
+      ])
+      .execute();
+    const edited = (slug: string, url: string): CardSubmissionInput => {
+      const input = submission(slug, null);
+      return {
+        ...input,
+        printings: [
+          { ...input.printings[0]!, image_url: url, image_edit: { quad: null, rotation: 90 } },
+        ],
+      };
+    };
+
+    try {
+      const foreign = await submit(transact, edited("foreign-photo", otherUrl), new Date());
+      const own = await submit(transact, edited("own-photo", ownUrl), new Date());
+
+      expect(foreign.status).toBe("invalid");
+      expect(own.status).toBe("ok");
+      const rows = await db
+        .selectFrom("submissionUploads")
+        .select(["url", "rotation"])
+        .where("url", "in", [ownUrl, otherUrl])
+        .orderBy("url")
+        .execute();
+      expect(rows).toEqual([
+        { url: ownUrl, rotation: 90 },
+        { url: otherUrl, rotation: 0 },
+      ]);
+    } finally {
+      await db.deleteFrom("submissionUploads").where("url", "in", [ownUrl, otherUrl]).execute();
+      await db.deleteFrom("users").where("id", "=", other.id).execute();
+    }
   });
 });

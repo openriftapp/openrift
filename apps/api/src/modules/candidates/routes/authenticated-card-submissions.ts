@@ -1,5 +1,6 @@
 import { cardSubmissionsContract } from "@openrift/shared/contracts/card-submissions";
 import { ERROR_CODES } from "@openrift/shared/error-codes";
+import { DAY_MS } from "@openrift/shared/format-date";
 import { implement } from "@orpc/server";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -10,12 +11,13 @@ import type { ApiContext } from "../../../orpc/context.js";
 import { orpcErrorResponse } from "../../../orpc/error-body.js";
 import type { Variables } from "../../../types.js";
 import { toCardSubmissionStatus } from "../lib/card-submission-presenters.js";
+import { allowanceFreesAt, submitterLimits } from "../lib/submission-limits.js";
 import {
   buildUserSubmissionCard,
   submissionStamp,
   ingestUserSubmission,
 } from "../services/ingest-user-submission.js";
-import { saveSubmissionUpload } from "../services/submission-uploads.js";
+import { uploadSubmissionPhoto } from "../services/submission-uploads.js";
 
 const MAX_BODY_BYTES = 256 * 1024;
 
@@ -31,10 +33,11 @@ export const cardSubmissionsRouter = {
       throw errors.PAYLOAD_TOO_LARGE();
     }
 
-    const result = await saveSubmissionUpload(context.io, {
+    const result = await uploadSubmissionPhoto(context.transact, context.io, {
       userId: context.userId,
       buffer: Buffer.from(await input.file.arrayBuffer()),
       now: new Date(),
+      limits: await submitterLimits(context.repos, context.userId),
     });
 
     if (result.status === "rate_limited") {
@@ -42,11 +45,19 @@ export const cardSubmissionsRouter = {
         message: `You can upload up to ${result.limit} photos per day. Please try again later.`,
       });
     }
+    if (result.status === "volume_limited") {
+      throw errors.TOO_MANY_REQUESTS({
+        message: `You can upload up to ${Math.floor(result.limitBytes / (1024 * 1024))} MB of photos per day. Please try again later.`,
+      });
+    }
+    if (result.status === "disk_low") {
+      throw errors.SERVICE_UNAVAILABLE();
+    }
     if (result.status === "not_an_image") {
       throw errors.BAD_REQUEST();
     }
 
-    return { url: result.url };
+    return { url: result.url, width: result.width, height: result.height };
   }),
 
   missingImages: os.missingImages.handler(async ({ context }) => {
@@ -54,9 +65,31 @@ export const cardSubmissionsRouter = {
     return { items };
   }),
 
-  summary: os.summary.handler(({ context }) =>
-    context.repos.cardSubmissions.summaryForUser(context.userId),
-  ),
+  summary: os.summary.handler(async ({ context }) => {
+    const { cardSubmissions, submissionUploads } = context.repos;
+    const since = new Date(Date.now() - DAY_MS);
+    const [counts, limits, window, photos] = await Promise.all([
+      cardSubmissions.summaryForUser(context.userId),
+      submitterLimits(context.repos, context.userId),
+      cardSubmissions.recentWindowByUser(context.userId, since),
+      submissionUploads.recentWindowByUser(context.userId, since),
+    ]);
+    return {
+      ...counts,
+      submissions: {
+        used: window.count,
+        limit: limits.count,
+        freesAt: allowanceFreesAt(window.oldestAt),
+      },
+      photos: {
+        used: photos.count,
+        limit: limits.count,
+        freesAt: allowanceFreesAt(photos.oldestAt),
+        bytesUsed: photos.bytes,
+        bytesLimit: limits.bytes,
+      },
+    };
+  }),
 
   submit: os.submit.handler(async ({ input, context, errors }): Promise<{ ok: true }> => {
     const now = new Date();

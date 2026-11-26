@@ -4,9 +4,13 @@ import { isSubmissionUploadUrl } from "@openrift/shared/contribute-schema";
 import { DAY_MS } from "@openrift/shared/format-date";
 import { errorMessage } from "@openrift/shared/strings";
 
-import type { Repos } from "../../../deps.js";
+import type { Repos, Transact } from "../../../deps.js";
 import type { Io } from "../../../io.js";
-import type { MediaUploadResult } from "../../../lib/media-upload.js";
+import type {
+  EncodedImage,
+  MediaUploadLimits,
+  MediaUploadResult,
+} from "../../../lib/media-upload.js";
 import { createMediaUploadStore } from "../../../lib/media-upload.js";
 
 const MAX_EDGE_PX = 4000;
@@ -23,7 +27,7 @@ interface SaveSubmissionUploadArgs {
   now: Date;
 }
 
-async function reencode(io: Io, buffer: Buffer): Promise<{ data: Buffer; ext: string } | null> {
+async function reencode(io: Io, buffer: Buffer): Promise<EncodedImage | null> {
   try {
     const { format } = await io.sharp(buffer).metadata();
     if (!format) {
@@ -35,9 +39,10 @@ async function reencode(io: Io, buffer: Buffer): Promise<{ data: Buffer; ext: st
       .sharp(buffer)
       .rotate()
       .resize(MAX_EDGE_PX, MAX_EDGE_PX, { fit: "inside", withoutEnlargement: true });
-    return format === "png"
-      ? { data: await pipeline.png().toBuffer(), ext: "png" }
-      : { data: await pipeline.jpeg({ quality: JPEG_QUALITY }).toBuffer(), ext: "jpg" };
+    const ext = format === "png" ? "png" : "jpg";
+    const encoder = ext === "png" ? pipeline.png() : pipeline.jpeg({ quality: JPEG_QUALITY });
+    const { data, info } = await encoder.toBuffer({ resolveWithObject: true });
+    return { data, ext, width: info.width, height: info.height };
   } catch {
     return null;
   }
@@ -45,7 +50,6 @@ async function reencode(io: Io, buffer: Buffer): Promise<{ data: Buffer; ext: st
 
 const store = createMediaUploadStore({
   subdir: "submissions",
-  dailyLimit: 200,
   encode: reencode,
 });
 
@@ -56,6 +60,46 @@ export function saveSubmissionUpload(
   args: SaveSubmissionUploadArgs,
 ): Promise<SubmissionUploadResult> {
   return store.save(io, args);
+}
+
+/**
+ * Counts the user's photos in the database under a per-user lock, so the limits survive
+ * restarts and parallel uploads cannot pass them together. The input size is checked
+ * against the byte budget before encoding.
+ */
+export function uploadSubmissionPhoto(
+  transact: Transact,
+  io: Io,
+  args: SaveSubmissionUploadArgs & { limits: MediaUploadLimits },
+): Promise<SubmissionUploadResult> {
+  const { userId, buffer, now, limits } = args;
+  return transact(async (trxRepos) => {
+    const uploads = trxRepos.submissionUploads;
+    await uploads.lockUser(userId);
+    const used = await uploads.recentWindowByUser(userId, new Date(now.getTime() - DAY_MS));
+    if (used.count >= limits.count) {
+      return { status: "rate_limited", limit: limits.count };
+    }
+    if (used.bytes + buffer.length > limits.bytes) {
+      return { status: "volume_limited", limitBytes: limits.bytes };
+    }
+    const saved = await store.save(io, { userId, buffer, now });
+    if (saved.status === "ok") {
+      await uploads
+        .insert({
+          url: saved.url,
+          userId,
+          width: saved.width,
+          height: saved.height,
+          bytes: saved.bytes,
+        })
+        .catch(async (error: unknown) => {
+          await store.remove(io, saved.url);
+          throw error;
+        });
+    }
+    return saved;
+  });
 }
 
 export async function readSubmissionUpload(
@@ -88,11 +132,14 @@ export async function discardSubmissionUploads(
     if (urls.length === 0) {
       return;
     }
-    const inUse = await repos.printingImages.originalUrlsInUse(urls);
-    for (const url of urls) {
-      if (!inUse.has(url)) {
-        await deleteSubmissionUpload(io, url);
-      }
+    const [imageFileUrls, otherCandidateUrls] = await Promise.all([
+      repos.printingImages.originalUrlsInUse(urls),
+      repos.cardSubmissions.candidateImageUrlsInUse(urls, candidateCardId),
+    ]);
+    const unused = urls.filter((url) => !imageFileUrls.has(url) && !otherCandidateUrls.has(url));
+    await repos.submissionUploads.deleteByUrls(unused);
+    for (const url of unused) {
+      await deleteSubmissionUpload(io, url);
     }
   } catch (error) {
     const message = errorMessage(error);
@@ -149,14 +196,11 @@ export async function sweepSubmissionUploads(
     repos.printingImages.originalUrlsInUse(stale),
   ]);
 
-  let deleted = 0;
-  for (const url of stale) {
-    if (candidateUrls.has(url) || imageFileUrls.has(url)) {
-      continue;
-    }
+  const unused = stale.filter((url) => !candidateUrls.has(url) && !imageFileUrls.has(url));
+  await repos.submissionUploads.deleteByUrls(unused);
+  for (const url of unused) {
     await deleteSubmissionUpload(io, url);
-    deleted += 1;
   }
 
-  return { scanned: urls.length, deleted, cutoff: cutoff.toISOString() };
+  return { scanned: urls.length, deleted: unused.length, cutoff: cutoff.toISOString() };
 }

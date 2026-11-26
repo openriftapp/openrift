@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 import {
   clampQuad,
   defaultQuad,
+  fullImageQuad,
   imageQuadOf,
   imageToDisplayScale,
+  isFullImageQuad,
   orderQuadFromOrigin,
   scaleQuad,
 } from "./straighten-quad";
@@ -107,5 +109,18 @@ describe("imageQuadOf", () => {
   it("returns null when the field is missing or empty", () => {
     expect(imageQuadOf({})).toBeNull();
     expect(imageQuadOf({ quad: null })).toBeNull();
+  });
+});
+
+describe("isFullImageQuad", () => {
+  it("is true for corners on the photo's own edges", () => {
+    expect(isFullImageQuad(fullImageQuad(600, 840), 600, 840)).toBe(true);
+  });
+
+  it("is false once one corner moved inward", () => {
+    const moved = fullImageQuad(600, 840);
+    moved[2] = { x: 590, y: 840 };
+
+    expect(isFullImageQuad(moved, 600, 840)).toBe(false);
   });
 });

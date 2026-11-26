@@ -4,6 +4,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import type { FieldDef } from "@/features/admin/components/candidate-field-defs";
 import { resolveLabel } from "@/features/admin/components/candidate-field-defs";
+import { reviewImageSrc } from "@/features/admin/lib/review-image-src";
 import { FilterIcon } from "@/features/cards/components/filter-icon";
 import type { DiffSegment } from "@/lib/text-diff";
 
@@ -84,7 +85,7 @@ export function ImageZoom({
       </HoverCardTrigger>
       <HoverCardContent side="right" className="w-auto p-1">
         <ImgWithFallback
-          src={url}
+          src={reviewImageSrc(url)}
           alt={alt}
           className="max-h-[80vh] max-w-[40vw] rounded-md object-contain"
           fallback={<span className="text-muted-foreground block p-2">Image failed to load</span>}

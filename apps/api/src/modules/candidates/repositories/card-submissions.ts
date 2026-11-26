@@ -512,7 +512,10 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
       return rows.map((row) => row.imageUrl as string);
     },
 
-    async candidateImageUrlsInUse(imageUrls: string[]): Promise<Set<string>> {
+    async candidateImageUrlsInUse(
+      imageUrls: string[],
+      exceptCandidateCardId?: string,
+    ): Promise<Set<string>> {
       if (imageUrls.length === 0) {
         return new Set();
       }
@@ -520,19 +523,39 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         .selectFrom("candidatePrintings")
         .select("imageUrl")
         .where("imageUrl", "in", imageUrls)
+        .$if(exceptCandidateCardId !== undefined, (qb) =>
+          qb.where("candidateCardId", "!=", exceptCandidateCardId ?? ""),
+        )
         .execute();
       return new Set(rows.map((row) => row.imageUrl as string));
     },
 
     // Counts the submissions ledger, not `candidate_cards`: purging staging must not reset a user's daily cap.
-    async countRecentByUser(userId: string, since: Date): Promise<number> {
+    async recentWindowByUser(
+      userId: string,
+      since: Date,
+    ): Promise<{ count: number; oldestAt: Date | null }> {
       const row = await db
         .selectFrom("cardSubmissions")
-        .select((eb) => eb.fn.countAll<string>().as("count"))
+        .select((eb) => [
+          eb.fn.countAll<string>().as("count"),
+          eb.fn.min("createdAt").as("oldestAt"),
+        ])
         .where("userId", "=", userId)
         .where("createdAt", ">=", since)
         .executeTakeFirst();
-      return row ? Number(row.count) : 0;
+      return { count: row ? Number(row.count) : 0, oldestAt: row?.oldestAt ?? null };
+    },
+
+    async hasAcceptedByUser(userId: string): Promise<boolean> {
+      const row = await db
+        .selectFrom("cardSubmissions")
+        .select("id")
+        .where("userId", "=", userId)
+        .where("status", "=", "accepted")
+        .limit(1)
+        .executeTakeFirst();
+      return row !== undefined;
     },
   };
 }

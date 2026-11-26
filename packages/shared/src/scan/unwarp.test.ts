@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { Quad, RgbaImage } from "./types";
-import { straightenedSize, unwarpCard, unwarpQuad } from "./unwarp";
+import {
+  isClockwiseConvexQuad,
+  quadFitsImage,
+  straightenedSize,
+  unwarpCard,
+  unwarpQuad,
+} from "./unwarp";
 
 function rgba(width: number, height: number, gray: (x: number, y: number) => number): RgbaImage {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -188,5 +194,68 @@ describe("straightenedSize", () => {
 
   it("leaves a quad under the cap alone", () => {
     expect(straightenedSize(rect(1700, 2400))).toEqual({ width: 1718, height: 2400 });
+  });
+});
+
+describe("quadFitsImage", () => {
+  const card: Quad = [
+    { x: 10, y: 10 },
+    { x: 590, y: 10 },
+    { x: 590, y: 830 },
+    { x: 10, y: 830 },
+  ];
+
+  it("accepts corners inside the image", () => {
+    expect(quadFitsImage(card, 600, 840)).toBe(true);
+  });
+
+  it("refuses a corner outside the image", () => {
+    expect(quadFitsImage(card, 400, 840)).toBe(false);
+  });
+});
+
+describe("isClockwiseConvexQuad", () => {
+  it("accepts corners clockwise from the top left", () => {
+    expect(
+      isClockwiseConvexQuad([
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 140 },
+        { x: 0, y: 140 },
+      ]),
+    ).toBe(true);
+  });
+
+  it("refuses corners in the mirrored order", () => {
+    expect(
+      isClockwiseConvexQuad([
+        { x: 0, y: 0 },
+        { x: 0, y: 140 },
+        { x: 100, y: 140 },
+        { x: 100, y: 0 },
+      ]),
+    ).toBe(false);
+  });
+
+  it("refuses three corners on one line", () => {
+    expect(
+      isClockwiseConvexQuad([
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 200, y: 0 },
+        { x: 0, y: 100 },
+      ]),
+    ).toBe(false);
+  });
+
+  it("refuses crossed corners", () => {
+    expect(
+      isClockwiseConvexQuad([
+        { x: 0, y: 0 },
+        { x: 100, y: 140 },
+        { x: 100, y: 0 },
+        { x: 0, y: 140 },
+      ]),
+    ).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import type { ImageQuad } from "@openrift/shared/contracts/admin/card-images";
 import { imageRehostedUrl } from "@openrift/shared/image-url";
 import { noop } from "@openrift/shared/noop";
-import { straightenedSize, unwarpQuad } from "@openrift/shared/scan/unwarp";
+import { quadFitsImage, straightenedSize, unwarpQuad } from "@openrift/shared/scan/unwarp";
 
 import { badRequest, conflict } from "../../../../errors.js";
 import type { Io } from "../../../../io.js";
@@ -32,15 +32,11 @@ async function straighten(io: Io, buffer: Buffer, quad: ImageQuad): Promise<Buff
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  const fits = quad.every((p) => p.x >= 0 && p.y >= 0 && p.x <= info.width && p.y <= info.height);
-  if (!fits) {
+  if (!quadFitsImage(quad, info.width, info.height)) {
     throw badRequest("Quad does not fit the original image");
   }
 
   const { width, height } = straightenedSize(quad);
-  if (width < 1 || height < 1) {
-    throw badRequest("Quad does not fit the original image");
-  }
 
   const frame = {
     data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength),
@@ -62,6 +58,27 @@ async function straighten(io: Io, buffer: Buffer, quad: ImageQuad): Promise<Buff
       { raw: { width, height, channels: 4 } },
     )
     .png()
+    .toBuffer();
+}
+
+const EDIT_PREVIEW_LONG_EDGE = 1200;
+
+/** One webp of a photo after the straighten and rotate the variants apply, for review before accept. */
+export async function renderEditedImage(
+  io: Io,
+  buffer: Buffer,
+  quad: ImageQuad | null,
+  rotation: number,
+): Promise<Buffer> {
+  const source = quad ? await straighten(io, buffer, quad) : buffer;
+  return io
+    .sharp(source)
+    .rotate(rotation)
+    .resize(EDIT_PREVIEW_LONG_EDGE, EDIT_PREVIEW_LONG_EDGE, {
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: 85 })
     .toBuffer();
 }
 

@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
-import type { MissingImagePrinting } from "@openrift/shared/contracts/card-submissions";
+import type {
+  CardSubmissionSummaryResponse,
+  MissingImagePrinting,
+} from "@openrift/shared/contracts/card-submissions";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -46,16 +49,25 @@ vi.mock("@/features/contribute/hooks/use-card-submission", () => ({
 
 const missingImages = vi.hoisted(() => ({ items: [] as MissingImagePrinting[] }));
 
+const summaryState = vi.hoisted(() => ({
+  data: undefined as CardSubmissionSummaryResponse | undefined,
+}));
+
+vi.mock("@/features/contribute/hooks/use-card-submission-summary", () => ({
+  useCardSubmissionSummary: () => ({ data: summaryState.data }),
+}));
+
 vi.mock("@/features/contribute/hooks/use-missing-images", () => ({
   useMyMissingImages: () => ({ data: { items: missingImages.items } }),
 }));
 
 import { ImageSuggestForm } from "@/features/contribute/components/image-suggest-form";
 import { initKeys } from "@/lib/query-keys";
-import { stubMissingImagePrinting, stubPrinting } from "@/test/factories";
+import { makeSubmissionSummary, stubMissingImagePrinting, stubPrinting } from "@/test/factories";
 import { MISSING_IMAGE_ENUMS, stubInitResponse } from "@/test/init-fixtures";
 
 const UPLOADED_URL = "/media/submissions/11111111-2222-3333-4444-555555555555.jpg";
+const UPLOADED = { url: UPLOADED_URL, width: 600, height: 840 };
 
 const printing = stubPrinting({
   printingId: "printing-1",
@@ -91,6 +103,14 @@ beforeEach(() => {
   submitState.mutate.mockClear();
   submitState.isSuccess = false;
   missingImages.items = [];
+  summaryState.data = undefined;
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
 });
 
 afterEach(() => {
@@ -98,15 +118,18 @@ afterEach(() => {
 });
 
 describe("ImageSuggestForm", () => {
-  it("uploads a chosen photo as multipart and previews it", async () => {
+  it("uploads a chosen photo as multipart and opens it for cropping", async () => {
     const user = userEvent.setup();
-    const fetchMock = respondWith(200, { url: UPLOADED_URL });
+    const fetchMock = respondWith(200, UPLOADED);
     vi.stubGlobal("fetch", fetchMock);
     renderForm();
 
     await user.upload(screen.getByLabelText("Choose a photo"), photo());
 
-    expect(await screen.findByRole("img")).toHaveAttribute("src", UPLOADED_URL);
+    expect(await screen.findByRole("img", { name: "Image to straighten" })).toHaveAttribute(
+      "src",
+      UPLOADED_URL,
+    );
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(String(url)).toContain("/api/v1/card-submissions/images");
     expect((init.body as FormData).get("file")).toBeInstanceOf(File);
@@ -114,16 +137,74 @@ describe("ImageSuggestForm", () => {
 
   it("submits the uploaded photo as the printing's image", async () => {
     const user = userEvent.setup();
-    vi.stubGlobal("fetch", respondWith(200, { url: UPLOADED_URL }));
+    vi.stubGlobal("fetch", respondWith(200, UPLOADED));
     renderForm();
 
     await user.upload(screen.getByLabelText("Choose a photo"), photo());
-    await screen.findByRole("img");
+    await screen.findByRole("img", { name: "Image to straighten" });
     await user.click(screen.getByRole("button", { name: /Submit image suggestion/u }));
 
     expect(submitState.mutate).toHaveBeenCalledTimes(1);
-    expect(submitState.mutate.mock.calls[0]![0].printings[0].image_url).toBe(UPLOADED_URL);
-    expect(submitState.mutate.mock.calls[0]![0].printings[0].printing_id).toBe("printing-1");
+    const [sent] = submitState.mutate.mock.calls[0]![0].printings;
+    expect(sent.image_url).toBe(UPLOADED_URL);
+    expect(sent.printing_id).toBe("printing-1");
+    expect(sent.image_edit).toBeUndefined();
+  });
+
+  it("sends the turn the contributor picked with the photo", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", respondWith(200, UPLOADED));
+    renderForm();
+
+    await user.upload(screen.getByLabelText("Choose a photo"), photo());
+    await user.click(await screen.findByRole("button", { name: "Rotate right" }));
+    await user.click(screen.getByRole("button", { name: /Submit image suggestion/u }));
+
+    expect(submitState.mutate.mock.calls[0]![0].printings[0].image_edit).toEqual({
+      quad: null,
+      rotation: 90,
+    });
+  });
+
+  it("puts the photo back as uploaded on reset", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", respondWith(200, UPLOADED));
+    renderForm();
+
+    await user.upload(screen.getByLabelText("Choose a photo"), photo());
+    await user.click(await screen.findByRole("button", { name: "Rotate left" }));
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    await user.click(screen.getByRole("button", { name: /Submit image suggestion/u }));
+
+    expect(submitState.mutate.mock.calls[0]![0].printings[0].image_edit).toBeUndefined();
+  });
+
+  it("explains the photo limit and turns the photo picker off once it is used up", () => {
+    summaryState.data = makeSubmissionSummary({
+      photos: {
+        used: 50,
+        limit: 50,
+        freesAt: "2099-01-01T00:00:00.000Z",
+        bytesUsed: 0,
+        bytesLimit: 200 * 1024 * 1024,
+      },
+    });
+    renderForm();
+
+    expect(screen.getByText("You have reached today's photo limit")).toBeInTheDocument();
+    expect(screen.getByLabelText("Choose a photo")).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Submit image suggestion/u })).toBeEnabled();
+  });
+
+  it("turns submitting off once the submission limit is used up", () => {
+    summaryState.data = makeSubmissionSummary({
+      submissions: { used: 50, limit: 50, freesAt: "2099-01-01T00:00:00.000Z" },
+    });
+    renderForm();
+
+    expect(screen.getByRole("button", { name: /Submit image suggestion/u })).toBeDisabled();
+    expect(screen.getByLabelText("Choose a photo")).toBeDisabled();
+    expect(screen.queryByText("You have reached today's photo limit")).not.toBeInTheDocument();
   });
 
   it("explains a rejected upload in the contributor's words", async () => {

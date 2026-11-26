@@ -24,6 +24,8 @@ export const mockReaddir = vi.fn((..._args: any[]): Promise<any> => Promise.reso
 export const mockRename = vi.fn((..._args: any[]) => Promise.resolve(undefined as any));
 export const mockUnlink = vi.fn((..._args: any[]) => Promise.resolve(undefined as any));
 export const mockStat = vi.fn((..._args: any[]): Promise<any> => Promise.resolve({ size: 1024 }));
+const PLENTY_OF_DISK = { bavail: 1024 * 1024 * 1024, bsize: 4096 };
+export const mockStatfs = vi.fn((..._args: any[]): Promise<any> => Promise.resolve(PLENTY_OF_DISK));
 
 export const mockFetch = vi.fn(() =>
   Promise.resolve(
@@ -103,6 +105,7 @@ export const mockIo: Io = {
     readdir: mockReaddir as any,
     rename: mockRename as any,
     stat: mockStat as any,
+    statfs: mockStatfs as any,
     unlink: mockUnlink as any,
     writeFile: mockWriteFile as any,
   },
@@ -163,6 +166,7 @@ export function resetImageMocks(): void {
   mockRename.mockReset().mockResolvedValue(undefined);
   mockUnlink.mockReset().mockResolvedValue(undefined);
   mockStat.mockReset().mockResolvedValue({ size: 1024 });
+  mockStatfs.mockReset().mockResolvedValue(PLENTY_OF_DISK);
   mockSharpInstance.resize.mockClear();
   mockSharpInstance.rotate.mockClear();
   mockSharpInstance.clone.mockClear();

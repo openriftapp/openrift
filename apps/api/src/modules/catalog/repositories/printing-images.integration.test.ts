@@ -8,7 +8,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Database } from "../../../db/tables.js";
 import { PRINTING_1 } from "../../../test/fixtures/constants.js";
 import { mockIo } from "../../../test/image-mocks.js";
-import { createDbContext, insertImageFile } from "../../../test/integration-context.js";
+import {
+  createDbContext,
+  insertImageFile,
+  seedTestUser,
+} from "../../../test/integration-context.js";
 import { waitUntilBlockedBy } from "../../../test/row-locks.js";
 import { refetchImageFile } from "../services/images/jobs.js";
 import { catalogMutationsRepo } from "./catalog-mutations.js";
@@ -47,7 +51,9 @@ describe.skipIf(!ctx)("faceImagesRepo (integration)", () => {
     rehostedLevels: "https://example.com/rehosted-levels-0034.jpg",
     rehostedPlain: "https://example.com/rehosted-plain-0034.jpg",
     notRehosted: "https://example.com/not-rehosted-0034.jpg",
+    contributorPhoto: "/media/submissions/0198f000-0000-7000-8000-000000000034.jpg",
   };
+  let contributorId = "";
 
   async function backendPid(trx: Kysely<Database>): Promise<number> {
     const { rows } = await sql<{ pid: number }>`SELECT pg_backend_pid() AS pid`.execute(trx);
@@ -82,6 +88,8 @@ describe.skipIf(!ctx)("faceImagesRepo (integration)", () => {
       .executeTakeFirstOrThrow();
     faceId = printing.face1Id;
     seedActiveImageId = await activeImageId();
+    const contributor = await seedTestUser(db);
+    contributorId = contributor.id;
   });
 
   afterAll(async () => {
@@ -89,6 +97,7 @@ describe.skipIf(!ctx)("faceImagesRepo (integration)", () => {
       await db.deleteFrom("faceImages").where("id", "in", createdImageIds).execute();
     }
     await db.deleteFrom("imageFiles").where("originalUrl", "in", Object.values(URLS)).execute();
+    await db.deleteFrom("users").where("id", "=", contributorId).execute();
     if (seedActiveImageId !== undefined) {
       await db
         .updateTable("faceImages")
@@ -96,6 +105,40 @@ describe.skipIf(!ctx)("faceImagesRepo (integration)", () => {
         .where("id", "=", seedActiveImageId)
         .execute();
     }
+  });
+
+  it("carries a contributor's corners and rotation onto the image file", async () => {
+    const quad: ImageQuad = [
+      { x: 12, y: 20 },
+      { x: 580, y: 16 },
+      { x: 590, y: 820 },
+      { x: 8, y: 830 },
+    ];
+    await db
+      .insertInto("submissionUploads")
+      .values({
+        url: URLS.contributorPhoto,
+        userId: contributorId,
+        width: 600,
+        height: 840,
+        bytes: 4096,
+      })
+      .execute();
+    await db
+      .updateTable("submissionUploads")
+      .set({ quad, rotation: 90 })
+      .where("url", "=", URLS.contributorPhoto)
+      .execute();
+
+    const imageId = await repo.insertImage(seedPrintingId, URLS.contributorPhoto, "additional");
+    createdImageIds.push(imageId!);
+
+    const file = await db
+      .selectFrom("imageFiles")
+      .select(["quad", "rotation"])
+      .where("originalUrl", "=", URLS.contributorPhoto)
+      .executeTakeFirstOrThrow();
+    expect(file).toEqual({ quad, rotation: 90 });
   });
 
   it("insertImage returns null when imageUrl is null", async () => {

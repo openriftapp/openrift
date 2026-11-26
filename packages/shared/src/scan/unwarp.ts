@@ -28,6 +28,33 @@ export function straightenedSize(quad: Quad): { width: number; height: number } 
   return { width, height };
 }
 
+/** Whether every corner lies inside a `width` x `height` image and the quad straightens to a non-empty image. */
+export function quadFitsImage(quad: Quad, width: number, height: number): boolean {
+  const inside = quad.every(
+    (point) => point.x >= 0 && point.y >= 0 && point.x <= width && point.y <= height,
+  );
+  if (!inside) {
+    return false;
+  }
+  const size = straightenedSize(quad);
+  return size.width >= 1 && size.height >= 1;
+}
+
+/** Convex and clockwise on screen (y down), so it straightens without a mirror or a fold. */
+export function isClockwiseConvexQuad(quad: Quad): boolean {
+  const [a, b, c, d] = quad;
+  const turns: readonly (readonly [Point, Point, Point])[] = [
+    [a, b, c],
+    [b, c, d],
+    [c, d, a],
+    [d, a, b],
+  ];
+  return turns.every(([from, via, to]) => {
+    const cross = (via.x - from.x) * (to.y - via.y) - (via.y - from.y) * (to.x - via.x);
+    return cross > 0;
+  });
+}
+
 /**
  * Rectify a detected card into an upright canonical image.
  *

@@ -3,7 +3,9 @@ import { USER_SUBMISSION_PROVIDER } from "@openrift/shared/contracts/card-submis
 import type {
   CardSubmissionInput,
   CardSubmissionKind,
+  SubmissionImageEdit,
 } from "@openrift/shared/contracts/card-submissions";
+import { isSubmissionUploadUrl } from "@openrift/shared/contribute-schema";
 /**
  * Not `ingestCandidates`: that function deletes candidate rows absent from
  * its payload, and all user submissions share `provider = "usersubmission"`,
@@ -14,11 +16,12 @@ import type {
 import { formatCompactUtcStamp, DAY_MS } from "@openrift/shared/format-date";
 import { resolveFinish } from "@openrift/shared/printing-accept";
 import { shortCodeFromPublicCode } from "@openrift/shared/printing-code";
+import { isClockwiseConvexQuad, quadFitsImage } from "@openrift/shared/scan/unwarp";
 import { WellKnown } from "@openrift/shared/well-known";
 import type { Insertable } from "kysely";
 
 import type { CandidateCardsTable } from "../../../db/tables/candidates.js";
-import type { Transact } from "../../../deps.js";
+import type { Repos, Transact } from "../../../deps.js";
 import {
   buildCandidateCardFields,
   buildCandidatePrintingFields,
@@ -28,6 +31,7 @@ import {
   candidatePrintingValidatorInput,
 } from "../lib/candidate-fields.js";
 import { computeProposedDiff } from "../lib/card-submission-diff.js";
+import { submitterLimits } from "../lib/submission-limits.js";
 import type { ingestRepo } from "../repositories/ingest.js";
 import {
   loadCandidateLinkIndex,
@@ -35,13 +39,11 @@ import {
   resolvePrintingLink,
 } from "./candidate-links.js";
 
-/** Per-user cap on in-app submissions in a rolling 24h window. */
-const USER_SUBMISSION_DAILY_LIMIT = 200;
-
 type IngestRepo = ReturnType<typeof ingestRepo>;
 
 interface UserSubmissionPrinting extends IngestPrinting {
   printing_id: string | null;
+  image_edit: SubmissionImageEdit | null;
 }
 
 export interface UserSubmissionCard extends Omit<IngestCard, "printings"> {
@@ -104,6 +106,7 @@ export function buildUserSubmissionCard(
       release_precision: null,
       announced_at: null,
       printing_id: printing.printing_id ?? null,
+      image_edit: printing.image_edit ?? null,
     };
   });
 
@@ -170,6 +173,62 @@ async function ownedClaimedPrintingIds(
   return new Set(sides.filter((side) => side.cardId === liveCardId).map((side) => side.printingId));
 }
 
+function editProblem(
+  upload: { width: number; height: number; quad: SubmissionImageEdit["quad"]; rotation: number },
+  edit: SubmissionImageEdit,
+): string | null {
+  if (edit.quad !== null && !quadFitsImage(edit.quad, upload.width, upload.height)) {
+    return "the corners must lie inside the photo";
+  }
+  if (edit.quad !== null && !isClockwiseConvexQuad(edit.quad)) {
+    return "the corners must outline the card";
+  }
+  const alreadyEdited = upload.quad !== null || upload.rotation !== 0;
+  const same =
+    JSON.stringify(upload.quad) === JSON.stringify(edit.quad) && upload.rotation === edit.rotation;
+  if (alreadyEdited && !same) {
+    return "this photo was already sent with another crop; upload it again to crop it differently";
+  }
+  return null;
+}
+
+/**
+ * An edit is accepted only on the submitter's own upload. It is fixed once sent, so a later
+ * submission of the same photo cannot change what a pending one shows.
+ */
+async function checkImageEdits(
+  uploads: Pick<Repos["submissionUploads"], "ownedByUser">,
+  userId: string,
+  printings: UserSubmissionPrinting[],
+): Promise<{ edits: { url: string; edit: SubmissionImageEdit }[]; errors: string[] }> {
+  const edited = printings.flatMap((printing) =>
+    printing.image_edit === null
+      ? []
+      : [{ shortCode: printing.short_code, url: printing.image_url, edit: printing.image_edit }],
+  );
+  if (edited.length === 0) {
+    return { edits: [], errors: [] };
+  }
+  const urls = edited.flatMap(({ url }) => (url !== null && isSubmissionUploadUrl(url) ? url : []));
+  const ownedRows = await uploads.ownedByUser(userId, urls);
+  const owned = new Map(ownedRows.map((upload) => [upload.url, upload]));
+  const edits: { url: string; edit: SubmissionImageEdit }[] = [];
+  const errors: string[] = [];
+  for (const { shortCode, url, edit } of edited) {
+    const upload = url === null ? undefined : owned.get(url);
+    const problem =
+      upload === undefined
+        ? "only your own uploaded photo can be edited"
+        : editProblem(upload, edit);
+    if (problem !== null || upload === undefined) {
+      errors.push(`printings.${shortCode}.image_edit: ${problem}`);
+    } else {
+      edits.push({ url: upload.url, edit });
+    }
+  }
+  return { edits, errors };
+}
+
 /**
  * Outcome of an in-app submission. Discriminated so the route can map it to a
  * typed oRPC error without this service depending on oRPC.
@@ -210,9 +269,10 @@ export function ingestUserSubmission(
     // Counted on the submission ledger, not candidate_cards: the ledger is
     // append-only, so purging staging can't reset the daily allowance.
     await repo.lockCardAndMetaSubmissions(userId);
-    const recent = await submissions.countRecentByUser(userId, since);
-    if (recent >= USER_SUBMISSION_DAILY_LIMIT) {
-      return { status: "rate_limited", limit: USER_SUBMISSION_DAILY_LIMIT };
+    const { count: recent } = await submissions.recentWindowByUser(userId, since);
+    const { count: limit } = await submitterLimits(trxRepos, userId);
+    if (recent >= limit) {
+      return { status: "rate_limited", limit };
     }
 
     const errors: string[] = [];
@@ -238,6 +298,8 @@ export function ingestUserSubmission(
     if (new Set(externalIds).size !== externalIds.length) {
       errors.push("printings: two printings have the same code, finish and language");
     }
+    const imageEdits = await checkImageEdits(trxRepos.submissionUploads, userId, card.printings);
+    errors.push(...imageEdits.errors);
     if (errors.length > 0) {
       return { status: "invalid", errors };
     }
@@ -279,6 +341,9 @@ export function ingestUserSubmission(
     }));
     for (const { fields, printingId } of printingEntries) {
       await repo.insertCandidatePrinting({ candidateCardId, printingId, ...fields });
+    }
+    for (const { url, edit } of imageEdits.edits) {
+      await trxRepos.submissionUploads.setEdit(url, edit);
     }
 
     // A submission that changes nothing against the live catalog records an empty diff and resolves as already_correct, not an accept.

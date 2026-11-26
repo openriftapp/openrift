@@ -7,6 +7,7 @@ import { candidateCardsRepo } from "./repositories/candidate-cards.js";
 import { cardSubmissionsRepo } from "./repositories/card-submissions.js";
 import { ignoredCandidatesRepo } from "./repositories/ignored-candidates.js";
 import { ingestRepo } from "./repositories/ingest.js";
+import { submissionUploadsRepo } from "./repositories/submission-uploads.js";
 import { workspaceBatchRepo } from "./repositories/workspace-batch.js";
 import { workspaceQueueRepo } from "./repositories/workspace-queue.js";
 import { workspaceRecordsRepo } from "./repositories/workspace-records.js";
@@ -18,6 +19,7 @@ export interface CandidatesRepos {
   candidateCards: ReturnType<typeof candidateCardsRepo>;
   ignoredCandidates: ReturnType<typeof ignoredCandidatesRepo>;
   ingest: ReturnType<typeof ingestRepo>;
+  submissionUploads: ReturnType<typeof submissionUploadsRepo>;
   workspaceBatch: ReturnType<typeof workspaceBatchRepo>;
   workspaceQueue: ReturnType<typeof workspaceQueueRepo>;
   workspaceRecords: ReturnType<typeof workspaceRecordsRepo>;
@@ -34,6 +36,7 @@ export function createCandidatesRepos(db: Kysely<Database>): CandidatesRepos {
     candidateCards: candidateCardsRepo(db),
     ignoredCandidates: ignoredCandidatesRepo(db),
     ingest: ingestRepo(db),
+    submissionUploads: submissionUploadsRepo(db),
     workspaceBatch: workspaceBatchRepo(db),
     workspaceQueue: workspaceQueueRepo(db),
     workspaceRecords: workspaceRecordsRepo(db),

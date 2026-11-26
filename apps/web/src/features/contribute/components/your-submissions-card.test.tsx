@@ -21,6 +21,7 @@ vi.mock("@/features/contribute/hooks/use-card-submission-summary", () => ({
 }));
 
 import { YourSubmissionsCard } from "@/features/contribute/components/your-submissions-card";
+import { makeSubmissionSummary } from "@/test/factories";
 
 function renderCard(state: {
   data?: CardSubmissionSummaryResponse;
@@ -34,7 +35,7 @@ function renderCard(state: {
 
 describe("YourSubmissionsCard", () => {
   it("shows the pending and applied counts", () => {
-    renderCard({ data: { pending: 2, accepted: 5 } });
+    renderCard({ data: makeSubmissionSummary({ pending: 2, accepted: 5 }) });
 
     expect(screen.getByText("Waiting for review")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
@@ -57,13 +58,16 @@ describe("YourSubmissionsCard", () => {
   });
 
   it("passes className to the section", () => {
-    const { container } = renderCard({ data: { pending: 1, accepted: 1 }, className: "lg:mt-10" });
+    const { container } = renderCard({
+      data: makeSubmissionSummary({ pending: 1, accepted: 1 }),
+      className: "lg:mt-10",
+    });
 
     expect(container.querySelector("section")).toHaveClass("lg:mt-10");
   });
 
   it("links to the submissions page", () => {
-    renderCard({ data: { pending: 0, accepted: 0 } });
+    renderCard({ data: makeSubmissionSummary({ pending: 0, accepted: 0 }) });
 
     expect(screen.getByRole("link", { name: "See all" })).toHaveAttribute(
       "href",

@@ -41,6 +41,12 @@ export const friendGroupsBannerRouter = {
           message: `You can upload up to ${result.limit} banners per day. Please try again later.`,
         });
       }
+      if (result.status === "volume_limited") {
+        throw errors.TOO_MANY_REQUESTS();
+      }
+      if (result.status === "disk_low") {
+        throw errors.SERVICE_UNAVAILABLE();
+      }
       if (result.status === "not_an_image") {
         throw errors.BAD_REQUEST();
       }

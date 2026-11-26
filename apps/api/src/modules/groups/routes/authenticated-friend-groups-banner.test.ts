@@ -89,7 +89,7 @@ function postBanner(app: Hono<{ Variables: Variables }>, size = 64) {
 beforeEach(() => {
   vi.clearAllMocks();
   mockDelete.mockResolvedValue(undefined);
-  mockSave.mockResolvedValue({ status: "ok", url: NEW_URL });
+  mockSave.mockResolvedValue({ status: "ok", url: NEW_URL, width: 1600, height: 400, bytes: 2048 });
 });
 
 describe("POST /friend-groups/{slug}/banner", () => {

@@ -2,7 +2,7 @@ import type { ImageQuad } from "@openrift/shared/contracts/admin/card-images";
 import type { Point } from "@openrift/shared/scan/types";
 
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
-import { imageToDisplayScale } from "@/features/admin/lib/straighten-quad";
+import { imageToDisplayScale } from "@/lib/straighten-quad";
 import { cn } from "@/lib/utils";
 
 const LOUPE_SIZE = 144;

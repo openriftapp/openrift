@@ -8,6 +8,7 @@ import {
   PageTopBarSticky,
   PageTopBarTitle,
 } from "@/components/layout/page-top-bar";
+import { SubmissionLimitNotice } from "@/features/contribute/components/contribute-limit-notice";
 import { cn, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -29,6 +30,7 @@ export function ContributeFormFrame({ title, lead, back, children }: ContributeF
       </PageTopBarSticky>
       <div className={cn(PAGE_WIDTH.capped, "px-safe flex flex-col gap-6 pt-3 pb-12")}>
         {lead ? <PageDescription>{lead}</PageDescription> : null}
+        <SubmissionLimitNotice />
         {children}
       </div>
     </>

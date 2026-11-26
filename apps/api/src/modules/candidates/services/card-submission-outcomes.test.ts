@@ -20,6 +20,7 @@ interface StubOptions {
   currentlyDiffering?: string[];
   candidateImageUrls?: string[];
   urlsInUse?: string[];
+  otherCandidateUrls?: string[];
   linkedImageAttached?: boolean;
 }
 
@@ -57,7 +58,9 @@ function stubRepos(options: StubOptions = {}) {
       resolve,
       reopen,
       candidatePrintingImageUrls: vi.fn(async () => options.candidateImageUrls ?? []),
+      candidateImageUrlsInUse: vi.fn(async () => new Set(options.otherCandidateUrls)),
     },
+    submissionUploads: { deleteByUrls: vi.fn(async () => undefined) },
     printingImages: {
       originalUrlsInUse: vi.fn(async () => new Set(options.urlsInUse)),
       linkedImageAttached: vi.fn(async () => options.linkedImageAttached ?? false),
@@ -379,6 +382,25 @@ describe("rejectIgnoredSubmission", () => {
     });
 
     expect(mockUnlink).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a photo another pending submission still shows", async () => {
+    const photo = "/media/submissions/0198f000-0000-7000-8000-00000000000e.jpg";
+    const { repos } = stubRepos({ candidateImageUrls: [photo], otherCandidateUrls: [photo] });
+    repos.cardSubmissions.getByExternalId = vi.fn(
+      async () => ({ id: "sub-1", status: "pending", candidateCardId: "cc-1" }) as never,
+    );
+
+    await rejectIgnoredSubmission(repos, {
+      provider: "usersubmission",
+      externalId: "jinx--20260813-1200--u1",
+      adminUserId: ADMIN_ID,
+      now: NOW,
+      io: mockIo,
+    });
+
+    expect(repos.cardSubmissions.candidateImageUrlsInUse).toHaveBeenCalledWith([photo], "cc-1");
+    expect(mockUnlink).not.toHaveBeenCalled();
   });
 
   it("no-ops for a scraped provider with no ledger row", async () => {

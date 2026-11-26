@@ -1,5 +1,14 @@
 import { lookup } from "node:dns/promises";
-import { mkdir, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  stat,
+  statfs,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
 
 import sharp from "sharp";
 
@@ -9,6 +18,7 @@ interface Fs {
   readdir: typeof readdir;
   rename: typeof rename;
   stat: typeof stat;
+  statfs: typeof statfs;
   unlink: typeof unlink;
   writeFile: typeof writeFile;
 }
@@ -32,7 +42,7 @@ export interface Io {
 }
 
 export const defaultIo: Io = {
-  fs: { mkdir, readFile, readdir, rename, stat, unlink, writeFile },
+  fs: { mkdir, readFile, readdir, rename, stat, statfs, unlink, writeFile },
   fetch: globalThis.fetch,
   sharp,
   dnsLookupAll: (hostname) => lookup(hostname, { all: true }),

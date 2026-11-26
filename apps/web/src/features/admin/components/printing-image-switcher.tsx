@@ -53,7 +53,7 @@ import { rehostStatusTitle } from "@/features/admin/lib/rehost-status";
 import type { RunWrite } from "@/features/admin/lib/run-write";
 import { runWriteDirectly } from "@/features/admin/lib/run-write";
 import type { SiblingImage } from "@/features/admin/lib/sibling-images";
-import { imageQuadOf } from "@/features/admin/lib/straighten-quad";
+import { imageQuadOf } from "@/lib/straighten-quad";
 import { cn } from "@/lib/utils";
 
 import { ImageEditMenuItems } from "./image-edit-menu-items";

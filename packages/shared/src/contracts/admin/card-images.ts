@@ -22,6 +22,13 @@ export const imageQuadSchema = z.tuple([
   quadPointSchema,
 ]);
 
+export const imageRotationSchema = z.union([
+  z.literal(0),
+  z.literal(90),
+  z.literal(180),
+  z.literal(270),
+]);
+
 export const imageOriginalOutputSchema = z.object({
   url: z.string(),
   width: z.number().int().positive(),
@@ -29,6 +36,7 @@ export const imageOriginalOutputSchema = z.object({
 });
 
 export type ImageQuad = z.infer<typeof imageQuadSchema>;
+export type ImageRotation = z.infer<typeof imageRotationSchema>;
 export type ImageOriginalOutput = z.infer<typeof imageOriginalOutputSchema>;
 
 /**
@@ -135,11 +143,7 @@ export const adminCardImagesContract = {
     })
     .meta({ adminSections: ["card-review", "printing-desk"] })
     .errors({ NOT_FOUND: { message: "Printing image not found" } })
-    .input(
-      imageIdParam.extend({
-        rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
-      }),
-    ),
+    .input(imageIdParam.extend({ rotation: imageRotationSchema })),
   setNeedsTrim: authedRoute
     .route({
       method: "POST",

@@ -15,6 +15,10 @@ describe("uploadImageErrorMessage", () => {
     expect(uploadImageErrorMessage(429)).toContain("tomorrow");
   });
 
+  it("says uploads are paused on 503", () => {
+    expect(uploadImageErrorMessage(503)).toContain("paused");
+  });
+
   it("falls back to a retry message on any other status", () => {
     expect(uploadImageErrorMessage(500)).toBe(
       "The upload did not go through. Try again in a moment.",

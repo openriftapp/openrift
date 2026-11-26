@@ -6,12 +6,14 @@ import { Pressable } from "@/components/ui/pressable";
 import { Textarea } from "@/components/ui/textarea";
 import type { PlaceholderField } from "@/features/cards/lib/card-placeholder-regions";
 import { FieldRow } from "@/features/contribute/components/form-fields";
+import { useCardSubmissionSummary } from "@/features/contribute/hooks/use-card-submission-summary";
 import type { ContributeFormApi } from "@/features/contribute/hooks/use-contribute-form";
 import {
   errorField,
   errorLabel,
   errorPrintingIndex,
 } from "@/features/contribute/lib/contribute-preview-fields";
+import { submissionsUsedUp } from "@/features/contribute/lib/submission-allowance";
 import { errorText } from "@/lib/error-text";
 import { m } from "@/paraglide/messages.js";
 
@@ -35,6 +37,8 @@ export function ContributeSubmitBar({
   submitLabel,
   onJumpToError,
 }: ContributeSubmitBarProps) {
+  const { data: summary } = useCardSubmissionSummary();
+  const capped = summary !== undefined && submissionsUsedUp(summary);
   return (
     <>
       {submitted && errors.length > 0 && (
@@ -108,7 +112,7 @@ export function ContributeSubmitBar({
             type="submit"
             className="self-start"
             pending={submit.isPending}
-            disabled={submit.isSuccess}
+            disabled={submit.isSuccess || capped}
           >
             <SendIcon className="size-4" />
             {submitLabel ?? m.contribute_submit_default()}

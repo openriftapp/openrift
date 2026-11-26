@@ -1,4 +1,5 @@
 import type { DismissedValue } from "@openrift/shared/contracts/admin/card-detail-schemas";
+import type { ImageQuad, ImageRotation } from "@openrift/shared/contracts/admin/card-images";
 import type {
   CardSubmissionKind,
   CardSubmissionReason,
@@ -119,6 +120,17 @@ export interface CardSubmissionsTable {
   acceptedCardId: string | null;
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
+}
+
+export interface SubmissionUploadsTable {
+  url: string;
+  userId: string;
+  width: number;
+  height: number;
+  bytes: number;
+  quad: ImageQuad | null;
+  rotation: ColumnType<ImageRotation, ImageRotation | undefined, ImageRotation>;
+  createdAt: CreatedAt;
 }
 
 export interface PrintingLinkOverridesTable {

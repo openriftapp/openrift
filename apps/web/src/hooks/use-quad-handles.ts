@@ -3,7 +3,7 @@ import type { Point } from "@openrift/shared/scan/types";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useRef, useState } from "react";
 
-import { clampQuad, imageToDisplayScale } from "@/features/admin/lib/straighten-quad";
+import { clampQuad, imageToDisplayScale } from "@/lib/straighten-quad";
 
 interface DisplayBox {
   left: number;

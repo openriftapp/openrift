@@ -23,7 +23,7 @@ vi.mock("@/features/admin/hooks/use-admin-image-mutations", () => ({
 vi.mock("@/features/admin/lib/straighten-detect", () => ({
   detectQuadInOriginal: state.detect,
 }));
-vi.mock("@/features/admin/lib/straighten-preview", () => ({
+vi.mock("@/lib/straighten-preview", () => ({
   drawStraightenedPreview: vi.fn(),
   readPreviewSource: () => null,
 }));

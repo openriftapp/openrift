@@ -27,6 +27,21 @@ export function defaultQuad(width: number, height: number): ImageQuad {
   ];
 }
 
+/** Corners on the photo's own edges: the whole photo, nothing cropped. */
+export function fullImageQuad(width: number, height: number): ImageQuad {
+  return [
+    { x: 0, y: 0 },
+    { x: width, y: 0 },
+    { x: width, y: height },
+    { x: 0, y: height },
+  ];
+}
+
+export function isFullImageQuad(quad: ImageQuad, width: number, height: number): boolean {
+  const full = fullImageQuad(width, height);
+  return quad.every((point, index) => point.x === full[index]?.x && point.y === full[index]?.y);
+}
+
 export function scaleQuad(quad: ImageQuad, factor: number): ImageQuad {
   return [
     { x: quad[0].x * factor, y: quad[0].y * factor },

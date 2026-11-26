@@ -17,6 +17,7 @@ import type {
   IgnoredCandidateCardsTable,
   IgnoredCandidatePrintingsTable,
   PrintingLinkOverridesTable,
+  SubmissionUploadsTable,
 } from "./tables/candidates.js";
 import type {
   CardBansTable,
@@ -362,6 +363,7 @@ export interface Database {
   ignoredCandidatePrintings: IgnoredCandidatePrintingsTable;
 
   cardSubmissions: CardSubmissionsTable;
+  submissionUploads: SubmissionUploadsTable;
   scanReports: ScanReportsTable;
 
   printingLinkOverrides: PrintingLinkOverridesTable;

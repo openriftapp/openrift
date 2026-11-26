@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { contributionCardSchema, contributionPrintingSchema } from "../contribute-schema.js";
 import { authedRoute } from "./_base.js";
+import { imageQuadSchema, imageRotationSchema } from "./admin/card-images.js";
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/u;
 
@@ -11,9 +12,14 @@ export const USER_SUBMISSION_PROVIDER = "usersubmission";
 
 /** The server generates `external_id` (`<slug>--<dateStamp>--<userId>`); it never trusts the client for it. */
 export const cardSubmissionCardSchema = contributionCardSchema.omit({ external_id: true });
+/** Crop and orientation for an uploaded photo, applied when the image is accepted: straighten first, then rotate. */
+export const submissionImageEditSchema = z
+  .object({ quad: imageQuadSchema.nullable(), rotation: imageRotationSchema })
+  .strict();
+
 export const cardSubmissionPrintingSchema = contributionPrintingSchema
   .omit({ external_id: true })
-  .extend({ printing_id: z.uuid().optional() });
+  .extend({ printing_id: z.uuid().optional(), image_edit: submissionImageEditSchema.optional() });
 
 export const cardSubmissionSchema = z
   .object({
@@ -76,7 +82,11 @@ export const cardSubmissionListResponseSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
-export const cardSubmissionImageUploadResponseSchema = z.object({ url: z.string() });
+export const cardSubmissionImageUploadResponseSchema = z.object({
+  url: z.string(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
 
 export const missingImagePrintingSchema = z.object({
   printingId: z.string(),
@@ -94,9 +104,21 @@ export const missingImagePrintingSchema = z.object({
 
 export const missingImagesResponseSchema = z.object({ items: z.array(missingImagePrintingSchema) });
 
+/** A rolling 24h allowance; `freesAt` is when the oldest use in the window expires, null when none. */
+const dailyAllowanceSchema = z.object({
+  used: z.number().int().min(0),
+  limit: z.number().int().min(0),
+  freesAt: z.iso.datetime().nullable(),
+});
+
 export const cardSubmissionSummaryResponseSchema = z.object({
   pending: z.number().int().min(0),
   accepted: z.number().int().min(0),
+  submissions: dailyAllowanceSchema,
+  photos: dailyAllowanceSchema.extend({
+    bytesUsed: z.number().int().min(0),
+    bytesLimit: z.number().int().min(0),
+  }),
 });
 
 /** Always scoped to the session user, never a user id from the client; `uploadImage` reads its `File` from the multipart body. */
@@ -111,6 +133,7 @@ export const cardSubmissionsContract = {
       PAYLOAD_TOO_LARGE: { message: "File exceeds 20 MB limit" },
       BAD_REQUEST: { message: "File is not an image" },
       TOO_MANY_REQUESTS: { message: "Daily upload limit reached" },
+      SERVICE_UNAVAILABLE: { message: "Uploads are paused. Please try again later." },
     })
     .input(z.object({ file: z.instanceof(File) }))
     .output(cardSubmissionImageUploadResponseSchema),
@@ -144,6 +167,10 @@ export const cardSubmissionsContract = {
 
 export type CardSubmissionsContract = typeof cardSubmissionsContract;
 export type CardSubmissionInput = z.infer<typeof cardSubmissionSchema>;
+export type SubmissionImageEdit = z.infer<typeof submissionImageEditSchema>;
+export type CardSubmissionImageUploadResponse = z.infer<
+  typeof cardSubmissionImageUploadResponseSchema
+>;
 export type CardSubmissionKind = z.infer<typeof cardSubmissionKindSchema>;
 export type CardSubmissionStatus = z.infer<typeof cardSubmissionStatusSchema>;
 export type CardSubmissionReason = z.infer<typeof cardSubmissionReasonSchema>;
