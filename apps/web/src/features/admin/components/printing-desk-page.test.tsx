@@ -335,7 +335,7 @@ describe("PrintingDeskPage selection", () => {
     expect(screen.getByText("2 selected")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Make a post/u })).toHaveAttribute(
       "href",
-      "/admin/printing-desk/post?slides=p-3%3Aimg-3%2Cp-4%3Aimg-4",
+      "/admin/workspace/printings/post?slides=p-3%3Aimg-3%2Cp-4%3Aimg-4",
     );
   });
 
@@ -350,7 +350,7 @@ describe("PrintingDeskPage selection", () => {
     expect(screen.getByText("1 without an image was left out")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Make a post/u })).toHaveAttribute(
       "href",
-      "/admin/printing-desk/post?slides=p-3%3Aimg-3",
+      "/admin/workspace/printings/post?slides=p-3%3Aimg-3",
     );
   });
 
@@ -376,7 +376,7 @@ describe("PrintingDeskPage selection", () => {
     expect(screen.getByText("1 selected, 1 hidden by filter")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Make a post/u })).toHaveAttribute(
       "href",
-      "/admin/printing-desk/post?slides=p-3%3Aimg-3",
+      "/admin/workspace/printings/post?slides=p-3%3Aimg-3",
     );
   });
 });

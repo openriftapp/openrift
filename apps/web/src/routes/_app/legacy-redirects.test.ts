@@ -3,6 +3,7 @@ import { isRedirect } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { Route as PrintingDeskNewRoute } from "./_authenticated/admin/printing-desk_.new";
+import { Route as PrintingDeskPostRoute } from "./_authenticated/admin/printing-desk_.post";
 import { Route as PrintingDeskPrintingRoute } from "./_authenticated/admin/printing-desk_.printings.$printingId";
 import { Route as ContributeCardRoute } from "./contribute_.$cardSlug";
 import { Route as ContributeImageRoute } from "./contribute_.$cardSlug_.image.$printingId";
@@ -46,6 +47,19 @@ describe("moved URLs answer with a permanent redirect", () => {
 
     expect(thrown.options).toMatchObject({
       to: "/contribute/card/$cardSlug/printing/$printingId/image",
+      statusCode: 301,
+    });
+  });
+
+  it("/admin/printing-desk/post moved under the workspace and keeps its params", async () => {
+    const search = { slides: "p-1:img-1,p-2:img-2", label: "announced", aspect: "story" };
+    const thrown = await thrownBy(() =>
+      (PrintingDeskPostRoute.options.beforeLoad as unknown as Hook)({ search }),
+    );
+
+    expect(thrown.options).toMatchObject({
+      to: "/admin/workspace/printings/post",
+      search,
       statusCode: 301,
     });
   });

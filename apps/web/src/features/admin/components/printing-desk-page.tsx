@@ -188,7 +188,7 @@ export function PrintingDeskPage() {
               </Button>
             ) : (
               <Link
-                to="/admin/printing-desk/post"
+                to="/admin/workspace/printings/post"
                 search={{ slides: encodePostSlides(postSlides) }}
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >

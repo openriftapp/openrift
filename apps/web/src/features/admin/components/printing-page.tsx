@@ -114,7 +114,7 @@ export function PrintingPage({ printingId }: { printingId: string }) {
               </PageTopBarButton>
             ) : (
               <Link
-                to="/admin/printing-desk/post"
+                to="/admin/workspace/printings/post"
                 search={{ slides: postSlides }}
                 className={buttonVariants({ variant: "ghost" })}
               >

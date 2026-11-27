@@ -49,6 +49,7 @@ const RECORD_NOUNS = {
 const PASS_ROUTES: ReadonlySet<string> = new Set([
   "/_app/_authenticated/admin/workspace/cards/$cardSlug",
   "/_app/_authenticated/admin/workspace/cards/new/$name",
+  "/_app/_authenticated/admin/workspace/printings/post",
 ]);
 
 const KEYBOARD_ROUTES: ReadonlySet<string> = new Set([

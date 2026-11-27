@@ -22,6 +22,7 @@ const ALLOWED_BOOT_ADMIN_MODULES: Readonly<Record<string, string>> = {
   "features/admin/lib/admin-search-values.ts": "value lists read by admin validateSearch",
   "features/admin/lib/admin-job-runs-search.ts": "validateSearch schema",
   "features/admin/lib/admin-meta-search.ts": "validateSearch schema",
+  "features/admin/lib/printing-post-search.ts": "validateSearch schema",
   "features/catalog-workspace/lib/workspace-search.ts": "validateSearch schema",
   "features/admin/components/admin-route-components.tsx":
     "the pending skeleton renders before the route's chunks load",

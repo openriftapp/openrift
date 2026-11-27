@@ -288,7 +288,7 @@ function PrintingRecordBody({
               )}
               {canDesk && postSlides !== null && (
                 <Link
-                  to="/admin/printing-desk/post"
+                  to="/admin/workspace/printings/post"
                   search={{ slides: postSlides }}
                   className={buttonVariants({ variant: "ghost", size: "sm" })}
                 >

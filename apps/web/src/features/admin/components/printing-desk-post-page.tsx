@@ -125,11 +125,11 @@ export function PrintingDeskPostPage({ slides, label, aspect, date }: PrintingDe
         back={
           onlyPrintingId ? (
             <PageTopBarBack
-              to="/admin/printings/$printingId"
+              to="/admin/workspace/printings/$printingId"
               params={{ printingId: onlyPrintingId }}
             />
           ) : (
-            <PageTopBarBack to="/admin/printing-desk" />
+            <PageTopBarBack to="/admin/workspace/printings" />
           )
         }
       />
@@ -151,12 +151,11 @@ function NoSlides() {
         </EmptyMedia>
         <EmptyTitle>Nothing to post yet</EmptyTitle>
         <EmptyDescription>
-          Tick the printings you want on the desk and choose “Make a post”, or open one printing and
-          start from its image.
+          Open a printing and choose “Make a post” to start from its image.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Link to="/admin/printing-desk" className={buttonVariants({ variant: "outline" })}>
+        <Link to="/admin/workspace/printings" className={buttonVariants({ variant: "outline" })}>
           Back to your printings
         </Link>
       </EmptyContent>
@@ -264,7 +263,7 @@ function PostComposer({
     date?: string;
   }) {
     void navigate({
-      to: "/admin/printing-desk/post",
+      to: "/admin/workspace/printings/post",
       search: {
         slides: encodePostSlides(next.slides ?? slides),
         label: next.label ?? label,
