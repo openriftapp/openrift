@@ -1,7 +1,7 @@
 import { featureFlagsContract } from "@openrift/shared/contracts/feature-flags";
 import { MINUTE_MS } from "@openrift/shared/format-date";
 import type { QueryClient } from "@tanstack/react-query";
-import { queryOptions } from "@tanstack/react-query";
+import { CancelledError, queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 
@@ -64,8 +64,10 @@ export async function prefetchFeatureFlags(queryClient: QueryClient): Promise<vo
   try {
     await queryClient.query({ ...featureFlagsQueryOptions, staleTime: "static" });
   } catch (error) {
-    console.error("[feature-flags] fetch failed, flags unknown", error);
-    captureHandledError(error, { query: "feature-flags" });
+    if (!(error instanceof CancelledError)) {
+      console.error("[feature-flags] fetch failed, flags unknown", error);
+      captureHandledError(error, { query: "feature-flags" });
+    }
     queryClient.setQueryData(featureFlagsQueryOptions.queryKey, {}, { updatedAt: 0 });
   }
 }

@@ -21,6 +21,9 @@ vi.mock("@tanstack/react-start", async (importOriginal) => ({
 
 vi.mock("./server-fns/middleware", () => ({ withCookies: () => undefined }));
 
+const { captureHandledError } = vi.hoisted(() => ({ captureHandledError: vi.fn() }));
+vi.mock("./report-error", () => ({ captureHandledError }));
+
 // Must import after mocks so they take effect.
 const {
   FeatureFlagsUnavailableError,
@@ -147,6 +150,7 @@ describe("requireFeature", () => {
 describe("flags after a failed fetch", () => {
   beforeEach(() => {
     serverCache.clear();
+    captureHandledError.mockClear();
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
@@ -181,6 +185,23 @@ describe("flags after a failed fetch", () => {
 
     expect(browserClient.getQueryData(featureFlagsQueryOptions.queryKey)).toEqual({});
     expect(featureFlagsUnknown(browserClient)).toBe(true);
+  });
+
+  it("reports a failed fetch", async () => {
+    await clientAfterFailedFetch();
+
+    expect(captureHandledError).toHaveBeenCalledOnce();
+  });
+
+  it("does not report a fetch cancelled by clearing the query client", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise<Response>(() => {})));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    const prefetch = prefetchFeatureFlags(queryClient);
+    queryClient.clear();
+    await prefetch;
+
+    expect(captureHandledError).not.toHaveBeenCalled();
   });
 
   it("knows flags that loaded", async () => {
