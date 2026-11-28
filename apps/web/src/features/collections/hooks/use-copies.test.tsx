@@ -490,6 +490,48 @@ describe("moves and disposals that would cancel pending trades", () => {
     expect(collection.toArray).toEqual(before);
   });
 
+  it("a second disposal of the same copy during the check settles without an error", async () => {
+    const { client, collection } = await signedInWithCopies(
+      [stubCopy({ id: "c1", printingId: "p1", collectionId: "source" })],
+      [GIVING_P1],
+    );
+    respond = (request) =>
+      request.path === "/api/v1/copies/trade-cancels/dispose"
+        ? Response.json({ trades: [] })
+        : succeed(request);
+    const first = renderHook(() => useDisposeCopies(), { wrapper: wrap(client) });
+    const second = renderHook(() => useDisposeCopies(), { wrapper: wrap(client) });
+
+    await Promise.all([
+      first.result.current.mutateAsync({ copyIds: ["c1"] }),
+      second.result.current.mutateAsync({ copyIds: ["c1"] }),
+    ]);
+
+    expect(paths().filter((path) => path === "/api/v1/copies/dispose")).toHaveLength(1);
+    expect(collection.has("c1")).toBe(false);
+  });
+
+  it("a move of a copy disposed during the check settles without an error", async () => {
+    const { client, collection } = await signedInWithCopies(
+      [stubCopy({ id: "c1", printingId: "p1", collectionId: "source" })],
+      [GIVING_P1],
+    );
+    respond = (request) =>
+      request.path.startsWith("/api/v1/copies/trade-cancels/")
+        ? Response.json({ trades: [] })
+        : succeed(request);
+    const disposer = renderHook(() => useDisposeCopies(), { wrapper: wrap(client) });
+    const mover = renderHook(() => useMoveCopies(), { wrapper: wrap(client) });
+
+    await Promise.all([
+      disposer.result.current.mutateAsync({ copyIds: ["c1"] }),
+      mover.result.current.mutateAsync({ copyIds: ["c1"], toCollectionId: "dest" }),
+    ]);
+
+    expect(paths()).not.toContain("/api/v1/copies/move");
+    expect(collection.has("c1")).toBe(false);
+  });
+
   it("goes ahead with the write when the check fails, for a copy whose add is still in flight", async () => {
     const { client, collection } = await signedInWithCopies([], [GIVING_P1]);
     respond = (request) =>

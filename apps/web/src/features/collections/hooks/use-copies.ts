@@ -204,9 +204,13 @@ export function useMoveCopies() {
           toCollectionId,
         }),
       );
+      const stillPresent = present.filter((id) => collection.has(id));
+      if (stillPresent.length === 0) {
+        return origins;
+      }
       const groupId = groupIdForCollection(queryClient, userId, toCollectionId);
       const transaction = collection.update(
-        present,
+        stillPresent,
         { metadata: tradeCancelConsentMetadata(consent) },
         (drafts) => {
           for (const draft of drafts) {
@@ -264,10 +268,14 @@ export function useDisposeCopies() {
       const consent = await consentForCopies(queryClient, userId, collection, present, () =>
         browserApiOrpcClient(copiesContract).disposeTradeCancels({ copyIds: present }),
       );
+      const stillPresent = present.filter((id) => collection.has(id));
+      if (stillPresent.length === 0) {
+        return;
+      }
       await collection
-        .delete(present, { metadata: tradeCancelConsentMetadata(consent) })
+        .delete(stillPresent, { metadata: tradeCancelConsentMetadata(consent) })
         .when("settled");
-      trackEvent("collection-remove", { count: present.length });
+      trackEvent("collection-remove", { count: stillPresent.length });
     },
   });
 }

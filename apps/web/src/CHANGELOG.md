@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-28
+
+### Other
+
+- fix(Collection): **Double-tapped remove** — tapping remove twice on the same copy no longer shows an error, and the copy is removed once.
+
 ## 2026-11-26
 
 ### Highlights
