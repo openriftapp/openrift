@@ -145,9 +145,9 @@ function TokenRow({
       {/* Aligns names with the zones' rows, which use this slot for the copy count. */}
       <span aria-hidden className="w-6 shrink-0" />
 
-      <span className="min-w-0 flex-1 truncate">{legendDisplayName(entry.card)}</span>
+      <span className="min-w-0 truncate">{legendDisplayName(entry.card)}</span>
 
-      <span className="text-muted-foreground min-w-0 shrink truncate text-xs">
+      <span className="text-muted-foreground min-w-0 flex-1 truncate text-right text-xs">
         {m.decks_editor_token_from({ sources: entry.sourceNames.join(", ") })}
       </span>
     </div>
