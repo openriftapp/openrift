@@ -26,6 +26,7 @@ const DOMAIN_COLORS = { fury: "#ff0000" };
 
 function renderRow({
   locked = 0,
+  lockedExcluded = 0,
   borrowed = 0,
   price,
   reserved,
@@ -33,10 +34,11 @@ function renderRow({
   copyIndex,
 }: {
   locked?: number;
+  lockedExcluded?: number;
   borrowed?: number;
   price?: number;
   reserved: { lock: boolean; borrowed: boolean; price: boolean };
-  borrowedLenders?: Record<string, string[]>;
+  borrowedLenders?: Record<string, { name: string; count: number }[]>;
   copyIndex?: number;
 }) {
   const card = stubDeckBuilderCard({
@@ -56,6 +58,7 @@ function renderRow({
         owned: 1,
         shortfall: 1,
         locked,
+        lockedExcluded,
         borrowed,
       })}
       rarityLabels={labelMapOf({})}
@@ -115,18 +118,31 @@ describe("DeckCardListRow", () => {
     );
   });
 
-  it("explains the lock and names the lender on tap", async () => {
-    const row = renderRow({
-      locked: 1,
-      borrowed: 2,
-      reserved: WITH_BORROWED,
-      borrowedLenders: { "c-1": ["Alice"] },
-    });
+  it("counts locked copies against the deck, not every copy owned", async () => {
+    const row = renderRow({ locked: 1, lockedExcluded: 3, reserved: BOTH });
     expect(row.textContent).toContain("1/2");
     await userEvent.click(ownershipTrigger(row));
-    expect(await screen.findByText(/Alice/u)).toBeTruthy();
-    expect(screen.getByText(/you can't build with right now/u)).toBeTruthy();
+    const reason = await screen.findByText("In a collection excluded from deck building");
+    expect(reason.parentElement?.textContent).toContain("×1");
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toContain("Owned×1");
     expect(screen.getByText("breakdown of c-1")).toBeTruthy();
+  });
+
+  it("names each lender with only the copies this deck uses", async () => {
+    const row = renderRow({
+      borrowed: 1,
+      reserved: WITH_BORROWED,
+      borrowedLenders: {
+        "c-1": [
+          { name: "Alice", count: 2 },
+          { name: "Bob", count: 1 },
+        ],
+      },
+    });
+    await userEvent.click(ownershipTrigger(row));
+    const alice = await screen.findByText("Borrowed from Alice");
+    expect(alice.parentElement?.textContent).toContain("×1");
+    expect(screen.queryByText("Borrowed from Bob")).toBeNull();
   });
 
   it("shows the power pips on phones", () => {

@@ -35,9 +35,10 @@ import { pricesQueryOptions } from "@/features/cards/lib/prices-queries";
 import { distinctPrintingCode } from "@/features/cards/lib/printing-search-link";
 import { DeckCardGroupHeader } from "@/features/decks/components/deck-card-group-header";
 import { DeckCardPageLink } from "@/features/decks/components/deck-card-page-link";
+import { DeckOwnershipSummary } from "@/features/decks/components/deck-ownership-summary";
 import { EnergyGlyph, PowerPips } from "@/features/decks/components/deck-stat-glyphs";
 import { DeckZoneHeader, ZoneIssuesPopover } from "@/features/decks/components/deck-zone-header";
-import { lockedReasonText, toOwnershipPrinting } from "@/features/decks/hooks/use-deck-ownership";
+import { toOwnershipPrinting } from "@/features/decks/hooks/use-deck-ownership";
 import { useDeckZoneDrop } from "@/features/decks/hooks/use-deck-zone-drop";
 import type { BattlefieldPlanTag } from "@/features/decks/lib/battlefield-plan-tags";
 import { orderByBattlefieldPlan } from "@/features/decks/lib/battlefield-plan-tags";
@@ -60,7 +61,7 @@ import { cardMatchesStatsFocus } from "@/features/decks/lib/deck-stats-focus";
 import { zoneEmptyHint } from "@/features/decks/lib/deck-zone-labels";
 import { DECK_ZONE_ORDER } from "@/features/decks/lib/deck-zone-order";
 import { useBorrowedLenders } from "@/features/groups/hooks/use-loans";
-import { borrowedReasonText } from "@/features/groups/lib/loan-derivation";
+import type { BorrowedLender } from "@/features/groups/lib/loan-derivation";
 import { useDomainColors } from "@/hooks/use-domain-colors";
 import { useEnumOrders, useZoneOrder } from "@/hooks/use-enums";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -534,7 +535,7 @@ function GroupedRows({
   domainColors: Record<string, string>;
   showOwnership: boolean;
   reserved: ReservedCells;
-  borrowedLenders?: Record<string, string[]>;
+  borrowedLenders?: Record<string, BorrowedLender[]>;
   fmtPrice: (cents: number) => string;
   resolveRowPrinting: (
     card: DeckBuilderCard,
@@ -599,7 +600,7 @@ interface DeckListRowProps {
   domainColors: Record<string, string>;
   showOwnership: boolean;
   reserved: ReservedCells;
-  borrowedLenders?: Record<string, string[]>;
+  borrowedLenders?: Record<string, BorrowedLender[]>;
   fmtPrice: (cents: number) => string;
   resolveRowPrinting: (
     card: DeckBuilderCard,
@@ -803,11 +804,9 @@ function OwnershipCell({
   entry: CardOwnership;
   copyIndex?: number;
   reserved: ReservedCells;
-  lenders: string[];
+  lenders: readonly BorrowedLender[];
 }) {
   const status = copyIndex === undefined ? undefined : copyOwnershipStatus(entry, copyIndex);
-  const locked = status === undefined ? entry.locked : status === "locked" ? 1 : 0;
-  const borrowed = status === undefined ? entry.borrowed : status === "borrowed" ? 1 : 0;
   const warn = status === undefined ? entry.unowned > 0 : status === "missing";
 
   return (
@@ -829,34 +828,21 @@ function OwnershipCell({
         </span>
         {reserved.lock && (
           <span className="flex w-3 justify-end">
-            {status === undefined && locked > 0 && <LockIcon className="text-locked size-3" />}
+            {status === undefined && entry.locked > 0 && (
+              <LockIcon className="text-locked size-3" />
+            )}
           </span>
         )}
         {reserved.borrowed && (
           <span className="flex w-3 justify-end">
-            {status === undefined && borrowed > 0 && (
+            {status === undefined && entry.borrowed > 0 && (
               <HandHeartIcon className="text-violet size-3" />
             )}
           </span>
         )}
       </PopoverTrigger>
       <PopoverContent side="bottom" align="end" className="w-60 p-0">
-        {(locked > 0 || borrowed > 0) && (
-          <div className="text-muted-foreground space-y-1 px-3 pt-2.5 text-xs">
-            {locked > 0 && (
-              <p className="flex gap-1.5">
-                <LockIcon className="text-locked mt-0.5 size-3 shrink-0" />
-                {lockedReasonText(entry, locked)}
-              </p>
-            )}
-            {borrowed > 0 && (
-              <p className="flex gap-1.5">
-                <HandHeartIcon className="text-violet mt-0.5 size-3 shrink-0" />
-                {borrowedReasonText(borrowed, lenders)}
-              </p>
-            )}
-          </div>
-        )}
+        <DeckOwnershipSummary entry={entry} lenders={lenders} />
         <OwnedCardBreakdown cardId={cardId} />
       </PopoverContent>
     </Popover>

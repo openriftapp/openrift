@@ -66,7 +66,7 @@ describe("aggregateBorrowedCounts", () => {
 });
 
 describe("aggregateBorrowedLendersByCard", () => {
-  it("collects lenders by card, not printing", () => {
+  it("collects lenders and their outstanding copies by card, not printing", () => {
     const loans = [
       stubLoan({ cardId: "c1", printingId: "p1" }),
       stubLoan({
@@ -78,14 +78,20 @@ describe("aggregateBorrowedLendersByCard", () => {
       stubLoan({ cardId: "c2", printingId: "p3" }),
     ];
     expect(aggregateBorrowedLendersByCard(loans)).toEqual({
-      c1: ["Alice", "Bob"],
-      c2: ["Alice"],
+      c1: [
+        { name: "Alice", count: 2 },
+        { name: "Bob", count: 2 },
+      ],
+      c2: [{ name: "Alice", count: 2 }],
     });
   });
 
-  it("names a lender once however many loans they hold", () => {
-    const loans = [stubLoan({ cardId: "c1" }), stubLoan({ cardId: "c1" })];
-    expect(aggregateBorrowedLendersByCard(loans)).toEqual({ c1: ["Alice"] });
+  it("names a lender once and sums what is still out across their loans", () => {
+    const loans = [
+      stubLoan({ cardId: "c1", quantity: 2 }),
+      stubLoan({ cardId: "c1", quantity: 3, returnedQuantity: 2 }),
+    ];
+    expect(aggregateBorrowedLendersByCard(loans)).toEqual({ c1: [{ name: "Alice", count: 3 }] });
   });
 
   it("applies the same filter as the counts", () => {
@@ -100,6 +106,8 @@ describe("aggregateBorrowedLendersByCard", () => {
 
   it("falls back to the placeholder for a deleted member", () => {
     const loans = [stubLoan({ counterparty: null, counterpartyName: null })];
-    expect(aggregateBorrowedLendersByCard(loans)).toEqual({ c1: ["Former member"] });
+    expect(aggregateBorrowedLendersByCard(loans)).toEqual({
+      c1: [{ name: "Former member", count: 2 }],
+    });
   });
 });

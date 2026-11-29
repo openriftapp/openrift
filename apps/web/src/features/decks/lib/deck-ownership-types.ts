@@ -28,6 +28,7 @@ export interface CardOwnership {
   lockedReserved: number;
   lockedExcluded: number;
   borrowed: number;
+  borrowedBefore: number;
   incoming: number;
   displayPrice: number | undefined;
   displayPrinting: OwnershipPrinting | undefined;

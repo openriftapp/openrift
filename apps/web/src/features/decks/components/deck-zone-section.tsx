@@ -202,7 +202,10 @@ export function DeckZoneSection({
           borrowed={entry?.borrowed}
           borrowedReason={
             entry && entry.borrowed > 0
-              ? borrowedReasonText(entry.borrowed, borrowedLenders?.[card.cardId] ?? [])
+              ? borrowedReasonText(
+                  entry.borrowed,
+                  (borrowedLenders?.[card.cardId] ?? []).map((lender) => lender.name),
+                )
               : undefined
           }
           controlMode={

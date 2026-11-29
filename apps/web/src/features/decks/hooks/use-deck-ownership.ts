@@ -36,10 +36,7 @@ export function toOwnershipPrinting(printing: Printing): OwnershipPrinting {
   };
 }
 
-/**
- * Only meaningful when `entry.locked > 0`. Reasons are joined as alternatives:
- * the per-reason counts aren't zone-capped the way `locked` is.
- */
+/** Only meaningful when `entry.locked > 0`. */
 export function lockedReasonText(entry: CardOwnership, count = entry.locked): string {
   const reasons: string[] = [];
   if (entry.lockedLoaned > 0) {
@@ -60,6 +57,18 @@ export function lockedReasonText(entry: CardOwnership, count = entry.locked): st
   return m.decks_overview_locked_multi({ count, rest, last });
 }
 
+function claimShare(
+  totals: ReadonlyMap<string, number>,
+  claimed: Map<string, number>,
+  cardId: string,
+  wanted: number,
+): number {
+  const already = claimed.get(cardId) ?? 0;
+  const taken = Math.min(wanted, Math.max(0, (totals.get(cardId) ?? 0) - already));
+  claimed.set(cardId, already + taken);
+  return taken;
+}
+
 const REQUIRED_ZONE_SET: ReadonlySet<DeckZone> = new Set(REQUIRED_ZONES);
 
 /** A card can sit in one zone as several entries, one per printing. */
@@ -71,7 +80,11 @@ function mergeZoneEntries(first: CardOwnership, next: CardOwnership): CardOwners
     shortfall: first.shortfall + next.shortfall,
     unowned: first.unowned + next.unowned,
     locked: first.locked + next.locked,
+    lockedLoaned: first.lockedLoaned + next.lockedLoaned,
+    lockedReserved: first.lockedReserved + next.lockedReserved,
+    lockedExcluded: first.lockedExcluded + next.lockedExcluded,
     borrowed: first.borrowed + next.borrowed,
+    borrowedBefore: Math.min(first.borrowedBefore, next.borrowedBefore),
     incoming: first.incoming + next.incoming,
   };
 }
@@ -131,6 +144,9 @@ export function computeDeckOwnership(
   const claimedLockedByCardId = new Map<string, number>();
   const claimedBorrowedByCardId = new Map<string, number>();
   const claimedIncomingByCardId = new Map<string, number>();
+  const claimedLoanedByCardId = new Map<string, number>();
+  const claimedReservedByCardId = new Map<string, number>();
+  const claimedExcludedByCardId = new Map<string, number>();
 
   const byCardZone = new Map<string, CardOwnership>();
   const byDeckEntry = new Map<string, CardOwnership>();
@@ -214,6 +230,24 @@ export function computeDeckOwnership(
     const lockedAvailableForZone = Math.max(0, totalLockedForCard - alreadyClaimedLocked);
     const lockedInZone = Math.min(shortfall, lockedAvailableForZone);
     claimedLockedByCardId.set(card.cardId, alreadyClaimedLocked + lockedInZone);
+    const loanedInZone = claimShare(
+      loanedByCardId,
+      claimedLoanedByCardId,
+      card.cardId,
+      lockedInZone,
+    );
+    const reservedInZone = claimShare(
+      reservedByCardId,
+      claimedReservedByCardId,
+      card.cardId,
+      lockedInZone - loanedInZone,
+    );
+    const excludedInZone = claimShare(
+      excludedByCardId,
+      claimedExcludedByCardId,
+      card.cardId,
+      lockedInZone - loanedInZone - reservedInZone,
+    );
 
     // Locked and incoming are disjoint physical cards: incoming caps against
     // what `locked` hasn't already claimed.
@@ -270,10 +304,11 @@ export function computeDeckOwnership(
       shortfall,
       unowned: shortfall - lockedInZone,
       locked: lockedInZone,
-      lockedLoaned: loanedByCardId.get(card.cardId) ?? 0,
-      lockedReserved: reservedByCardId.get(card.cardId) ?? 0,
-      lockedExcluded: excludedByCardId.get(card.cardId) ?? 0,
+      lockedLoaned: loanedInZone,
+      lockedReserved: reservedInZone,
+      lockedExcluded: excludedInZone,
       borrowed: borrowedInZone,
+      borrowedBefore: alreadyClaimedBorrowed,
       incoming: incomingInZone,
       displayPrice,
       displayPrinting,

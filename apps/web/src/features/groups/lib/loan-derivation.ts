@@ -29,6 +29,11 @@ export function loanCounterpartyLabel(loan: LoanResponse): string {
 }
 
 /** An empty `lenders` means the loans feed hasn't loaded yet, not that there are none. */
+export interface BorrowedLender {
+  name: string;
+  count: number;
+}
+
 export function borrowedReasonText(count: number, lenders: readonly string[]): string {
   if (lenders.length === 0) {
     return m.loans_borrowed_reason_friend({ count });

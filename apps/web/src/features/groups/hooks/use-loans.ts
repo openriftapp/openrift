@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { copiesKeys } from "@/features/collections/lib/collections-query-keys";
 import { badgesKeys, loansKeys } from "@/features/groups/lib/groups-query-keys";
+import type { BorrowedLender } from "@/features/groups/lib/loan-derivation";
 import { loanCounterpartyLabel } from "@/features/groups/lib/loan-derivation";
 import { loansQueryOptions } from "@/features/groups/lib/loans-queries";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
@@ -95,20 +96,24 @@ export function aggregateBorrowedCounts(loans: readonly LoanResponse[]): Record<
 
 export function aggregateBorrowedLendersByCard(
   loans: readonly LoanResponse[],
-): Record<string, string[]> {
-  const lenders: Record<string, string[]> = {};
+): Record<string, BorrowedLender[]> {
+  const lenders: Record<string, BorrowedLender[]> = {};
   for (const loan of loans) {
     if (loan.role !== "borrower" || loan.status !== "active" || loan.acknowledgedAt === null) {
       continue;
     }
-    if (loan.quantity - loan.returnedQuantity <= 0) {
+    const outstanding = loan.quantity - loan.returnedQuantity;
+    if (outstanding <= 0) {
       continue;
     }
     const name = loanCounterpartyLabel(loan);
-    const names = lenders[loan.cardId] ?? [];
-    lenders[loan.cardId] = names;
-    if (!names.includes(name)) {
-      names.push(name);
+    const cardLenders = lenders[loan.cardId] ?? [];
+    lenders[loan.cardId] = cardLenders;
+    const existing = cardLenders.find((lender) => lender.name === name);
+    if (existing) {
+      existing.count += outstanding;
+    } else {
+      cardLenders.push({ name, count: outstanding });
     }
   }
   return lenders;
@@ -141,7 +146,7 @@ export function useBorrowedCounts(enabled: boolean): { data: Record<string, numb
   return { data: aggregateBorrowedCounts(data.items) };
 }
 
-export function useBorrowedLenders(): { data: Record<string, string[]> | undefined } {
+export function useBorrowedLenders(): { data: Record<string, BorrowedLender[]> | undefined } {
   const userId = useUserId();
   const { data } = useQuery(loansQueryOptions(userId));
   if (data === undefined) {

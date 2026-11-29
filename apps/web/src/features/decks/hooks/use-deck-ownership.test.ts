@@ -704,6 +704,53 @@ describe("computeDeckOwnership", () => {
     expect(result.byCardZone.get(`${cardId}:sideboard`)?.shortfall).toBe(1);
   });
 
+  it("records how many borrowed copies earlier zones already took", () => {
+    const cardId = "card-1";
+    const printingId = "printing-1";
+
+    const result = computeDeckOwnership(
+      [
+        stubDeckBuilderCard({ cardId, quantity: 1, zone: "main" }),
+        stubDeckBuilderCard({ cardId, quantity: 1, zone: "sideboard" }),
+      ],
+      [stubPrinting({ printingId, cardId })],
+      {},
+      "tcgplayer",
+      EMPTY_PRICE_LOOKUP,
+      EN_FIRST,
+      undefined,
+      { [printingId]: 2 },
+    );
+
+    expect(result.byCardZone.get(`${cardId}:main`)?.borrowedBefore).toBe(0);
+    expect(result.byCardZone.get(`${cardId}:sideboard`)?.borrowedBefore).toBe(1);
+  });
+
+  it("hands each zone its own share of the lock reasons", () => {
+    const cardId = "card-1";
+    const printingId = "printing-1";
+
+    const result = computeDeckOwnership(
+      [
+        stubDeckBuilderCard({ cardId, quantity: 1, zone: "main" }),
+        stubDeckBuilderCard({ cardId, quantity: 1, zone: "sideboard" }),
+      ],
+      [stubPrinting({ printingId, cardId })],
+      {},
+      "tcgplayer",
+      EMPTY_PRICE_LOOKUP,
+      EN_FIRST,
+      { [printingId]: 2 },
+      undefined,
+      { loaned: { [printingId]: 1 }, reserved: {}, excluded: { [printingId]: 1 } },
+    );
+
+    const main = result.byCardZone.get(`${cardId}:main`);
+    const side = result.byCardZone.get(`${cardId}:sideboard`);
+    expect([main?.lockedLoaned, main?.lockedExcluded]).toEqual([1, 0]);
+    expect([side?.lockedLoaned, side?.lockedExcluded]).toEqual([0, 1]);
+  });
+
   it("reports locked copies per zone, apart from missing ones", () => {
     const cardId = "card-1";
     const printingId = "printing-1";
