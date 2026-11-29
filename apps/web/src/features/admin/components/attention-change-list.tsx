@@ -324,13 +324,18 @@ function ClosestPrintingTable({ closest }: { closest: ClosestPrinting }) {
 
 function closestHint(closest: ClosestPrinting): string {
   const labels = closest.differingLabels;
-  if (labels.length === 0) {
-    return "Matches this existing printing in every field that was sent.";
-  }
   const list =
     labels.length === 1
       ? (labels[0] ?? "")
       : `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
+  if (closest.sharesFace) {
+    return labels.length === 0
+      ? "Creating it reuses the face of this printing, which matches every field that was sent."
+      : `Creating it reuses the face of this printing, which differs in ${list.toLowerCase()}.`;
+  }
+  if (labels.length === 0) {
+    return "Matches this existing printing in every field that was sent.";
+  }
   return `Differs only in ${list.toLowerCase()}. This may be the existing printing.`;
 }
 
@@ -354,6 +359,7 @@ function NewPrintingRow({
   onToggle: () => void;
 }) {
   const closest = group.closest;
+  const otherSide = group.candidate?.otherSide;
   const checkboxId = `attention-${group.key}`;
   return (
     <li className="flex flex-col gap-3 rounded-md px-3 py-2">
@@ -395,17 +401,27 @@ function NewPrintingRow({
           </ImageZoom>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
+          {otherSide && (
+            <p className="text-sm">
+              Double-faced, with {otherSide.cardName ?? "a face"}
+              {otherSide.publicCode !== null && ` (${otherSide.publicCode})`} on the other face.
+              Creating it pairs the two.
+            </p>
+          )}
           {closest === null ? (
             <p className="text-sm">{group.summary}</p>
           ) : (
             <ClosestPrintingTable closest={closest} />
           )}
-          {closest !== null && closest.differingLabels.length <= CLOSE_MATCH_MAX_DIFFERENCES && (
-            <p className="text-warning flex items-center gap-1.5 text-sm">
-              <TriangleAlertIcon className="size-4 shrink-0" />
-              {closestHint(closest)}
-            </p>
-          )}
+          {closest?.sharesFace && <p className="text-sm">{closestHint(closest)}</p>}
+          {closest !== null &&
+            !closest.sharesFace &&
+            closest.differingLabels.length <= CLOSE_MATCH_MAX_DIFFERENCES && (
+              <p className="text-warning flex items-center gap-1.5 text-sm">
+                <TriangleAlertIcon className="size-4 shrink-0" />
+                {closestHint(closest)}
+              </p>
+            )}
           {isRepeat && (
             <p className="text-muted-foreground text-sm">Same printing as a submission above.</p>
           )}

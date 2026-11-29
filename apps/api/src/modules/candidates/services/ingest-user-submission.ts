@@ -15,7 +15,7 @@ import { isSubmissionUploadUrl } from "@openrift/shared/contribute-schema";
  */
 import { formatCompactUtcStamp, DAY_MS } from "@openrift/shared/format-date";
 import { resolveFinish } from "@openrift/shared/printing-accept";
-import { shortCodeFromPublicCode } from "@openrift/shared/printing-code";
+import { setSlugFromShortCode, shortCodeFromPublicCode } from "@openrift/shared/printing-code";
 import { isClockwiseConvexQuad, quadFitsImage } from "@openrift/shared/scan/unwarp";
 import { WellKnown } from "@openrift/shared/well-known";
 import type { Insertable } from "kysely";
@@ -44,6 +44,7 @@ type IngestRepo = ReturnType<typeof ingestRepo>;
 interface UserSubmissionPrinting extends IngestPrinting {
   printing_id: string | null;
   image_edit: SubmissionImageEdit | null;
+  other_face_id: string | null;
 }
 
 export interface UserSubmissionCard extends Omit<IngestCard, "printings"> {
@@ -74,8 +75,10 @@ export function buildUserSubmissionCard(
     const finishForId = resolveFinish(printing.finish, printing.rarity) ?? WellKnown.finish.NORMAL;
     const languageForId = (printing.language ?? WellKnown.language.EN).toLowerCase();
     // Printings sharing a public code (marker variants, two-sided pairs) stay apart by printing id.
+    const codeKey = printing.public_code.split("/", 1)[0] || index.toString();
     const disambiguator =
-      printing.printing_id ?? (printing.public_code.split("/", 1)[0] || index.toString());
+      printing.printing_id ??
+      (printing.other_face_id === undefined ? codeKey : `${codeKey}+${printing.other_face_id}`);
     const externalId = `${slug}:${disambiguator}--${dateStamp}--${userId}:${finishForId}:${languageForId}`;
     return {
       short_code: shortCode,
@@ -107,6 +110,7 @@ export function buildUserSubmissionCard(
       announced_at: null,
       printing_id: printing.printing_id ?? null,
       image_edit: printing.image_edit ?? null,
+      other_face_id: printing.other_face_id ?? null,
     };
   });
 
@@ -229,6 +233,39 @@ async function checkImageEdits(
   return { edits, errors };
 }
 
+async function checkOtherSides(
+  repo: Pick<IngestRepo, "facesByIds">,
+  printings: UserSubmissionPrinting[],
+): Promise<string[]> {
+  const paired = printings.filter((printing) => printing.other_face_id !== null);
+  if (paired.length === 0) {
+    return [];
+  }
+  const faces = await repo.facesByIds([...new Set(paired.map((p) => p.other_face_id ?? ""))]);
+  const faceById = new Map(faces.map((face) => [face.id, face]));
+  return paired.flatMap((printing) => {
+    const path = `printings.${printing.short_code}.other_face_id`;
+    const face = faceById.get(printing.other_face_id ?? "");
+    if (printing.printing_id !== null) {
+      return [`${path}: only a new printing can name its other side`];
+    }
+    if (face === undefined) {
+      return [`${path}: no such version`];
+    }
+    if (face.language !== (printing.language ?? WellKnown.language.EN)) {
+      return [`${path}: both sides must be in the same language`];
+    }
+    const setSlug = printing.set_id ?? setSlugFromShortCode(printing.short_code);
+    if (setSlug !== null && face.setSlug.toUpperCase() !== setSlug.toUpperCase()) {
+      return [`${path}: both sides must be from the same set`];
+    }
+    if (face.shortCode.toUpperCase() === printing.short_code.toUpperCase()) {
+      return [`${path}: the other side must be a different card or code`];
+    }
+    return [];
+  });
+}
+
 /**
  * Outcome of an in-app submission. Discriminated so the route can map it to a
  * typed oRPC error without this service depending on oRPC.
@@ -299,7 +336,7 @@ export function ingestUserSubmission(
       errors.push("printings: two printings have the same code, finish and language");
     }
     const imageEdits = await checkImageEdits(trxRepos.submissionUploads, userId, card.printings);
-    errors.push(...imageEdits.errors);
+    errors.push(...imageEdits.errors, ...(await checkOtherSides(repo, card.printings)));
     if (errors.length > 0) {
       return { status: "invalid", errors };
     }
@@ -323,6 +360,7 @@ export function ingestUserSubmission(
 
     const printingEntries = card.printings.map((printing) => ({
       fields: buildCandidatePrintingFields(printing),
+      otherFaceId: printing.other_face_id,
       printingId: resolvePrintingLink(linkIndex, {
         provider: USER_SUBMISSION_PROVIDER,
         externalId: printing.external_id,
@@ -333,14 +371,15 @@ export function ingestUserSubmission(
         language: printing.language,
         size: printing.size,
         cardId: liveCardId,
+        otherFaceId: printing.other_face_id,
         claimedPrintingId:
           printing.printing_id !== null && ownedClaims.has(printing.printing_id)
             ? printing.printing_id
             : null,
       }),
     }));
-    for (const { fields, printingId } of printingEntries) {
-      await repo.insertCandidatePrinting({ candidateCardId, printingId, ...fields });
+    for (const { fields, printingId, otherFaceId } of printingEntries) {
+      await repo.insertCandidatePrinting({ candidateCardId, printingId, otherFaceId, ...fields });
     }
     for (const { url, edit } of imageEdits.edits) {
       await trxRepos.submissionUploads.setEdit(url, edit);
@@ -357,6 +396,7 @@ export function ingestUserSubmission(
         printings: printingEntries.map((entry) => ({
           ...entry.fields,
           printingId: entry.printingId,
+          otherFaceId: entry.otherFaceId,
         })),
       },
       snapshot,

@@ -45,7 +45,15 @@ describe("acceptCandidateGroup", () => {
       "card-1",
       expect.objectContaining({ finish: "foil", publicCode: "OGN-027/298" }),
       ["a", "b"],
+      { secondSide: null },
     );
+  });
+
+  it("pairs the printing with the other side the candidate names", async () => {
+    await acceptCandidateGroup(transact, "card-1", [cp("a", { otherFaceId: "face-buff" })]);
+    expect(createNewPrinting).toHaveBeenCalledWith(transact, "card-1", expect.anything(), ["a"], {
+      secondSide: { faceId: "face-buff" },
+    });
   });
 
   it("refuses a group without a public code before touching the database", async () => {

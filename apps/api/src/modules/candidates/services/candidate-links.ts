@@ -17,6 +17,9 @@ import type { ingestRepo } from "../repositories/ingest.js";
 export interface CandidateLinkIndex extends CardNameIndex {
   printingIdByKey: Map<string, string>;
   printingIdBySizedKey: Map<string, string>;
+  printingIdsByKey: Map<string, Set<string>>;
+  printingIdsBySizedKey: Map<string, Set<string>>;
+  printingIdsByFaceId: Map<string, Set<string>>;
   /**
    * `"<provider>:<externalId>:<finish>"` to the manually pinned live printing id.
    */
@@ -31,6 +34,7 @@ interface CardNameSources {
 interface CandidateLinkSources extends CardNameSources {
   printings: readonly {
     id: string;
+    faceId?: string;
     cardId: string;
     shortCode: string;
     finish: string;
@@ -74,6 +78,20 @@ function printingIdsByUniqueKey(
   return unique;
 }
 
+function printingIdSets(
+  printings: CandidateLinkSources["printings"],
+  keyOf: (printing: CandidateLinkSources["printings"][number]) => string | undefined,
+): Map<string, Set<string>> {
+  const sets = new Map<string, Set<string>>();
+  for (const printing of printings) {
+    const key = keyOf(printing);
+    if (key !== undefined) {
+      sets.set(key, (sets.get(key) ?? new Set()).add(printing.id));
+    }
+  }
+  return sets;
+}
+
 function sidesUnderEveryCard(
   printings: CandidateLinkSources["printings"],
 ): CandidateLinkSources["printings"] {
@@ -94,6 +112,11 @@ export function buildCandidateLinkIndex(sources: CandidateLinkSources): Candidat
     printingIdBySizedKey: printingIdsByUniqueKey(sides, (p) =>
       cardScoped(p.cardId, buildSizedPrintingLinkKey(p)),
     ),
+    printingIdsByKey: printingIdSets(sides, (p) => cardScoped(p.cardId, buildPrintingLinkKey(p))),
+    printingIdsBySizedKey: printingIdSets(sides, (p) =>
+      cardScoped(p.cardId, buildSizedPrintingLinkKey(p)),
+    ),
+    printingIdsByFaceId: printingIdSets(sources.printings, (p) => p.faceId),
     printingIdByOverrideKey: new Map(
       sources.linkOverrides.map((r) => [`${r.provider}:${r.externalId}:${r.finish}`, r.printingId]),
     ),
@@ -132,6 +155,7 @@ export function resolvePrintingLink(
     language: string | null;
     size?: string | null;
     cardId: string | null;
+    otherFaceId?: string | null;
     /** Trusted as-is: the caller must verify it belongs to the linked card. */
     claimedPrintingId?: string | null;
   },
@@ -156,6 +180,24 @@ export function resolvePrintingLink(
     language: candidate.language,
     size: candidate.size ?? null,
   };
+  if (candidate.otherFaceId) {
+    const withOther = index.printingIdsByFaceId.get(candidate.otherFaceId) ?? new Set<string>();
+    const pairsUnder = (ids?: Set<string>) => [...(ids ?? [])].filter((id) => withOther.has(id));
+    const sizedPairs = pairsUnder(
+      index.printingIdsBySizedKey.get(
+        cardScoped(candidate.cardId, buildSizedPrintingLinkKey(identity)),
+      ),
+    );
+    const pairs =
+      sizedPairs.length > 0 || identity.size !== null
+        ? sizedPairs
+        : pairsUnder(
+            index.printingIdsByKey.get(
+              cardScoped(candidate.cardId, buildPrintingLinkKey(identity)),
+            ),
+          );
+    return pairs.length === 1 ? (pairs[0] ?? null) : null;
+  }
   const sized = index.printingIdBySizedKey.get(
     cardScoped(candidate.cardId, buildSizedPrintingLinkKey(identity)),
   );

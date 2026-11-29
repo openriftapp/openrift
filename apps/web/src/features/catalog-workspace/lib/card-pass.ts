@@ -10,6 +10,7 @@ import type {
 
 import type { AttentionSubmission } from "@/features/admin/lib/attention-items";
 import { unlinkedGroupCandidates } from "@/features/admin/lib/candidate-groups";
+import { withExistingSideFields } from "@/features/admin/lib/printing-fields";
 import type { SetReleaseYears } from "@/features/admin/lib/set-release-years";
 import {
   hiddenProviders as hiddenProvidersFor,
@@ -265,7 +266,7 @@ export function seededPrintingDraft(
   const draft = {
     ...draftFromCandidatePrinting(
       { mode: "existing", id: card.id, slug: card.slug, name: detail.displayName },
-      lead,
+      withExistingSideFields(lead, detail.printings),
       provider,
       setReleaseYears,
       favoriteProviders.has(provider),

@@ -1,4 +1,5 @@
 import { labelMap } from "@openrift/shared/enum-label";
+import { shortCodeFromPublicCode } from "@openrift/shared/printing-code";
 import type { VariantLabelPrinting } from "@openrift/shared/printing-label";
 import type { SetListResponse } from "@openrift/shared/types/api/catalog";
 import type { EnumOrders } from "@openrift/shared/types/enums";
@@ -18,6 +19,7 @@ import type { PlaceholderField } from "@/features/cards/lib/card-placeholder-reg
 import { CardTextInput } from "@/features/contribute/components/card-text-input";
 import type { FieldFocusRequest } from "@/features/contribute/components/contribute-field-focus";
 import { FIELD_CONTROL } from "@/features/contribute/components/contribute-field-focus";
+import { OtherSideField } from "@/features/contribute/components/contribute-other-side-field";
 import type { LabelledControlProps } from "@/features/contribute/components/form-fields";
 import {
   FieldRow,
@@ -55,6 +57,7 @@ interface PrintingCardProps {
   onRemove?: () => void;
   collapsible?: boolean;
   reveal?: FieldFocusRequest | null;
+  doubleSided?: boolean;
 }
 
 const PRINTING_DETAIL_FIELDS = new Set<PlaceholderField>([
@@ -85,6 +88,7 @@ export function PrintingCard({
   onRemove,
   collapsible = true,
   reveal,
+  doubleSided = false,
 }: PrintingCardProps) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [lastReveal, setLastReveal] = useState(reveal ?? null);
@@ -98,13 +102,40 @@ export function PrintingCard({
   const resolvedSet = resolveSetFromPublicCode(printing.publicCode, setOptions);
   const codeEntered = (printing.publicCode ?? "").trim() !== "";
 
+  const canPair = printing.printingId === null;
+  const otherSide = canPair && (
+    <OtherSideField
+      value={printing.otherFaceId}
+      setSlug={printing.setId}
+      language={printing.language}
+      publicCode={printing.publicCode}
+      tokensOnly={doubleSided}
+      finishLabels={labels.finishes}
+      onChange={(faceId) => onChange("otherFaceId", faceId)}
+    />
+  );
+
+  const clearOtherSideUnless = (setSlug: string | null) => {
+    if (printing.otherFaceId !== null && setSlug !== printing.setId) {
+      onChange("otherFaceId", null);
+    }
+  };
+
   const handleSetChange = (slug: string | null) => {
+    clearOtherSideUnless(slug);
     onChange("setId", slug);
     const matched = sets.find((s) => s.slug === slug);
     onChange("setName", matched?.name ?? null);
   };
 
   const handleCodeChange = (next: string) => {
+    if (
+      printing.otherFaceId !== null &&
+      shortCodeFromPublicCode(next.trim()) !==
+        shortCodeFromPublicCode(printing.publicCode?.trim() ?? "")
+    ) {
+      onChange("otherFaceId", null);
+    }
     onChange("publicCode", next || null);
     const matched = resolveSetFromPublicCode(next, setOptions);
     onChange("setId", matched?.slug ?? null);
@@ -211,6 +242,7 @@ export function PrintingCard({
                   </FieldRow>
                 </div>
               ))}
+            {doubleSided && otherSide}
           </div>
 
           <Disclosure
@@ -234,7 +266,12 @@ export function PrintingCard({
                 >
                   <SingleSelect
                     value={printing.language}
-                    onChange={(v) => onChange("language", v)}
+                    onChange={(v) => {
+                      if (v !== printing.language && printing.otherFaceId !== null) {
+                        onChange("otherFaceId", null);
+                      }
+                      onChange("language", v);
+                    }}
                     options={languages.map((language) => language.code)}
                     labels={labelMap(
                       languages.map((language) => ({
@@ -327,6 +364,7 @@ export function PrintingCard({
               title={m.contribute_printing_rarely_needed()}
               contentClassName="pt-6 grid gap-4 sm:grid-cols-2"
             >
+              {!doubleSided && otherSide}
               <FieldRow label={m.contribute_field_size()}>
                 <SingleSelect
                   value={printing.size}

@@ -67,6 +67,10 @@ interface NewPrintingPick {
   printingFields: AcceptPrintingBody["printingFields"];
 }
 
+interface UsableNewPrinting extends NewPrintingPick {
+  otherFaceId: string | null;
+}
+
 interface ImagePick {
   candidatePrintingId: string;
   printingId: string;
@@ -162,7 +166,7 @@ async function partitionNewPrintings(
   repos: Repos,
   cardId: string | null,
   picks: readonly NewPrintingPick[],
-): Promise<{ usable: NewPrintingPick[]; skipped: SkippedNewPrinting[]; collided: boolean }> {
+): Promise<{ usable: UsableNewPrinting[]; skipped: SkippedNewPrinting[]; collided: boolean }> {
   if (picks.length === 0) {
     return { usable: [], skipped: [], collided: false };
   }
@@ -170,12 +174,17 @@ async function partitionNewPrintings(
     repos,
     picks.flatMap((pick) => pick.printingFields.distributionChannelSlugs ?? []),
   );
+  const otherFaces = await repos.ingest.candidatePrintingOtherFaces(
+    picks.map((pick) => pick.candidatePrintingId),
+  );
+  const otherFaceById = new Map(otherFaces.map((row) => [row.id, row.otherFaceId]));
 
-  const usable: NewPrintingPick[] = [];
+  const usable: UsableNewPrinting[] = [];
   const skipped: SkippedNewPrinting[] = [];
   const seen = new Set<string>();
   let collided = false;
-  for (const pick of picks) {
+  for (const entry of picks) {
+    const pick = { ...entry, otherFaceId: otherFaceById.get(entry.candidatePrintingId) ?? null };
     const { printingFields } = pick;
     const finish = resolveFinish(printingFields.finish, printingFields.rarity);
     const unknown = unknownPrintingRefs({ ...printingFields, finish }, known);
@@ -191,7 +200,7 @@ async function partitionNewPrintings(
       continue;
     }
     const identity = newPrintingIdentity(cardId, pick.printingFields);
-    const key = buildSizedPrintingLinkKey(identity);
+    const key = `${buildSizedPrintingLinkKey(identity)}+${pick.otherFaceId ?? ""}`;
     if (seen.has(key)) {
       skipped.push({
         candidatePrintingId: pick.candidatePrintingId,
@@ -201,7 +210,7 @@ async function partitionNewPrintings(
       continue;
     }
     seen.add(key);
-    const identityConflict = await newPrintingConflict(repos, identity);
+    const identityConflict = await newPrintingConflict(repos, identity, pick.otherFaceId);
     if (identityConflict) {
       collided = true;
       skipped.push({ candidatePrintingId: pick.candidatePrintingId, reason: identityConflict });
@@ -342,9 +351,13 @@ export async function acceptSubmission(
     if (liveCard && usableNewPrintings.length > 0) {
       for (const pick of usableNewPrintings) {
         created.push(
-          await insertNewPrinting(trx, liveCard.id, pick.printingFields, [
-            pick.candidatePrintingId,
-          ]),
+          await insertNewPrinting(
+            trx,
+            liveCard.id,
+            pick.printingFields,
+            [pick.candidatePrintingId],
+            { secondSide: pick.otherFaceId === null ? null : { faceId: pick.otherFaceId } },
+          ),
         );
       }
       count += usableNewPrintings.length;

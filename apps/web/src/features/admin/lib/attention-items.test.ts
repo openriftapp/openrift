@@ -248,6 +248,36 @@ describe("buildAttentionSubmissions", () => {
     expect(groups[0]?.changes.map((change) => change.field)).toEqual(["artist"]);
   });
 
+  it("accepts a paired new side with the values its existing printing has", () => {
+    const source = makeCandidateCard({ name: "Gold" });
+    const gold = makeAdminPrinting({ shortCode: "RAD-T05", artist: "Riot Artist" });
+    const detail = makeAdminCardDetail({
+      card: makeAdminCard({ name: source.name }),
+      sources: [source],
+      printings: [gold],
+      candidatePrintings: [
+        makeCandidatePrinting({
+          candidateCardId: source.id,
+          printingId: null,
+          shortCode: "RAD-T05",
+          publicCode: "RAD-T05",
+          language: gold.language,
+          finish: gold.finish,
+          artist: null,
+          otherSide: {
+            faceId: "face-buff",
+            cardName: "Buff",
+            cardSlug: "buff",
+            publicCode: "RAD-T03-EN",
+          },
+        }),
+      ],
+    });
+    const group = buildAttentionSubmissions(detail, [])[0]?.groups[0];
+    expect(group?.kind).toBe("new-printing");
+    expect(group?.candidate?.artist).toBe("Riot Artist");
+  });
+
   it("carries both release precisions on a release date change", () => {
     const source = makeCandidateCard({ name: "Lux, Lady of Luminosity" });
     const printing = makeAdminPrinting({ releasedAt: "2026-07-14", releasePrecision: "day" });
@@ -345,6 +375,47 @@ describe("buildAttentionSubmissions", () => {
       incoming: "OGN-042",
       differs: false,
     });
+  });
+
+  it("compares a submission naming its other side with the printing whose face it reuses", () => {
+    const source = makeCandidateCard({ name: "Gold" });
+    const unrelated = makeAdminPrinting({ shortCode: "RAD-T09" });
+    const otherSide = makeAdminPrinting({
+      shortCode: "RAD-T05",
+      publicCode: "RAD-T05-EN",
+      otherFace: {
+        faceId: "face-bomb",
+        cardId: "bomb",
+        cardName: "Bomb",
+        cardSlug: "bomb",
+        shortCode: "RAD-T02",
+        publicCode: "RAD-T02-EN",
+        imageUrl: null,
+      },
+    });
+    const detail = makeAdminCardDetail({
+      card: makeAdminCard({ name: source.name }),
+      sources: [source],
+      printings: [unrelated, otherSide],
+      candidatePrintings: [
+        makeCandidatePrinting({
+          candidateCardId: source.id,
+          printingId: null,
+          shortCode: "RAD-T05",
+          publicCode: "RAD-T05",
+          language: otherSide.language,
+          otherSide: {
+            faceId: "face-buff",
+            cardName: "Buff",
+            cardSlug: "buff",
+            publicCode: "RAD-T03-EN",
+          },
+        }),
+      ],
+    });
+    const closest = buildAttentionSubmissions(detail, [])[0]?.groups[0]?.closest;
+    expect(closest?.printing.id).toBe(otherSide.id);
+    expect(closest?.sharesFace).toBe(true);
   });
 
   it("has no closest printing when the card has none", () => {
@@ -748,5 +819,24 @@ describe("existingPrintingFor", () => {
       },
     });
     expect(existingPrintingFor(makeCandidatePrinting(), [paired])).toBeUndefined();
+  });
+
+  it("compares a candidate that names its other side with the pair, not the single side", () => {
+    const otherFace = {
+      faceId: "f-buff",
+      cardId: "buff-card",
+      cardName: "Buff",
+      cardSlug: "buff",
+      shortCode: "T03",
+      publicCode: "T03",
+      imageUrl: null,
+    };
+    const single = makeAdminPrinting();
+    const paired = makeAdminPrinting({ otherFace });
+    const candidate = makeCandidatePrinting({
+      otherSide: { faceId: "f-buff", cardName: "Buff", cardSlug: "buff", publicCode: "T03" },
+    });
+    expect(existingPrintingFor(candidate, [single])).toBeUndefined();
+    expect(existingPrintingFor(candidate, [single, paired])).toBe(paired);
   });
 });

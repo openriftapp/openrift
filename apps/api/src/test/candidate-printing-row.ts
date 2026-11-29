@@ -10,6 +10,7 @@ export function candidatePrintingRow(
     id,
     candidateCardId: "cc-1",
     printingId: null,
+    otherFaceId: null,
     shortCode: "OGN-027",
     setId: "ogn",
     setName: "Origins",

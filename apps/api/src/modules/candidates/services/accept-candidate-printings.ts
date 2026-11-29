@@ -54,6 +54,7 @@ export async function acceptCandidateGroup(
       cardId,
       fields,
       group.map((cp) => cp.id),
+      { secondSide: first.otherFaceId === null ? null : { faceId: first.otherFaceId } },
     );
     return { printing, fields };
   } catch (error) {

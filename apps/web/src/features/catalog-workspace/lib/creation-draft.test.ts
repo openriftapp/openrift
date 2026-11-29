@@ -553,6 +553,23 @@ describe("toAcceptInput", () => {
     });
   });
 
+  it("pairs the draft with the other side a contributor named", () => {
+    const draft = draftFromCandidatePrinting(
+      { mode: "existing", ...CARD },
+      {
+        ...candidate,
+        otherSide: { faceId: "face-buff", cardName: "Buff", cardSlug: "buff", publicCode: "T03" },
+      },
+      "Provider A",
+      {},
+      true,
+    );
+
+    expect(draft.faces[1]).toMatchObject({ mode: "existing", faceId: "face-buff" });
+    expect(validateDraft(draft)).toEqual([]);
+    expect(toAcceptInput(draft).secondSide).toEqual({ faceId: "face-buff" });
+  });
+
   it("fills a missing finish from the candidate's rarity", () => {
     const draft = draftFromCandidatePrinting(
       { mode: "existing", ...CARD },

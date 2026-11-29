@@ -51,6 +51,7 @@ function fullState(): ContributeFormState {
     printings: [
       {
         printingId: null,
+        otherFaceId: null,
         setId: "ogn",
         setName: "Origins",
         rarity: "rare",
@@ -309,6 +310,18 @@ describe("buildSubmissionPayload", () => {
     const payload = buildSubmissionPayload(state, null);
     expect(payload.printings[0]!.printing_id).toBe(PROMO_PRINTING_ID);
     expect(payload.printings[1]).not.toHaveProperty("printing_id");
+  });
+
+  it("sends the other side of a new double-sided printing in a shape the contract accepts", () => {
+    const otherFaceId = "0199a000-0000-7000-8000-0000000000b0";
+    const state = fullState();
+    state.printings = [
+      { ...state.printings[0]!, otherFaceId },
+      { ...state.printings[0]!, printingId: PROMO_PRINTING_ID, otherFaceId },
+    ];
+    const parsed = cardSubmissionSchema.parse(buildSubmissionPayload(state, null));
+    expect(parsed.printings[0]!.other_face_id).toBe(otherFaceId);
+    expect(parsed.printings[1]).not.toHaveProperty("other_face_id");
   });
 
   it("produces an image payload the submission contract accepts with its printing id", () => {

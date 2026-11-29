@@ -80,6 +80,48 @@ describe("computeProposedDiff", () => {
     expect(diff).toEqual([]);
   });
 
+  it("counts a side matching the catalog as new when it names an unpaired other side", () => {
+    const diff = computeProposedDiff(
+      {
+        card: { name: "Jinx" },
+        printings: [proposedPrinting({ otherFaceId: "face-buff" })],
+      },
+      liveSnapshot(),
+    );
+    expect(diff).toEqual([`printing.${EN_NORMAL}.new`]);
+  });
+
+  it("finds nothing new for a named pairing the catalog already carries", () => {
+    const gold: LivePrintingSnapshot = { ...LIVE_PRINTING, key: "RAD-T05:normal::EN" };
+    const buff: LivePrintingSnapshot = { ...LIVE_PRINTING, key: "RAD-T03:normal::EN" };
+    const diff = computeProposedDiff(
+      {
+        card: { name: "Jinx" },
+        printings: [
+          proposedPrinting({
+            printingId: "buff-gold",
+            shortCode: "RAD-T05",
+            otherFaceId: "face-buff",
+          }),
+        ],
+      },
+      {
+        card: LIVE_CARD,
+        printings: new Map(),
+        printingsById: new Map([
+          [
+            "buff-gold",
+            [
+              { ...buff, shortCode: "RAD-T03" },
+              { ...gold, shortCode: "RAD-T05" },
+            ],
+          ],
+        ]),
+      },
+    );
+    expect(diff).toEqual([]);
+  });
+
   it("reports only the fields that actually differ", () => {
     const diff = computeProposedDiff(
       {

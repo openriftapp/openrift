@@ -9,7 +9,11 @@ import type {
   DeskReleasePrecision,
   DeskUpdateInput,
 } from "@openrift/shared/contracts/admin/printing-desk";
-import { extractCardIdFromShortCode, isTbaCode } from "@openrift/shared/printing-code";
+import {
+  extractCardIdFromShortCode,
+  isTbaCode,
+  shortCodeFromPublicCode,
+} from "@openrift/shared/printing-code";
 import type {
   AdminPrintingResponse,
   CandidatePrintingResponse,
@@ -343,6 +347,27 @@ function faceFieldsFromCandidate(
   });
 }
 
+function otherSideFace(
+  otherSide: NonNullable<CandidatePrintingResponse["otherSide"]>,
+  language: string,
+): ExistingDraftFace {
+  const publicCode = otherSide.publicCode ?? "";
+  const fields = emptyFaceFields({
+    shortCode: shortCodeFromPublicCode(publicCode) ?? publicCode,
+    publicCode,
+    language,
+  });
+  return {
+    mode: "existing",
+    faceId: otherSide.faceId,
+    label: [otherSide.cardName, publicCode].filter((part) => hasFieldValue(part)).join(" · "),
+    cardSlug: otherSide.cardSlug ?? "",
+    printingId: "",
+    fields,
+    images: [],
+  };
+}
+
 export function draftFromCandidatePrinting(
   card: DraftCard,
   candidate: CandidatePrintingResponse,
@@ -361,10 +386,16 @@ export function draftFromCandidatePrinting(
         },
       ]
     : [];
+  const faces: DraftFace[] = [
+    { mode: "new", fields: faceFieldsFromCandidate(candidate, setReleaseYears), images },
+  ];
+  if (candidate.otherSide !== null) {
+    faces.push(otherSideFace(candidate.otherSide, candidate.language ?? ""));
+  }
   return {
     target: "accept",
     card,
-    faces: [{ mode: "new", fields: faceFieldsFromCandidate(candidate, setReleaseYears), images }],
+    faces,
     printing: emptyPrintingFields({
       distributionChannelSlugs: [...candidate.distributionChannelSlugs],
       size: candidate.size ?? "",

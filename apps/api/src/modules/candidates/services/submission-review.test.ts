@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Repos, Transact } from "../../../deps.js";
 import { AppError } from "../../../errors.js";
 import type { Io } from "../../../io.js";
+import { insertNewPrinting } from "../../catalog/services/printing-admin.js";
 import { acceptSubmission, moveSubmission, rejectSubmission } from "./submission-review.js";
+
+vi.mock(import("../../catalog/services/printing-admin.js"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  insertNewPrinting: vi.fn(),
+}));
 
 const ADMIN_ID = "a0000000-0001-4000-a000-000000000001";
 const NOW = new Date("2026-09-10T12:00:00Z");
@@ -75,6 +81,7 @@ function createRepos(overrides: Record<string, unknown> = {}) {
       allCardNameAliases: vi.fn().mockResolvedValue([]),
       allPrintingKeys: vi.fn().mockResolvedValue([]),
       allPrintingLinkOverrides: vi.fn().mockResolvedValue([]),
+      candidatePrintingOtherFaces: vi.fn().mockResolvedValue([]),
     },
     adminEvents: { insert: vi.fn() },
     enums: {
@@ -267,6 +274,79 @@ describe("acceptSubmission", () => {
     ]);
   });
 
+  it("checks a pick with a named other side against the two-sided printing", async () => {
+    const repos = createRepos();
+    vi.mocked(repos.ingest.candidatePrintingOtherFaces).mockResolvedValue([
+      { id: "cp-1", otherFaceId: "face-buff" },
+    ]);
+    Object.assign(repos.catalogMutations, {
+      getPrintingCardIdByComposite: vi.fn().mockResolvedValue({ cardId: "card-1" }),
+      findPrintingIdByIdentity: vi.fn().mockResolvedValue({ id: "p-buff-gold" }),
+    });
+
+    const result = await acceptSubmission(transactOn(repos), repos, io, {
+      ...baseArgs,
+      ...noPicks,
+      cardFields: [{ field: "energy", value: 3 }],
+      newPrintings: [
+        {
+          candidatePrintingId: "cp-1",
+          printingFields: {
+            shortCode: "RAD-T05",
+            artist: "Some Artist",
+            rarity: "common",
+            publicCode: "RAD-T05-EN",
+            markerSlugs: [],
+            distributionChannelSlugs: [],
+          },
+        },
+      ],
+    });
+
+    expect(repos.catalogMutations.findPrintingIdByIdentity).toHaveBeenCalledWith(
+      expect.objectContaining({ shortCode: "RAD-T05" }),
+      "face-buff",
+    );
+    expect(result.skipped).toHaveLength(1);
+  });
+
+  it("creates a pick with a named other side as a two-sided printing", async () => {
+    const repos = createRepos();
+    vi.mocked(repos.ingest.candidatePrintingOtherFaces).mockResolvedValue([
+      { id: "cp-1", otherFaceId: "face-buff" },
+    ]);
+    vi.mocked(insertNewPrinting).mockResolvedValue({ printingId: "p-buff-gold", imageIds: [] });
+    Object.assign(repos, { printingEvents: { recordNew: vi.fn() } });
+    Object.assign(repos.catalogMutations, {
+      getPrintingCardIdByComposite: vi.fn().mockResolvedValue(undefined),
+      findPrintingIdByIdentity: vi.fn().mockResolvedValue(undefined),
+      findFaceIdByIdentity: vi.fn().mockResolvedValue(undefined),
+    });
+    const printingFields = {
+      shortCode: "RAD-T05",
+      artist: "Some Artist",
+      rarity: "common",
+      publicCode: "RAD-T05-EN",
+      markerSlugs: [],
+      distributionChannelSlugs: [],
+    };
+
+    const result = await acceptSubmission(transactOn(repos), repos, io, {
+      ...baseArgs,
+      ...noPicks,
+      newPrintings: [{ candidatePrintingId: "cp-1", printingFields }],
+    });
+
+    expect(insertNewPrinting).toHaveBeenCalledWith(
+      expect.anything(),
+      "card-1",
+      printingFields,
+      ["cp-1"],
+      { secondSide: { faceId: "face-buff" } },
+    );
+    expect(result.createdPrintingIds).toEqual(["p-buff-gold"]);
+  });
+
   it("links a colliding pick to the existing printing in the same request", async () => {
     const linkCandidatePrintings = vi.fn();
     const repos = createRepos({
@@ -299,6 +379,7 @@ describe("acceptSubmission", () => {
           },
         ]),
         allPrintingLinkOverrides: vi.fn().mockResolvedValue([]),
+        candidatePrintingOtherFaces: vi.fn().mockResolvedValue([]),
       },
     });
     Object.assign(repos.candidateCards, { linkCandidatePrintings });

@@ -112,6 +112,14 @@ export const candidatePrintingResponseSchema = z.object({
   announcedAt: z.string().nullable(),
   checkedAt: z.string().nullable(),
   dismissedValues: dismissedValuesSchema,
+  otherSide: z
+    .object({
+      faceId: z.string(),
+      cardName: z.string().nullable(),
+      cardSlug: z.string().nullable(),
+      publicCode: z.string().nullable(),
+    })
+    .nullable(),
 });
 
 export const candidatePrintingGroupResponseSchema = z.object({

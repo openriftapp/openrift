@@ -71,6 +71,7 @@ import {
   navSectionOf,
 } from "@/features/admin/lib/card-sections";
 import { buildFaceRows, pairNamesByPrinting } from "@/features/admin/lib/face-rows";
+import { namedSecondSide } from "@/features/admin/lib/printing-fields";
 import { buildSetReleaseYears } from "@/features/admin/lib/set-release-years";
 import { buildOverviewSourceGroups } from "@/features/admin/lib/source-groups";
 import { unifiedMappingsForCardQueryOptions } from "@/features/admin/lib/unified-mappings-queries";
@@ -330,6 +331,7 @@ export function ExistingCardDetailPage({
         cardId,
         printingFields: printingFields as AcceptPrintingBody["printingFields"],
         candidatePrintingIds,
+        secondSide: namedSecondSide(candidatePrintings, candidatePrintingIds),
       })) as { printingId: string };
     });
     if (ok && accepted) {

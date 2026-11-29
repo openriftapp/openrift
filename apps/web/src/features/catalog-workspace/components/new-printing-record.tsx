@@ -22,6 +22,7 @@ import { useProviderSettings } from "@/features/admin/hooks/use-provider-setting
 import { adminKeys } from "@/features/admin/lib/admin-query-keys";
 import { unlinkedGroupCandidates } from "@/features/admin/lib/candidate-groups";
 import { favoriteProviderSet } from "@/features/admin/lib/candidate-rows";
+import { withExistingSideFields } from "@/features/admin/lib/printing-fields";
 import { buildSetReleaseYears } from "@/features/admin/lib/set-release-years";
 import { providerOf } from "@/features/admin/lib/source-compare";
 import { useSets } from "@/features/cards/hooks/use-sets";
@@ -170,7 +171,7 @@ function NewPrintingBody({
               name: detail.displayName,
               note: "matched by name",
             },
-            candidate,
+            withExistingSideFields(candidate, detail.printings),
             provider,
             buildSetReleaseYears(setsData.sets),
             favoriteProviderSet(providerData.providerSettings).has(provider),

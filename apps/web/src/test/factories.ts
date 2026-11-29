@@ -425,6 +425,7 @@ export function makeCandidatePrinting(
     announcedAt: null,
     checkedAt: null,
     dismissedValues: {},
+    otherSide: null,
     ...overrides,
   };
 }

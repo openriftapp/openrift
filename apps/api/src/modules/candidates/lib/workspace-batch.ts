@@ -15,7 +15,7 @@ import type {
 } from "../repositories/workspace-batch.js";
 import {
   acceptFieldsFromCandidate,
-  candidateAcceptKey,
+  candidateGroupKey,
   candidatePrintingLabel,
 } from "./candidate-printing-accept.js";
 
@@ -165,7 +165,7 @@ export function trustedPrintingGroups(
     if (!cp) {
       continue;
     }
-    const key = `${row.cardId}|${candidateAcceptKey(cp)}`;
+    const key = `${row.cardId}|${candidateGroupKey(cp)}`;
     const group = groups.get(key);
     if (group) {
       group.candidates.push(cp);

@@ -57,6 +57,7 @@ export interface ContributeFormCard {
 
 export interface ContributeFormPrinting {
   printingId: string | null;
+  otherFaceId: string | null;
   setId: string | null;
   setName: string | null;
   rarity: string | null;
@@ -111,6 +112,7 @@ function emptyCard(): ContributeFormCard {
 export function emptyPrinting(): ContributeFormPrinting {
   return {
     printingId: null,
+    otherFaceId: null,
     setId: null,
     setName: null,
     rarity: null,
@@ -321,9 +323,12 @@ export function buildSubmissionPayload(
     .map((printing) => {
       const printingJson = buildPrintingJson(printing, "", cardName);
       delete printingJson.external_id;
-      return printing.printingId === null
+      if (printing.printingId !== null) {
+        return { ...printingJson, printing_id: printing.printingId };
+      }
+      return printing.otherFaceId === null
         ? printingJson
-        : { ...printingJson, printing_id: printing.printingId };
+        : { ...printingJson, other_face_id: printing.otherFaceId };
     });
   const trimmedNote = submissionNote?.trim() ? submissionNote.trim() : null;
   return {
@@ -394,6 +399,7 @@ export function prefillFromCard(
     },
     printings: printings.map((p) => ({
       printingId: p.printingId,
+      otherFaceId: null,
       setId: setSlugById.get(p.setId) ?? null,
       setName: setNameById.get(p.setId) ?? null,
       rarity: p.rarity || null,

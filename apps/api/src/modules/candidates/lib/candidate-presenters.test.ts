@@ -59,6 +59,7 @@ const PRINTING_ROW: CandidatePrintingRow = {
   extraData: null,
   checkedAt: new Date("2026-08-15T23:59:07.250Z"),
   dismissedValues: {},
+  otherFaceId: null,
 };
 
 describe("formatCandidateCard", () => {
@@ -76,12 +77,33 @@ describe("formatCandidateCard", () => {
 
 describe("formatCandidatePrinting", () => {
   it("renders checkedAt as ISO 8601, swaps the fingerprint for the match verdict and passes every other column through", () => {
-    const { imageFingerprint: _fingerprint, ...visible } = PRINTING_ROW;
+    const { imageFingerprint: _fingerprint, otherFaceId: _otherFace, ...visible } = PRINTING_ROW;
     expect(formatCandidatePrinting(PRINTING_ROW, "mark")).toEqual({
       ...visible,
       imageMatch: "mark",
       checkedAt: "2026-08-15T23:59:07.250Z",
+      otherSide: null,
     });
+  });
+
+  it("names the version a contributor gave for the other side", () => {
+    const formatted = formatCandidatePrinting(
+      {
+        ...PRINTING_ROW,
+        otherFaceId: "face-buff",
+        otherCardName: "Buff",
+        otherCardSlug: "buff",
+        otherPublicCode: "RAD-T03-EN",
+      },
+      null,
+    );
+    expect(formatted.otherSide).toEqual({
+      faceId: "face-buff",
+      cardName: "Buff",
+      cardSlug: "buff",
+      publicCode: "RAD-T03-EN",
+    });
+    expect(formatted).not.toHaveProperty("otherCardName");
   });
 
   it("keeps an unchecked printing's checkedAt null", () => {

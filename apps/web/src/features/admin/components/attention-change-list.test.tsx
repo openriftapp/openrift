@@ -275,6 +275,27 @@ describe("AttentionChangeList", () => {
     expect(screen.getByText("foil · epic · Riot Artist")).toBeInTheDocument();
   });
 
+  it("says which face a contributor named for the other face", () => {
+    renderList({
+      groups: [
+        {
+          ...newPrintingGroup,
+          candidate: {
+            id: "cp1",
+            otherSide: {
+              faceId: "face-buff",
+              cardName: "Buff",
+              cardSlug: "buff",
+              publicCode: "RAD-T03-EN",
+            },
+          } as CandidatePrintingResponse,
+        },
+      ],
+      ticked: new Set(["new-printing:cp1"]),
+    });
+    expect(screen.getByText(/Double-faced, with Buff \(RAD-T03-EN\)/u)).toBeInTheDocument();
+  });
+
   it("compares a new printing with the closest existing one and flags a near match", () => {
     renderList({
       groups: [
@@ -303,6 +324,7 @@ describe("AttentionChangeList", () => {
               },
             ],
             differingLabels: ["Short code"],
+            sharesFace: false,
           },
         },
       ],
@@ -314,6 +336,34 @@ describe("AttentionChangeList", () => {
     expect(
       screen.getByText("Differs only in short code. This may be the existing printing."),
     ).toBeInTheDocument();
+  });
+
+  it("says a paired new printing reuses the face it is compared with", () => {
+    renderList({
+      groups: [
+        {
+          ...newPrintingGroup,
+          closest: {
+            printing: {
+              id: "prt-1",
+              expectedPrintingId: "EN:RAD-T05:normal",
+              language: "EN",
+            } as AdminPrintingResponse,
+            rows: [],
+            differingLabels: ["Artist", "Rarity", "Flavor text"],
+            sharesFace: true,
+          },
+        },
+      ],
+      ticked: new Set(["new-printing:cp1"]),
+    });
+
+    expect(
+      screen.getByText(
+        "Creating it reuses the face of this printing, which differs in artist, rarity and flavor text.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/This may be the existing printing/u)).not.toBeInTheDocument();
   });
 
   it("drops the checkbox when the block is not selectable", () => {

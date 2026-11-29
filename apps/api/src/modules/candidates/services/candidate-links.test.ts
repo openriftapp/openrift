@@ -9,6 +9,7 @@ import {
 interface TestPrinting {
   id: string;
   cardId?: string;
+  faceId?: string;
   shortCode: string;
   finish: string;
   markerSlugs: string[];
@@ -199,6 +200,29 @@ describe("resolvePrintingLink", () => {
       ],
     });
     expect(resolvePrintingLink(index, candidate({ shortCode: "OGN" }))).toBeNull();
+  });
+
+  describe("with a named other side", () => {
+    const gold = { ...FIREBALL_PRINTING, shortCode: "RAD-T05", cardId: "gold-uuid" };
+    const pairs = [
+      { ...gold, id: "bomb-gold", faceId: "face-gold" },
+      { ...FIREBALL_PRINTING, id: "bomb-gold", faceId: "face-bomb", shortCode: "RAD-T02" },
+      { ...gold, id: "buff-gold", faceId: "face-gold" },
+      { ...FIREBALL_PRINTING, id: "buff-gold", faceId: "face-buff", shortCode: "RAD-T03" },
+    ];
+    const goldCandidate = (otherFaceId: string) =>
+      candidate({ shortCode: "RAD-T05", cardId: "gold-uuid", otherFaceId });
+
+    it("links only to the printing that carries both sides", () => {
+      const index = makeIndex({ printings: pairs });
+      expect(resolvePrintingLink(index, goldCandidate("face-buff"))).toBe("buff-gold");
+      expect(resolvePrintingLink(index, goldCandidate("face-bomb"))).toBe("bomb-gold");
+    });
+
+    it("stays unlinked when no printing pairs the two sides yet", () => {
+      const index = makeIndex({ printings: pairs.slice(0, 2) });
+      expect(resolvePrintingLink(index, goldCandidate("face-buff"))).toBeNull();
+    });
   });
 
   it("links a lowercase short code to an uppercase live printing", () => {

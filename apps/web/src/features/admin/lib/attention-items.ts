@@ -26,6 +26,7 @@ import {
 import {
   buildPrintingFieldsFromCandidate,
   summarizeCandidatePrinting,
+  withExistingSideFields,
 } from "@/features/admin/lib/printing-fields";
 import { printingImageDisplayUrl } from "@/features/admin/lib/printing-image-display-url";
 import { imagesOnSide } from "@/features/admin/lib/printing-side-images";
@@ -81,6 +82,7 @@ export interface ClosestPrinting {
   printing: AdminPrintingResponse;
   rows: ClosestPrintingRow[];
   differingLabels: string[];
+  sharesFace: boolean;
 }
 
 export interface AttentionSubmission {
@@ -303,7 +305,13 @@ function findClosestPrinting(
   accept: AcceptTransforms,
 ): ClosestPrinting | null {
   const incoming = buildPrintingFieldsFromCandidate(candidate) as Record<string, unknown>;
+  const sharesFace = candidate.otherSide !== null;
   const ranked = printings
+    .filter(
+      (printing) =>
+        !sharesFace ||
+        (printing.shortCode === incoming.shortCode && printing.language === candidate.language),
+    )
     .map((printing) => {
       const rows = closestPrintingRows(incoming, printing, accept);
       return {
@@ -322,7 +330,12 @@ function findClosestPrinting(
   const best = ranked[0];
   return best === undefined
     ? null
-    : { printing: best.printing, rows: best.rows, differingLabels: best.differingLabels };
+    : {
+        printing: best.printing,
+        rows: best.rows,
+        differingLabels: best.differingLabels,
+        sharesFace,
+      };
 }
 
 function buildNewPrintingGroup(
@@ -331,6 +344,7 @@ function buildNewPrintingGroup(
   printings: readonly AdminPrintingResponse[],
   accept: AcceptTransforms,
 ): AttentionGroup {
+  const accepted = withExistingSideFields(candidate, printings);
   return {
     key: `new-printing:${candidate.id}`,
     kind: "new-printing",
@@ -339,10 +353,10 @@ function buildNewPrintingGroup(
     language: apiGroup?.language ?? candidate.language,
     printingId: null,
     imageUrl: hasFieldValue(candidate.imageUrl) ? candidate.imageUrl : null,
-    candidate,
+    candidate: accepted,
     changes: [],
-    summary: summarizeCandidatePrinting(candidate),
-    closest: findClosestPrinting(candidate, printings, accept),
+    summary: summarizeCandidatePrinting(accepted),
+    closest: findClosestPrinting(accepted, printings, accept),
   };
 }
 
@@ -526,9 +540,10 @@ export function existingPrintingFor(
   const fields = buildPrintingFieldsFromCandidate(candidate);
   const language = fields.language ?? "EN";
   const size = fields.size ?? "standard";
+  const otherFaceId = candidate.otherSide?.faceId ?? null;
   return printings.find(
     (printing) =>
-      printing.otherFace === null &&
+      (printing.otherFace?.faceId ?? null) === otherFaceId &&
       printing.shortCode === fields.shortCode &&
       printing.finish === fields.finish &&
       printing.language === language &&

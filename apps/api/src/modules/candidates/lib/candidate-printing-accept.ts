@@ -90,8 +90,16 @@ export function candidateAcceptKey(cp: KeyedCandidate): string {
   });
 }
 
-export function groupCandidatePrintings<T extends KeyedCandidate>(candidates: readonly T[]): T[][] {
-  return [...Map.groupBy(candidates, candidateAcceptKey).values()];
+type GroupedCandidate = KeyedCandidate & Pick<CandidatePrintingRow, "otherFaceId">;
+
+export function candidateGroupKey(cp: GroupedCandidate): string {
+  return `${candidateAcceptKey(cp)}+${cp.otherFaceId ?? ""}`;
+}
+
+export function groupCandidatePrintings<T extends GroupedCandidate>(
+  candidates: readonly T[],
+): T[][] {
+  return [...Map.groupBy(candidates, candidateGroupKey).values()];
 }
 
 export function candidatePrintingLabel(

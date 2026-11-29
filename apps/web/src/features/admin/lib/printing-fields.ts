@@ -6,7 +6,10 @@ import type {
 import type { RequiredAcceptPrintingField } from "@openrift/shared/printing-accept";
 import { REQUIRED_ACCEPT_PRINTING_FIELDS, resolveFinish } from "@openrift/shared/printing-accept";
 import { setSlugFromShortCode, shortCodeFromPublicCode } from "@openrift/shared/printing-code";
-import type { CandidatePrintingResponse } from "@openrift/shared/types/api/admin";
+import type {
+  AdminPrintingResponse,
+  CandidatePrintingResponse,
+} from "@openrift/shared/types/api/admin";
 
 type AcceptPrintingFields = AcceptPrintingBody["printingFields"];
 
@@ -77,6 +80,46 @@ export function buildPrintingFieldsFromCandidate(
   }
 
   return fields;
+}
+
+export function withExistingSideFields(
+  candidate: CandidatePrintingResponse,
+  printings: readonly Pick<
+    AdminPrintingResponse,
+    "shortCode" | "publicCode" | "language" | "finish" | "rarity" | "artist"
+  >[],
+): CandidatePrintingResponse {
+  if (candidate.otherSide === null) {
+    return candidate;
+  }
+  const fields = buildPrintingFieldsFromCandidate(candidate);
+  const language = fields.language ?? "EN";
+  const existing = printings.find(
+    (printing) =>
+      printing.shortCode === fields.shortCode &&
+      printing.language === language &&
+      (fields.finish === undefined || printing.finish === fields.finish),
+  );
+  if (existing === undefined) {
+    return candidate;
+  }
+  return {
+    ...candidate,
+    publicCode: existing.publicCode,
+    rarity: hasFieldValue(candidate.rarity) ? candidate.rarity : existing.rarity,
+    artist: hasFieldValue(candidate.artist) ? candidate.artist : existing.artist,
+    finish: hasFieldValue(candidate.finish) ? candidate.finish : existing.finish,
+  };
+}
+
+export function namedSecondSide(
+  candidates: readonly Pick<CandidatePrintingResponse, "id" | "otherSide">[],
+  candidatePrintingIds: readonly string[],
+): { faceId: string } | undefined {
+  const named = candidates.find(
+    (candidate) => candidatePrintingIds.includes(candidate.id) && candidate.otherSide !== null,
+  )?.otherSide;
+  return named ? { faceId: named.faceId } : undefined;
 }
 
 export interface CandidateSidePick {

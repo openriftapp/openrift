@@ -43,6 +43,7 @@ export type CandidateCardRow = Pick<
 
 export type CandidatePrintingRow = Pick<
   Selectable<CandidatePrintingsTable>,
+  | "otherFaceId"
   | "id"
   | "candidateCardId"
   | "printingId"
@@ -74,7 +75,11 @@ export type CandidatePrintingRow = Pick<
   | "extraData"
   | "checkedAt"
   | "dismissedValues"
->;
+> & {
+  otherCardName?: string | null;
+  otherCardSlug?: string | null;
+  otherPublicCode?: string | null;
+};
 
 export function formatCandidateCard(row: CandidateCardRow): CandidateCardResponse {
   return {
@@ -84,12 +89,28 @@ export function formatCandidateCard(row: CandidateCardRow): CandidateCardRespons
 }
 
 export function formatCandidatePrinting(
-  { imageFingerprint: _fingerprint, ...row }: CandidatePrintingRow,
+  {
+    imageFingerprint: _fingerprint,
+    otherFaceId,
+    otherCardName,
+    otherCardSlug,
+    otherPublicCode,
+    ...row
+  }: CandidatePrintingRow,
   imageMatch: ImageMatch | null,
 ): CandidatePrintingResponse {
   return {
     ...row,
     imageMatch,
     checkedAt: isoOrNull(row.checkedAt),
+    otherSide:
+      otherFaceId === null
+        ? null
+        : {
+            faceId: otherFaceId,
+            cardName: otherCardName ?? null,
+            cardSlug: otherCardSlug ?? null,
+            publicCode: otherPublicCode ?? null,
+          },
   };
 }

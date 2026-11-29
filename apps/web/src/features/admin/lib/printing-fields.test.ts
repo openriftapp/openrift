@@ -6,9 +6,11 @@ import {
   buildPrintingFieldsFromCandidate,
   candidateRowSummary,
   missingPrintingFields,
+  namedSecondSide,
   printingAsAccepted,
   secondSideFromCandidate,
   summarizeCandidatePrinting,
+  withExistingSideFields,
 } from "./printing-fields";
 
 beforeEach(() => {
@@ -99,6 +101,96 @@ describe("missingPrintingFields", () => {
 
     expect(fields.shortCode).toBe("SGN-T01");
     expect(fields.setId).toBe("SGN");
+  });
+});
+
+describe("namedSecondSide", () => {
+  it("takes the other side a candidate of the group names", () => {
+    const plain = makeCandidatePrinting({ id: "a" });
+    const paired = makeCandidatePrinting({
+      id: "b",
+      otherSide: { faceId: "face-buff", cardName: "Buff", cardSlug: "buff", publicCode: "T03" },
+    });
+    expect(namedSecondSide([plain, paired], ["a", "b"])).toEqual({ faceId: "face-buff" });
+    expect(namedSecondSide([plain, paired], ["a"])).toBeUndefined();
+  });
+});
+
+describe("withExistingSideFields", () => {
+  const otherSide = {
+    faceId: "face-buff",
+    cardName: "Buff",
+    cardSlug: "buff",
+    publicCode: "RAD-T03-EN",
+  };
+  const gold = makeAdminPrinting({
+    shortCode: "RAD-T05",
+    publicCode: "RAD-T05-EN",
+    language: "EN",
+    finish: "normal",
+    rarity: "common",
+    artist: "Riot Artist",
+  });
+
+  it("fills the gaps of a paired side from a printing it already has", () => {
+    const candidate = makeCandidatePrinting({
+      shortCode: "RAD-T05",
+      publicCode: "RAD-T05",
+      language: "EN",
+      rarity: null,
+      artist: null,
+      finish: null,
+      otherSide,
+    });
+    const filled = withExistingSideFields(candidate, [gold]);
+    expect(missingPrintingFields(buildPrintingFieldsFromCandidate(filled))).toEqual([]);
+    expect(filled).toMatchObject({
+      publicCode: gold.publicCode,
+      rarity: "common",
+      artist: "Riot Artist",
+      finish: "normal",
+    });
+  });
+
+  it("keeps the values the contributor sent", () => {
+    const candidate = makeCandidatePrinting({
+      shortCode: "RAD-T05",
+      publicCode: "RAD-T05",
+      language: "EN",
+      rarity: null,
+      artist: "Other Artist",
+      finish: "normal",
+      otherSide,
+    });
+    expect(withExistingSideFields(candidate, [gold]).artist).toBe("Other Artist");
+  });
+
+  it("leaves a single-sided candidate and an unknown side alone", () => {
+    const single = makeCandidatePrinting({
+      shortCode: "RAD-T05",
+      publicCode: "RAD-T05",
+      artist: null,
+      otherSide: null,
+    });
+    const unknown = makeCandidatePrinting({
+      shortCode: "RAD-T09",
+      publicCode: "RAD-T09",
+      artist: null,
+      otherSide,
+    });
+    expect(withExistingSideFields(single, [gold])).toBe(single);
+    expect(withExistingSideFields(unknown, [gold])).toBe(unknown);
+  });
+
+  it("skips a printing of the side in another language", () => {
+    const candidate = makeCandidatePrinting({
+      shortCode: "RAD-T05",
+      publicCode: "RAD-T05",
+      language: "DE",
+      artist: null,
+      otherSide,
+    });
+    expect(withExistingSideFields(candidate, [gold])).toBe(candidate);
   });
 });
 

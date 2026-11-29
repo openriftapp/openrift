@@ -64,6 +64,7 @@ export function ingestRepo(db: Db) {
     allPrintingKeys(): Promise<
       {
         id: string;
+        faceId: string;
         cardId: string;
         shortCode: string;
         finish: string;
@@ -76,6 +77,7 @@ export function ingestRepo(db: Db) {
         .selectFrom("printingSidesOrdered")
         .select([
           "printingId as id",
+          "faceId",
           "cardId",
           "shortCode",
           "finish",
@@ -83,6 +85,33 @@ export function ingestRepo(db: Db) {
           "language",
           "size",
         ])
+        .execute();
+    },
+
+    candidatePrintingOtherFaces(ids: string[]): Promise<{ id: string; otherFaceId: string }[]> {
+      if (ids.length === 0) {
+        return Promise.resolve([]);
+      }
+      return db
+        .selectFrom("candidatePrintings")
+        .select(["id", "otherFaceId"])
+        .where("id", "in", ids)
+        .where("otherFaceId", "is not", null)
+        .$narrowType<{ otherFaceId: string }>()
+        .execute();
+    },
+
+    facesByIds(
+      ids: string[],
+    ): Promise<{ id: string; language: string; shortCode: string; setSlug: string }[]> {
+      if (ids.length === 0) {
+        return Promise.resolve([]);
+      }
+      return db
+        .selectFrom("faces")
+        .innerJoin("sets", "sets.id", "faces.setId")
+        .select(["faces.id", "faces.language", "faces.shortCode", "sets.slug as setSlug"])
+        .where("faces.id", "in", ids)
         .execute();
     },
 
@@ -197,6 +226,7 @@ export function ingestRepo(db: Db) {
           size: string | null;
           cardName: string;
           provider: string;
+          otherFaceId: string | null;
         }
       | undefined
     > {
@@ -215,6 +245,7 @@ export function ingestRepo(db: Db) {
           "cp.externalId",
           "cc.name as cardName",
           "cc.provider",
+          "cp.otherFaceId",
         ])
         .where("cp.id", "=", id)
         .executeTakeFirst();
@@ -234,6 +265,7 @@ export function ingestRepo(db: Db) {
         size: string | null;
         cardName: string;
         provider: string;
+        otherFaceId: string | null;
       }[]
     > {
       let query = db
@@ -250,6 +282,7 @@ export function ingestRepo(db: Db) {
           "cp.externalId",
           "cc.name as cardName",
           "cc.provider",
+          "cp.otherFaceId",
         ])
         .where("cp.printingId", "is", null);
       if (normName !== undefined) {

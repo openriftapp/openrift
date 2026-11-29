@@ -39,6 +39,7 @@ function candidate(id: string, shortCode = "OGN-001"): CandidatePrintingResponse
     announcedAt: null,
     checkedAt: null,
     dismissedValues: {},
+    otherSide: null,
   };
 }
 

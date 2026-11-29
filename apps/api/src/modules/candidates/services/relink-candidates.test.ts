@@ -84,6 +84,30 @@ describe("relinkCandidatePrintings", () => {
     expect(linkCandidatePrintings).toHaveBeenCalledWith(["cp-1"], "printing-uuid");
   });
 
+  it("links a row naming an other side only to the printing that carries it", async () => {
+    const gold = { cardId: "card-gold", shortCode: "RAD-T05", finish: "normal", markerSlugs: [] };
+    const side = (id: string, faceId: string, key: object) => ({
+      id,
+      faceId,
+      language: "EN",
+      ...key,
+    });
+    const { repos, linkCandidatePrintings } = makeRepos({
+      unlinked: [
+        makeUnlinked({ shortCode: "RAD-T05", cardName: "Gold", otherFaceId: "face-buff" }),
+      ],
+      cardNorms: [{ id: "card-gold", normName: "gold" }],
+      printingKeys: [
+        side("p-bomb-gold", "face-gold", gold),
+        side("p-bomb-gold", "face-bomb", { ...gold, cardId: "card-bomb", shortCode: "RAD-T04" }),
+        side("p-buff-gold", "face-gold", gold),
+        side("p-buff-gold", "face-buff", { ...gold, cardId: "card-buff", shortCode: "RAD-T03" }),
+      ],
+    });
+    expect(await relinkCandidatePrintings(repos)).toEqual({ examined: 1, linked: 1 });
+    expect(linkCandidatePrintings).toHaveBeenCalledWith(["cp-1"], "p-buff-gold");
+  });
+
   it("reads only the scoped name's unlinked rows when given a name", async () => {
     const { repos, allUnlinkedCandidatePrintings } = makeRepos();
     await relinkCandidatePrintings(repos, { normName: "fireball" });

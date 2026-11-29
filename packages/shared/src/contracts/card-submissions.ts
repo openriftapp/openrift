@@ -19,7 +19,11 @@ export const submissionImageEditSchema = z
 
 export const cardSubmissionPrintingSchema = contributionPrintingSchema
   .omit({ external_id: true })
-  .extend({ printing_id: z.uuid().optional(), image_edit: submissionImageEditSchema.optional() });
+  .extend({
+    printing_id: z.uuid().optional(),
+    image_edit: submissionImageEditSchema.optional(),
+    other_face_id: z.uuid().optional(),
+  });
 
 export const cardSubmissionSchema = z
   .object({

@@ -16,6 +16,10 @@ const BASE_ID = "0199a000-0000-7000-8000-000000000001";
 const PROMO_ID = "0199a000-0000-7000-8000-000000000002";
 const PAIR_ID = "0199a000-0000-7000-8000-000000000003";
 const OTHER_CARD_PRINTING_ID = "0199a000-0000-7000-8000-000000000004";
+const OTHER_FACE_ID = "0199a000-0000-7000-8000-000000000005";
+const FRENCH_FACE_ID = "0199a000-0000-7000-8000-000000000006";
+const SAME_FACE_ID = "0199a000-0000-7000-8000-000000000007";
+const OTHER_SET_FACE_ID = "0199a000-0000-7000-8000-000000000008";
 
 function submission(overrides: Partial<CardSubmissionInput> = {}): CardSubmissionInput {
   return {
@@ -269,6 +273,14 @@ describe("ingestUserSubmission printing links", () => {
         printingSideCards: vi.fn(async (ids: string[]) =>
           sideCards.filter((side) => ids.includes(side.printingId)),
         ),
+        facesByIds: vi.fn(async (ids: string[]) =>
+          [
+            { id: OTHER_FACE_ID, language: "EN", shortCode: "OGN-067", setSlug: "OGN" },
+            { id: FRENCH_FACE_ID, language: "FR", shortCode: "OGN-067", setSlug: "OGN" },
+            { id: SAME_FACE_ID, language: "EN", shortCode: "OGN-066", setSlug: "OGN" },
+            { id: OTHER_SET_FACE_ID, language: "EN", shortCode: "SFD-067", setSlug: "SFD" },
+          ].filter((face) => ids.includes(face.id)),
+        ),
         insertCandidateCard: vi.fn().mockResolvedValue("new-cc-id"),
         insertCandidatePrinting,
       },
@@ -294,7 +306,7 @@ describe("ingestUserSubmission printing links", () => {
     const linked = insertCandidatePrinting.mock.calls.map(
       (call) => (call[0] as { printingId: string | null }).printingId,
     );
-    return { result, linked, liveSnapshot, insertSubmission };
+    return { result, linked, liveSnapshot, insertSubmission, insertCandidatePrinting };
   }
 
   it.each([
@@ -333,6 +345,32 @@ describe("ingestUserSubmission printing links", () => {
     const { result, linked } = await ingest({});
     expect(result.status).toBe("ok");
     expect(linked).toEqual([BASE_ID]);
+  });
+
+  it("stores the named other side and stays off a printing that lacks it", async () => {
+    const { result, linked, insertCandidatePrinting } = await ingest({
+      other_face_id: OTHER_FACE_ID,
+    });
+    expect(result.status).toBe("ok");
+    expect(linked).toEqual([null]);
+    expect(insertCandidatePrinting).toHaveBeenCalledWith(
+      expect.objectContaining({ otherFaceId: OTHER_FACE_ID }),
+    );
+  });
+
+  it.each([
+    { name: "does not exist", printing: { other_face_id: "0199a000-0000-7000-8000-0000000000ff" } },
+    { name: "is in another language", printing: { other_face_id: FRENCH_FACE_ID } },
+    { name: "is from another set", printing: { other_face_id: OTHER_SET_FACE_ID } },
+    { name: "is the side being added", printing: { other_face_id: SAME_FACE_ID } },
+    {
+      name: "sits on a claimed printing",
+      printing: { other_face_id: OTHER_FACE_ID, printing_id: PROMO_ID },
+    },
+  ])("refuses an other side that $name", async ({ printing }) => {
+    const { result, insertCandidatePrinting } = await ingest(printing);
+    expect(result.status).toBe("invalid");
+    expect(insertCandidatePrinting).not.toHaveBeenCalled();
   });
 });
 

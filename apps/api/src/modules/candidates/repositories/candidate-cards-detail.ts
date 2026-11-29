@@ -167,10 +167,8 @@ export function candidateCardDetailRepo(db: Kysely<Database>) {
         .execute();
     },
 
-    async candidatePrintingsForDetail(
-      candidateCardIds: string[],
-    ): Promise<
-      Pick<
+    async candidatePrintingsForDetail(candidateCardIds: string[]): Promise<
+      (Pick<
         Selectable<CandidatePrintingsTable>,
         | "id"
         | "candidateCardId"
@@ -203,7 +201,12 @@ export function candidateCardDetailRepo(db: Kysely<Database>) {
         | "extraData"
         | "checkedAt"
         | "dismissedValues"
-      >[]
+        | "otherFaceId"
+      > & {
+        otherCardName: string | null;
+        otherCardSlug: string | null;
+        otherPublicCode: string | null;
+      })[]
     > {
       if (candidateCardIds.length === 0) {
         return [];
@@ -215,6 +218,8 @@ export function candidateCardDetailRepo(db: Kysely<Database>) {
         .leftJoin("sets as s", "s.slug", "ps.setId")
         .leftJoin("finishes as f", "f.slug", "ps.finish")
         .leftJoin("cardSizes as sz", "sz.slug", "ps.size")
+        .leftJoin("faces as other_face", "other_face.id", "ps.otherFaceId")
+        .leftJoin("cards as other_card", "other_card.id", "other_face.cardId")
         .select([
           "ps.id",
           "ps.candidateCardId",
@@ -247,6 +252,10 @@ export function candidateCardDetailRepo(db: Kysely<Database>) {
           "ps.extraData",
           "ps.checkedAt",
           "ps.dismissedValues",
+          "ps.otherFaceId",
+          "other_card.name as otherCardName",
+          "other_card.slug as otherCardSlug",
+          "other_face.publicCode as otherPublicCode",
         ])
         .where("ps.candidateCardId", "in", candidateCardIds)
         .where(notIgnoredPrinting("ps", "cs_parent"))

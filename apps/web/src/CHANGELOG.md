@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+### Highlights
+
+- feat(Contribute): **Report double-sided cards** — when adding a printing, pick what is on the other side, so a missing combination like Gold with Buff can be sent in.
+
 ### Other
 
 - fix(Collection): **Double-tapped remove** — tapping remove twice on the same copy no longer shows an error, and the copy is removed once.
