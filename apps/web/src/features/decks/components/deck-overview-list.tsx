@@ -23,8 +23,10 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { CardMiniRow } from "@/features/cards/components/card-mini-row";
+import { OwnedCardBreakdown } from "@/features/cards/components/owned-card-breakdown";
 import type { SortGroupOption } from "@/features/cards/components/sort-group-controls";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import type { CardOpenTarget, HoverHandler } from "@/features/cards/lib/card-row-interactions";
@@ -45,7 +47,6 @@ import { copyRowGroups, groupDeckCards } from "@/features/decks/lib/deck-card-gr
 import { GROUPED_ZONES } from "@/features/decks/lib/deck-card-sort";
 import type { DeckCardDragData } from "@/features/decks/lib/deck-dnd-data";
 import { DRAG_SOURCE_ZONES } from "@/features/decks/lib/deck-dnd-data";
-import type { CopyOwnershipStatus } from "@/features/decks/lib/deck-overview-derive";
 import { copyOwnershipStatus, zoneShowsAllCopies } from "@/features/decks/lib/deck-overview-derive";
 import type {
   DeckListSortContext,
@@ -687,7 +688,6 @@ export function DeckCardListRow({
   });
   const { printing, price, hoverPrintingId } = resolveRowPrinting(card, entry, copyIndex);
   const rarity = printing?.rarity;
-  const missing = (entry?.unowned ?? 0) > 0;
 
   return (
     <div
@@ -751,50 +751,15 @@ export function DeckCardListRow({
 
       {card.energy !== null && <EnergyGlyph value={card.energy} />}
 
-      {showOwnership && entry && copyIndex !== undefined && (
-        <CopyStatusCell
-          status={copyOwnershipStatus(entry, copyIndex)}
+      {showOwnership && entry && (
+        <OwnershipCell
+          cardId={card.cardId}
+          cardName={displayName}
           entry={entry}
+          copyIndex={copyIndex}
+          reserved={reserved}
           lenders={borrowedLenders?.[card.cardId] ?? []}
         />
-      )}
-      {showOwnership && entry && copyIndex === undefined && (
-        <span
-          className={cn(
-            "w-12 shrink-0 text-right tabular-nums",
-            missing ? "text-warning" : "text-muted-foreground",
-          )}
-        >
-          {entry.owned}/{entry.needed}
-        </span>
-      )}
-      {reserved.lock && (
-        <span className="flex w-7 shrink-0 justify-end">
-          {copyIndex === undefined && entry && entry.locked > 0 && (
-            <Tooltip>
-              <TooltipTrigger className="text-muted-foreground flex items-center gap-0.5">
-                <LockIcon className="size-3" />
-                <span className="text-xs tabular-nums">{entry.locked}</span>
-              </TooltipTrigger>
-              <TooltipContent>{lockedReasonText(entry)}</TooltipContent>
-            </Tooltip>
-          )}
-        </span>
-      )}
-      {reserved.borrowed && (
-        <span className="flex w-7 shrink-0 justify-end">
-          {copyIndex === undefined && entry && entry.borrowed > 0 && (
-            <Tooltip>
-              <TooltipTrigger className="text-muted-foreground flex items-center gap-0.5">
-                <HandHeartIcon className="size-3" />
-                <span className="text-xs tabular-nums">{entry.borrowed}</span>
-              </TooltipTrigger>
-              <TooltipContent>
-                {borrowedReasonText(entry.borrowed, borrowedLenders?.[card.cardId] ?? [])}
-              </TooltipContent>
-            </Tooltip>
-          )}
-        </span>
       )}
 
       {reserved.price && (
@@ -813,42 +778,87 @@ const COPY_STATUS_ICONS = {
   missing: XIcon,
 } as const;
 
-function CopyStatusCell({
-  status,
+function CopyStatusIcon({ status }: { status: keyof typeof COPY_STATUS_ICONS }) {
+  const Icon = COPY_STATUS_ICONS[status];
+  return <Icon className="size-3.5" />;
+}
+
+const COPY_STATUS_LABELS = {
+  owned: () => m.decks_overview_own_owned(),
+  borrowed: () => m.decks_overview_own_borrowed(),
+  locked: () => m.decks_overview_own_locked(),
+  missing: () => m.decks_overview_own_missing(),
+} as const;
+
+function OwnershipCell({
+  cardId,
+  cardName,
   entry,
+  copyIndex,
+  reserved,
   lenders,
 }: {
-  status: CopyOwnershipStatus;
+  cardId: string;
+  cardName: string;
   entry: CardOwnership;
+  copyIndex?: number;
+  reserved: ReservedCells;
   lenders: string[];
 }) {
-  const Icon = COPY_STATUS_ICONS[status];
-  const label = {
-    owned: m.decks_overview_own_owned(),
-    borrowed: m.decks_overview_own_borrowed(),
-    locked: m.decks_overview_own_locked(),
-    missing: m.decks_overview_own_missing(),
-  }[status];
-  const detail =
-    status === "borrowed"
-      ? borrowedReasonText(1, lenders)
-      : status === "locked"
-        ? lockedReasonText(entry, 1)
-        : label;
+  const status = copyIndex === undefined ? undefined : copyOwnershipStatus(entry, copyIndex);
+  const locked = status === undefined ? entry.locked : status === "locked" ? 1 : 0;
+  const borrowed = status === undefined ? entry.borrowed : status === "borrowed" ? 1 : 0;
+  const warn = status === undefined ? entry.unowned > 0 : status === "missing";
+
   return (
-    <span className="flex w-12 shrink-0 justify-end">
-      <Tooltip>
-        <TooltipTrigger
-          aria-label={label}
-          className={cn(
-            "flex items-center",
-            status === "missing" ? "text-warning" : "text-muted-foreground",
-          )}
-        >
-          <Icon className="size-3.5" />
-        </TooltipTrigger>
-        <TooltipContent>{detail}</TooltipContent>
-      </Tooltip>
-    </span>
+    <Popover>
+      <PopoverTrigger
+        aria-label={
+          status
+            ? `${COPY_STATUS_LABELS[status]()}. ${m.decks_overview_own_where_copies({ card: cardName })}`
+            : m.decks_overview_own_where_copies({ card: cardName })
+        }
+        onClick={(event) => event.stopPropagation()}
+        className={cn(
+          "focus-visible:ring-ring hover:bg-muted flex shrink-0 cursor-pointer items-center justify-end gap-1 rounded-sm px-1 tabular-nums focus-visible:ring-2 focus-visible:outline-none",
+          warn ? "text-warning" : "text-muted-foreground",
+        )}
+      >
+        <span className="flex w-8 justify-end">
+          {status ? <CopyStatusIcon status={status} /> : `${entry.owned}/${entry.needed}`}
+        </span>
+        {reserved.lock && (
+          <span className="flex w-3 justify-end">
+            {status === undefined && locked > 0 && <LockIcon className="text-locked size-3" />}
+          </span>
+        )}
+        {reserved.borrowed && (
+          <span className="flex w-3 justify-end">
+            {status === undefined && borrowed > 0 && (
+              <HandHeartIcon className="text-violet size-3" />
+            )}
+          </span>
+        )}
+      </PopoverTrigger>
+      <PopoverContent side="bottom" align="end" className="w-60 p-0">
+        {(locked > 0 || borrowed > 0) && (
+          <div className="text-muted-foreground space-y-1 px-3 pt-2.5 text-xs">
+            {locked > 0 && (
+              <p className="flex gap-1.5">
+                <LockIcon className="text-locked mt-0.5 size-3 shrink-0" />
+                {lockedReasonText(entry, locked)}
+              </p>
+            )}
+            {borrowed > 0 && (
+              <p className="flex gap-1.5">
+                <HandHeartIcon className="text-violet mt-0.5 size-3 shrink-0" />
+                {borrowedReasonText(borrowed, lenders)}
+              </p>
+            )}
+          </div>
+        )}
+        <OwnedCardBreakdown cardId={cardId} />
+      </PopoverContent>
+    </Popover>
   );
 }

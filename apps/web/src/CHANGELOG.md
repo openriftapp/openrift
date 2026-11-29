@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-29
+
+### Other
+
+- fix(Decks): **Tap to see where your copies are** — in the deck list, tapping a card's owned count now shows why copies are locked or borrowed and which collections hold them, also on phones.
+
 ## 2026-11-28
 
 ### Highlights

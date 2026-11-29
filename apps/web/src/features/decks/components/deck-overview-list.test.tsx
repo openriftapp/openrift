@@ -4,7 +4,8 @@ import { labelMapOf } from "@openrift/shared/enum-label";
 import { EMPTY_PRICE_LOOKUP } from "@openrift/shared/price-lookup";
 import type { Domain } from "@openrift/shared/types/enums";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 
 import { computeDeckOwnership } from "@/features/decks/hooks/use-deck-ownership";
 import { rowOwnership } from "@/features/decks/lib/deck-ownership-types";
@@ -16,6 +17,10 @@ import {
   listRowCopies,
   reservedListCells,
 } from "./deck-overview-list";
+
+vi.mock("@/features/cards/components/owned-card-breakdown", () => ({
+  OwnedCardBreakdown: ({ cardId }: { cardId: string }) => <span>breakdown of {cardId}</span>,
+}));
 
 const DOMAIN_COLORS = { fury: "#ff0000" };
 
@@ -74,10 +79,18 @@ const BOTH = { lock: true, borrowed: false, price: true };
 const NEITHER = { lock: false, borrowed: false, price: false };
 const WITH_BORROWED = { lock: true, borrowed: true, price: true };
 
+function ownershipTrigger(row: Element) {
+  const trigger = row.querySelector('[aria-label$="Where your copies of Jinx are"]');
+  if (!trigger) {
+    throw new Error("ownership cell did not render");
+  }
+  return trigger;
+}
+
 describe("DeckCardListRow", () => {
-  it("gives locked and unlocked rows the same cells once the list reserves the lock", () => {
-    expect(renderRow({ locked: 0, price: 420, reserved: BOTH }).children.length).toBe(
-      renderRow({ locked: 2, price: 420, reserved: BOTH }).children.length,
+  it("gives locked and unlocked rows the same lock slot once the list reserves it", () => {
+    expect(ownershipTrigger(renderRow({ locked: 0, reserved: BOTH })).children.length).toBe(
+      ownershipTrigger(renderRow({ locked: 2, reserved: BOTH })).children.length,
     );
   });
 
@@ -87,32 +100,33 @@ describe("DeckCardListRow", () => {
     );
   });
 
-  it("reserves neither cell when the list needs neither", () => {
+  it("spends no width on the lock or price when the list needs neither", () => {
     expect(renderRow({ price: 420, reserved: NEITHER }).children.length).toBe(
-      renderRow({ price: 420, reserved: BOTH }).children.length - 2,
+      renderRow({ price: 420, reserved: BOTH }).children.length - 1,
+    );
+    expect(ownershipTrigger(renderRow({ reserved: NEITHER })).children.length).toBe(
+      ownershipTrigger(renderRow({ reserved: BOTH })).children.length - 1,
     );
   });
 
-  it("gives borrowed and unborrowed rows the same cells once the list reserves it", () => {
-    expect(renderRow({ borrowed: 0, price: 420, reserved: WITH_BORROWED }).children.length).toBe(
-      renderRow({ borrowed: 2, price: 420, reserved: WITH_BORROWED }).children.length,
+  it("spends no width on the borrow slot when nothing in the deck is borrowed", () => {
+    expect(ownershipTrigger(renderRow({ reserved: BOTH })).children.length).toBe(
+      ownershipTrigger(renderRow({ reserved: WITH_BORROWED })).children.length - 1,
     );
   });
 
-  it("spends no width on the borrow cell when nothing in the deck is borrowed", () => {
-    expect(renderRow({ price: 420, reserved: BOTH }).children.length).toBe(
-      renderRow({ price: 420, reserved: WITH_BORROWED }).children.length - 1,
-    );
-  });
-
-  it("names the lender even when the row has no shortfall left", () => {
+  it("explains the lock and names the lender on tap", async () => {
     const row = renderRow({
+      locked: 1,
       borrowed: 2,
       reserved: WITH_BORROWED,
       borrowedLenders: { "c-1": ["Alice"] },
     });
-    expect(row.textContent).toContain("2");
-    expect(row.querySelector('[data-slot="tooltip-trigger"]')).not.toBeNull();
+    expect(row.textContent).toContain("1/2");
+    await userEvent.click(ownershipTrigger(row));
+    expect(await screen.findByText(/Alice/u)).toBeTruthy();
+    expect(screen.getByText(/you can't build with right now/u)).toBeTruthy();
+    expect(screen.getByText("breakdown of c-1")).toBeTruthy();
   });
 
   it("shows the power pips on phones", () => {
@@ -151,8 +165,8 @@ describe("per-copy rows", () => {
   it("marks the owned copy owned and the rest missing", () => {
     const owned = renderRow({ reserved: NEITHER, copyIndex: 0 });
     const missing = renderRow({ reserved: NEITHER, copyIndex: 1 });
-    expect(owned.querySelector('[aria-label="Owned"]')).not.toBeNull();
-    expect(missing.querySelector('[aria-label="Missing"]')).not.toBeNull();
+    expect(owned.querySelector('[aria-label^="Owned."]')).not.toBeNull();
+    expect(missing.querySelector('[aria-label^="Missing."]')).not.toBeNull();
   });
 
   it("counts one copy per row instead of the card's total", () => {
