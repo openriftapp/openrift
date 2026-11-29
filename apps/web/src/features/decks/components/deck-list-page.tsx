@@ -38,7 +38,7 @@ import { useDeckSelectionLifecycle } from "@/features/decks/hooks/use-deck-selec
 import { useCreateDeck, useDeckList, useSaveDeckCards } from "@/features/decks/hooks/use-decks";
 import { useLocalDecks } from "@/features/decks/hooks/use-local-decks";
 import { useRuleCardJudge } from "@/features/decks/hooks/use-rule-card-judge";
-import type { CollapsedDeckEntry, DeckGridEntry } from "@/features/decks/lib/deck-family";
+import type { DeckGridEntry } from "@/features/decks/lib/deck-family";
 import { collapseFamilies, withVariantPanels } from "@/features/decks/lib/deck-family";
 import type { DeckListItemWithNames } from "@/features/decks/lib/deck-list-utils";
 import {
@@ -356,15 +356,23 @@ export function DeckListPage() {
     });
   };
 
-  const renderGridEntry = (entry: DeckGridEntry<DeckListItemWithNames>) =>
+  const renderEntry = (entry: DeckGridEntry<DeckListItemWithNames>) =>
     entry.kind === "variants" ? (
       <DeckVariantsPanel
         key={`variants-${entry.familyId}`}
         items={entry.items}
         folderLabels={folderLabels}
       />
-    ) : (
+    ) : density === "grid" ? (
       <DeckTile
+        key={entry.entry.item.deck.id}
+        item={entry.entry.item}
+        folderLabels={folderLabels}
+        family={entry.entry.family}
+        onToggleFamily={toggleFamily}
+      />
+    ) : (
+      <DeckListRow
         key={entry.entry.item.deck.id}
         item={entry.entry.item}
         folderLabels={folderLabels}
@@ -383,16 +391,6 @@ export function DeckListPage() {
     .filter((item) => !localIds.has(item.deck.id));
   const selectedItems = selectableItems.filter((item) => selectedIds.has(item.deck.id));
   const canSelect = Boolean(userId) && selectableItems.length > 0;
-
-  const renderRow = (entry: CollapsedDeckEntry<DeckListItemWithNames>) => (
-    <DeckListRow
-      key={entry.item.deck.id}
-      item={entry.item}
-      folderLabels={folderLabels}
-      family={entry.family}
-      onToggleFamily={toggleFamily}
-    />
-  );
 
   return (
     <DeckSelectionStoreContext value={selection}>
@@ -526,9 +524,7 @@ export function DeckListPage() {
                   <div key={group.key}>
                     <GroupHeader label={group.label} count={group.items.length} />
                     <div className={containerClass}>
-                      {density === "grid"
-                        ? withVariantPanels(entries).map((entry) => renderGridEntry(entry))
-                        : entries.map((entry) => renderRow(entry))}
+                      {withVariantPanels(entries).map((entry) => renderEntry(entry))}
                     </div>
                   </div>
                 ))}

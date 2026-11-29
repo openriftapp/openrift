@@ -104,8 +104,6 @@ export function DeckListRow({
         // (tooltip triggers, native titles) or it never sees the hover.
         "**:data-[slot=tooltip-trigger]:relative **:data-[slot=tooltip-trigger]:z-10",
         "[&_[title]]:relative [&_[title]]:z-10",
-        // Indent is the only thing marking a revealed sibling as one.
-        family?.role === "member" && "ml-4 sm:ml-8",
         "data-[selected=true]:ring-border-accent data-[selected=true]:ring-2",
       )}
       data-archived={deck.archivedAt !== null}
