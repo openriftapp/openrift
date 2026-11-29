@@ -32,7 +32,7 @@ import { adminPrintingDetails } from "@/features/catalog-workspace/lib/variant-f
 import {
   createPrintingHoverStore,
   PrintingHoverStoreContext,
-  usePrintingHover,
+  usePrintingHoverState,
   usePrintingHoverStore,
 } from "@/features/catalog-workspace/stores/printing-hover-store";
 import { useConstant } from "@/lib/use-constant";
@@ -234,7 +234,7 @@ function PrintingLine({
 }) {
   const printing = row.entry.printing;
   const hover = usePrintingHoverStore();
-  const active = usePrintingHover((state) => state.printingId === printing.id);
+  const active = usePrintingHoverState((state) => state.printingId === printing.id);
   const facts = adminPrintingDetails(printing, labels);
   const image = imagesOnSide(detail.printingImages, printing).find((entry) => entry.isActive);
 

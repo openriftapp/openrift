@@ -44,7 +44,7 @@ export function marketplaceFocusFace(
   return match?.faceId ?? null;
 }
 
-export function candidateGroupKey(
+export function findCandidateGroupKey(
   detail: AdminCardDetailResponse,
   candidatePrintingId: string,
 ): string | null {

@@ -30,6 +30,6 @@ export function usePrintingHoverStore(): PrintingHoverStore | null {
 
 const idle = createPrintingHoverStore();
 
-export function usePrintingHover<T>(selector: (state: PrintingHoverState) => T): T {
+export function usePrintingHoverState<T>(selector: (state: PrintingHoverState) => T): T {
   return useStore(usePrintingHoverStore() ?? idle, selector);
 }

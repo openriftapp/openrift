@@ -5,7 +5,7 @@ import type {
 import { useEffect, useRef, useState } from "react";
 
 import {
-  candidateGroupKey,
+  findCandidateGroupKey,
   cardFoldKeys,
   foldsFocusing,
   hasFace,
@@ -146,7 +146,7 @@ export function useCardPageFocus({
     if (!detail) {
       return;
     }
-    const groupKey = candidateGroupKey(detail, candidatePrintingId);
+    const groupKey = findCandidateGroupKey(detail, candidatePrintingId);
     if (groupKey === null) {
       return;
     }

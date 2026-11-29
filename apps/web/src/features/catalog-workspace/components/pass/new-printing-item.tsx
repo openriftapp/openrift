@@ -58,7 +58,7 @@ import {
   variantExtras,
 } from "@/features/catalog-workspace/lib/variant-facts";
 import {
-  usePrintingHover,
+  usePrintingHoverState,
   usePrintingHoverStore,
 } from "@/features/catalog-workspace/stores/printing-hover-store";
 import { useLanguageLabels } from "@/hooks/use-enums";
@@ -332,7 +332,7 @@ export function NewPrintingItem({
   const [expanded, setExpanded] = useState(false);
   const [targetId, setTargetId] = useState<string | null>(null);
   const hover = usePrintingHoverStore();
-  const active = usePrintingHover((state) => state.ghostKey === row.group.key);
+  const active = usePrintingHoverState((state) => state.ghostKey === row.group.key);
   const scope = cardRecordScope(cardSlug);
   const link = useLinkToExisting(scope, detail.displayName);
   const ignore = useIgnorePrintingGroup(scope);

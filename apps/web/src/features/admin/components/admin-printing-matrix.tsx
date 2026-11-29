@@ -26,7 +26,7 @@ import type { PrintingDesign } from "@/features/cards/lib/printing-designs";
 import { useValueLabels } from "@/features/catalog-workspace/hooks/use-value-labels";
 import type { PrintingGhost } from "@/features/catalog-workspace/lib/printing-ghosts";
 import {
-  usePrintingHover,
+  usePrintingHoverState,
   usePrintingHoverStore,
 } from "@/features/catalog-workspace/stores/printing-hover-store";
 import { useEnumOrders } from "@/hooks/use-enums";
@@ -202,7 +202,7 @@ function GhostCell({
 }) {
   const { printing } = ghost;
   const hover = usePrintingHoverStore();
-  const active = usePrintingHover((state) => state.ghostKey === ghost.key);
+  const active = usePrintingHoverState((state) => state.ghostKey === ghost.key);
   return (
     <Pressable
       aria-label={`${printing.shortCode}, ${printing.language}, new from ${ghost.sourceName}`}
@@ -250,7 +250,7 @@ function PrintingCell({
   const otherUrl = printing.otherFace?.imageUrl ?? null;
   const [previewOther, setPreviewOther] = useState(false);
   const hover = usePrintingHoverStore();
-  const active = usePrintingHover((state) => state.printingId === printing.id);
+  const active = usePrintingHoverState((state) => state.printingId === printing.id);
   const previewUrl = pairs && previewOther ? otherUrl : url;
   const own = (
     <CardArtThumb

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { makeAdminCardDetail, makeAdminPrinting, makeCandidatePrinting } from "@/test/factories";
 
 import {
-  candidateGroupKey,
+  findCandidateGroupKey,
   cardFoldKeys,
   foldsFocusing,
   hasFace,
@@ -87,12 +87,12 @@ describe("marketplaceFocusFace", () => {
   });
 });
 
-describe("candidateGroupKey", () => {
+describe("findCandidateGroupKey", () => {
   it("finds the group holding the candidate", () => {
-    expect(candidateGroupKey(detail, "cand-2")).toBe("cand-1");
+    expect(findCandidateGroupKey(detail, "cand-2")).toBe("cand-1");
   });
 
   it("returns null for a candidate in no group", () => {
-    expect(candidateGroupKey(detail, "cand-9")).toBeNull();
+    expect(findCandidateGroupKey(detail, "cand-9")).toBeNull();
   });
 });
