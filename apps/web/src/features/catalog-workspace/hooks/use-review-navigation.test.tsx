@@ -42,6 +42,7 @@ function reviewCard(key: string): ReviewCard {
     providers: [],
     waitingSince: "2026-11-20T09:00:00.000Z",
     pending: {
+      cardItems: 1,
       cardFields: ["might"],
       newPrintings: 0,
       faces: 0,

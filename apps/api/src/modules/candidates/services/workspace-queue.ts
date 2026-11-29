@@ -10,6 +10,7 @@ import type { Repos } from "../../../deps.js";
 import type { AdminAccess } from "../../../middleware/require-admin.js";
 import type { UnassignedListings } from "../../marketplace/lib/unassigned-listings.js";
 import { reviewableProviderScope } from "../lib/card-review-scope.js";
+import { faceWorkCounts, printingWorkCounts } from "../lib/record-work.js";
 import { toReviewCards } from "../lib/review-cards.js";
 import type { DeskRecordScope, WorkspaceQueueEntry } from "../lib/workspace-presenters.js";
 import {
@@ -126,7 +127,7 @@ export async function buildWorkspaceQueue(
   return toWorkspaceQueueResponse(withinDesk(entries, options.desk).map((entry) => entry.item));
 }
 
-export async function buildFaceQueueItems(
+export async function buildRecordQueueItems(
   repos: Pick<WorkspaceRepos, "workspaceQueue" | "providerSettings" | "keywords">,
   options: QueueOptions,
 ): Promise<WorkspaceQueueItem[]> {
@@ -147,7 +148,7 @@ export async function buildFaceQueueItems(
   });
   return withinDesk(entries, options.desk)
     .map((entry) => entry.item)
-    .filter((item) => item.owner === "face");
+    .filter((item) => item.owner !== "card");
 }
 
 /** Desk holders see no new printings, so they always get null. */
@@ -188,5 +189,11 @@ export async function buildReviewCards(
 ): Promise<ReviewCardsResponse> {
   const desk = await deskScopeFor(repos, options.access, options.userId);
   const { items } = await buildWorkspaceQueue(repos, { access: options.access, desk });
-  return { cards: toReviewCards(items) };
+  return {
+    cards: toReviewCards(items),
+    counts: {
+      printings: printingWorkCounts(items).size,
+      faces: faceWorkCounts(items).size,
+    },
+  };
 }

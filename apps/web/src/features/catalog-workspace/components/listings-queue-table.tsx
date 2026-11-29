@@ -61,7 +61,7 @@ const columns: AdminColumnDef<ListingCard>[] = [
   },
 ];
 
-export function ListingsQueueTable({ query, controls }: { query: string; controls: ReactNode }) {
+export function ListingsQueueTable({ query, controls }: { query: string; controls?: ReactNode }) {
   const listingsQuery = useQuery(listingsQueryOptions());
   const { data } = listingsQuery;
   const all = data?.cards ?? [];

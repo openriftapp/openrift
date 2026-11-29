@@ -27,16 +27,17 @@ How do we organize the catalog admin around cards, faces and printings so the da
 
 ## Decision Outcome
 
-We implement one review list of cards, with each card reviewed as a series of stops. A source upload or a contribution arrives per card, while per-entity queues split one source row across two screens and spread one card's work over three lists.
+We implement review per record level, with each card reviewed as a series of stops. Cards, Printings and Faces each list the pending work that belongs to that level, so a count in the sidebar opens a list where every row can be settled on its own page. A card opened from the Cards list still walks through its printings and faces, so one source upload can be settled in one pass.
 
 The surface lives under `/admin/workspace/` behind the `catalog-workspace` feature flag. With the flag off nothing changes. With it on, the old catalog pages stay in the sidebar as a fallback, and only the old Review count is hidden.
 
 ### Review
 
-- Review is a segment of Cards. Cards has the segments All, Needs review, New images, Ready to create and Listings to map, and each segment is its own list of cards.
-- Needs review lists every card with pending work other than images: source differences on the card, its faces or its printings, new printings, open contributions, and new cards. New images lists every card with new or failed images. A card whose only open work is images, an image contribution included, shows under New images only. Contributions come first, then the longest wait.
-- Sources switched off under "Show in review" never put a card in Review. Grant holders see the sources marked "Helpers can review".
-- Listings to map lists cards with unmapped marketplace listings. Listings are mapped on the card and on the printing record.
+- Each record level lists its own pending work. Cards has the segments All, Needs review and Ready to create. Needs review lists new cards, cards with source differences or contributions on card fields, and cards with new printings from sources. Contributions come first, then the longest wait.
+- Printings has a Needs review filter for printings with source differences or contributions on printing fields, and a Listings to map segment for cards with unmapped marketplace listings. Listings are mapped on the card and on the printing record.
+- Faces has a Needs review filter for faces with source differences, contributions, new images or failed rehosts, and a New images filter for the image work alone.
+- The sidebar shows a count on Cards, Printings and Faces, each linking to its filtered list. Printings shows a second count for listings to map.
+- Sources switched off under "Show in review" never put work in review. Grant holders see the sources marked "Helpers can review".
 
 ### Card pass
 

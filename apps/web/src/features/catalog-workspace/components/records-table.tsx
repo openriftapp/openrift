@@ -200,10 +200,10 @@ function CardPendingCell({
     return null;
   }
   const review = reviewByKey?.get(summaryReviewKey(row));
-  if (review === undefined) {
+  const summary = review === undefined ? "" : pendingSummary(review);
+  if (review === undefined || summary === "") {
     return <Muted>{EMPTY_VALUE_TEXT}</Muted>;
   }
-  const summary = pendingSummary(review);
   return (
     <span className="flex min-w-0 items-center gap-1.5 max-md:flex-wrap">
       {review.hasContribution && <Badge variant="success">Contribution</Badge>}
@@ -243,6 +243,9 @@ function PrintingNameCell({ row }: AdminCellSlotProps<WorkspaceRecordRow>) {
         </NameLink>
         <MarkerBadges markers={row.markers ?? []} />
         {row.channelLabel && <Muted>{row.channelLabel}</Muted>}
+        {row.pendingFields !== undefined && row.pendingFields > 0 && (
+          <Badge variant="warning">{countNoun(row.pendingFields, "suggestion")}</Badge>
+        )}
       </span>
     </span>
   );

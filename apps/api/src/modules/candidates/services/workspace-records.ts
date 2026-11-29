@@ -7,6 +7,8 @@ import type {
 import { WORKSPACE_RECORD_FILTERS } from "@openrift/shared/contracts/admin/catalog-workspace";
 
 import type { AdminAccess } from "../../../middleware/require-admin.js";
+import type { FaceWork } from "../lib/record-work.js";
+import { faceWorkCounts, printingWorkCounts } from "../lib/record-work.js";
 import type { DeskRecordScope } from "../lib/workspace-presenters.js";
 import { toWorkspaceFaceRow, toWorkspacePrintingRow } from "../lib/workspace-presenters.js";
 import type { WorkspaceRecordsPage } from "../repositories/workspace-records.js";
@@ -41,28 +43,17 @@ function toPage<R, T>(
   return { rows: page.map((row) => present(row)), nextCursor, total: result.total };
 }
 
-const IMAGE_REASONS: ReadonlySet<string> = new Set(["new-image", "image-rehost-failed"]);
-
-interface FaceWork {
-  pendingImages: number;
-  pendingFields: number;
-}
-
-export function faceWorkCounts(items: readonly WorkspaceQueueItem[]): Map<string, FaceWork> {
-  const work = new Map<string, FaceWork>();
-  for (const item of items) {
-    if (item.owner !== "face") {
-      continue;
-    }
-    const entry = work.get(item.ownerId) ?? { pendingImages: 0, pendingFields: 0 };
-    if (IMAGE_REASONS.has(item.reason)) {
-      entry.pendingImages += Math.max(item.decisions, 1);
-    } else {
-      entry.pendingFields += Math.max(item.fields.length, 1);
-    }
-    work.set(item.ownerId, entry);
+function faceIdsFor(
+  work: ReadonlyMap<string, FaceWork>,
+  filter?: WorkspaceRecordFilter,
+): string[] | undefined {
+  if (filter === "needs-review") {
+    return [...work.keys()];
   }
-  return work;
+  if (filter === "new-images") {
+    return [...work].filter(([, entry]) => entry.pendingImages > 0).map(([id]) => id);
+  }
+  return undefined;
 }
 
 export async function listWorkspaceRecords(
@@ -71,7 +62,7 @@ export async function listWorkspaceRecords(
     access: AdminAccess | null;
     userId: string;
     input: WorkspaceRecordsInput;
-    loadFaceItems?: (desk: DeskRecordScope | undefined) => Promise<readonly WorkspaceQueueItem[]>;
+    loadRecordItems?: (desk: DeskRecordScope | undefined) => Promise<readonly WorkspaceQueueItem[]>;
   },
 ): Promise<WorkspaceRecordsResponse> {
   const { input } = options;
@@ -89,13 +80,15 @@ export async function listWorkspaceRecords(
     printingIds:
       desk === undefined ? undefined : [...new Set([...desk.promoIds, ...desk.createdIds])],
   };
+  const needsItems = input.kind === "face" || input.filter === "needs-review";
+  const items = needsItems ? ((await options.loadRecordItems?.(desk)) ?? []) : [];
   if (input.kind === "face") {
-    const work = faceWorkCounts((await options.loadFaceItems?.(desk)) ?? []);
+    const work = faceWorkCounts(items);
     const filter = narrowFilter("face", input.filter);
     const result = await repos.workspaceRecords.listFaceRecords({
       ...query,
-      filter: filter === "needs-review" ? undefined : filter,
-      faceIds: filter === "needs-review" ? [...work.keys()] : undefined,
+      filter: filter === "needs-review" || filter === "new-images" ? undefined : filter,
+      faceIds: faceIdsFor(work, filter),
     });
     return toPage(
       result,
@@ -111,10 +104,21 @@ export async function listWorkspaceRecords(
         ? await repos.adminEvents.printingIdsCreatedBy(options.userId)
         : [...desk.createdIds];
   }
+  const work = printingWorkCounts(items);
+  const filter = narrowFilter("printing", input.filter);
   const result = await repos.workspaceRecords.listPrintingRecords({
     ...query,
-    filter: narrowFilter("printing", input.filter),
+    printingIds:
+      filter === "needs-review"
+        ? [...work.keys()].filter((id) => query.printingIds?.includes(id) ?? true)
+        : query.printingIds,
+    filter: filter === "needs-review" ? undefined : filter,
     mineIds,
   });
-  return toPage(result, limit, (row) => toWorkspacePrintingRow(row, desk), offset);
+  return toPage(
+    result,
+    limit,
+    (row) => ({ ...toWorkspacePrintingRow(row, desk), ...work.get(row.id) }),
+    offset,
+  );
 }

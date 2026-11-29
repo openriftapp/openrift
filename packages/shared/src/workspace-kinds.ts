@@ -15,6 +15,7 @@ export const WORKSPACE_RECORD_FILTER_VALUES = [
   "substitute",
   "shared",
   "needs-review",
+  "new-images",
 ] as const;
 
 export const WORKSPACE_RECORD_SORTS = ["name", "code", "finish", "language", "updated"] as const;

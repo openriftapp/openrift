@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { AdminAccess } from "../../../middleware/require-admin.js";
 import type { WorkspaceRepos } from "./workspace-queue.js";
 import {
-  buildFaceQueueItems,
+  buildRecordQueueItems,
+  buildReviewCards,
   buildListingItems,
   buildWorkspaceQueue,
   candidatePrintingCard,
@@ -190,10 +191,10 @@ describe("deskScopeFor", () => {
   });
 });
 
-describe("buildFaceQueueItems", () => {
-  it("returns the face items of the queue without reading the other sources", async () => {
+describe("buildRecordQueueItems", () => {
+  it("returns the face and printing items of the queue without reading the other sources", async () => {
     const repos = makeRepos();
-    const items = await buildFaceQueueItems(repos as unknown as WorkspaceRepos, {
+    const items = await buildRecordQueueItems(repos as unknown as WorkspaceRepos, {
       access: ADMIN,
       desk: undefined,
     });
@@ -201,6 +202,9 @@ describe("buildFaceQueueItems", () => {
       "face:image-rehost-failed:face-base:img-2",
       "face:new-image:face-promo:img-1",
       "face:source-difference:face-promo:provider-a",
+      "printing:source-difference:base:provider-a",
+      "printing:source-difference:hidden:provider-b",
+      "printing:source-difference:promo:provider-a",
     ]);
     expect(repos.workspaceQueue.uncheckedCardDifferences).not.toHaveBeenCalled();
     expect(repos.workspaceQueue.newCardDrafts).not.toHaveBeenCalled();
@@ -209,11 +213,24 @@ describe("buildFaceQueueItems", () => {
   });
 
   it("applies the desk scope it is given", async () => {
-    const items = await buildFaceQueueItems(makeRepos() as unknown as WorkspaceRepos, {
+    const items = await buildRecordQueueItems(makeRepos() as unknown as WorkspaceRepos, {
       access: DESK_HOLDER,
       desk: desk(["promo"]),
     });
-    expect(items.map((item) => item.id)).toEqual(["face:new-image:face-promo:img-1"]);
+    expect(items.map((item) => item.id).toSorted()).toEqual([
+      "face:new-image:face-promo:img-1",
+      "printing:source-difference:promo:provider-a",
+    ]);
+  });
+});
+
+describe("buildReviewCards", () => {
+  it("counts the printings and faces with open work", async () => {
+    const response = await buildReviewCards(makeRepos() as unknown as WorkspaceRepos, {
+      access: ADMIN,
+      userId: "admin-1",
+    });
+    expect(response.counts).toEqual({ printings: 3, faces: 2 });
   });
 });
 

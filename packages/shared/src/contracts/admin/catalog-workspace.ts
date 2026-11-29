@@ -56,6 +56,7 @@ export const reviewCardSchema = z.object({
   hasContribution: z.boolean(),
   providers: z.array(z.string()),
   pending: z.object({
+    cardItems: z.number().int().min(0),
     cardFields: z.array(z.string()),
     newPrintings: z.number().int().min(0),
     faces: z.number().int().min(0),
@@ -68,6 +69,10 @@ export const reviewCardSchema = z.object({
 
 export const reviewCardsResponseSchema = z.object({
   cards: z.array(reviewCardSchema),
+  counts: z.object({
+    printings: z.number().int().min(0),
+    faces: z.number().int().min(0),
+  }),
 });
 
 export const workspaceRecordKindSchema = z.enum(["printing", "face"]);
@@ -75,8 +80,8 @@ export const workspaceRecordKindSchema = z.enum(["printing", "face"]);
 export const workspaceRecordFilterSchema = z.enum(WORKSPACE_RECORD_FILTER_VALUES);
 
 export const WORKSPACE_RECORD_FILTERS = {
-  printing: ["promo", "no-image", "mine"],
-  face: ["needs-review", "no-image", "substitute", "shared"],
+  printing: ["needs-review", "promo", "no-image", "mine"],
+  face: ["needs-review", "new-images", "no-image", "substitute", "shared"],
 } as const satisfies Record<WorkspaceRecordKind, readonly WorkspaceRecordFilter[]>;
 
 export type WorkspaceRecordSort = (typeof WORKSPACE_RECORD_SORTS)[number];

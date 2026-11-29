@@ -2,8 +2,9 @@ import type { WorkspaceQueueItem } from "@openrift/shared/contracts/admin/catalo
 import { describe, expect, it, vi } from "vitest";
 
 import type { AdminAccess } from "../../../middleware/require-admin.js";
+import { faceWorkCounts, printingWorkCounts } from "../lib/record-work.js";
 import type { WorkspaceRepos } from "./workspace-queue.js";
-import { faceWorkCounts, listWorkspaceRecords, offsetCursor } from "./workspace-records.js";
+import { listWorkspaceRecords, offsetCursor } from "./workspace-records.js";
 
 const ADMIN: AdminAccess = { isAdmin: true, sections: [] };
 const DESK: AdminAccess = { isAdmin: false, sections: ["printing-desk"] };
@@ -95,15 +96,15 @@ describe("listWorkspaceRecords", () => {
 
   it("reads a desk holder's scope once and hands it to the face work", async () => {
     const repos = makeRepos();
-    const loadFaceItems = vi.fn().mockResolvedValue([]);
+    const loadRecordItems = vi.fn().mockResolvedValue([]);
     await listWorkspaceRecords(repos as unknown as WorkspaceRepos, {
       access: DESK,
       userId: "user-1",
       input: { kind: "face" },
-      loadFaceItems,
+      loadRecordItems,
     });
     expect(repos.workspaceRecords.deskScope).toHaveBeenCalledTimes(1);
-    expect(loadFaceItems).toHaveBeenCalledWith({
+    expect(loadRecordItems).toHaveBeenCalledWith({
       promoIds: new Set(["promo"]),
       createdIds: new Set(["own"]),
     });
@@ -181,7 +182,7 @@ describe("listWorkspaceRecords face work", () => {
       access: ADMIN,
       userId: "user-1",
       input: { kind: "face", filter },
-      loadFaceItems: () => Promise.resolve([item({ reason: "new-image", fields: [] })]),
+      loadRecordItems: () => Promise.resolve([item({ reason: "new-image", fields: [] })]),
     });
   }
 
@@ -199,6 +200,77 @@ describe("listWorkspaceRecords face work", () => {
     await listFaces(repos, "shared");
     expect(repos.workspaceRecords.listFaceRecords).toHaveBeenLastCalledWith(
       expect.objectContaining({ filter: "shared", faceIds: undefined }),
+    );
+  });
+});
+
+describe("printingWorkCounts", () => {
+  it("counts open field differences per printing and skips new printings and listings", () => {
+    const work = printingWorkCounts([
+      item({ owner: "printing", ownerId: "p-1", fields: ["finish", "language"] }),
+      item({ owner: "printing", ownerId: "p-1", reason: "contributor-proposal", fields: [] }),
+      item({ owner: "printing", ownerId: "p-2", segment: "new", reason: "new-printing" }),
+      item({ owner: "printing", ownerId: "p-3", reason: "listing", fields: ["listing"] }),
+      item({}),
+    ]);
+    expect(Object.fromEntries(work)).toEqual({ "p-1": { pendingFields: 3 } });
+  });
+});
+
+describe("listWorkspaceRecords review filters", () => {
+  const work = [
+    item({ owner: "printing", ownerId: "p-1" }),
+    item({ owner: "printing", ownerId: "promo" }),
+    item({ ownerId: "f-1", reason: "new-image", fields: [] }),
+    item({ ownerId: "f-2" }),
+  ];
+
+  function listWithWork(
+    repos: ReturnType<typeof makeRepos>,
+    access: AdminAccess,
+    input: Parameters<typeof listWorkspaceRecords>[1]["input"],
+  ) {
+    return listWorkspaceRecords(repos as unknown as WorkspaceRepos, {
+      access,
+      userId: "user-1",
+      input,
+      loadRecordItems: () => Promise.resolve(work),
+    });
+  }
+
+  it("limits printings to those with open differences and puts the count on the row", async () => {
+    const repos = makeRepos();
+    const response = await listWithWork(repos, ADMIN, { kind: "printing", filter: "needs-review" });
+    expect(repos.workspaceRecords.listPrintingRecords).toHaveBeenCalledWith(
+      expect.objectContaining({ filter: undefined, printingIds: ["p-1", "promo"] }),
+    );
+    expect(response.rows[0]).toMatchObject({ id: "p-1", pendingFields: 1 });
+  });
+
+  it("keeps a desk holder's scope under the needs-review filter", async () => {
+    const repos = makeRepos();
+    await listWithWork(repos, DESK, { kind: "printing", filter: "needs-review" });
+    expect(repos.workspaceRecords.listPrintingRecords).toHaveBeenCalledWith(
+      expect.objectContaining({ printingIds: ["promo"] }),
+    );
+  });
+
+  it("reads the open work for printings only under the needs-review filter", async () => {
+    const loadRecordItems = vi.fn().mockResolvedValue(work);
+    await listWorkspaceRecords(makeRepos() as unknown as WorkspaceRepos, {
+      access: ADMIN,
+      userId: "user-1",
+      input: { kind: "printing", filter: "promo" },
+      loadRecordItems,
+    });
+    expect(loadRecordItems).not.toHaveBeenCalled();
+  });
+
+  it("limits faces to those with a new image", async () => {
+    const repos = makeRepos();
+    await listWithWork(repos, ADMIN, { kind: "face", filter: "new-images" });
+    expect(repos.workspaceRecords.listFaceRecords).toHaveBeenCalledWith(
+      expect.objectContaining({ filter: undefined, faceIds: ["f-1"] }),
     );
   });
 });

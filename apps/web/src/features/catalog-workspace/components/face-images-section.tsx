@@ -62,12 +62,8 @@ import { siblingImagesOf } from "@/features/admin/lib/sibling-images";
 import { DeskImageControls } from "@/features/catalog-workspace/components/desk-image-controls";
 import { ContributionBlock } from "@/features/catalog-workspace/components/pass/pass-parts";
 import { useSubmissionDecisions } from "@/features/catalog-workspace/components/pass/submission-decisions";
-import type { CompareMode } from "@/features/catalog-workspace/components/record/image-compare";
-import {
-  CompareImage,
-  CompareModeToggle,
-} from "@/features/catalog-workspace/components/record/image-compare";
 import { RecordSection } from "@/features/catalog-workspace/components/record/record-pane";
+import { ZoomableImage } from "@/features/catalog-workspace/components/record/zoomable-image";
 import { sourceImageUndo } from "@/features/catalog-workspace/hooks/source-image-undo";
 import { useDismissSuggestion } from "@/features/catalog-workspace/hooks/use-dismiss-suggestion";
 import { useFaceSuggestionWrites } from "@/features/catalog-workspace/hooks/use-face-record-actions";
@@ -123,7 +119,6 @@ export function FaceImagesSection({
   const [adding, setAdding] = useState(false);
   const [url, setUrl] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const [mode, setMode] = useState<CompareMode>("side");
   const costKeywords = useCostKeywords();
   const submissions = buildAttentionSubmissions(detail, costKeywords);
   const decisions = useSubmissionDecisions({ cardSlug, detail, submissions, isAdmin });
@@ -141,11 +136,14 @@ export function FaceImagesSection({
   const actives = images.filter((image) => image.isActive);
   const active = actives.at(0);
   const hasActive = active !== undefined;
-  const currentUrl = active === undefined ? null : printingImageDisplayUrl(active);
   const listed = sourceImages.filter((image) => !image.isContributor);
   const contributed = sourceImages.filter((image) => image.isContributor);
-  const selectedStored = inactive.find((image) => selectedKey === `stored:${image.id}`);
+  const pickedStored = inactive.find((image) => selectedKey === `stored:${image.id}`);
   const selectedSource = listed.find((image) => selectedKey === `source:${image.candidate.id}`);
+  const selectedStored =
+    pickedStored ??
+    (selectedSource === undefined ? inactive.find((image) => !image.isReviewed) : undefined);
+  const selectedStoredKey = selectedStored === undefined ? null : `stored:${selectedStored.id}`;
   const derived = findDerivedArtPrinting(face, detail.printings, detail.printingImages);
 
   async function addUrl() {
@@ -204,74 +202,8 @@ export function FaceImagesSection({
         )
       }
     >
-      <div className="flex flex-col gap-4 lg:flex-row">
-        {(actives.length === 0 ? [undefined] : actives).map((current) => (
-          <PrintingImageSwitcher
-            key={current?.id ?? face.id}
-            printingId={face.id}
-            face={side}
-            printingLabel={face.expectedPrintingId}
-            images={current === undefined ? [] : [current]}
-            caption={
-              current === undefined
-                ? "No image"
-                : `${imageOrigin(detail, current)}, added ${formatDay(current.addedAt)}`
-            }
-            siblingImages={siblingImagesOf(detail.printingImages, detail.printings, printingIds)}
-            derivedArtLabel={derived?.expectedPrintingId ?? null}
-            fallbackArtMode={face.fallbackArtMode}
-            fallbackImageFileId={face.fallbackImageFileId}
-            providerSettings={providerSettings}
-            invalidates={scope}
-            isAdmin={isAdmin}
-            runWrite={queueWrite}
-          />
-        ))}
-
-        {selectedStored !== undefined && (
-          <StoredCandidate
-            key={selectedStored.id}
-            image={selectedStored}
-            caption={`${imageOrigin(detail, selectedStored)}, added ${formatDay(selectedStored.addedAt)}`}
-            currentUrl={currentUrl}
-            active={active ?? null}
-            otherPending={images.some(
-              (image) => image.id !== selectedStored.id && image.activateWhenRehosted,
-            )}
-            mode={mode}
-            face={face}
-            scope={scope}
-            isAdmin={isAdmin}
-            landscape={landscape}
-          />
-        )}
-        {selectedSource !== undefined && (
-          <SourceCandidate
-            key={selectedSource.candidate.id}
-            image={selectedSource}
-            currentUrl={currentUrl}
-            mode={mode}
-            scope={scope}
-            dismissScope={cardRecordScope(cardSlug)}
-            record={face.expectedPrintingId}
-            hasActive={hasActive}
-            isAdmin={isAdmin}
-            landscape={landscape}
-            pending={writes.pending}
-            onUse={() =>
-              void writes.apply({
-                kind: "image",
-                key: selectedSource.candidate.id,
-                image: selectedSource,
-              })
-            }
-          />
-        )}
-
-        <div className="min-w-0 space-y-3 lg:w-64 lg:shrink-0">
-          {(selectedStored !== undefined || selectedSource !== undefined) && (
-            <CompareModeToggle mode={mode} onChange={setMode} />
-          )}
+      <div className="@container flex flex-col gap-4">
+        <div className="space-y-3 empty:hidden">
           {inactive.length > 0 && (
             <CandidateGroup title="Stored">
               {inactive.map((image) => (
@@ -282,7 +214,7 @@ export function FaceImagesSection({
                   detail={`Added ${formatDay(image.addedAt)}`}
                   status={image.isReviewed ? "Extra" : "Waiting for review"}
                   tone={image.isReviewed ? "secondary" : "warning"}
-                  selected={selectedKey === `stored:${image.id}`}
+                  selected={selectedStoredKey === `stored:${image.id}`}
                   landscape={landscape}
                   onSelect={() => setSelectedKey(`stored:${image.id}`)}
                 />
@@ -372,6 +304,66 @@ export function FaceImagesSection({
             </>
           )}
         </div>
+        <div className="grid gap-4 @sm:grid-cols-2">
+          {(actives.length === 0 ? [undefined] : actives).map((current) => (
+            <PrintingImageSwitcher
+              key={current?.id ?? face.id}
+              printingId={face.id}
+              face={side}
+              printingLabel={face.expectedPrintingId}
+              images={current === undefined ? [] : [current]}
+              caption={
+                current === undefined
+                  ? "No image"
+                  : `${imageOrigin(detail, current)}, added ${formatDay(current.addedAt)}`
+              }
+              siblingImages={siblingImagesOf(detail.printingImages, detail.printings, printingIds)}
+              derivedArtLabel={derived?.expectedPrintingId ?? null}
+              fallbackArtMode={face.fallbackArtMode}
+              fallbackImageFileId={face.fallbackImageFileId}
+              providerSettings={providerSettings}
+              invalidates={scope}
+              isAdmin={isAdmin}
+              runWrite={queueWrite}
+            />
+          ))}
+
+          {selectedStored !== undefined && (
+            <StoredCandidate
+              key={selectedStored.id}
+              image={selectedStored}
+              caption={`${imageOrigin(detail, selectedStored)}, added ${formatDay(selectedStored.addedAt)}`}
+              active={active ?? null}
+              otherPending={images.some(
+                (image) => image.id !== selectedStored.id && image.activateWhenRehosted,
+              )}
+              face={face}
+              scope={scope}
+              isAdmin={isAdmin}
+              landscape={landscape}
+            />
+          )}
+          {selectedSource !== undefined && (
+            <SourceCandidate
+              key={selectedSource.candidate.id}
+              image={selectedSource}
+              scope={scope}
+              dismissScope={cardRecordScope(cardSlug)}
+              record={face.expectedPrintingId}
+              hasActive={hasActive}
+              isAdmin={isAdmin}
+              landscape={landscape}
+              pending={writes.pending}
+              onUse={() =>
+                void writes.apply({
+                  kind: "image",
+                  key: selectedSource.candidate.id,
+                  image: selectedSource,
+                })
+              }
+            />
+          )}
+        </div>
       </div>
     </RecordSection>
   );
@@ -380,10 +372,8 @@ export function FaceImagesSection({
 function StoredCandidate({
   image,
   caption,
-  currentUrl,
   active,
   otherPending,
-  mode,
   face,
   scope,
   isAdmin,
@@ -391,10 +381,8 @@ function StoredCandidate({
 }: {
   image: AdminPrintingImageResponse;
   caption: string;
-  currentUrl: string | null;
   active: AdminPrintingImageResponse | null;
   otherPending: boolean;
-  mode: CompareMode;
   face: AdminPrintingResponse;
   scope: Scope;
   isAdmin: boolean;
@@ -516,15 +504,7 @@ function StoredCandidate({
 
   return (
     <div className="w-full max-w-96 min-w-0 space-y-2 text-sm">
-      <CompareImage
-        url={url}
-        otherUrl={currentUrl}
-        label="Candidate"
-        otherLabel="Current"
-        mode={mode}
-        className="w-full"
-        landscape={landscape}
-      />
+      <ZoomableImage url={url} alt="Candidate" className="w-full" landscape={landscape} />
       <span className="text-muted-foreground block break-words">{caption}</span>
       <span className="flex flex-wrap gap-1">
         <Badge variant={image.isReviewed ? "secondary" : "warning"}>
@@ -758,7 +738,7 @@ function CandidateGroup({ title, children }: { title: string; children: ReactNod
       <SectionHeading as="h4" size="sm">
         {title}
       </SectionHeading>
-      {children}
+      <div className="grid gap-1.5 @xl:grid-cols-2 @4xl:grid-cols-3">{children}</div>
     </div>
   );
 }
@@ -810,8 +790,6 @@ function CandidateRow({
 
 function SourceCandidate({
   image,
-  currentUrl,
-  mode,
   scope,
   dismissScope,
   record,
@@ -822,8 +800,6 @@ function SourceCandidate({
   onUse,
 }: {
   image: SourceImageCandidate;
-  currentUrl: string | null;
-  mode: CompareMode;
   scope: Scope;
   dismissScope: Scope;
   record: string;
@@ -852,15 +828,7 @@ function SourceCandidate({
 
   return (
     <div className="w-full max-w-96 min-w-0 space-y-2 text-sm">
-      <CompareImage
-        url={image.url}
-        otherUrl={currentUrl}
-        label="Candidate"
-        otherLabel="Current"
-        mode={mode}
-        className="w-full"
-        landscape={landscape}
-      />
+      <ZoomableImage url={image.url} alt="Candidate" className="w-full" landscape={landscape} />
       <span className="text-muted-foreground block break-words">
         From {image.provider},{" "}
         <TextLink variant="muted" href={image.url} target="_blank" rel="noreferrer">

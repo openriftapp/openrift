@@ -5,6 +5,7 @@ import type {
 import { useState } from "react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ImageZoom } from "@/features/admin/components/candidate-cell-display";
 import {
   deduplicateSourceImages,
   sortByProviderOrder,
@@ -20,7 +21,7 @@ export function ImagePreview({ url, alt }: { url: string | null; alt: string }) 
   return (
     <div className="relative">
       {url && !imgError ? (
-        <a href={url} target="_blank" rel="noreferrer">
+        <ImageZoom url={url} alt={alt} className="block">
           <img
             src={url}
             alt={alt}
@@ -28,7 +29,7 @@ export function ImagePreview({ url, alt }: { url: string | null; alt: string }) 
             onLoad={onLoad}
             onError={() => setFailedUrl(url)}
           />
-        </a>
+        </ImageZoom>
       ) : url && imgError ? (
         <a
           href={url}

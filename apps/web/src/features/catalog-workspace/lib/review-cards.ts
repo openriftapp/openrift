@@ -52,28 +52,12 @@ function cardFieldsText(fields: readonly string[]): string | null {
   return `${labels.join(", ")}${differ(fields.length)}`;
 }
 
-function hasImageWork(card: ReviewCard): boolean {
-  return card.pending.newImages + card.pending.failedImages > 0;
+function hasCardWork(card: ReviewCard): boolean {
+  return card.cardSlug === null || card.pending.cardItems > 0 || card.pending.newPrintings > 0;
 }
 
-function hasDataWork(card: ReviewCard): boolean {
-  const { pending } = card;
-  const data =
-    pending.cardFields.length + pending.newPrintings + pending.faces + pending.printings > 0;
-  return data || !hasImageWork(card);
-}
-
-export function selectReviewQueue(
-  cards: readonly ReviewCard[],
-  view: "review" | "images" | undefined,
-): ReviewCard[] {
-  if (view === "review") {
-    return cards.filter((card) => hasDataWork(card));
-  }
-  if (view === "images") {
-    return cards.filter((card) => hasImageWork(card));
-  }
-  return [...cards];
+export function selectCardReviewQueue(cards: readonly ReviewCard[]): ReviewCard[] {
+  return cards.filter((card) => hasCardWork(card));
 }
 
 export interface ReviewStep {
@@ -102,7 +86,7 @@ export function reviewSteps(
     });
     return [...new Map(steps.map((step) => [step.key, step])).values()];
   }
-  return selectReviewQueue(lists.reviewCards, view);
+  return selectCardReviewQueue(lists.reviewCards);
 }
 
 export function reviewNeighbor<T extends { key: string }>(
@@ -144,14 +128,8 @@ export function reviewCardsByKey(cards: readonly ReviewCard[]): ReadonlyMap<stri
 
 export function pendingCount(card: ReviewCard): number {
   const { pending } = card;
-  return (
-    pending.cardFields.length +
-    pending.newPrintings +
-    pending.faces +
-    pending.printings +
-    pending.newImages +
-    pending.failedImages
-  );
+  const cardWork = pending.cardFields.length > 0 ? pending.cardFields.length : pending.cardItems;
+  return cardWork + pending.newPrintings;
 }
 
 export function pendingSummary(card: ReviewCard): string {
@@ -160,11 +138,10 @@ export function pendingSummary(card: ReviewCard): string {
     card.cardSlug === null ? "New card" : null,
     cardFieldsText(pending.cardFields),
     counted(pending.newPrintings, "new printing"),
-    counted(pending.faces, "face", differ(pending.faces)),
-    counted(pending.printings, "printing", differ(pending.printings)),
-    counted(pending.newImages, "new image"),
-    counted(pending.failedImages, "image", " failed to rehost"),
   ].filter((part) => part !== null);
+  if (parts.length === 0 && pending.cardItems > 0) {
+    return "Contribution to check";
+  }
   return parts.join(" · ");
 }
 

@@ -25,6 +25,7 @@ function reviewCard(key: string, pending: Partial<ReviewCard["pending"]>): Revie
     providers: [],
     waitingSince: "2026-11-20T09:00:00.000Z",
     pending: {
+      cardItems: 0,
       cardFields: [],
       newPrintings: 0,
       faces: 0,
@@ -37,10 +38,18 @@ function reviewCard(key: string, pending: Partial<ReviewCard["pending"]>): Revie
 }
 
 describe("CatalogWorkTile", () => {
-  it("counts the cards the review list it opens shows", () => {
+  it("counts each level's own work", () => {
     const client = new QueryClient();
     client.setQueryData(adminKeys.workspaceReview, {
-      cards: [reviewCard("vi", { faces: 1 }), reviewCard("jinx", { newImages: 2 })],
+      cards: [
+        reviewCard("vi", { cardItems: 1, cardFields: ["might"], faces: 1 }),
+        reviewCard("jinx", { newImages: 2 }),
+      ],
+      counts: { printings: 2, faces: 4 },
+    });
+    client.setQueryData(adminKeys.workspaceListings, {
+      cards: [{ cardSlug: "ahri" }, { cardSlug: "lux" }, { cardSlug: "jinx" }],
+      noCardCount: 0,
     });
     render(
       <QueryClientProvider client={client}>
@@ -48,6 +57,9 @@ describe("CatalogWorkTile", () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByText("1")).toBeVisible();
+    expect(screen.getByRole("link", { name: /Cards to review/u })).toHaveTextContent("1");
+    expect(screen.getByRole("link", { name: /Printings to review/u })).toHaveTextContent("2");
+    expect(screen.getByRole("link", { name: /Faces to review/u })).toHaveTextContent("4");
+    expect(screen.getByRole("link", { name: /Listings to map/u })).toHaveTextContent("3");
   });
 });

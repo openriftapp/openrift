@@ -11,6 +11,7 @@ function reviewCard(overrides: Partial<ReviewCard>): ReviewCard {
     hasContribution: false,
     providers: ["provider-a"],
     pending: {
+      cardItems: 0,
       cardFields: [],
       newPrintings: 1,
       faces: 0,

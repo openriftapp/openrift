@@ -61,7 +61,7 @@ export function NewPrintingRecord({ candidatePrintingId }: { candidatePrintingId
     return (
       <RecordNotice>
         Marketplace listings are mapped on the card page. They are listed under{" "}
-        <TextLink render={<Link to="/admin/workspace/cards" search={{ queue: "listings" }} />}>
+        <TextLink render={<Link to="/admin/workspace/printings" search={{ queue: "listings" }} />}>
           Listings to map
         </TextLink>
         .

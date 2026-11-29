@@ -314,8 +314,10 @@ export function PrintingImageSwitcher({
       <ImagePreview url={effectiveUrl} alt={printingLabel} />
       {tile && effectiveImage && (
         <div className="space-y-1.5 text-sm">
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground min-w-0 flex-1 break-words">{caption}</span>
+          <div className="flex flex-wrap items-center gap-x-2">
+            <span className="text-muted-foreground min-w-0 flex-1 basis-40 break-words">
+              {caption}
+            </span>
             {toolsMenu}
           </div>
           <span className="flex flex-wrap gap-1">

@@ -6,17 +6,15 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DebouncedSearchInput } from "@/features/admin/components/debounced-search-input";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin";
 import { ListState } from "@/features/catalog-workspace/components/list-state";
-import { ListingsQueueTable } from "@/features/catalog-workspace/components/listings-queue-table";
 import {
   ReadyTable,
   ReviewQueueTable,
 } from "@/features/catalog-workspace/components/review-tables";
 import { readyPreviewQueryOptions } from "@/features/catalog-workspace/hooks/use-workspace-batch";
 import { useCardView } from "@/features/catalog-workspace/hooks/use-workspace-records";
-import { listingsQueryOptions } from "@/features/catalog-workspace/lib/listings-queries";
 import {
   reviewCardsQueryOptions,
-  selectReviewQueue,
+  selectCardReviewQueue,
 } from "@/features/catalog-workspace/lib/review-cards";
 import type { CardView } from "@/features/catalog-workspace/lib/workspace-search";
 
@@ -47,24 +45,13 @@ export function CardsBody({
   const { data } = reviewQuery;
   const { data: preview } = useQuery({ ...readyPreviewQueryOptions(), enabled: isAdmin });
   const cards = data?.cards ?? [];
-  const review = selectReviewQueue(cards, "review");
-  const images = selectReviewQueue(cards, "images");
-  const { data: listings } = useQuery({ ...listingsQueryOptions(), enabled: isAdmin });
+  const review = selectCardReviewQueue(cards);
   const readyCount = (preview?.cards.count ?? 0) + (preview?.printings.count ?? 0);
 
   const segments: { value: Segment; label: string }[] = [
     ...(listAllowed ? [{ value: "all" as const, label: "All" }] : []),
     { value: "review", label: `Needs review ${review.length}` },
-    { value: "images", label: `New images ${images.length}` },
-    ...(isAdmin
-      ? [
-          { value: "ready" as const, label: `Ready to create ${readyCount}` },
-          {
-            value: "listings" as const,
-            label: `Listings to map ${listings?.cards.length ?? 0}`,
-          },
-        ]
-      : []),
+    ...(isAdmin ? [{ value: "ready" as const, label: `Ready to create ${readyCount}` }] : []),
   ];
   const fallback: Segment = listAllowed ? "all" : "review";
   const active: Segment =
@@ -75,13 +62,7 @@ export function CardsBody({
       <DebouncedSearchInput
         urlValue={query}
         onCommit={onQuery}
-        placeholder={
-          active === "all"
-            ? "Name or code…"
-            : active === "listings"
-              ? "Search cards…"
-              : "Search cards or sources…"
-        }
+        placeholder={active === "all" ? "Name or code…" : "Search cards or sources…"}
         className="w-full sm:w-72"
       />
       {active === "all" && allFilter}
@@ -114,9 +95,6 @@ export function CardsBody({
       </ListState>
     );
   }
-  if (active === "listings") {
-    return <ListingsQueueTable query={query} controls={controls} />;
-  }
   if (active === "all") {
     return (
       <div className="space-y-4">
@@ -128,19 +106,18 @@ export function CardsBody({
       </div>
     );
   }
-  const queue = active === "images" ? images : review;
   return (
     <ListState isPending={reviewQuery.isPending} error={reviewQuery.error} toolbar={controls}>
       <ReviewQueueTable
-        cards={queue}
+        cards={review}
         query={query}
-        emptyText={
-          active === "images" ? "No new image is waiting." : "Nothing is waiting for review."
-        }
+        emptyText="Nothing is waiting for review."
         toolbar={
           <div className="flex flex-wrap items-center gap-2">
             {controls}
-            <span className="text-muted-foreground text-sm">{countNoun(queue.length, "card")}</span>
+            <span className="text-muted-foreground text-sm">
+              {countNoun(review.length, "card")}
+            </span>
           </div>
         }
       />

@@ -15,7 +15,7 @@ const workspaceCardsSearchSchema = z.object({
   set: lenient(z.string().check(z.minLength(1))),
 });
 
-const CARD_VIEWS = ["review", "images", "ready", "listings"] as const;
+const CARD_VIEWS = ["review", "ready", "listings"] as const;
 
 export type CardView = (typeof CARD_VIEWS)[number];
 
@@ -33,6 +33,7 @@ export const printingsSearchSchema = z.extend(facesSearchSchema, {
   status: lenient(z.enum(DESK_STATUSES)),
   deskSort: lenient(z.enum(DESK_SORTS)),
   desk: lenient(z.enum(["mine", "promos"])),
+  queue: lenient(z.enum(["listings"])),
 });
 
 export const printingPrefillSearchSchema = z.object({

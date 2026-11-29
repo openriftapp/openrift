@@ -8,7 +8,7 @@ import {
   reviewSources,
   reviewSteps,
   selectReviewCards,
-  selectReviewQueue,
+  selectCardReviewQueue,
   summaryReviewKey,
 } from "@/features/catalog-workspace/lib/review-cards";
 
@@ -22,6 +22,7 @@ function card(overrides: Partial<ReviewCard> = {}, pending: Partial<ReviewCard["
     waitingSince: "2026-11-20T09:00:00.000Z",
     ...overrides,
     pending: {
+      cardItems: 0,
       cardFields: [],
       newPrintings: 0,
       faces: 0,
@@ -41,14 +42,17 @@ describe("pendingSummary", () => {
     );
   });
 
-  it("joins every kind of pending work with singular and plural nouns", () => {
+  it("names only card-level work and leaves face, printing and image work to their pages", () => {
     expect(
       pendingSummary(
         card({}, { newPrintings: 2, faces: 1, printings: 3, newImages: 1, failedImages: 1 }),
       ),
-    ).toBe(
-      "2 new printings · 1 face differs · 3 printings differ · 1 new image · 1 image failed to rehost",
-    );
+    ).toBe("2 new printings");
+  });
+
+  it("names a card-level contribution that changes no card field", () => {
+    expect(pendingSummary(card({}, { cardItems: 1, newImages: 1 }))).toBe("Contribution to check");
+    expect(pendingSummary(card({}, { newImages: 1 }))).toBe("");
   });
 
   it("leads with New card for a card that is not in the catalog", () => {
@@ -85,43 +89,30 @@ describe("selectReviewCards", () => {
   });
 });
 
-describe("selectReviewQueue", () => {
-  const data = card({ key: "data" }, { faces: 1 });
-  const images = card({ key: "images" }, { newImages: 2 });
-  const both = card({ key: "both" }, { cardFields: ["might"], failedImages: 1 });
-  const proposalOnly = card({ key: "proposal", hasContribution: true });
+describe("selectCardReviewQueue", () => {
+  const fields = card({ key: "fields" }, { cardItems: 1, cardFields: ["might"], faces: 1 });
+  const printings = card({ key: "printings" }, { newPrintings: 1 });
+  const faceOnly = card({ key: "face-only" }, { faces: 1 });
+  const printingOnly = card({ key: "printing-only", hasContribution: true }, { printings: 2 });
+  const imagesOnly = card({ key: "images-only" }, { newImages: 2, failedImages: 1 });
+  const proposal = card({ key: "proposal", hasContribution: true }, { cardItems: 1, newImages: 1 });
   const newCard = card({ key: "new:teemo", cardSlug: null });
-  const all = [data, images, both, proposalOnly, newCard];
-  const keys = (cards: readonly { key: string }[]) => cards.map((entry) => entry.key);
+  const all = [fields, printings, faceOnly, printingOnly, imagesOnly, proposal, newCard];
 
-  it("puts field, face, printing and new-printing work in the review segment", () => {
-    expect(keys(selectReviewQueue(all, "review"))).toEqual([
-      "data",
-      "both",
+  it("keeps cards with a card-level item, a new printing or that are new", () => {
+    expect(selectCardReviewQueue(all).map((entry) => entry.key)).toEqual([
+      "fields",
+      "printings",
       "proposal",
       "new:teemo",
     ]);
   });
-
-  it("puts waiting and failed images in the images segment", () => {
-    expect(keys(selectReviewQueue(all, "images"))).toEqual(["images", "both"]);
-  });
-
-  it("leaves no card out of both segments", () => {
-    const covered = new Set([
-      ...keys(selectReviewQueue(all, "review")),
-      ...keys(selectReviewQueue(all, "images")),
-    ]);
-    expect(covered).toEqual(new Set(keys(all)));
-  });
-
-  it("walks every card when no segment is open", () => {
-    expect(selectReviewQueue(all, undefined)).toEqual(all);
-  });
 });
 
 describe("reviewSteps", () => {
-  const reviewCards = [card({ key: "vi", cardSlug: "vi" }, { faces: 1 })];
+  const reviewCards = [
+    card({ key: "vi", cardSlug: "vi" }, { cardItems: 1, cardFields: ["might"] }),
+  ];
 
   it("walks the listing cards in the Listings segment", () => {
     const listingCards = [{ cardSlug: "jinx" }, { cardSlug: "ahri" }];

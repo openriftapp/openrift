@@ -9,6 +9,7 @@ interface CardAccumulator {
   cardName: string;
   hasContribution: boolean;
   providers: Set<string>;
+  cardItems: number;
   cardFields: Set<string>;
   newPrintings: Set<string>;
   faces: Set<string>;
@@ -38,6 +39,9 @@ function addItem(card: CardAccumulator, item: WorkspaceQueueItem): void {
   }
   if (item.createdAt < card.waitingSince) {
     card.waitingSince = item.createdAt;
+  }
+  if (item.owner === "card") {
+    card.cardItems += 1;
   }
   if (item.reason === "new-printing") {
     card.newPrintings.add(item.label);
@@ -72,6 +76,7 @@ export function toReviewCards(items: readonly WorkspaceQueueItem[]): ReviewCard[
         cardName: item.cardName,
         hasContribution: false,
         providers: new Set(),
+        cardItems: 0,
         cardFields: new Set(),
         newPrintings: new Set(),
         faces: new Set(),
@@ -92,6 +97,7 @@ export function toReviewCards(items: readonly WorkspaceQueueItem[]): ReviewCard[
       hasContribution: card.hasContribution,
       providers: [...card.providers].toSorted(),
       pending: {
+        cardItems: card.cardItems,
         cardFields: [...card.cardFields],
         newPrintings: card.newPrintings.size,
         faces: card.faces.size,

@@ -130,6 +130,7 @@ const inactive = {
   originalUrl: "https://cdn.test/b.png",
   rehostedUrl: "/media/cards/fi/file-2",
   isActive: false,
+  isReviewed: false,
   rotation: 0,
   needsTrim: false,
   needsLevels: false,
@@ -138,13 +139,7 @@ const inactive = {
 
 const queryClient = new QueryClient();
 
-function renderSection() {
-  const view = renderUnselected();
-  fireEvent.click(screen.getByRole("button", { name: /Added /u }));
-  return view;
-}
-
-function renderUnselected() {
+function renderSection(images = [inactive]) {
   return render(
     <QueryClientProvider client={queryClient}>
       <FaceImagesSection
@@ -153,13 +148,13 @@ function renderUnselected() {
         detail={
           {
             printings: [face],
-            printingImages: [inactive],
+            printingImages: images,
             candidatePrintings: [],
             sources: [],
           } as unknown as AdminCardDetailResponse
         }
         sourceImages={[]}
-        images={[inactive]}
+        images={images}
         printings={[face]}
         providerSettings={[]}
         isAdmin={false}
@@ -251,6 +246,21 @@ describe("FaceImagesSection writes", () => {
       await expect(landed).resolves.toBe(true);
       expect(write).toHaveBeenCalledWith(expect.any(AbortSignal));
     }
+  });
+});
+
+describe("FaceImagesSection default selection", () => {
+  it("opens the first image waiting for review", () => {
+    renderSection();
+    expect(screen.getByRole("button", { name: "Keep as extra" })).toBeInTheDocument();
+  });
+
+  it("leaves a reviewed extra closed until it is picked", () => {
+    renderSection([{ ...inactive, isReviewed: true }]);
+    expect(screen.queryByRole("button", { name: "Keep as extra" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Added /u }));
+    expect(screen.getByRole("button", { name: "Make main" })).toBeInTheDocument();
   });
 });
 

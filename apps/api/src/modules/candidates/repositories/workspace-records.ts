@@ -48,10 +48,13 @@ export interface WorkspaceFaceRecordDbRow extends WorkspaceRecordBaseDbRow {
   imageState: WorkspaceImageState;
 }
 
-export type WorkspacePrintingRecordFilter = (typeof WORKSPACE_RECORD_FILTERS)["printing"][number];
+export type WorkspacePrintingRecordFilter = Exclude<
+  (typeof WORKSPACE_RECORD_FILTERS)["printing"][number],
+  "needs-review"
+>;
 export type WorkspaceFaceRecordFilter = Exclude<
   (typeof WORKSPACE_RECORD_FILTERS)["face"][number],
-  "needs-review"
+  "needs-review" | "new-images"
 >;
 
 interface WorkspaceRecordsQuery<F> {

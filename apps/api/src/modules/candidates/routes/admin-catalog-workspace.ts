@@ -6,7 +6,7 @@ import type { ApiContext } from "../../../orpc/context.js";
 import { listUnassignedListings } from "../../marketplace/services/unassigned-listings.js";
 import { listWorkspaceHistory } from "../services/workspace-history.js";
 import {
-  buildFaceQueueItems,
+  buildRecordQueueItems,
   buildListingItems,
   buildReviewCards,
   candidatePrintingCard,
@@ -48,8 +48,8 @@ export const adminCatalogWorkspaceRouter = {
       access: context.adminAccess,
       userId: context.userId,
       input,
-      loadFaceItems: (desk) =>
-        buildFaceQueueItems(context.repos, { access: context.adminAccess, desk }),
+      loadRecordItems: (desk) =>
+        buildRecordQueueItems(context.repos, { access: context.adminAccess, desk }),
     }),
   ),
 

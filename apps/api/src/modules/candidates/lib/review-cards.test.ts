@@ -39,6 +39,7 @@ describe("toReviewCards", () => {
       cardSlug: "vi-destructive",
       providers: ["provider-a", "provider-b"],
       pending: {
+        cardItems: 1,
         cardFields: ["might"],
         newPrintings: 0,
         faces: 1,
@@ -47,6 +48,15 @@ describe("toReviewCards", () => {
         failedImages: 1,
       },
     });
+  });
+
+  it("counts a card-level proposal that names no card field as card work", () => {
+    const [card] = toReviewCards([
+      item({ reason: "contributor-proposal", isContributor: true, fields: [] }),
+      item({ owner: "face", ownerId: "face-1", reason: "new-image" }),
+    ]);
+
+    expect(card?.pending).toMatchObject({ cardItems: 1, cardFields: [], newImages: 1 });
   });
 
   it("counts a new printing reported by two sources once", () => {

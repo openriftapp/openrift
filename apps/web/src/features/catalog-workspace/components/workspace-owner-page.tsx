@@ -16,6 +16,7 @@ import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar"
 import { DebouncedSearchInput } from "@/features/admin/components/debounced-search-input";
 import { CardsBody } from "@/features/catalog-workspace/components/cards-body";
 import { ListState } from "@/features/catalog-workspace/components/list-state";
+import { ListingsQueueTable } from "@/features/catalog-workspace/components/listings-queue-table";
 import { WorkspaceBack } from "@/features/catalog-workspace/components/pass/pass-parts";
 import { RecordsTable, summaryText } from "@/features/catalog-workspace/components/records-table";
 import { SetFilterSelect } from "@/features/catalog-workspace/components/set-filter-select";
@@ -32,6 +33,7 @@ import {
   useWorkspaceSearch,
 } from "@/features/catalog-workspace/hooks/use-workspace-records";
 import { useWorkspaceUndo } from "@/features/catalog-workspace/hooks/use-workspace-undo";
+import { useWorkspaceWorkCounts } from "@/features/catalog-workspace/hooks/use-workspace-work-counts";
 import type { DeskMode } from "@/features/catalog-workspace/lib/owner-items";
 import { OWNER_LABELS, ownersForRole } from "@/features/catalog-workspace/lib/owner-items";
 import type { WorkspaceSearch } from "@/features/catalog-workspace/lib/workspace-search";
@@ -70,7 +72,10 @@ const FILTER_LABELS: Record<WorkspaceRecordFilter, string> = {
   substitute: "Substitute image",
   shared: "Shared",
   "needs-review": "Needs review",
+  "new-images": "New images",
 };
+
+const LISTINGS_SEGMENT = "listings";
 
 const DESK_MODES: { value: DeskMode; label: string }[] = [
   { value: "mine", label: "Added by me" },
@@ -180,7 +185,10 @@ function RecordsPage({ owner }: { owner: WorkspaceOwner }) {
   const role = useWorkspaceRole();
   const search = useWorkspaceSearch();
   const listAllowed = ownersForRole(role).includes(owner);
-  const records = useWorkspaceRecords(owner, listAllowed);
+  const listingsAllowed = owner === "printing" && role === "admin";
+  const showsListings = listingsAllowed && search.queue === LISTINGS_SEGMENT;
+  const records = useWorkspaceRecords(owner, listAllowed && !showsListings);
+  const workCounts = useWorkspaceWorkCounts({ listings: listingsAllowed });
   const isDesk = role === "desk";
   const canCreate =
     owner !== "face" && (owner === "card" ? role === "admin" : role === "admin" || isDesk);
@@ -271,7 +279,20 @@ function RecordsPage({ owner }: { owner: WorkspaceOwner }) {
   const deskTable = isDesk && owner === "printing";
   const filterKind = deskTable ? "desk" : owner;
   const filters = RECORD_FILTERS[filterKind];
-  const activeFilter = filters.find((filter) => filter === search.filter);
+  const activeFilter = showsListings
+    ? undefined
+    : filters.find((filter) => filter === search.filter);
+  const needsReview = owner === "printing" ? workCounts?.printings : workCounts?.faces;
+
+  function filterLabel(filter: WorkspaceRecordFilter): string {
+    if (filter === activeFilter && records.total !== null) {
+      return `${FILTER_LABELS[filter]} ${formatCount(records.total)}`;
+    }
+    if (filter === "needs-review" && needsReview !== undefined) {
+      return `${FILTER_LABELS[filter]} ${formatCount(needsReview)}`;
+    }
+    return FILTER_LABELS[filter];
+  }
 
   return (
     <>
@@ -284,7 +305,7 @@ function RecordsPage({ owner }: { owner: WorkspaceOwner }) {
             placeholder="Name or code…"
             className="w-full sm:w-72"
           />
-          {setFilter}
+          {!showsListings && setFilter}
           {deskTable && (
             <ToggleGroup
               variant="outline"
@@ -309,19 +330,37 @@ function RecordsPage({ owner }: { owner: WorkspaceOwner }) {
             <ToggleGroup
               variant="outline"
               spacing={0}
-              value={activeFilter === undefined ? [] : [activeFilter]}
+              value={
+                showsListings
+                  ? [LISTINGS_SEGMENT]
+                  : activeFilter === undefined
+                    ? []
+                    : [activeFilter]
+              }
               aria-label="Show only"
               onValueChange={([next]) => {
-                changeSearch({ filter: filters.find((filter) => filter === next) });
+                if (next === LISTINGS_SEGMENT) {
+                  changeSearch({ queue: LISTINGS_SEGMENT, filter: undefined });
+                  return;
+                }
+                changeSearch({
+                  filter: filters.find((filter) => filter === next),
+                  queue: undefined,
+                });
               }}
             >
               {filters.map((filter) => (
                 <ToggleGroupItem key={filter} value={filter}>
-                  {filter === activeFilter && records.total !== null
-                    ? `${FILTER_LABELS[filter]} ${formatCount(records.total)}`
-                    : FILTER_LABELS[filter]}
+                  {filterLabel(filter)}
                 </ToggleGroupItem>
               ))}
+              {listingsAllowed && (
+                <ToggleGroupItem value={LISTINGS_SEGMENT}>
+                  {workCounts?.listings === undefined
+                    ? "Listings to map"
+                    : `Listings to map ${formatCount(workCounts.listings)}`}
+                </ToggleGroupItem>
+              )}
             </ToggleGroup>
           )}
           {deskTable && (
@@ -347,9 +386,9 @@ function RecordsPage({ owner }: { owner: WorkspaceOwner }) {
               />
             </>
           )}
-          {count}
+          {!showsListings && count}
         </div>
-        {table}
+        {showsListings ? <ListingsQueueTable query={search.q ?? ""} /> : table}
       </div>
     </>
   );

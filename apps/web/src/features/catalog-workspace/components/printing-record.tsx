@@ -4,7 +4,6 @@ import type { ComparablePrintingField } from "@openrift/shared/catalog-field-com
 import type { DeskImage, DeskPrintingRow } from "@openrift/shared/contracts/admin/printing-desk";
 import { formatDay } from "@openrift/shared/format-date";
 import { formatPrintingCode } from "@openrift/shared/printing-code";
-import { pluralize } from "@openrift/shared/strings";
 import type { CardType } from "@openrift/shared/types/enums";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -12,7 +11,6 @@ import { ChevronRightIcon, Share2Icon } from "lucide-react";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PrintingActionsMenu } from "@/features/admin/components/printing-actions-menu";
@@ -515,7 +513,6 @@ function FaceSummary({
 
   const sideImages = images.filter((image) => image.face === face.imageFace);
   const active = sideImages.find((image) => image.isActive) ?? null;
-  const waiting = sideImages.filter((image) => !image.isActive).length;
   const canChange = printing.canEdit && faceCount > 1;
 
   const replace = async (faceId: string) => {
@@ -564,11 +561,6 @@ function FaceSummary({
             ? "Only on this printing"
             : `Also on ${face.sharedWith.map((shared) => formatPrintingCode(shared.publicCode)).join(", ")}`}
         </p>
-        {waiting > 0 && (
-          <Badge variant="warning">
-            {waiting} new {pluralize(waiting, "image")} on the face
-          </Badge>
-        )}
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
           <Link
             to="/admin/workspace/faces/$cardSlug/$faceId"

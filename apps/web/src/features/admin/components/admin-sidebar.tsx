@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link, useMatches } from "@tanstack/react-router";
 import {
   BanIcon,
@@ -44,6 +43,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { useState } from "react";
+import type { ReactElement } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -59,7 +59,8 @@ import {
 import { useAdminAccess } from "@/features/admin/hooks/use-admin";
 import { useReviewQueueWhen } from "@/features/admin/hooks/use-catalog-review";
 import { adminSectionsForPathname, hasAdminSection } from "@/features/admin/lib/admin-sections";
-import { reviewCardsQueryOptions } from "@/features/catalog-workspace/lib/review-cards";
+import type { WorkspaceWorkCounts } from "@/features/catalog-workspace/hooks/use-workspace-work-counts";
+import { useWorkspaceWorkCounts } from "@/features/catalog-workspace/hooks/use-workspace-work-counts";
 import { useFeatureEnabled } from "@/hooks/use-feature-flags";
 
 const REVIEW_PATH = "/admin/review" as const;
@@ -67,11 +68,13 @@ const REVIEW_PATH = "/admin/review" as const;
 const overviewPages = [{ to: "/admin" as const, icon: LayoutDashboardIcon, title: "Dashboard" }];
 
 const WORKSPACE_CARDS_PATH = "/admin/workspace/cards" as const;
+const WORKSPACE_PRINTINGS_PATH = "/admin/workspace/printings" as const;
+const WORKSPACE_FACES_PATH = "/admin/workspace/faces" as const;
 
 const workspacePages = [
   { to: WORKSPACE_CARDS_PATH, icon: GalleryVerticalIcon, title: "Cards" },
-  { to: "/admin/workspace/printings" as const, icon: LayersIcon, title: "Printings" },
-  { to: "/admin/workspace/faces" as const, icon: CopyIcon, title: "Faces" },
+  { to: WORKSPACE_PRINTINGS_PATH, icon: LayersIcon, title: "Printings" },
+  { to: WORKSPACE_FACES_PATH, icon: CopyIcon, title: "Faces" },
 ];
 
 const WORKSPACE_RECORD_ROOTS: readonly string[] = [
@@ -188,6 +191,78 @@ function isCurrent(currentPath: string | undefined, to: string): boolean {
   return WORKSPACE_RECORD_ROOTS.includes(to) && currentPath?.startsWith(`${to}/`) === true;
 }
 
+const BADGE_LINK_CLASS = "ring-sidebar-ring rounded-md outline-hidden focus-visible:ring-2";
+
+function WorkspaceWorkBadges({ to, counts }: { to: string; counts: WorkspaceWorkCounts }) {
+  const badges: ReactElement[] = [];
+  if (to === WORKSPACE_CARDS_PATH && counts.cards > 0) {
+    badges.push(
+      <Link
+        key="cards"
+        to={WORKSPACE_CARDS_PATH}
+        search={{ queue: "review" }}
+        aria-label={`${counts.cards} cards to review`}
+        className={BADGE_LINK_CLASS}
+      >
+        <Badge variant="count">{counts.cards}</Badge>
+      </Link>,
+    );
+  }
+  if (to === WORKSPACE_PRINTINGS_PATH && counts.printings > 0) {
+    badges.push(
+      <Link
+        key="printings"
+        to={WORKSPACE_PRINTINGS_PATH}
+        search={{ filter: "needs-review" }}
+        aria-label={`${counts.printings} printings to review`}
+        className={BADGE_LINK_CLASS}
+      >
+        <Badge variant="count">{counts.printings}</Badge>
+      </Link>,
+    );
+  }
+  if (to === WORKSPACE_PRINTINGS_PATH && counts.listings !== undefined && counts.listings > 0) {
+    badges.push(
+      <Link
+        key="listings"
+        to={WORKSPACE_PRINTINGS_PATH}
+        search={{ queue: "listings" }}
+        aria-label={`${counts.listings} cards with listings to map`}
+        title="Listings to map"
+        className={BADGE_LINK_CLASS}
+      >
+        <Badge variant="neutral" size="sm">
+          {counts.listings}
+        </Badge>
+      </Link>,
+    );
+  }
+  if (to === WORKSPACE_FACES_PATH && counts.faces > 0) {
+    badges.push(
+      <Link
+        key="faces"
+        to={WORKSPACE_FACES_PATH}
+        search={{ filter: "needs-review" }}
+        aria-label={`${counts.faces} faces to review`}
+        className={BADGE_LINK_CLASS}
+      >
+        <Badge variant="count">{counts.faces}</Badge>
+      </Link>,
+    );
+  }
+  if (badges.length === 0) {
+    return null;
+  }
+  return (
+    <div
+      data-sidebar="menu-action"
+      className="absolute top-1.5 right-1 flex items-center gap-1 group-data-[collapsible=icon]:hidden"
+    >
+      {badges}
+    </div>
+  );
+}
+
 export function AdminSidebar() {
   const matches = useMatches();
   const currentMatch = matches.at(-1);
@@ -200,12 +275,8 @@ export function AdminSidebar() {
   const sections = access?.sections ?? [];
   const canReview = hasAdminSection(access, "card-review");
   const { data: reviewQueue } = useReviewQueueWhen(canReview && !workspaceEnabled);
-  const { data: reviewCards } = useQuery({
-    ...reviewCardsQueryOptions(),
-    enabled: workspaceEnabled && canReview,
-  });
+  const workCounts = useWorkspaceWorkCounts({ enabled: workspaceEnabled, listings: true });
   const openReviews = reviewQueue?.counts.open ?? 0;
-  const cardsToReview = reviewCards?.cards.length ?? 0;
   const currentPath = currentMatch?.fullPath;
   const [openGroups, setOpenGroups] = useState<Partial<Record<string, boolean>>>({});
   const visibleGroups = (workspaceEnabled ? workspaceGroups : groups)
@@ -239,12 +310,8 @@ export function AdminSidebar() {
                         {openReviews}
                       </Badge>
                     )}
-                    {page.to === WORKSPACE_CARDS_PATH && cardsToReview > 0 && (
-                      <Badge variant="count" className="ml-auto">
-                        {cardsToReview}
-                      </Badge>
-                    )}
                   </SidebarMenuButton>
+                  {workCounts && <WorkspaceWorkBadges to={page.to} counts={workCounts} />}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
