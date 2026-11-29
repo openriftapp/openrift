@@ -4,7 +4,7 @@
 
 ### Other
 
-- fix(Decks): **Variants under their group** — in the deck list view, opening a deck's variants now shows them all in one panel below the group row.
+- fix(Decks): **Variants under their group** — in the deck list view, an opened group now shows its name on its own row with every variant, primary included, listed below it.
 - fix(Decks): **Tap to see where your copies are** — in the deck list, tapping a card's owned count now shows how many copies the deck has owned, borrowed from each friend, locked and missing, and which collections hold them, also on phones.
 - fix(Decks): **Token names on phones** — in the deck list view, a token with many source cards now keeps its name visible and shortens the source list.
 

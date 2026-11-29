@@ -1,7 +1,7 @@
 import type { DeckListItemResponse, DeckResponse } from "@openrift/shared/types/api/deck";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRightIcon, CircleHelpIcon, PlusIcon, SwordsIcon, UploadIcon } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { useStore } from "zustand";
 
@@ -38,7 +38,7 @@ import { useDeckSelectionLifecycle } from "@/features/decks/hooks/use-deck-selec
 import { useCreateDeck, useDeckList, useSaveDeckCards } from "@/features/decks/hooks/use-decks";
 import { useLocalDecks } from "@/features/decks/hooks/use-local-decks";
 import { useRuleCardJudge } from "@/features/decks/hooks/use-rule-card-judge";
-import type { DeckGridEntry } from "@/features/decks/lib/deck-family";
+import type { CollapsedDeckEntry, DeckGridEntry } from "@/features/decks/lib/deck-family";
 import { collapseFamilies, withVariantPanels } from "@/features/decks/lib/deck-family";
 import type { DeckListItemWithNames } from "@/features/decks/lib/deck-list-utils";
 import {
@@ -77,7 +77,7 @@ import { cn, PAGE_WIDTH, PAGE_PADDING_NO_TOP } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 import { ClaimLocalDecksPrompt } from "./claim-local-decks-prompt";
-import { DeckListRow } from "./deck-list-row";
+import { DeckFamilyHeaderRow, DeckListRow } from "./deck-list-row";
 import { DeckListToolbar } from "./deck-list-toolbar";
 import { DeckSelectionBar } from "./deck-selection-bar";
 import { DeckTile, FannedPreview } from "./deck-tile";
@@ -356,23 +356,15 @@ export function DeckListPage() {
     });
   };
 
-  const renderEntry = (entry: DeckGridEntry<DeckListItemWithNames>) =>
+  const renderGridEntry = (entry: DeckGridEntry<DeckListItemWithNames>) =>
     entry.kind === "variants" ? (
       <DeckVariantsPanel
         key={`variants-${entry.familyId}`}
         items={entry.items}
         folderLabels={folderLabels}
       />
-    ) : density === "grid" ? (
-      <DeckTile
-        key={entry.entry.item.deck.id}
-        item={entry.entry.item}
-        folderLabels={folderLabels}
-        family={entry.entry.family}
-        onToggleFamily={toggleFamily}
-      />
     ) : (
-      <DeckListRow
+      <DeckTile
         key={entry.entry.item.deck.id}
         item={entry.entry.item}
         folderLabels={folderLabels}
@@ -391,6 +383,32 @@ export function DeckListPage() {
     .filter((item) => !localIds.has(item.deck.id));
   const selectedItems = selectableItems.filter((item) => selectedIds.has(item.deck.id));
   const canSelect = Boolean(userId) && selectableItems.length > 0;
+
+  const renderRow = ({ item, family }: CollapsedDeckEntry<DeckListItemWithNames>) => {
+    const row = (
+      <DeckListRow
+        key={item.deck.id}
+        item={item}
+        folderLabels={folderLabels}
+        family={family}
+        onToggleFamily={toggleFamily}
+      />
+    );
+    if (family?.role !== "front" || !family.expanded || family.memberCount < 2) {
+      return row;
+    }
+    return (
+      <Fragment key={item.deck.id}>
+        <DeckFamilyHeaderRow family={family} item={item} onToggleFamily={toggleFamily} />
+        <DeckListRow
+          item={item}
+          folderLabels={folderLabels}
+          family={{ ...family, role: "member" }}
+          showPrimary
+        />
+      </Fragment>
+    );
+  };
 
   return (
     <DeckSelectionStoreContext value={selection}>
@@ -524,7 +542,9 @@ export function DeckListPage() {
                   <div key={group.key}>
                     <GroupHeader label={group.label} count={group.items.length} />
                     <div className={containerClass}>
-                      {withVariantPanels(entries).map((entry) => renderEntry(entry))}
+                      {density === "grid"
+                        ? withVariantPanels(entries).map((entry) => renderGridEntry(entry))
+                        : entries.map((entry) => renderRow(entry))}
                     </div>
                   </div>
                 ))}

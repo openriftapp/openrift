@@ -1,3 +1,4 @@
+import { formatDay } from "@openrift/shared/format-date";
 import type { DeckListItemResponse } from "@openrift/shared/types/api/deck";
 import { Link } from "@tanstack/react-router";
 import { ArchiveIcon, PinIcon } from "lucide-react";
@@ -104,6 +105,7 @@ export function DeckListRow({
         // (tooltip triggers, native titles) or it never sees the hover.
         "**:data-[slot=tooltip-trigger]:relative **:data-[slot=tooltip-trigger]:z-10",
         "[&_[title]]:relative [&_[title]]:z-10",
+        family?.role === "member" && "ml-4 sm:ml-8",
         "data-[selected=true]:ring-border-accent data-[selected=true]:ring-2",
       )}
       data-archived={deck.archivedAt !== null}
@@ -203,6 +205,35 @@ export function DeckListRow({
         {isLocal && <LocalDeckBadge className="hidden md:inline-flex" />}
         <DeckActionsMenu item={item} family={family} source={isLocal ? "local" : "server"} />
       </div>
+    </div>
+  );
+}
+
+export function DeckFamilyHeaderRow({
+  family,
+  item,
+  onToggleFamily,
+}: {
+  family: DeckFamilyEntry;
+  item: DeckListItemResponse;
+  onToggleFamily: (familyId: string) => void;
+}) {
+  const { getPreferredPrinting } = usePreferredPrinting();
+  const legendDomains = item.legendCardId
+    ? getPreferredPrinting(item.legendCardId)?.card.domains
+    : undefined;
+  return (
+    <div className="flex items-center gap-2 px-3 pt-2">
+      <div className="flex shrink-0 items-center gap-0.5">
+        {legendDomains?.map((domain) => (
+          <DomainIcon key={domain} domain={domain} className="size-4" />
+        ))}
+      </div>
+      <span className="min-w-0 truncate font-medium">{family.name ?? item.deck.name}</span>
+      <VariantCountToggle family={family} onToggle={onToggleFamily} />
+      <span className="text-muted-foreground ml-auto shrink-0 text-xs">
+        {m.decks_meta_updated({ date: formatDay(family.updatedAt) })}
+      </span>
     </div>
   );
 }
