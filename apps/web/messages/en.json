@@ -3994,6 +3994,7 @@
   "decks_sideboard_test_heading": "Sideboard test",
   "decks_sideboard_test_note": "Experiment only. Swaps change the odds and sample hands here, nothing is saved to the deck.",
   "decks_test_bench_empty": "Add cards to the main deck to test opening hands.",
+  "decks_meta_some_unpriced": "(some unpriced)",
   "decks_meta_in_box": "in {box}",
   "decks_meta_in_boxes": "in {count} deck boxes",
   "decks_meta_missing": [

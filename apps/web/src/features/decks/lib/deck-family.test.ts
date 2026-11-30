@@ -4,7 +4,9 @@ import type { DeckFamilyEntry } from "./deck-family";
 import {
   collapseFamilies,
   familyFrontView,
+  familyValueRange,
   storedDecksShown,
+  variantChipLabels,
   withVariantPanels,
 } from "./deck-family";
 
@@ -71,6 +73,12 @@ describe("collapseFamilies", () => {
       name: null,
       updatedAt: DAY,
       memberCount: 3,
+      members: [
+        { id: "main", name: "Deck main", isPrimary: true },
+        { id: "budget", name: "Deck budget", isPrimary: false },
+        { id: "tourney", name: "Deck tourney", isPrimary: false },
+      ],
+      valueRange: null,
       stored: [],
       expanded: false,
       role: "front",
@@ -109,6 +117,8 @@ describe("collapseFamilies", () => {
       name: null,
       updatedAt: DAY,
       memberCount: 1,
+      members: [{ id: "main", name: "Deck main", isPrimary: true }],
+      valueRange: null,
       stored: [],
       expanded: false,
       role: "front",
@@ -234,6 +244,8 @@ describe("familyFrontView", () => {
     name: "Orianna",
     updatedAt: "2026-11-09T00:00:00.000Z",
     memberCount: 2,
+    members: [],
+    valueRange: null,
     stored: [],
     expanded: false,
     role: "front",
@@ -262,5 +274,75 @@ describe("familyFrontView", () => {
 
   it("changes nothing on a revealed member", () => {
     expect(familyFrontView(item, { ...front, role: "member" }).title).toBe("RAD Heron");
+  });
+});
+
+describe("family members on the front", () => {
+  it("lists the front first, then the others in list order", () => {
+    const items = [makeItem("b", "fam"), makeItem("main", "fam", true), makeItem("c", "fam")];
+    const [front] = collapseFamilies(items, new Set());
+
+    expect(front?.family?.members.map((member) => member.id)).toEqual(["main", "b", "c"]);
+  });
+});
+
+describe("familyValueRange", () => {
+  it("spans the cheapest and dearest priced member", () => {
+    expect(
+      familyValueRange([
+        { totalValueCents: 9377 },
+        { totalValueCents: 10_522 },
+        { totalValueCents: 9472 },
+      ]),
+    ).toEqual({ minCents: 9377, maxCents: 10_522, someUnpriced: false });
+  });
+
+  it("skips members without a value", () => {
+    expect(familyValueRange([{ totalValueCents: null }, { totalValueCents: 0 }, {}])).toBeNull();
+    expect(familyValueRange([{ totalValueCents: null }, { totalValueCents: 500 }])).toEqual({
+      minCents: 500,
+      maxCents: 500,
+      someUnpriced: false,
+    });
+  });
+
+  it("flags a member with unpriced cards", () => {
+    expect(
+      familyValueRange([
+        { totalValueCents: 500, unpricedCardCount: 0 },
+        { totalValueCents: 700, unpricedCardCount: 2 },
+      ])?.someUnpriced,
+    ).toBe(true);
+  });
+});
+
+describe("variantChipLabels", () => {
+  const member = (id: string, name: string, isPrimary = false) => ({ id, name, isPrimary });
+
+  it("drops the words every other variant shares and keeps the primary whole", () => {
+    const labels = variantChipLabels([
+      member("la", "Squirtle LA", true),
+      member("sfd", "Azir - Squirtle SFD"),
+      member("unl", "Azir - Squirtle UNL"),
+      member("ven2", "Azir - Squirtle VEN 2"),
+    ]);
+
+    expect([...labels.values()]).toEqual(["Squirtle LA", "SFD", "UNL", "VEN 2"]);
+  });
+
+  it("keeps whole names when shortening would empty one", () => {
+    const labels = variantChipLabels([member("a", "Jinx Burn"), member("b", "Jinx Burn Budget")]);
+
+    expect([...labels.values()]).toEqual(["Jinx Burn", "Jinx Burn Budget"]);
+  });
+
+  it("keeps whole names with fewer than two other variants or nothing shared", () => {
+    expect([
+      ...variantChipLabels([member("a", "Main", true), member("b", "Main v2")]).values(),
+    ]).toEqual(["Main", "Main v2"]);
+    expect([...variantChipLabels([member("a", "Fast"), member("b", "Slow")]).values()]).toEqual([
+      "Fast",
+      "Slow",
+    ]);
   });
 });

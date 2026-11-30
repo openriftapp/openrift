@@ -3988,6 +3988,7 @@
   "decks_sideboard_test_heading": "備牌測試",
   "decks_sideboard_test_note": "僅供試算。這裡的替換會改變機率與範例手牌，不會存入牌組。",
   "decks_test_bench_empty": "先把卡牌加入主牌堆，才能測試起始手牌。",
+  "decks_meta_some_unpriced": "(部分無價格)",
   "decks_meta_in_box": "位於{box}",
   "decks_meta_in_boxes": "位於{count}個牌盒",
   "decks_meta_missing": [

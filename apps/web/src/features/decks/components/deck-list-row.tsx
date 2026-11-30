@@ -1,33 +1,53 @@
-import { formatDay } from "@openrift/shared/format-date";
+import { centsToDollars } from "@openrift/shared/money";
 import type { DeckListItemResponse } from "@openrift/shared/types/api/deck";
 import { Link } from "@tanstack/react-router";
-import { ArchiveIcon, PinIcon } from "lucide-react";
+import { ArchiveIcon, ChevronDownIcon, PinIcon, StarIcon } from "lucide-react";
+import { Fragment } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { cardLinkVariants } from "@/components/ui/card-link";
-import { DomainIcon } from "@/features/cards/components/domain-icon";
+import { Pressable } from "@/components/ui/pressable";
+import { CardArtPair } from "@/features/cards/components/card-art-pair";
 import { usePreferredPrinting } from "@/features/cards/hooks/use-preferred-printing";
 import { useBoxedDecks } from "@/features/decks/hooks/use-boxed-decks";
 import { useDeckSelectState } from "@/features/decks/hooks/use-deck-select-state";
 import { useIsLocalDeck } from "@/features/decks/hooks/use-local-decks";
-import type { DeckFamilyEntry } from "@/features/decks/lib/deck-family";
-import { familyFrontView } from "@/features/decks/lib/deck-family";
-import { deckBoxPart } from "@/features/decks/lib/deck-meta";
+import type { DeckFamilyEntry, FamilyValueRange } from "@/features/decks/lib/deck-family";
+import { familyFrontView, variantChipLabels } from "@/features/decks/lib/deck-family";
+import { deckMetaParts } from "@/features/decks/lib/deck-meta";
 import { resolveFormatTagSummary } from "@/features/decks/lib/format-tag-config";
 import { useDomainColors } from "@/hooks/use-domain-colors";
 import { useCustomTagList } from "@/hooks/use-enums";
 import { getDomainGradientStyle } from "@/lib/domain";
+import { formatterForMarketplace } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
+import { useDisplayStore } from "@/stores/display-store";
 
 import { DeckActionsMenu } from "./deck-actions-menu";
 import { DeckFolderChips } from "./deck-folder-chips";
 import { DeckFormatText } from "./deck-format-badge";
 import { DeckIdentityLine } from "./deck-identity-line";
-import { DeckMetaLine } from "./deck-meta-line";
 import { DeckSelectMark } from "./deck-select-mark";
-import { DraftBadge, FamilyFrontLine, VariantCountToggle } from "./deck-variant-controls";
+import { DraftBadge } from "./deck-variant-controls";
 import { LocalDeckBadge } from "./local-save-hint";
+
+function rangeText(range: FamilyValueRange, format: (cents: number) => string): string {
+  const span =
+    range.minCents === range.maxCents
+      ? format(range.minCents)
+      : `${format(range.minCents)}–${format(range.maxCents)}`;
+  return range.someUnpriced ? `${span} ${m.decks_meta_some_unpriced()}` : span;
+}
+
+function GroupBackCards() {
+  return (
+    <>
+      <span className="bg-muted ring-border absolute top-1 left-7 h-14 w-10 translate-x-1.5 rotate-[14deg] rounded-sm opacity-60 ring-1" />
+      <span className="bg-muted ring-border absolute top-0.5 left-6.5 h-14 w-10 translate-x-0.5 rotate-[10deg] rounded-sm ring-1" />
+    </>
+  );
+}
 
 export function DeckListRow({
   item,
@@ -54,42 +74,77 @@ export function DeckListRow({
   } = item;
   const isLocal = useIsLocalDeck(deck.id);
   const { selectMode, selected } = useDeckSelectState(deck.id, isLocal);
-  const { getPreferredPrinting } = usePreferredPrinting();
+  const { getPreferredPrinting, getPreferredFrontImage } = usePreferredPrinting();
   const { all: customTags } = useCustomTagList();
+  const marketplaceOrder = useDisplayStore((state) => state.marketplaceOrder);
+  const priceFormatter = formatterForMarketplace(marketplaceOrder[0]);
+  const formatPrice = (cents: number) => priceFormatter(centsToDollars(cents));
 
   const legendCard = legendCardId ? getPreferredPrinting(legendCardId)?.card : undefined;
   const championCard = championCardId ? getPreferredPrinting(championCardId)?.card : undefined;
+  const legendImageId = legendCardId
+    ? (getPreferredFrontImage(legendCardId)?.imageId ?? null)
+    : null;
+  const championImageId = championCardId
+    ? (getPreferredFrontImage(championCardId)?.imageId ?? null)
+    : null;
 
   const domainColors = useDomainColors();
   const legendDomains = legendCard?.domains;
-
-  const tagSummary = resolveFormatTagSummary(deck.format, deck.formatConfig, customTags);
-  const boxed = useBoxedDecks(deck, family);
-  const boxPart = deckBoxPart(boxed, deck.id);
-
   const gradientStyle =
     legendDomains && legendDomains.length > 0
       ? getDomainGradientStyle(legendDomains, "10", domainColors)
       : undefined;
 
-  // Built before the return so the narrowing survives into the JSX.
-  const variantToggle =
-    family && onToggleFamily && family.role === "front" && family.memberCount > 1 ? (
-      <VariantCountToggle family={family} onToggle={onToggleFamily} />
-    ) : null;
-  const { title, isNamedGroup, metaItem } = familyFrontView(item, family);
-
-  // One element for both renderings, so the phone line and the columns can't
-  // disagree about the deck's state.
-  const formatText = (
-    <DeckFormatText
-      format={deck.format}
-      totalCards={totalCards}
-      requiredProgress={requiredProgress}
-      requiredTotal={requiredTotal}
-      isValid={isValid}
-    />
+  const tagSummary = resolveFormatTagSummary(deck.format, deck.formatConfig, customTags);
+  const boxed = useBoxedDecks(deck, family);
+  const { title, metaItem } = familyFrontView(item, family);
+  const parts = new Map(
+    deckMetaParts(metaItem, formatPrice, boxed).map((part) => [part.key, part]),
   );
+
+  const group =
+    family && onToggleFamily && family.role === "front" && family.memberCount > 1 ? family : null;
+  const chipLabels =
+    group && !group.expanded && !selectMode ? variantChipLabels(group.members) : null;
+  const valueText = group?.valueRange
+    ? rangeText(group.valueRange, formatPrice)
+    : (parts.get("value")?.text ?? null);
+  const updated = parts.get("updated");
+
+  const statusParts: { key: string; node: React.ReactNode }[] = [
+    {
+      key: "format",
+      node: (
+        <DeckFormatText
+          format={deck.format}
+          totalCards={totalCards}
+          requiredProgress={requiredProgress}
+          requiredTotal={requiredTotal}
+          isValid={isValid}
+        />
+      ),
+    },
+  ];
+  if (group) {
+    statusParts.push({
+      key: "variants",
+      node: m.decks_dialog_variant_count({ count: group.memberCount }),
+    });
+  }
+  for (const key of group ? (["box"] as const) : (["box", "missing", "locked"] as const)) {
+    const part = parts.get(key);
+    if (part?.text) {
+      statusParts.push({
+        key,
+        node: (
+          <span title={part.title} className={cn(part.warn && "text-warning")}>
+            {part.text}
+          </span>
+        ),
+      });
+    }
+  }
 
   return (
     <div
@@ -97,11 +152,9 @@ export function DeckListRow({
         cardLinkVariants(),
         // Domain gradient is an inline style that overrides the hover wash on
         // legend decks, so drop the wash everywhere to keep rows consistent.
-        "ring-border group relative flex items-center gap-3 rounded-lg px-3 py-2 ring-1 hover:bg-transparent data-[archived=true]:opacity-60",
-        // Stretched-link: the deck name is the row's only anchor (an anchor
-        // can't contain the menu and badges), so the focus ring follows it.
-        "has-[a:focus-visible]:ring-ring/50 has-[a:focus-visible]:ring-2",
-        // Anything reacting to hover must sit above the stretched-link overlay
+        "ring-border group relative flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl py-2 pr-2 pl-3 ring-1 hover:bg-transparent data-[archived=true]:opacity-60",
+        "has-[a:focus-visible]:ring-ring/50 has-[[data-row-target]:focus-visible]:ring-ring/50 has-[[data-row-target]:focus-visible]:ring-2 has-[a:focus-visible]:ring-2",
+        // Anything reacting to hover must sit above the stretched overlay
         // (tooltip triggers, native titles) or it never sees the hover.
         "**:data-[slot=tooltip-trigger]:relative **:data-[slot=tooltip-trigger]:z-10",
         "[&_[title]]:relative [&_[title]]:z-10",
@@ -112,128 +165,147 @@ export function DeckListRow({
       data-selected={selected}
       style={gradientStyle}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        {selectMode && <DeckSelectMark deckId={deck.id} deckName={deck.name} />}
-        <div className="flex shrink-0 items-center gap-0.5">
-          {legendDomains?.map((domain) => (
-            <DomainIcon key={domain} domain={domain} className="size-4" />
-          ))}
+      {selectMode && <DeckSelectMark deckId={deck.id} deckName={deck.name} />}
+      <CardArtPair
+        size="md"
+        first={legendImageId}
+        second={championImageId}
+        domains={legendDomains}
+        behind={group ? <GroupBackCards /> : undefined}
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          {deck.isPinned && (
+            <PinIcon
+              className="text-muted-foreground size-3.5 shrink-0"
+              aria-label={m.decks_list_pinned()}
+            />
+          )}
+          {deck.archivedAt !== null && (
+            <ArchiveIcon
+              className="text-muted-foreground size-3.5 shrink-0"
+              aria-label={m.decks_list_archived()}
+            />
+          )}
+          {/* The ::after is what makes the whole row clickable. It resolves
+              against the row root, the only positioned ancestor. */}
+          {selectMode ? (
+            <span className="truncate font-medium">{title}</span>
+          ) : group ? (
+            <Pressable
+              data-row-target=""
+              aria-expanded={group.expanded}
+              onClick={() => onToggleFamily?.(group.id)}
+              className="truncate rounded-lg font-medium after:absolute after:inset-0 focus-visible:ring-0"
+            >
+              {title}
+            </Pressable>
+          ) : (
+            <Link
+              to="/decks/$deckId"
+              params={{ deckId: deck.id }}
+              className="truncate rounded-lg font-medium outline-none after:absolute after:inset-0"
+            >
+              {title}
+            </Link>
+          )}
+          {group && !selectMode && (
+            <ChevronDownIcon
+              aria-hidden="true"
+              className={cn(
+                "text-muted-foreground size-4 shrink-0 transition-transform",
+                group.expanded && "rotate-180",
+              )}
+            />
+          )}
+          {showPrimary && deck.isPrimary && (
+            <Badge variant="secondary" className="shrink-0">
+              {m.decks_dialog_variants_badge_primary()}
+            </Badge>
+          )}
+          {deck.isDraft && <DraftBadge />}
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            {deck.isPinned && (
-              <PinIcon
-                className="text-muted-foreground size-3.5 shrink-0"
-                aria-label={m.decks_list_pinned()}
-              />
-            )}
-            {deck.archivedAt !== null && (
-              <ArchiveIcon
-                className="text-muted-foreground size-3.5 shrink-0"
-                aria-label={m.decks_list_archived()}
-              />
-            )}
-            {/* The ::after is what makes the whole row clickable. It resolves
-                against the row root, the only positioned ancestor. */}
-            {selectMode ? (
-              <span className="truncate font-medium">{title}</span>
-            ) : (
-              <Link
-                to="/decks/$deckId"
-                params={{ deckId: deck.id }}
-                className="truncate rounded-lg font-medium outline-none after:absolute after:inset-0"
-              >
-                {title}
-              </Link>
-            )}
-            {showPrimary && deck.isPrimary && (
-              <Badge variant="secondary" className="shrink-0">
-                {m.decks_dialog_variants_badge_primary()}
-              </Badge>
-            )}
-            {deck.isDraft && <DraftBadge />}
-            {variantToggle}
-          </div>
-          {isNamedGroup && <FamilyFrontLine deck={deck} />}
-          <DeckIdentityLine
-            legendCard={legendCard}
-            championCard={championCard}
-            tagSummary={tagSummary}
-          />
-          {/* Below md there's no width for both columns and a readable name. */}
-          <DeckMetaLine
-            item={metaItem}
-            family={family}
-            leading={formatText}
-            className="mt-0.5 md:hidden"
+        <DeckIdentityLine
+          legendCard={legendCard}
+          championCard={championCard}
+          tagSummary={tagSummary}
+          className="max-sm:whitespace-normal"
+        />
+        <div className="text-muted-foreground flex min-w-0 items-center text-xs">
+          <span className="truncate max-sm:whitespace-normal">
+            {statusParts.map((part, index) => (
+              <Fragment key={part.key}>
+                {index > 0 && (
+                  <>
+                    <span className="px-1" aria-hidden="true">
+                      ·
+                    </span>
+                    <wbr />
+                  </>
+                )}
+                <span className="whitespace-nowrap">{part.node}</span>
+              </Fragment>
+            ))}
+          </span>
+          <DeckFolderChips
+            folderIds={item.folderIds}
+            folderLabels={folderLabels}
+            className="ml-2 hidden shrink-0 flex-nowrap md:flex"
           />
         </div>
+        {(valueText || updated?.text) && (
+          <p className="text-muted-foreground text-xs sm:hidden">
+            {valueText && (
+              <span className="text-foreground font-medium tabular-nums">{valueText}</span>
+            )}
+            {valueText && updated?.text && (
+              <span className="px-1" aria-hidden="true">
+                ·
+              </span>
+            )}
+            {updated?.text && <span title={updated.title}>{updated.text}</span>}
+          </p>
+        )}
       </div>
 
-      {/* Folders sit alongside the box, on the same md+ tier: below that the row
-          is already fighting for the deck name's width. */}
-      <DeckFolderChips
-        folderIds={item.folderIds}
-        folderLabels={folderLabels}
-        className="hidden shrink-0 flex-nowrap md:flex"
-      />
+      <div className="hidden shrink-0 text-right sm:block">
+        {valueText && <p className="font-medium tabular-nums">{valueText}</p>}
+        {updated?.text && (
+          <p title={updated.title} className="text-muted-foreground text-xs">
+            {updated.text}
+          </p>
+        )}
+      </div>
 
-      {/* The box sits between the name and the stat columns, sized to its own
-          text: as free text it would only truncate in a fixed column, and the
-          name block's flex-1 pushes it up against the columns anyway. */}
-      {boxPart.text && (
-        <span
-          title={boxPart.title}
-          className="text-muted-foreground hidden min-w-0 truncate text-xs md:block"
-        >
-          {boxPart.text}
-        </span>
-      )}
-
-      {/* The format rides in the stat cluster as text, not as a badge: a chip
-          here is shrink-0 chrome that costs the deck name its width. */}
-      <DeckMetaLine
-        item={metaItem}
-        family={family}
-        variant="columns"
-        leading={formatText}
-        className="hidden shrink-0 md:flex"
-      />
-
-      {/* Above the stretched link, so the menu takes its own clicks. */}
+      {/* Above the stretched target, so the menu takes its own clicks. */}
       <div className="relative z-10 flex shrink-0 items-center gap-1">
         {isLocal && <LocalDeckBadge className="hidden md:inline-flex" />}
         <DeckActionsMenu item={item} family={family} source={isLocal ? "local" : "server"} />
       </div>
-    </div>
-  );
-}
-
-export function DeckFamilyHeaderRow({
-  family,
-  item,
-  onToggleFamily,
-}: {
-  family: DeckFamilyEntry;
-  item: DeckListItemResponse;
-  onToggleFamily: (familyId: string) => void;
-}) {
-  const { getPreferredPrinting } = usePreferredPrinting();
-  const legendDomains = item.legendCardId
-    ? getPreferredPrinting(item.legendCardId)?.card.domains
-    : undefined;
-  return (
-    <div className="flex items-center gap-2 px-3 pt-2">
-      <div className="flex shrink-0 items-center gap-0.5">
-        {legendDomains?.map((domain) => (
-          <DomainIcon key={domain} domain={domain} className="size-4" />
-        ))}
-      </div>
-      <span className="min-w-0 truncate font-medium">{family.name ?? item.deck.name}</span>
-      <VariantCountToggle family={family} onToggle={onToggleFamily} />
-      <span className="text-muted-foreground ml-auto shrink-0 text-xs">
-        {m.decks_meta_updated({ date: formatDay(family.updatedAt) })}
-      </span>
+      {chipLabels && group && (
+        <div className="pointer-events-none relative z-10 order-last flex basis-full flex-wrap gap-1 pb-0.5 pl-19">
+          {group.members.map((member) => (
+            <Link
+              key={member.id}
+              to="/decks/$deckId"
+              params={{ deckId: member.id }}
+              title={member.name}
+              className={cn(
+                "bg-foreground/6 hover:bg-foreground/10 pointer-events-auto inline-flex max-w-48 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs",
+                member.isPrimary && "bg-primary/15 text-primary hover:bg-primary/20",
+              )}
+            >
+              {member.isPrimary && (
+                <StarIcon
+                  className="size-3 shrink-0"
+                  aria-label={m.decks_dialog_variants_badge_primary()}
+                />
+              )}
+              <span className="truncate">{chipLabels.get(member.id) ?? member.name}</span>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

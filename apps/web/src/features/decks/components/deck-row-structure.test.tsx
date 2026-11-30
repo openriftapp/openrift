@@ -1,13 +1,23 @@
 import type { DeckListItemResponse } from "@openrift/shared/types/api/deck";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 // The router's Link needs a live router, so it stands in as the anchor it
 // renders. Everything this file asserts is about the markup around it.
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, ...rest }: { children: ReactNode }) => (
-    <a href="/decks/deck-1" {...rest}>
+  Link: ({
+    children,
+    to: _to,
+    params,
+    ...rest
+  }: {
+    children: ReactNode;
+    to?: string;
+    params?: { deckId?: string };
+  }) => (
+    <a href={`/decks/${params?.deckId ?? "deck-1"}`} {...rest}>
       {children}
     </a>
   ),
@@ -89,6 +99,12 @@ const FAMILY = {
   updatedAt: "2026-08-02T00:00:00.000Z",
   role: "front",
   memberCount: 3,
+  members: [
+    { id: "deck-1", name: "Jinx Fury Aggro", isPrimary: true },
+    { id: "deck-2", name: "Jinx Fury Budget", isPrimary: false },
+    { id: "deck-3", name: "Jinx Fury Tourney", isPrimary: false },
+  ],
+  valueRange: null,
   stored: [],
   expanded: false,
 } as const;
@@ -125,6 +141,26 @@ describe.each([
     expect(container.firstElementChild?.tagName).not.toBe("A");
   });
 
+  it("keeps the menu reachable", () => {
+    renderRow();
+
+    expect(screen.getByRole("button", { name: "Deck actions" })).toBeInTheDocument();
+  });
+});
+
+describe("DeckTile", () => {
+  function renderRow() {
+    return render(
+      <DeckTile
+        item={ITEM}
+        folderLabels={FOLDER_LABELS}
+        family={FAMILY}
+        onToggleFamily={vi.fn()}
+      />,
+      { wrapper: deckSelectionWrapper() },
+    );
+  }
+
   it("links the deck through its name", () => {
     renderRow();
 
@@ -136,7 +172,7 @@ describe.each([
 
   it("titles a named group with its group name and names the primary below", () => {
     render(
-      <Row
+      <DeckTile
         item={ITEM}
         folderLabels={FOLDER_LABELS}
         family={{ ...FAMILY, name: "Jinx" }}
@@ -157,11 +193,58 @@ describe.each([
       "after:inset-0",
     );
   });
+});
 
-  it("keeps the menu reachable", () => {
-    renderRow();
+describe("DeckListRow", () => {
+  function renderRow(props: Partial<Parameters<typeof DeckListRow>[0]> = {}) {
+    return render(
+      <DeckListRow
+        item={ITEM}
+        folderLabels={FOLDER_LABELS}
+        family={FAMILY}
+        onToggleFamily={vi.fn()}
+        {...props}
+      />,
+      { wrapper: deckSelectionWrapper() },
+    );
+  }
 
-    expect(screen.getByRole("button", { name: "Deck actions" })).toBeInTheDocument();
+  it("links a standalone deck through its stretched name", () => {
+    renderRow({ family: undefined });
+
+    const link = screen.getByRole("link", { name: "Jinx Fury Aggro" });
+    expect(link).toHaveAttribute("href", "/decks/deck-1");
+    expect(link.className).toContain("after:inset-0");
+  });
+
+  it("makes a group's whole row a toggle named after the group", async () => {
+    const onToggleFamily = vi.fn();
+    renderRow({ family: { ...FAMILY, name: "Jinx" }, onToggleFamily });
+
+    const toggle = screen.getByRole("button", { name: "Jinx" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle.className).toContain("after:inset-0");
+    expect(toggle.querySelectorAll("a, button")).toHaveLength(0);
+    await userEvent.click(toggle);
+    expect(onToggleFamily).toHaveBeenCalledWith("fam-1");
+  });
+
+  it("links every variant from a chip, naming the others by what sets them apart", () => {
+    renderRow({ family: { ...FAMILY, name: "Jinx" } });
+
+    expect(screen.getByRole("link", { name: /Jinx Fury Aggro/u })).toHaveAttribute(
+      "href",
+      "/decks/deck-1",
+    );
+    expect(screen.getByRole("link", { name: "Budget" })).toHaveAttribute("href", "/decks/deck-2");
+    expect(screen.getByRole("link", { name: "Tourney" })).toHaveAttribute("href", "/decks/deck-3");
+  });
+
+  it("drops the chips once the group is open", () => {
+    renderRow({ family: { ...FAMILY, expanded: true } });
+
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.getByRole("button", { expanded: true })).toBeInTheDocument();
   });
 });
 

@@ -3988,6 +3988,7 @@
   "decks_sideboard_test_heading": "Sideboard-Test",
   "decks_sideboard_test_note": "Nur zum Ausprobieren. Tausche ändern hier die Wahrscheinlichkeiten und Beispielhände, am Deck wird nichts gespeichert.",
   "decks_test_bench_empty": "Füge Karten zum Main Deck hinzu, um Starthände zu testen.",
+  "decks_meta_some_unpriced": "(teils ohne Preis)",
   "decks_meta_in_box": "in {box}",
   "decks_meta_in_boxes": "in {count} Deckboxen",
   "decks_meta_missing": [

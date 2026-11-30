@@ -3988,6 +3988,7 @@
   "decks_sideboard_test_heading": "备牌测试",
   "decks_sideboard_test_note": "仅供试验。换牌只会影响这里的概率和示例手牌，不会保存到卡组。",
   "decks_test_bench_empty": "向主牌堆添加卡牌，即可测试起手牌。",
+  "decks_meta_some_unpriced": "(部分无价格)",
   "decks_meta_in_box": "位于{box}",
   "decks_meta_in_boxes": "位于{count}个卡组盒",
   "decks_meta_missing": [

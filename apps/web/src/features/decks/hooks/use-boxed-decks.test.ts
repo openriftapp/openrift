@@ -28,6 +28,8 @@ const FAMILY: DeckFamilyEntry = {
   name: null,
   updatedAt: "2026-11-01T00:00:00.000Z",
   memberCount: 3,
+  members: [],
+  valueRange: null,
   stored: [
     { deckId: "ven", deckName: "Azir VEN", collectionId: "box-green" },
     { deckId: "unl", deckName: "Azir UNL", collectionId: "box-gone" },

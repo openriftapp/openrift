@@ -77,7 +77,7 @@ import { cn, PAGE_WIDTH, PAGE_PADDING_NO_TOP } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 import { ClaimLocalDecksPrompt } from "./claim-local-decks-prompt";
-import { DeckFamilyHeaderRow, DeckListRow } from "./deck-list-row";
+import { DeckListRow } from "./deck-list-row";
 import { DeckListToolbar } from "./deck-list-toolbar";
 import { DeckSelectionBar } from "./deck-selection-bar";
 import { DeckTile, FannedPreview } from "./deck-tile";
@@ -399,7 +399,7 @@ export function DeckListPage() {
     }
     return (
       <Fragment key={item.deck.id}>
-        <DeckFamilyHeaderRow family={family} item={item} onToggleFamily={toggleFamily} />
+        {row}
         <DeckListRow
           item={item}
           folderLabels={folderLabels}

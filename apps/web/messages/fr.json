@@ -3989,6 +3989,7 @@
   "decks_sideboard_test_heading": "Test de réserve",
   "decks_sideboard_test_note": "Simple essai. Les échanges modifient les probabilités et les mains d'exemple ici, rien n'est enregistré dans le deck.",
   "decks_test_bench_empty": "Ajoutez des cartes au deck principal pour tester des mains de départ.",
+  "decks_meta_some_unpriced": "(certains sans prix)",
   "decks_meta_in_box": "dans {box}",
   "decks_meta_in_boxes": "dans {count} boîtes de deck",
   "decks_meta_missing": [

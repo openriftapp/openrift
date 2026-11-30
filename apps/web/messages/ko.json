@@ -3988,6 +3988,7 @@
   "decks_sideboard_test_heading": "보조 덱 테스트",
   "decks_sideboard_test_note": "실험용입니다. 교체는 여기의 확률과 예시 손패만 바꾸며 덱에는 저장되지 않습니다.",
   "decks_test_bench_empty": "주 덱에 카드를 추가하면 첫 손패를 테스트할 수 있습니다.",
+  "decks_meta_some_unpriced": "(일부 가격 없음)",
   "decks_meta_in_box": "{box} 안",
   "decks_meta_in_boxes": "덱 박스 {count}개 안",
   "decks_meta_missing": [

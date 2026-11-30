@@ -4,7 +4,6 @@ import { Fragment } from "react";
 
 import { useBoxedDecks } from "@/features/decks/hooks/use-boxed-decks";
 import type { DeckFamilyEntry } from "@/features/decks/lib/deck-family";
-import type { DeckMetaPartKey } from "@/features/decks/lib/deck-meta";
 import { deckMetaParts } from "@/features/decks/lib/deck-meta";
 import { formatterForMarketplace } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -12,60 +11,19 @@ import { useDisplayStore } from "@/stores/display-store";
 
 const WARN_CLASS = "text-warning";
 
-/** Fixed so the numbers line up down the whole list. */
-const COLUMN_WIDTH: Partial<Record<DeckMetaPartKey, string>> = {
-  missing: "w-20",
-  locked: "w-20",
-  value: "w-16",
-  updated: "w-24",
-};
-
-/**
- * `inline` joins the stats with separators and wraps the box/date onto their
- * own lines. `columns` right-aligns each part in a fixed-width cell, minus
- * the box, which the row places next to the deck name.
- */
 export function DeckMetaLine({
   item,
   family,
-  variant = "inline",
-  leading,
   className,
 }: {
   item: DeckListItemResponse;
   family?: DeckFamilyEntry;
-  variant?: "inline" | "columns";
-  leading?: React.ReactNode;
   className?: string;
 }) {
   const marketplaceOrder = useDisplayStore((state) => state.marketplaceOrder);
   const priceFormatter = formatterForMarketplace(marketplaceOrder[0]);
   const boxed = useBoxedDecks(item.deck, family);
   const parts = deckMetaParts(item, (cents) => priceFormatter(centsToDollars(cents)), boxed);
-
-  if (variant === "columns") {
-    // The box is free text among fixed-width numbers, so a column of its own
-    // could only truncate; the list row renders it beside the deck name instead.
-    const columnParts = parts.filter((part) => part.key !== "box");
-    return (
-      <div className={cn("text-muted-foreground flex items-center gap-2 text-xs", className)}>
-        {leading && <span className="w-32 shrink-0 truncate text-right">{leading}</span>}
-        {columnParts.map((part) => (
-          <span
-            key={part.key}
-            title={part.title}
-            className={cn(
-              "shrink-0 text-right tabular-nums",
-              COLUMN_WIDTH[part.key],
-              part.warn && part.text !== null && WARN_CLASS,
-            )}
-          >
-            {part.text ?? <span className="text-muted-foreground/40">&mdash;</span>}
-          </span>
-        ))}
-      </div>
-    );
-  }
 
   const date = parts.find((part) => part.key === "updated");
   const boxPart = parts.find((part) => part.key === "box");
@@ -81,10 +39,9 @@ export function DeckMetaLine({
       )}
     >
       <span className="whitespace-nowrap">
-        {leading}
         {stats.map((part, index) => (
           <Fragment key={part.key}>
-            {(leading || index > 0) && (
+            {index > 0 && (
               <span className="px-1" aria-hidden="true">
                 ·
               </span>

@@ -6,6 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { DateLeaf } from "@/components/ui/date-leaf";
 import { RankBand } from "@/components/ui/rank-band";
+import { CardArtPair } from "@/features/cards/components/card-art-pair";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
 import { MetaDeckOwnedBar } from "@/features/meta/components/meta-deck-owned-bar";
 import { MetaIdentity } from "@/features/meta/components/meta-identity";
@@ -53,30 +54,19 @@ function Art({ deck }: { deck: MetaDeckSummary }) {
   const guessedName = eitherName(deck.inferredChampionNames);
   const second = deck.championImageId ?? guessed;
   return (
-    <span className="relative block h-10 w-11">
-      <CardArtThumb
-        imageId={deck.legendImageId}
-        variant="120w"
-        className={cn(
-          "absolute top-0 left-0 w-6.5 -rotate-6 rounded-xs shadow-sm",
-          second === null && "left-2 -rotate-3",
-        )}
-      />
-      {second !== null && (
-        <CardArtThumb
-          imageId={second}
-          variant="120w"
-          className={cn(
-            "absolute top-0.5 left-4 w-6.5 rotate-6 rounded-xs shadow-sm",
-            guessed !== null &&
-              "outline-primary opacity-70 outline-[1.5px] -outline-offset-[1.5px] outline-dashed",
-          )}
-        />
-      )}
+    <CardArtPair
+      first={deck.legendImageId}
+      second={second}
+      secondClassName={
+        guessed === null
+          ? undefined
+          : "outline-primary opacity-70 outline-[1.5px] -outline-offset-[1.5px] outline-dashed"
+      }
+    >
       {guessed !== null && guessedName !== null && (
         <span className="sr-only">{m.meta_inferred_champion_title({ name: guessedName })}</span>
       )}
-    </span>
+    </CardArtPair>
   );
 }
 

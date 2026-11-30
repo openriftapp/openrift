@@ -12,6 +12,8 @@ interface DeckFamilyItem {
     updatedAt: string;
   };
   familyName: string | null;
+  totalValueCents?: number | null;
+  unpricedCardCount?: number | null;
 }
 
 export interface StoredDeck {
@@ -20,11 +22,25 @@ export interface StoredDeck {
   collectionId: string;
 }
 
+export interface FamilyMember {
+  id: string;
+  name: string;
+  isPrimary: boolean;
+}
+
+export interface FamilyValueRange {
+  minCents: number;
+  maxCents: number;
+  someUnpriced: boolean;
+}
+
 export interface DeckFamilyEntry {
   id: string;
   name: string | null;
   updatedAt: string;
   memberCount: number;
+  members: readonly FamilyMember[];
+  valueRange: FamilyValueRange | null;
   stored: readonly StoredDeck[];
   expanded: boolean;
   role: "front" | "member";
@@ -84,6 +100,58 @@ export function storedDecksShown(
     : [{ deckId: deck.id, deckName: deck.name, collectionId: deck.collectionId }];
 }
 
+export function familyValueRange(
+  members: readonly Pick<DeckFamilyItem, "totalValueCents" | "unpricedCardCount">[],
+): FamilyValueRange | null {
+  const values = members.flatMap(({ totalValueCents }) =>
+    totalValueCents !== null && totalValueCents !== undefined && totalValueCents > 0
+      ? [totalValueCents]
+      : [],
+  );
+  if (values.length === 0) {
+    return null;
+  }
+  return {
+    minCents: Math.min(...values),
+    maxCents: Math.max(...values),
+    someUnpriced: members.some(({ unpricedCardCount }) => (unpricedCardCount ?? 0) > 0),
+  };
+}
+
+/** Drops the words all non-primary names share ("Azir - Squirtle SFD" becomes "SFD"). */
+export function variantChipLabels(members: readonly FamilyMember[]): Map<string, string> {
+  const labels = new Map(members.map((member) => [member.id, member.name]));
+  const others = members.filter((member) => !member.isPrimary);
+  if (others.length < 2) {
+    return labels;
+  }
+  const split = others.map((member) => member.name.split(" "));
+  const [first = [], ...rest] = split;
+  let shared = 0;
+  while (
+    shared < first.length &&
+    rest.every((words) => words.length > shared && words[shared] === first[shared])
+  ) {
+    shared += 1;
+  }
+  if (shared === 0) {
+    return labels;
+  }
+  const short = split.map((words) =>
+    words
+      .slice(shared)
+      .join(" ")
+      .replace(/^[\s–—:·|/-]+/u, ""),
+  );
+  if (short.some((label) => label === "") || new Set(short).size !== short.length) {
+    return labels;
+  }
+  for (const [index, member] of others.entries()) {
+    labels.set(member.id, short[index] ?? member.name);
+  }
+  return labels;
+}
+
 /** The front renders at its own sorted position, not the first member's. */
 export function collapseFamilies<T extends DeckFamilyItem>(
   items: T[],
@@ -130,6 +198,12 @@ export function collapseFamilies<T extends DeckFamilyItem>(
       name: familyNameOf(members),
       updatedAt: familyUpdatedAt(members) ?? item.deck.updatedAt,
       memberCount: members.length,
+      members: [item, ...members.filter((member) => member !== item)].map(({ deck }) => ({
+        id: deck.id,
+        name: deck.name,
+        isPrimary: deck.isPrimary,
+      })),
+      valueRange: familyValueRange(members),
       stored: members.flatMap(({ deck }) =>
         deck.collectionId === null
           ? []
