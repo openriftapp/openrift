@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01
+
+### Other
+
+- fix(Decks): **Empowered marker in deck tokens** — decks with Empower cards now list the Empowered marker among their tokens, like Buff for buff cards.
+
 ## 2026-11-29
 
 ### Highlights

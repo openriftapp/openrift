@@ -7,6 +7,7 @@ const TOKENS = [
   { cardId: "bird", name: "Bird" },
   { cardId: "brush", name: "Brush" },
   { cardId: "buff", name: "Buff" },
+  { cardId: "empowered", name: "Empowered" },
   { cardId: "gold", name: "Gold" },
   { cardId: "mech", name: "Mech" },
   { cardId: "recruit", name: "Recruit" },
@@ -87,6 +88,21 @@ describe("findTokenReferences", () => {
         expected: ["xp-tracker"],
       },
       {
+        name: "derives Empowered from the keyword cost",
+        text: "[Empower :rb_energy_3:] _(:rb_energy_3:: Empower me. Use only if not Empowered.)_",
+        expected: ["empowered"],
+      },
+      {
+        name: "derives Empowered from a bracketed condition",
+        text: "Give a unit +2 :rb_might: this turn. If it's [Empowered], give it +4 :rb_might: this turn instead.",
+        expected: ["empowered"],
+      },
+      {
+        name: "derives Empowered from a disempower cost",
+        text: "Disempower this, :rb_energy_1:, :rb_exhaust:: Draw 1.",
+        expected: ["empowered"],
+      },
+      {
         name: "does not derive XP Tracker from a lowercase 'xp'",
         text: "The xp of a long journey.",
         expected: [],
@@ -118,6 +134,12 @@ describe("findTokenReferences", () => {
         name: "drops the XP Tracker's own rules text",
         text: "Track gained XP here.\nSome cards get bonuses based on your [Level].",
         owner: "xp-tracker",
+        expected: [],
+      },
+      {
+        name: "drops the Empowered marker's own rules text",
+        text: "Use to mark legends, units, and gear that are [Empowered].",
+        owner: "empowered",
         expected: [],
       },
       {

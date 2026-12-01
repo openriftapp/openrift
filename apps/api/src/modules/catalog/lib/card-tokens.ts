@@ -12,6 +12,8 @@ function flattenCardText(text: string): string {
 /** Keyed by name: ids are per-database. A name matching no catalog card is skipped. */
 const IMPLICIT_TOKEN_RULES: { tokenName: string; pattern: RegExp; mentions: string[] }[] = [
   { tokenName: "Buff", pattern: /\bbuffs?\b/iu, mentions: ["buff"] },
+  // Unanchored so "Disempower" counts: a card that removes the state uses the marker too.
+  { tokenName: "Empowered", pattern: /empower/iu, mentions: ["empower"] },
   // Case-sensitive on purpose: "XP" is an initialism, "xp" is not.
   { tokenName: "XP Tracker", pattern: /\bXP\b|\[Level\b/u, mentions: ["XP", "[Level"] },
 ];
