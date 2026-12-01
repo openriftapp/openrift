@@ -216,6 +216,7 @@ function ListingActions({
       </span>
       <ListingPrintingDialog
         row={row}
+        cardSlug={cardSlug}
         open={dialog === "printing"}
         pending={pending}
         onOpenChange={closeDialog}

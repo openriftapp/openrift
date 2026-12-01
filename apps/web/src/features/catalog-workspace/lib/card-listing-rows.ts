@@ -3,6 +3,7 @@ import type { ProductSuggestion } from "@openrift/shared/marketplace-suggestions
 import { suggestionStrength } from "@openrift/shared/marketplace-suggestions";
 import type {
   AdminMarketplaceName,
+  MarketplaceAssignmentResponse,
   UnifiedMappingGroupResponse,
   UnifiedMappingPrintingResponse,
 } from "@openrift/shared/types/api/admin";
@@ -33,6 +34,7 @@ export interface CardListingRow extends TableEntry {
   suggestions: RowSuggestion[];
   suggestion: ListingSuggestion | null;
   assignablePrintings: UnifiedMappingPrintingResponse[];
+  printingMappings: ReadonlyMap<string, MarketplaceAssignmentResponse[]>;
 }
 
 export interface CardListings {
@@ -74,6 +76,7 @@ function listingRow(
   group: UnifiedMappingGroupResponse,
   printingById: ReadonlyMap<string, UnifiedMappingPrintingResponse>,
   suggestions: ReadonlyMap<string, ProductSuggestion[]>,
+  printingMappings: ReadonlyMap<string, MarketplaceAssignmentResponse[]>,
 ): CardListingRow {
   const { marketplace, product } = entry;
   const key = marketplaceSkuKey(marketplace, product.externalId, product.finish, product.language);
@@ -92,6 +95,7 @@ function listingRow(
     assignablePrintings: group.printings.filter((printing) =>
       marketplaceCarriesLanguage(marketplace, printing.language),
     ),
+    printingMappings,
   };
 }
 
@@ -109,9 +113,13 @@ export function buildCardListings(
         entries.filter((entry) => entry.marketplace === marketplace),
         (entry) => entry.product.externalId,
       );
+      const printingMappings = Map.groupBy(
+        group[marketplace].assignments,
+        (assignment) => assignment.printingId,
+      );
       const marketplaceRows = [...byProduct.values()].flatMap((variants) =>
         variants.map((entry, index) =>
-          listingRow(entry, index === 0, group, printingById, suggestions),
+          listingRow(entry, index === 0, group, printingById, suggestions, printingMappings),
         ),
       );
       return [marketplace, marketplaceRows];

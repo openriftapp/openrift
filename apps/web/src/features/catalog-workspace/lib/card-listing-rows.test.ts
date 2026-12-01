@@ -203,6 +203,25 @@ describe("buildCardListings", () => {
     expect(result.assigned[0]?.assignedPrintings.map((p) => p.printingId)).toEqual(["p-en"]);
   });
 
+  it("tells every listing which products of its marketplace each printing is mapped to", () => {
+    const mapped = { externalId: 7, finish: "normal", language: "EN", printingId: "p-en" };
+    const result = buildCardListings(
+      group([en], {
+        tcgplayer: {
+          staged: [staged({ externalId: 8 })],
+          assigned: [staged({ externalId: 7 })],
+          assignments: [mapped],
+        },
+        cardtrader: { staged: [staged({ externalId: 9 })] },
+      }),
+      new Map(),
+    );
+    const [tcgRow] = result.unassigned.filter((row) => row.marketplace === "tcgplayer");
+    const [ctRow] = result.unassigned.filter((row) => row.marketplace === "cardtrader");
+    expect(tcgRow?.printingMappings.get("p-en")).toEqual([mapped]);
+    expect(ctRow?.printingMappings.size).toBe(0);
+  });
+
   it("shows no listing without products", () => {
     const result = buildCardListings(group([en]), new Map());
     expect(result.unassigned).toEqual([]);

@@ -86,6 +86,7 @@ describe("pickableListings", () => {
       assignablePrintings: [
         { printingId: "p1", language: "FR" },
       ] as CardListingRow["assignablePrintings"],
+      printingMappings: new Map(),
       ...overrides,
     };
   }
