@@ -113,6 +113,9 @@ function makeRepos() {
       getRef: vi.fn((id: string) =>
         Promise.resolve(SET_SLUGS[id] ? { slug: SET_SLUGS[id], name: "Set" } : undefined),
       ),
+      getBySlug: vi.fn((slug: string) =>
+        Promise.resolve(Object.values(SET_SLUGS).includes(slug) ? { id: "set" } : undefined),
+      ),
     },
   };
 }
@@ -174,6 +177,52 @@ describe("createDeskPrinting", () => {
       publicCode: "OGN-P01",
     });
     expect(repos.catalogMutations.updateFaceById).not.toHaveBeenCalled();
+  });
+
+  it("passes an existing second face through by id", async () => {
+    await create(repos, { secondSide: { faceId: "face-gold" } });
+
+    expect(createNewPrinting.mock.calls[0]?.[4]).toEqual({ secondSide: { faceId: "face-gold" } });
+  });
+
+  it("passes a new second face through with its card and no candidates", async () => {
+    const printingFields = {
+      shortCode: "OGN-P01b",
+      publicCode: "OGN-P01b",
+      setId: "OGN",
+      rarity: "rare",
+      artist: "Back Artist",
+      language: "EN",
+    };
+    await create(repos, { secondSide: { cardId: "card-2", printingFields } });
+
+    expect(createNewPrinting.mock.calls[0]?.[4]).toEqual({
+      secondSide: { cardId: "card-2", printingFields, candidatePrintingIds: [] },
+    });
+  });
+
+  it("404s a new second face in a set that does not exist", async () => {
+    await expect(
+      create(repos, {
+        secondSide: {
+          cardId: "card-2",
+          printingFields: {
+            shortCode: "X-1",
+            publicCode: "X-1",
+            setId: "NOPE",
+            rarity: "rare",
+            artist: "A",
+          },
+        },
+      }),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(createNewPrinting).not.toHaveBeenCalled();
+  });
+
+  it("creates a one-faced printing when no second side is given", async () => {
+    await create(repos);
+
+    expect(createNewPrinting.mock.calls[0]?.[4]).toEqual({ secondSide: null });
   });
 
   it("rejects a create with no code and no TBA flag", async () => {

@@ -289,11 +289,16 @@ const MAX_ACCEPT_PRINTING_GROUPS = 100;
 
 const candidatePrintingIdsSchema = z.array(z.uuid()).max(MAX_BATCH_CHECK_IDS);
 
+export const secondSidePrintingFieldsSchema = acceptPrintingFieldsSchema.omit({
+  size: true,
+  distributionChannelSlugs: true,
+});
+
 const acceptSecondSideSchema = z.union([
   z.strictObject({ faceId: z.uuid() }),
   z.strictObject({
     cardId: z.uuid(),
-    printingFields: acceptPrintingFieldsSchema.omit({ size: true, distributionChannelSlugs: true }),
+    printingFields: secondSidePrintingFieldsSchema,
     candidatePrintingIds: candidatePrintingIdsSchema,
   }),
 ]);

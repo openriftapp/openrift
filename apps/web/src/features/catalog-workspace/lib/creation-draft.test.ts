@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeAdminPrinting, makeCandidatePrinting } from "@/test/factories";
 
-import type { CreationDraft, DraftFace, DuplicateProbe } from "./creation-draft";
+import type { CreationDraft, DraftFace, DuplicateProbe, ExistingDraftFace } from "./creation-draft";
 import {
   draftFromBasePrinting,
   draftFromCandidatePrinting,
@@ -14,8 +14,10 @@ import {
   duplicateSource,
   emptyFaceFields,
   existingFacesFromDeskRows,
-  faceToNew,
+  faceImages,
   findDuplicateCandidates,
+  matchingExistingFace,
+  newFaceFrom,
   plannedImageUploads,
   printingFollowUpFields,
   toAcceptInput,
@@ -94,6 +96,28 @@ function probe(overrides: Partial<DuplicateProbe> = {}): DuplicateProbe {
     size: "standard",
     markerSlugs: [],
     distributionChannelSlugs: ["organized-play", "regional"],
+    secondFaceId: null,
+    ...overrides,
+  };
+}
+
+type NewFace = Extract<DraftFace, { mode: "new" }>;
+
+function newBackFace(overrides: Partial<NewFace> = {}): NewFace {
+  return {
+    mode: "new",
+    fields: emptyFaceFields({
+      shortCode: " OGN-066b ",
+      setId: "set-uuid",
+      setSlug: "OGN",
+      setName: "Origins",
+      language: "DE",
+      finish: "foil",
+      rarity: "rare",
+      artist: "Kudos",
+    }),
+    images: [],
+    card: { id: "card-gold", slug: "gold", name: "Gold" },
     ...overrides,
   };
 }
@@ -115,6 +139,44 @@ describe("findDuplicateCandidates", () => {
     const hits = findDuplicateCandidates(promoDraft(), [probe({ language: "FR" })]);
 
     expect(hits).toEqual([expect.objectContaining({ kind: "same-language", identical: true })]);
+  });
+
+  it("is not identical when the back differs from the existing printing's", () => {
+    const draft = promoDraft();
+    const [back] = existingFacesFromDeskRows([deskRow({ faceId: "face-gold" })]);
+    const withBack = { ...draft, faces: [...draft.faces, back as DraftFace] };
+
+    expect(findDuplicateCandidates(withBack, [probe({ language: "FR" })])).toEqual([
+      expect.objectContaining({ identical: false }),
+    ]);
+    expect(
+      findDuplicateCandidates(withBack, [probe({ language: "FR", secondFaceId: "face-gold" })]),
+    ).toEqual([expect.objectContaining({ identical: true })]);
+    expect(
+      findDuplicateCandidates({ ...draft, faces: [...draft.faces, newBackFace()] }, [
+        probe({ language: "FR", secondFaceId: "face-gold" }),
+      ]),
+    ).toEqual([expect.objectContaining({ identical: false })]);
+  });
+
+  it("counts a new back face as the existing face the server would reuse", () => {
+    const draft = promoDraft();
+    const [gold] = existingFacesFromDeskRows([
+      deskRow({
+        faceId: "face-gold",
+        cardSlug: "gold",
+        shortCode: "OGN-066b",
+        language: "FR",
+        finish: "foil",
+      }),
+    ]);
+    const hits = findDuplicateCandidates(
+      { ...draft, faces: [...draft.faces, newBackFace()] },
+      [probe({ language: "FR", secondFaceId: "face-gold" })],
+      [gold as ExistingDraftFace],
+    );
+
+    expect(hits).toEqual([expect.objectContaining({ identical: true })]);
   });
 
   it("matches on the code stem, so a different suffix still hits", () => {
@@ -342,13 +404,39 @@ describe("existingFacesFromDeskRows", () => {
   });
 });
 
-describe("faceToNew", () => {
-  it("keeps the fields and images and makes them editable", () => {
-    const [existing] = existingFacesFromDeskRows([deskRow()]);
-    const face = faceToNew(existing as DraftFace);
+describe("newFaceFrom", () => {
+  it("starts an editable face from an existing face's fields without its images", () => {
+    const [existing] = existingFacesFromDeskRows([deskRow({ activeImageUrl: "https://img/a" })]);
+    const face = newFaceFrom((existing as DraftFace).fields);
 
-    expect(face.mode).toBe("new");
+    expect(face).toMatchObject({ mode: "new", images: [] });
     expect(face.fields.shortCode).toBe("OGN-066");
+  });
+});
+
+describe("matchingExistingFace", () => {
+  const [existing] = existingFacesFromDeskRows([
+    deskRow({ shortCode: "OGN-066", finish: "foil", markerSlugs: ["promo", "prerelease"] }),
+  ]);
+  const fields = emptyFaceFields({
+    shortCode: " OGN-066 ",
+    language: "EN",
+    finish: "foil",
+    markerSlugs: ["prerelease", "promo"],
+  });
+
+  it("finds the face with the same code, finish, language and markers in any order", () => {
+    expect(matchingExistingFace(fields, [existing as DraftFace & { mode: "existing" }])).toBe(
+      existing,
+    );
+  });
+
+  it("ignores a face that differs in finish, language or markers, and a TBA code", () => {
+    const faces = [existing as DraftFace & { mode: "existing" }];
+    expect(matchingExistingFace({ ...fields, finish: "normal" }, faces)).toBeUndefined();
+    expect(matchingExistingFace({ ...fields, language: "FR" }, faces)).toBeUndefined();
+    expect(matchingExistingFace({ ...fields, markerSlugs: ["promo"] }, faces)).toBeUndefined();
+    expect(matchingExistingFace({ ...fields, codeTba: true }, faces)).toBeUndefined();
   });
 });
 
@@ -380,16 +468,39 @@ describe("validateDraft", () => {
     ).toEqual([]);
   });
 
-  it("rejects a new second face, which neither create path can make", () => {
+  it("accepts a filled new second face", () => {
+    const draft = promoDraft();
+
+    expect(validateDraft({ ...draft, faces: [...draft.faces, newBackFace()] })).toEqual([]);
+  });
+
+  it("asks a new second face for its set, code, rarity and artist but not its language", () => {
     const draft = promoDraft();
     const issues = validateDraft({
       ...draft,
-      faces: [...draft.faces, { mode: "new", fields: emptyFaceFields(), images: [] }],
+      faces: [
+        ...draft.faces,
+        { mode: "new", fields: emptyFaceFields({ finish: "foil" }), images: [] },
+      ],
     });
 
-    expect(issues).toEqual([
-      { path: "faces.1", message: "Pick an existing face for the second face." },
+    expect(issues.map((issue) => issue.path)).toEqual([
+      "faces.1.set",
+      "faces.1.shortCode",
+      "faces.1.rarity",
+      "faces.1.artist",
     ]);
+  });
+
+  it("rejects an existing back face in another language", () => {
+    const [back] = existingFacesFromDeskRows([deskRow({ faceId: "face-zh", language: "ZH" })]);
+    const draft = promoDraft();
+
+    expect(
+      validateDraft({ ...draft, faces: [...draft.faces, back as DraftFace] }).map(
+        (issue) => issue.message,
+      ),
+    ).toEqual(["Pick a back face in the front face's language."]);
   });
 
   it("rejects the same face twice and a first face from another card", () => {
@@ -448,7 +559,7 @@ describe("toDeskCreateInput", () => {
       releasePrecision: "month",
       comment: "One per player.",
       basePrintingId: "p-1",
-      secondSideFaceId: undefined,
+      secondSide: undefined,
     });
   });
 
@@ -479,8 +590,40 @@ describe("toDeskCreateInput", () => {
     expect(input).toMatchObject({
       shortCode: "OGN-066",
       basePrintingId: "p-base",
-      secondSideFaceId: "face-gold",
+      secondSide: { faceId: "face-gold" },
     });
+  });
+
+  it("sends a new second face with its own card, set slug and the front's language", () => {
+    const draft = promoDraft();
+    const input = toDeskCreateInput({ ...draft, faces: [...draft.faces, newBackFace()] });
+
+    expect(input.secondSide).toEqual({
+      cardId: "card-gold",
+      printingFields: {
+        shortCode: "OGN-066b",
+        publicCode: "OGN-066b",
+        artist: "Kudos",
+        rarity: "rare",
+        markerSlugs: [],
+        isSigned: false,
+        isOvernumbered: false,
+        setId: "OGN",
+        setName: "Origins",
+        finish: "foil",
+        language: "FR",
+      },
+    });
+  });
+
+  it("puts a new second face without its own card on the printing's card", () => {
+    const draft = promoDraft();
+    const input = toDeskCreateInput({
+      ...draft,
+      faces: [...draft.faces, newBackFace({ card: undefined })],
+    });
+
+    expect(input.secondSide).toMatchObject({ cardId: CARD.id });
   });
 
   it("throws without an existing card", () => {
@@ -604,7 +747,7 @@ describe("toAcceptInput", () => {
       false,
     );
 
-    expect((draft.faces[0] as DraftFace).images).toEqual([
+    expect(faceImages(draft.faces[0])).toEqual([
       expect.objectContaining({ kind: "source", attached: false }),
     ]);
     expect(toAcceptInput(draft).printingFields).not.toHaveProperty("imageUrl");
@@ -619,7 +762,7 @@ describe("toAcceptInput", () => {
       {},
       false,
     );
-    const face = draft.faces[0] as DraftFace;
+    const face = draft.faces[0] as NewFace;
     const attached = updateFace(draft, 0, {
       ...face,
       images: face.images.map((image) =>
@@ -646,6 +789,26 @@ describe("toAcceptInput", () => {
 
     expect(input.cardId).toBe("new-id");
     expect(input.secondSide).toEqual({ faceId: "face-gold" });
+  });
+
+  it("puts a new second face on the card created in the same step", () => {
+    const draft = draftFromCandidatePrinting(
+      { mode: "new", slug: "ahri", name: "Ahri", summary: "" },
+      candidate,
+      "Provider A",
+      {},
+      true,
+    );
+    const input = toAcceptInput(
+      { ...draft, faces: [...draft.faces, newBackFace({ card: undefined })] },
+      "new-id",
+    );
+
+    expect(input.secondSide).toMatchObject({
+      cardId: "new-id",
+      printingFields: { shortCode: "OGN-066b", language: candidate.language },
+      candidatePrintingIds: [],
+    });
   });
 
   it("throws for a new card without an id", () => {
@@ -724,10 +887,9 @@ describe("printingFollowUpFields", () => {
 });
 
 describe("plannedImageUploads", () => {
-  it("makes the first file on a new face the main image and maps faces to front and back", () => {
+  it("makes the first file on each new face its main image and maps faces to front and back", () => {
     const draft = promoDraft();
-    const face = draft.faces[0] as DraftFace;
-    const [second] = existingFacesFromDeskRows([deskRow({ faceId: "face-gold" })]);
+    const face = draft.faces[0] as NewFace;
     const plan = plannedImageUploads({
       ...draft,
       faces: [
@@ -738,15 +900,24 @@ describe("plannedImageUploads", () => {
             { kind: "file", key: "b", file: file("b.png") },
           ],
         },
-        { ...(second as DraftFace), images: [{ kind: "file", key: "c", file: file("c.png") }] },
+        newBackFace({ images: [{ kind: "file", key: "c", file: file("c.png") }] }),
       ],
     });
 
     expect(plan.map(({ face: side, mode, image }) => [side, mode, image.key])).toEqual([
       ["front", "main", "a"],
       ["front", "additional", "b"],
-      ["back", "additional", "c"],
+      ["back", "main", "c"],
     ]);
+  });
+
+  it("plans nothing for existing faces", () => {
+    const [first] = existingFacesFromDeskRows([deskRow({ printingId: "p-base" })]);
+    const [second] = existingFacesFromDeskRows([deskRow({ faceId: "face-gold" })]);
+
+    expect(
+      plannedImageUploads({ ...promoDraft(), faces: [first as DraftFace, second as DraftFace] }),
+    ).toEqual([]);
   });
 
   it("leaves the first source scan to the accept call", () => {
@@ -758,7 +929,7 @@ describe("plannedImageUploads", () => {
       {},
       true,
     );
-    const face = draft.faces[0] as DraftFace;
+    const face = draft.faces[0] as NewFace;
     const plan = plannedImageUploads({
       ...draft,
       faces: [

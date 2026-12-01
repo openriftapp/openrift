@@ -722,7 +722,11 @@ export async function insertNewPrinting(
 
   let secondFaceId: string | null = null;
   if (secondSide !== null && "faceId" in secondSide) {
-    assertFound(await mut.findFaceById(secondSide.faceId), "Second face not found");
+    const existing = await mut.findFaceById(secondSide.faceId);
+    assertFound(existing, "Second face not found");
+    if (existing.language !== first.faceIdentity.language) {
+      throw badRequest("Both sides of a printing must be in the same language");
+    }
     secondFaceId = secondSide.faceId;
   } else if (newSecond !== null) {
     const ownerConflict = await otherCardOwnerConflict(trx, newSecond.faceIdentity);

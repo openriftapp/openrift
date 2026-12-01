@@ -37,6 +37,7 @@ import {
   draftFromDeskPrinting,
   duplicateProbeFromDeskRow,
   duplicateSource,
+  existingFacesFromDeskRows,
   findDuplicateCandidates,
   toDeskCreateInput,
   validateDraft,
@@ -133,6 +134,7 @@ function DraftEditor({
   const duplicates = findDuplicateCandidates(
     draft,
     rows.map((row) => duplicateProbeFromDeskRow(row)),
+    existingFacesFromDeskRows(rows),
   );
   const canCreate = issues.length === 0 && !pending && createdId === null;
 

@@ -193,7 +193,7 @@ export async function createDeskPrinting(
   userId: string,
   input: DeskCreateInput,
 ): Promise<NewPrinting> {
-  const { cardId, basePrintingId, duplicateFrom, codeTba, secondSideFaceId, ...given } = input;
+  const { cardId, basePrintingId, duplicateFrom, codeTba, secondSide, ...given } = input;
   const fields = {
     ...given,
     shortCode: optionalText("shortCode", given.shortCode),
@@ -211,6 +211,13 @@ export async function createDeskPrinting(
 
   const set = await repos.sets.getRef(fields.setId);
   assertFound(set, "Set not found");
+  if (secondSide !== undefined && "cardId" in secondSide) {
+    const backSet = secondSide.printingFields.setId;
+    assertFound(
+      backSet === undefined ? undefined : await repos.sets.getBySlug(backSet),
+      "Second face set not found",
+    );
+  }
 
   const source =
     duplicateFrom === undefined
@@ -267,7 +274,14 @@ export async function createDeskPrinting(
       printedName: base?.printedName ?? null,
     },
     [],
-    { secondSide: secondSideFaceId === undefined ? null : { faceId: secondSideFaceId } },
+    {
+      secondSide:
+        secondSide === undefined
+          ? null
+          : "faceId" in secondSide
+            ? secondSide
+            : { ...secondSide, candidatePrintingIds: [] },
+    },
   );
   const { printingId } = created;
 

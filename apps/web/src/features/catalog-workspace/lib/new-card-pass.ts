@@ -124,7 +124,15 @@ export function printingGroupLines(
     channels.length > 0
       ? formatCatalogFieldValue("distributionChannelSlugs", channels, labels)
       : null,
-    second?.mode === "existing" ? `second face ${second.label}` : null,
+    second === undefined
+      ? null
+      : `${second.mode === "new" ? "new second face" : "second face"} ${[
+          second.mode === "existing" ? second.cardName : "",
+          formatPrintingCode(second.fields.publicCode || second.fields.shortCode),
+          second.fields.language,
+        ]
+          .filter((part) => part.length > 0)
+          .join(" · ")}`,
     providers.length > 0 ? `from ${providers.join(", ")}` : null,
   ];
   const kept = (parts: readonly (string | null)[]) =>

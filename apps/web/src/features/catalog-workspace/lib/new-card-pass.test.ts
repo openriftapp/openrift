@@ -127,11 +127,12 @@ describe("printingGroupLines", () => {
         {
           mode: "existing" as const,
           faceId: "face-2",
-          label: "Lux, Illuminated · OGN-008 · EN",
+          cardName: "Lux, Illuminated",
           cardSlug: "lux-illuminated",
+          cardType: "unit",
           printingId: "printing-2",
-          fields: first.fields,
-          images: [],
+          imageUrl: null,
+          fields: { ...first.fields, shortCode: "OGN-008", publicCode: "OGN-008", language: "EN" },
         },
       ],
     };

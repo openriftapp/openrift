@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { authedRoute } from "../_base.js";
 import { imageQuadSchema } from "./card-images.js";
+import { secondSidePrintingFieldsSchema } from "./card-mutations.js";
 
 const TAG = "Admin - Printing Desk";
 
@@ -157,7 +158,15 @@ const deskCreateInputSchema = deskPrintingFieldsSchema.extend({
   isSigned: printingFieldRules.isSigned.optional(),
   isOvernumbered: printingFieldRules.isOvernumbered.optional(),
   publicCode: printingFieldRules.publicCode.optional(),
-  secondSideFaceId: z.uuid().optional(),
+  secondSide: z
+    .union([
+      z.strictObject({ faceId: z.uuid() }),
+      z.strictObject({
+        cardId: z.uuid(),
+        printingFields: secondSidePrintingFieldsSchema.omit({ id: true, imageUrl: true }),
+      }),
+    ])
+    .optional(),
 });
 const deskCreateOutputSchema = z.object({ printingId: z.string() });
 

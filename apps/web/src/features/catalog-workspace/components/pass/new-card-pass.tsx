@@ -73,6 +73,7 @@ import { useWorkspaceKeyboard } from "@/features/catalog-workspace/hooks/use-wor
 import { useWorkspaceUndo } from "@/features/catalog-workspace/hooks/use-workspace-undo";
 import { useQueueWorkspaceWrite } from "@/features/catalog-workspace/hooks/workspace-writes";
 import type { CreationDraft, DraftCard } from "@/features/catalog-workspace/lib/creation-draft";
+import { faceImages } from "@/features/catalog-workspace/lib/creation-draft";
 import type { NewCardGroup } from "@/features/catalog-workspace/lib/new-card-groups";
 import {
   checkedGroupKeys,
@@ -103,7 +104,7 @@ function nameHead(name: string): string {
 }
 
 function draftImageUrl(draft: CreationDraft): string | null {
-  const image = draft.faces[0]?.images.find((entry) => entry.kind === "source");
+  const image = faceImages(draft.faces[0]).find((entry) => entry.kind === "source");
   return image?.kind === "source" ? image.url : null;
 }
 

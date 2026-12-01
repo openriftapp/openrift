@@ -248,7 +248,7 @@ function usePrintingDeskFormState({
     };
 
     const basePrintingId = base?.printingId;
-    const secondSideFaceId = secondSide?.faceId;
+    const secondSideInput = secondSide ? { faceId: secondSide.faceId } : undefined;
     const save = async (signal?: AbortSignal): Promise<string> => {
       if (existing) {
         await updatePrinting.mutateAsync(
@@ -258,7 +258,7 @@ function usePrintingDeskFormState({
         return existing.printingId;
       }
       const created = await createPrinting.mutateAsync(
-        { ...fields, cardId, basePrintingId, secondSideFaceId },
+        { ...fields, cardId, basePrintingId, secondSide: secondSideInput },
         { signal },
       );
       return created.printingId;

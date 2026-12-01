@@ -285,8 +285,12 @@ export function catalogMutationsRepo(db: Kysely<Database>) {
       return row?.face2Id === faceId ? 2 : undefined;
     },
 
-    findFaceById(id: string): Promise<{ id: string } | undefined> {
-      return db.selectFrom("faces").select("id").where("id", "=", id).executeTakeFirst();
+    findFaceById(id: string): Promise<{ id: string; language: string } | undefined> {
+      return db
+        .selectFrom("faces")
+        .select(["id", "language"])
+        .where("id", "=", id)
+        .executeTakeFirst();
     },
 
     async facePrintedFieldsByIdentities(

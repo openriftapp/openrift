@@ -3,8 +3,9 @@ import { formatReleasePeriod } from "@openrift/shared/set-release";
 import { Link } from "@tanstack/react-router";
 import { TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
+import { ComboboxPicker } from "@/components/combobox-picker";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SimpleSelect } from "@/components/ui/simple-select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { DatePrecisionControl } from "@/features/admin/components/date-precision-control";
 import { LanguageSelect } from "@/features/admin/components/language-select";
@@ -20,53 +22,47 @@ import { PrintingDeskChannelPicker } from "@/features/admin/components/printing-
 import { PrintingDeskMarkerPicker } from "@/features/admin/components/printing-desk-marker-picker";
 import { DeskSegmented } from "@/features/admin/components/printing-desk-shared";
 import { SetPicker } from "@/features/admin/components/set-picker";
+import { useAdminAccess } from "@/features/admin/hooks/use-admin";
 import { normalizedRelease } from "@/features/admin/lib/desk-printing-fields";
+import { CatalogCardSearch } from "@/features/cards/components/catalog-card-slug-search";
 import { useDistinctArtists } from "@/features/cards/hooks/use-distinct-artists";
 import { useSets } from "@/features/cards/hooks/use-sets";
-import {
-  CreationImages,
-  CreationImagesSummary,
-} from "@/features/catalog-workspace/components/creation/creation-images";
+import { CreationImages } from "@/features/catalog-workspace/components/creation/creation-images";
+import { FaceOption } from "@/features/catalog-workspace/components/creation/face-option";
 import { FacePicker } from "@/features/catalog-workspace/components/creation/face-picker";
 import { RecordFieldRow } from "@/features/catalog-workspace/components/record/field-row";
 import { RecordSection } from "@/features/catalog-workspace/components/record/record-pane";
+import { useCardFaces } from "@/features/catalog-workspace/hooks/use-card-faces";
 import { useValueLabels } from "@/features/catalog-workspace/hooks/use-value-labels";
 import type {
   CreationDraft,
   DraftFace,
   DraftFaceFields,
-  DraftImage,
   DraftPrintingFields,
   DuplicateCandidate,
+  ExistingDraftFace,
 } from "@/features/catalog-workspace/lib/creation-draft";
 import {
-  faceToNew,
-  MAX_DRAFT_FACES,
-  picksRarity,
-  removeFace,
+  emptyFaceFields,
+  matchingExistingFace,
+  newFaceFrom,
+  picksFaceRarity,
+  setBackFace,
   updateFace,
 } from "@/features/catalog-workspace/lib/creation-draft";
 import { useEnumOrders } from "@/hooks/use-enums";
 
-type EditingRow = `face-${number}` | "images" | "printing";
+type NewDraftFace = Extract<DraftFace, { mode: "new" }>;
+type EditingRow = "front" | "back" | "printing";
 
-function useFaceSummary() {
-  const { labels } = useEnumOrders();
-  return (fields: DraftFaceFields) =>
-    [
-      fields.codeTba ? "Code TBA" : fields.shortCode,
-      fields.language,
-      fields.finish.length > 0 ? enumLabel(labels.finishes, fields.finish) : "",
-      fields.rarity.length > 0 ? enumLabel(labels.rarities, fields.rarity) : "",
-    ]
-      .filter((part) => part.length > 0)
-      .join(" · ");
-}
+const NO_FACE = "none";
+const NEW_FACE = "new";
 
 function FaceEditor({
   idPrefix,
   fields,
   target,
+  back,
   pickRarity,
   disabled,
   onChange,
@@ -74,6 +70,7 @@ function FaceEditor({
   idPrefix: string;
   fields: DraftFaceFields;
   target: CreationDraft["target"];
+  back: boolean;
   pickRarity: boolean;
   disabled: boolean;
   onChange: (fields: DraftFaceFields) => void;
@@ -98,18 +95,20 @@ function FaceEditor({
             placeholder="OGN-101p"
             onChange={(event) => onChange({ ...fields, shortCode: event.target.value })}
           />
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id={`${idPrefix}-code-tba`}
-              checked={fields.codeTba}
-              disabled={disabled}
-              onCheckedChange={(checked) => onChange({ ...fields, codeTba: checked === true })}
-            />
-            <FieldLabel htmlFor={`${idPrefix}-code-tba`}>Code not announced yet</FieldLabel>
-          </div>
+          {!back && (
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id={`${idPrefix}-code-tba`}
+                checked={fields.codeTba}
+                disabled={disabled}
+                onCheckedChange={(checked) => onChange({ ...fields, codeTba: checked === true })}
+              />
+              <FieldLabel htmlFor={`${idPrefix}-code-tba`}>Code not announced yet</FieldLabel>
+            </div>
+          )}
         </Field>
 
-        {target === "accept" && (
+        {target === "accept" && !back && (
           <Field>
             <FieldLabel htmlFor={`${idPrefix}-public-code`}>Public code</FieldLabel>
             <Input
@@ -138,16 +137,18 @@ function FaceEditor({
           />
         </Field>
 
-        <Field>
-          <FieldLabel htmlFor={`${idPrefix}-language`}>Language</FieldLabel>
-          <LanguageSelect
-            id={`${idPrefix}-language`}
-            className="w-full"
-            value={fields.language}
-            disabled={disabled}
-            onChange={(language) => onChange({ ...fields, language })}
-          />
-        </Field>
+        {!back && (
+          <Field>
+            <FieldLabel htmlFor={`${idPrefix}-language`}>Language</FieldLabel>
+            <LanguageSelect
+              id={`${idPrefix}-language`}
+              className="w-full"
+              value={fields.language}
+              disabled={disabled}
+              onChange={(language) => onChange({ ...fields, language })}
+            />
+          </Field>
+        )}
 
         <Field>
           <FieldLabel>Finish</FieldLabel>
@@ -373,26 +374,228 @@ function DuplicateWarnings({
   );
 }
 
-function FaceValue({
+function BackFaceCard({
   face,
-  summary,
-  actions,
+  printingCardName,
+  disabled,
+  onChange,
 }: {
-  face: DraftFace;
-  summary: (fields: DraftFaceFields) => string;
-  actions: ReactNode;
+  face: NewDraftFace;
+  printingCardName: string;
+  disabled: boolean;
+  onChange: (face: NewDraftFace) => void;
 }) {
+  const [searching, setSearching] = useState(false);
   return (
-    <span className="flex flex-wrap items-center gap-2">
-      {face.mode === "new" ? (
-        <span>New face {summary(face.fields)}</span>
+    <Field>
+      <FieldLabel>Card</FieldLabel>
+      {searching ? (
+        <CatalogCardSearch
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- shown only after the admin asks to change the card
+          autoFocus
+          onPick={(card) => {
+            onChange({ ...face, card });
+            setSearching(false);
+          }}
+        />
       ) : (
-        <span>
-          {face.label} <Badge variant="secondary">Existing face</Badge>
+        <span className="flex flex-wrap items-center gap-2">
+          <span>{face.card?.name ?? printingCardName}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            onClick={() => setSearching(true)}
+          >
+            Another card…
+          </Button>
+          {face.card !== undefined && (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={disabled}
+              onClick={() => onChange({ ...face, card: undefined })}
+            >
+              Back to {printingCardName}
+            </Button>
+          )}
         </span>
       )}
-      {actions}
-    </span>
+      <FieldDescription>The back face takes the front face&apos;s language.</FieldDescription>
+    </Field>
+  );
+}
+
+function newFaceFor(draft: CreationDraft, index: number): DraftFace {
+  const current = draft.faces.at(index);
+  if (index === 0 && current) {
+    return newFaceFrom(current.fields);
+  }
+  const front = draft.faces.at(0)?.fields;
+  return newFaceFrom(
+    emptyFaceFields({
+      setId: front?.setId ?? "",
+      setSlug: front?.setSlug ?? "",
+      setName: front?.setName ?? null,
+      finish: front?.finish ?? "",
+    }),
+  );
+}
+
+function FaceSelect({
+  label,
+  index,
+  draft,
+  faces,
+  printingCardSlug,
+  allowNew,
+  disabled,
+  onPick,
+  onPickOtherCard,
+}: {
+  label: string;
+  index: number;
+  draft: CreationDraft;
+  faces: readonly ExistingDraftFace[];
+  printingCardSlug?: string;
+  allowNew: boolean;
+  disabled: boolean;
+  onPick: (face: DraftFace | null) => void;
+  onPickOtherCard?: () => void;
+}) {
+  const face = draft.faces.at(index);
+  const takenIds = new Set(
+    draft.faces.flatMap((other, i) =>
+      i !== index && other.mode === "existing" ? [other.faceId] : [],
+    ),
+  );
+  const frontLanguage = draft.faces.at(0)?.fields.language ?? "";
+  const choices = faces.filter(
+    (option) =>
+      !takenIds.has(option.faceId) &&
+      (index === 0 || frontLanguage === "" || option.fields.language === frontLanguage),
+  );
+  const value = face === undefined ? NO_FACE : face.mode === "new" ? NEW_FACE : face.faceId;
+
+  function pick(next: string | null) {
+    if (next === null || next === value) {
+      return;
+    }
+    if (next === NO_FACE) {
+      onPick(null);
+    } else if (next === NEW_FACE) {
+      onPick(newFaceFor(draft, index));
+    } else {
+      const picked = choices.find((option) => option.faceId === next);
+      if (picked) {
+        onPick(picked);
+      }
+    }
+  }
+
+  return (
+    <ComboboxPicker
+      aria-label={label}
+      disabled={disabled}
+      searchable={choices.length > 8}
+      searchPlaceholder="Code, language or finish…"
+      emptyText="No face matches."
+      value={value}
+      onChange={pick}
+      options={[
+        ...(index > 0 ? [{ value: NO_FACE, label: "None" }] : []),
+        ...(allowNew ? [{ value: NEW_FACE, label: "New face" }] : []),
+        ...choices.map((option) => ({
+          value: option.faceId,
+          label: [option.fields.shortCode, option.fields.language, option.fields.finish].join(" "),
+          group: option.cardName,
+        })),
+      ]}
+      renderOption={(option) => {
+        const existing = choices.find((choice) => choice.faceId === option.value);
+        return existing ? <FaceOption face={existing} showCard={false} /> : option.label;
+      }}
+      actions={
+        onPickOtherCard
+          ? [
+              {
+                key: "other-card",
+                label: () => "Face of another card…",
+                onSelect: onPickOtherCard,
+                visible: () => true,
+              },
+            ]
+          : undefined
+      }
+      triggerLabel={
+        face === undefined ? (
+          <span className="text-muted-foreground">None</span>
+        ) : face.mode === "new" ? (
+          "New face"
+        ) : (
+          <FaceOption face={face} showCard={face.cardSlug !== printingCardSlug} />
+        )
+      }
+    />
+  );
+}
+
+function CardFaces({
+  cardSlug,
+  children,
+}: {
+  cardSlug: string;
+  children: (faces: ExistingDraftFace[]) => ReactNode;
+}) {
+  return children(useCardFaces(cardSlug));
+}
+
+function WithCardFaces({
+  cardSlug,
+  children,
+}: {
+  cardSlug: string | undefined;
+  children: (faces: ExistingDraftFace[]) => ReactNode;
+}) {
+  if (cardSlug === undefined) {
+    return children([]);
+  }
+  return (
+    <Suspense fallback={<Skeleton className="h-9 w-full" />}>
+      <CardFaces cardSlug={cardSlug}>{children}</CardFaces>
+    </Suspense>
+  );
+}
+
+function MatchNotice({
+  fields,
+  faces,
+  disabled,
+  onUse,
+}: {
+  fields: DraftFaceFields;
+  faces: readonly ExistingDraftFace[];
+  disabled: boolean;
+  onUse: (face: ExistingDraftFace) => void;
+}) {
+  const match = matchingExistingFace(fields, faces);
+  if (!match) {
+    return null;
+  }
+  return (
+    <Alert variant="warning">
+      <TriangleAlertIcon />
+      <AlertDescription>
+        An existing face has this code, language, finish and markers. Creating reuses it and fails
+        if its set, rarity, artist or printed text differ. An image added here replaces its current
+        image.
+      </AlertDescription>
+      <AlertAction>
+        <Button variant="outline" size="sm" disabled={disabled} onClick={() => onUse(match)}>
+          Use it
+        </Button>
+      </AlertAction>
+    </Alert>
   );
 }
 
@@ -416,259 +619,185 @@ export function CreationPanel({
   followUps?: boolean;
 }) {
   const [editing, setEditing] = useState<EditingRow | null>(null);
-  const [pickerFor, setPickerFor] = useState<number | null>(null);
-  const faceSummary = useFaceSummary();
+  const [otherCardPicker, setOtherCardPicker] = useState(false);
   const printingSummary = usePrintingSummary();
   const steps = layout === "steps";
-  const cardSlug = draft.card?.mode === "existing" ? draft.card.slug : undefined;
-  const canAddFace = draft.faces.length < MAX_DRAFT_FACES;
+  const { card } = draft;
+  const cardSlug = card?.mode === "existing" ? card.slug : undefined;
+  const cardName = card === null || card.name.trim() === "" ? "this card" : card.name;
+  const { data: access } = useAdminAccess();
+  const isAdmin = access?.isAdmin === true;
+  const frontLanguage = draft.faces.at(0)?.fields.language ?? "";
 
-  function setFaceFields(index: number, fields: DraftFaceFields) {
-    const face = draft.faces[index];
-    if (face) {
-      onChange(updateFace(draft, index, { ...face, fields }));
+  function setFace(index: number, face: DraftFace | null) {
+    if (index > 0) {
+      onChange(setBackFace(draft, face));
+    } else if (face) {
+      onChange(updateFace(draft, 0, face));
     }
   }
 
-  function setFaceImages(index: number, images: DraftImage[]) {
-    const face = draft.faces[index];
-    if (face) {
-      onChange(updateFace(draft, index, { ...face, images }));
-    }
-  }
+  const done = (
+    <div>
+      <Button variant="outline" size="sm" onClick={() => setEditing(null)}>
+        Done
+      </Button>
+    </div>
+  );
 
-  function pickFace(index: number, picked: DraftFace) {
-    const current = draft.faces[index];
-    const face = { ...picked, images: current?.images ?? [] };
-    onChange(
-      index < draft.faces.length
-        ? updateFace(draft, index, face)
-        : { ...draft, faces: [...draft.faces, face] },
-    );
-  }
-
-  function faceActions(face: DraftFace, index: number) {
+  function newFaceForm(index: number, face: NewDraftFace) {
+    const back = index > 0;
     return (
-      <>
-        {face.mode === "existing" && index === 0 && (
-          <Button
-            variant="outline"
-            size="sm"
+      <div className="flex flex-col gap-3">
+        {back && (
+          <BackFaceCard
+            face={face}
+            printingCardName={cardName}
             disabled={disabled}
-            onClick={() => onChange(updateFace(draft, index, faceToNew(face)))}
-          >
-            New face from it
-          </Button>
+            onChange={(next) => setFace(index, next)}
+          />
         )}
-        {(index > 0 || cardSlug !== undefined) && (
-          <Button
-            variant="outline"
-            size="sm"
+        <FaceEditor
+          idPrefix={`creation-face-${index}`}
+          fields={face.fields}
+          target={draft.target}
+          back={back}
+          pickRarity={picksFaceRarity(draft, index)}
+          disabled={disabled}
+          onChange={(fields) => setFace(index, { ...face, fields })}
+        />
+        <Field>
+          <FieldLabel>Images</FieldLabel>
+          <CreationImages
+            images={face.images}
             disabled={disabled}
-            onClick={() => setPickerFor(index)}
-          >
-            Pick existing face…
-          </Button>
-        )}
-        {index > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={disabled}
-            onClick={() => onChange(removeFace(draft, index))}
-          >
-            Remove
-          </Button>
-        )}
-      </>
+            allowFiles={followUps}
+            onChange={(images) => setFace(index, { ...face, images })}
+          />
+        </Field>
+      </div>
     );
   }
 
-  function faceEditor(face: DraftFace, index: number) {
-    return face.mode === "new" ? (
-      <FaceEditor
-        idPrefix={`creation-face-${index}`}
-        fields={face.fields}
-        target={draft.target}
-        pickRarity={picksRarity(draft)}
-        disabled={disabled}
-        onChange={(fields) => setFaceFields(index, fields)}
-      />
-    ) : undefined;
+  function faceSlot(index: number) {
+    const back = index > 0;
+    const row: EditingRow = back ? "back" : "front";
+    const face = draft.faces.at(index);
+    const open = steps || editing === row;
+    const slotCardSlug = face?.mode === "new" && face.card ? face.card.slug : cardSlug;
+    return (
+      <WithCardFaces cardSlug={slotCardSlug}>
+        {(faces) => (
+          <div className="flex flex-col gap-2">
+            <span className="flex items-center gap-2">
+              <span className="min-w-0 flex-1">
+                {!back && card?.mode === "new" ? (
+                  <>
+                    New face{" "}
+                    <span className="text-muted-foreground">· the card has no faces yet</span>
+                  </>
+                ) : (
+                  <FaceSelect
+                    label={back ? "Back face" : "Front face"}
+                    index={index}
+                    draft={draft}
+                    faces={faces}
+                    printingCardSlug={cardSlug}
+                    allowNew={!back || isAdmin}
+                    disabled={disabled}
+                    onPick={(next) => {
+                      setFace(index, next);
+                      if (next?.mode === "new") {
+                        setEditing(row);
+                      }
+                    }}
+                    onPickOtherCard={back ? () => setOtherCardPicker(true) : undefined}
+                  />
+                )}
+              </span>
+              {face?.mode === "new" && !open && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={disabled}
+                  onClick={() => setEditing(row)}
+                >
+                  Edit
+                </Button>
+              )}
+            </span>
+            {face?.mode === "new" && (
+              <MatchNotice
+                fields={back ? { ...face.fields, language: frontLanguage } : face.fields}
+                faces={faces}
+                disabled={disabled}
+                onUse={(match) => setFace(index, match)}
+              />
+            )}
+            {face?.mode === "new" && open && newFaceForm(index, face)}
+            {face?.mode === "new" && open && !steps && done}
+          </div>
+        )}
+      </WithCardFaces>
+    );
   }
 
-  const otherFaceIds = (index: number) =>
-    draft.faces.flatMap((face, i) =>
-      i !== index && face.mode === "existing" ? [face.faceId] : [],
-    );
-
-  const picker = (
-    <FacePicker
-      open={pickerFor !== null}
-      onOpenChange={(open) => {
-        if (!open) {
-          setPickerFor(null);
-        }
-      }}
-      cardSlug={pickerFor === 0 ? cardSlug : undefined}
-      excludeFaceIds={pickerFor === null ? [] : otherFaceIds(pickerFor)}
-      title={pickerFor === 0 ? "Pick existing face" : "Pick the second face"}
-      onPick={(face) => {
-        if (pickerFor !== null) {
-          pickFace(pickerFor, face);
-        }
-      }}
+  const printingEditor = (
+    <PrintingEditor
+      printing={draft.printing}
+      disabled={disabled}
+      followUps={followUps}
+      onChange={(printing) => onChange({ ...draft, printing })}
     />
   );
 
-  const addSecondFace = canAddFace && (
-    <Button
-      variant="outline"
-      size="sm"
-      disabled={disabled}
-      onClick={() => setPickerFor(draft.faces.length)}
-    >
-      Add second face…
-    </Button>
-  );
-
-  const footnote = (
-    <p className="text-muted-foreground text-sm">
-      Picking an existing face makes its fields read-only here. A second face is always an existing
-      one.
-    </p>
+  const picker = (
+    <FacePicker
+      open={otherCardPicker}
+      onOpenChange={setOtherCardPicker}
+      excludeFaceIds={draft.faces.flatMap((face) =>
+        face.mode === "existing" ? [face.faceId] : [],
+      )}
+      language={frontLanguage === "" ? undefined : frontLanguage}
+      title="Pick the back face"
+      onPick={(face) => setFace(1, face)}
+    />
   );
 
   if (steps) {
     return (
       <div className="flex flex-col gap-3.5">
         <DuplicateWarnings candidates={duplicateCandidates} onMerge={onMergeDuplicate} />
-        <RecordSection title="Faces" actions={addSecondFace}>
-          <div className="flex flex-col gap-4">
-            {draft.faces.map((face, index) => (
-              <div
-                key={index}
-                className="flex flex-col gap-2 border-t pt-3 first:border-t-0 first:pt-0"
-              >
-                <p className="font-medium">{index === 0 ? "Face" : "Face 2"}</p>
-                <FaceValue face={face} summary={faceSummary} actions={faceActions(face, index)} />
-                {faceEditor(face, index)}
-              </div>
-            ))}
-            {footnote}
-          </div>
-        </RecordSection>
-        <RecordSection title="Images">
-          <div className="flex flex-col gap-4">
-            {draft.faces.map((face, index) => (
-              <div key={index} className="flex flex-col gap-2">
-                {draft.faces.length > 1 && (
-                  <p className="font-medium">{index === 0 ? "Face" : "Face 2"}</p>
-                )}
-                <CreationImages
-                  images={face.images}
-                  disabled={disabled}
-                  allowFiles={followUps}
-                  onChange={(images) => setFaceImages(index, images)}
-                />
-              </div>
-            ))}
-          </div>
-        </RecordSection>
-        <RecordSection title="Printing details">
-          <PrintingEditor
-            printing={draft.printing}
-            disabled={disabled}
-            followUps={followUps}
-            onChange={(printing) => onChange({ ...draft, printing })}
-          />
-        </RecordSection>
+        <RecordSection title="Printing">{printingEditor}</RecordSection>
+        <RecordSection title="Front">{faceSlot(0)}</RecordSection>
+        <RecordSection title="Back">{faceSlot(1)}</RecordSection>
         {picker}
       </div>
     );
   }
 
-  const done = (
-    <Button variant="outline" size="sm" onClick={() => setEditing(null)}>
-      Done
-    </Button>
-  );
-
   return (
     <div className="flex flex-col gap-3.5">
       <DuplicateWarnings candidates={duplicateCandidates} onMerge={onMergeDuplicate} />
-      <RecordSection title="What gets created" actions={addSecondFace}>
+      <RecordSection title="What gets created">
         <RecordFieldRow
           label="Card"
           value={
-            draft.card === null ? (
+            card === null ? (
               <span className="text-muted-foreground">No card picked</span>
             ) : (
               <span className="flex flex-wrap items-center gap-2">
-                {draft.card.mode === "new" ? `New card ${draft.card.name}` : draft.card.name}
-                {draft.card.mode === "existing" && draft.card.note !== undefined && (
-                  <Badge variant="secondary">{draft.card.note}</Badge>
+                {card.mode === "new" ? `New card ${card.name}` : card.name}
+                {card.mode === "existing" && card.note !== undefined && (
+                  <Badge variant="secondary">{card.note}</Badge>
                 )}
-                {draft.card.mode === "new" && draft.card.summary.length > 0 && (
-                  <span className="text-muted-foreground">{draft.card.summary}</span>
+                {card.mode === "new" && card.summary.length > 0 && (
+                  <span className="text-muted-foreground">{card.summary}</span>
                 )}
               </span>
             )
           }
           onEdit={onChangeCard}
-        />
-        {draft.faces.map((face, index) => {
-          const row: EditingRow = `face-${index}`;
-          const editor = editing === row ? faceEditor(face, index) : undefined;
-          return (
-            <RecordFieldRow
-              key={index}
-              label={index === 0 ? "Face" : "Face 2"}
-              value={
-                <FaceValue face={face} summary={faceSummary} actions={faceActions(face, index)} />
-              }
-              onEdit={face.mode === "new" && !disabled ? () => setEditing(row) : undefined}
-              editing={
-                editor === undefined ? undefined : (
-                  <div className="flex flex-col gap-2">
-                    {editor}
-                    <div>{done}</div>
-                  </div>
-                )
-              }
-            />
-          );
-        })}
-        <RecordFieldRow
-          label="Images"
-          value={
-            <div className="flex flex-col gap-1">
-              {draft.faces.map((face, index) => (
-                <CreationImagesSummary key={index} images={face.images} />
-              ))}
-            </div>
-          }
-          onEdit={disabled ? undefined : () => setEditing("images")}
-          editing={
-            editing === "images" ? (
-              <div className="flex flex-col gap-3">
-                {draft.faces.map((face, index) => (
-                  <div key={index} className="flex flex-col gap-2">
-                    {draft.faces.length > 1 && (
-                      <p className="font-medium">{index === 0 ? "Face" : "Face 2"}</p>
-                    )}
-                    <CreationImages
-                      images={face.images}
-                      disabled={disabled}
-                      allowFiles={followUps}
-                      onChange={(images) => setFaceImages(index, images)}
-                    />
-                  </div>
-                ))}
-                <div>{done}</div>
-              </div>
-            ) : undefined
-          }
         />
         <RecordFieldRow
           label="Printing"
@@ -677,18 +806,14 @@ export function CreationPanel({
           editing={
             editing === "printing" ? (
               <div className="flex flex-col gap-2">
-                <PrintingEditor
-                  printing={draft.printing}
-                  disabled={disabled}
-                  followUps={followUps}
-                  onChange={(printing) => onChange({ ...draft, printing })}
-                />
-                <div>{done}</div>
+                {printingEditor}
+                {done}
               </div>
             ) : undefined
           }
         />
-        <div className="pt-2">{footnote}</div>
+        <RecordFieldRow label="Front" value={faceSlot(0)} />
+        <RecordFieldRow label="Back" value={faceSlot(1)} />
       </RecordSection>
       {picker}
     </div>

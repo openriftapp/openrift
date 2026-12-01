@@ -90,6 +90,13 @@ export const adminPrintingDeskRouter = {
     if (input.rarity !== undefined && context.adminAccess?.isAdmin !== true) {
       throw forbidden("Only an admin sets the rarity.");
     }
+    if (
+      input.secondSide !== undefined &&
+      "cardId" in input.secondSide &&
+      context.adminAccess?.isAdmin !== true
+    ) {
+      throw forbidden("Only an admin adds a new second face.");
+    }
     const created = await createDeskPrinting(
       context.transact,
       context.repos,

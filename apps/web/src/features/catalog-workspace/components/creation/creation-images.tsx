@@ -40,22 +40,6 @@ function draftImageLabel(image: DraftImage): string {
   return image.attached ? image.label : `${image.label} (not attached)`;
 }
 
-export function CreationImagesSummary({ images }: { images: readonly DraftImage[] }) {
-  if (images.length === 0) {
-    return <span className="text-muted-foreground">No image yet</span>;
-  }
-  return (
-    <span className="flex flex-wrap items-center gap-2">
-      {images.map((image) => (
-        <span key={image.key} className={cn(!isAttachedImage(image) && "opacity-50")}>
-          <DraftImageThumb image={image} />
-        </span>
-      ))}
-      <span>{images.map((image) => draftImageLabel(image)).join(", ")}</span>
-    </span>
-  );
-}
-
 export function CreationImages({
   images,
   onChange,

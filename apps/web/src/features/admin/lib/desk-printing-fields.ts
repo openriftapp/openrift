@@ -18,7 +18,7 @@ export function normalizedRelease(
 
 type DeskCreateFields = Omit<
   DeskCreateInput,
-  "cardId" | "basePrintingId" | "duplicateFrom" | "secondSideFaceId"
+  "cardId" | "basePrintingId" | "duplicateFrom" | "secondSide"
 >;
 
 /** A TBA code sends no short code, a blank artist none, and a blank comment null. */

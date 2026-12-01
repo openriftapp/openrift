@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { makeCandidatePrinting } from "@/test/factories";
 
 import type { DraftCard } from "./creation-draft";
+import { faceImages } from "./creation-draft";
 import { checkedGroupKeys, isDraftComplete, seedNewCardGroups } from "./new-card-groups";
 
 const card: DraftCard = { mode: "new", slug: "viktor-herald", name: "Viktor, Herald", summary: "" };
@@ -61,7 +62,7 @@ describe("seedNewCardGroups", () => {
     expect(groups[0]?.draft.candidatePrintingIds).toEqual(["p1", "p2"]);
     expect(groups[0]?.label).toBe("OGN-001 · EN · nonfoil (2 sources)");
     expect(groups[1]?.label).toBe("SFD-045a · EN · foil (1 source)");
-    expect(groups.map((entry) => entry.draft.faces[0]?.images)).toEqual([
+    expect(groups.map((entry) => faceImages(entry.draft.faces[0]))).toEqual([
       [expect.objectContaining({ kind: "source", attached: true })],
       [expect.objectContaining({ kind: "source", attached: false })],
     ]);

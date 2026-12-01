@@ -333,7 +333,10 @@ describe("insertNewPrinting", () => {
         findFaceIdByIdentity: vi.fn(async (): Promise<{ id: string } | undefined> => ({
           id: "face-1",
         })),
-        findFaceById: vi.fn(async (): Promise<{ id: string } | undefined> => ({ id: "face-x" })),
+        findFaceById: vi.fn(async (): Promise<{ id: string; language: string } | undefined> => ({
+          id: "face-x",
+          language: "EN",
+        })),
         getFacePrintedFields: vi.fn(
           async (): Promise<Record<string, unknown> | undefined> => undefined,
         ),
@@ -716,6 +719,21 @@ describe("insertNewPrinting", () => {
         secondSide: { faceId: "face-bird" },
       }),
     ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("400s an existing second face in another language", async () => {
+    const repos = trxRepos({
+      catalogMutations: {
+        findFaceById: vi.fn(async () => ({ id: "face-x", language: "ZH" })),
+      },
+    });
+
+    await expect(
+      insertNewPrinting(repos as any, "card-uuid", FIELDS, [], {
+        secondSide: { faceId: "face-x" },
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(repos.catalogMutations!.insertPrinting).not.toHaveBeenCalled();
   });
 
   it("404s a second side that does not exist", async () => {

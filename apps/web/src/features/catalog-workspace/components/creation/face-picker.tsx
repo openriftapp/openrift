@@ -9,30 +9,34 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDeskCardPrintings } from "@/features/admin/hooks/use-printing-desk";
 import { CatalogCardSlugSearch } from "@/features/cards/components/catalog-card-slug-search";
+import { FaceOption } from "@/features/catalog-workspace/components/creation/face-option";
+import { useCardFaces } from "@/features/catalog-workspace/hooks/use-card-faces";
 import type { ExistingDraftFace } from "@/features/catalog-workspace/lib/creation-draft";
-import { existingFacesFromDeskRows } from "@/features/catalog-workspace/lib/creation-draft";
 
 function CardFaces({
   cardSlug,
-  ownFacesOnly,
   excludeFaceIds,
+  language,
   onPick,
 }: {
   cardSlug: string;
-  ownFacesOnly: boolean;
   excludeFaceIds: readonly string[];
+  language?: string;
   onPick: (face: ExistingDraftFace) => void;
 }) {
-  const { data } = useDeskCardPrintings(cardSlug);
-  const faces = existingFacesFromDeskRows(data.printings).filter(
+  const faces = useCardFaces(cardSlug).filter(
     (face) =>
-      !excludeFaceIds.includes(face.faceId) && (!ownFacesOnly || face.cardSlug === cardSlug),
+      !excludeFaceIds.includes(face.faceId) &&
+      (language === undefined || face.fields.language === language),
   );
 
   if (faces.length === 0) {
-    return <p className="text-muted-foreground text-sm">This card has no other face to pick.</p>;
+    return (
+      <p className="text-muted-foreground text-sm">
+        This card has no other face to pick in this language.
+      </p>
+    );
   }
 
   return (
@@ -41,10 +45,10 @@ function CardFaces({
         <Button
           key={face.faceId}
           variant="outline"
-          className="w-full justify-start"
+          className="h-auto w-full justify-start py-1.5"
           onClick={() => onPick(face)}
         >
-          {face.label}
+          <FaceOption face={face} showCard={false} />
         </Button>
       ))}
     </div>
@@ -55,23 +59,22 @@ export function FacePicker({
   open,
   onOpenChange,
   onPick,
-  cardSlug,
   excludeFaceIds = [],
-  title = "Pick existing face",
+  language,
+  title,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onPick: (face: ExistingDraftFace) => void;
-  cardSlug?: string;
   excludeFaceIds?: readonly string[];
-  title?: string;
+  language?: string;
+  title: string;
 }) {
-  const [searchedSlug, setSearchedSlug] = useState<string | null>(null);
-  const slug = cardSlug ?? searchedSlug;
+  const [slug, setSlug] = useState<string | null>(null);
 
   function close(next: boolean) {
     if (!next) {
-      setSearchedSlug(null);
+      setSlug(null);
     }
     onOpenChange(next);
   }
@@ -93,24 +96,22 @@ export function FacePicker({
               <CatalogCardSlugSearch
                 // oxlint-disable-next-line jsx-a11y/no-autofocus -- the dialog's first control
                 autoFocus
-                onPick={setSearchedSlug}
+                onPick={setSlug}
               />
             ) : (
               <div className="flex flex-col gap-3">
                 <CardFaces
                   cardSlug={slug}
-                  ownFacesOnly={cardSlug !== undefined}
                   excludeFaceIds={excludeFaceIds}
+                  language={language}
                   onPick={(face) => {
                     onPick(face);
                     close(false);
                   }}
                 />
-                {cardSlug === undefined && (
-                  <Button variant="ghost" size="sm" onClick={() => setSearchedSlug(null)}>
-                    Another card
-                  </Button>
-                )}
+                <Button variant="ghost" size="sm" onClick={() => setSlug(null)}>
+                  Another card
+                </Button>
               </div>
             )}
           </Suspense>
