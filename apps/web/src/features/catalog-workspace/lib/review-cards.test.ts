@@ -51,7 +51,9 @@ describe("pendingSummary", () => {
   });
 
   it("names a card-level contribution that changes no card field", () => {
-    expect(pendingSummary(card({}, { cardItems: 1, newImages: 1 }))).toBe("Contribution to check");
+    expect(pendingSummary(card({}, { cardItems: 1, newImages: 1 }))).toBe(
+      "Contribution, nothing left to apply",
+    );
     expect(pendingSummary(card({}, { newImages: 1 }))).toBe("");
   });
 

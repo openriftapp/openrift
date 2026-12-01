@@ -121,7 +121,7 @@ export function workspaceQueueRepo(db: Kysely<Database>) {
         join cards c on c.id = live_card.id
         join mv_card_aggregates mca on mca.card_id = c.id
         where cc.checked_at is null
-          and cc.provider <> ${USER_SUBMISSION_PROVIDER}
+          and ${reviewableProvider}
           and ${visibleCandidateCard("cc")}
       `.execute(db);
       return rows.rows;

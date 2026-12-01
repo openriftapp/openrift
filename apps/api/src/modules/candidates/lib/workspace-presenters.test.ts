@@ -493,26 +493,64 @@ describe("buildWorkspaceQueueEntries", () => {
       cardName: "Yasuo, Unforgiven",
       candidateCardId: "cc-9",
       cardSlug: "yasuo-unforgiven",
-      proposedDiff: ["card.might", "card.tags", "printing.OGN-205.rarity"],
       createdAt: T1,
     };
+    const live = {
+      name: "Yasuo, Unforgiven",
+      types: ["unit"],
+      superTypes: ["champion"],
+      domains: ["calm"],
+      might: 4,
+      energy: 5,
+      power: 1,
+      mightBonus: null,
+      tags: ["yasuo"],
+    };
+    function submissionDifference(candidate: Partial<typeof live>) {
+      return {
+        id: "cc-9",
+        provider: "usersubmission",
+        createdAt: T1,
+        cardSlug: "yasuo-unforgiven",
+        cardName: "Yasuo, Unforgiven",
+        live,
+        candidate: { ...live, ...candidate, dismissedValues: {} },
+      };
+    }
 
-    it("counts only card fields on the card item", () => {
-      const entries = buildWorkspaceQueueEntries(sources({ submissions: [submission] }));
-      expect(entries[0]?.item).toMatchObject({
-        id: "card:contributor-proposal:yasuo-unforgiven:sub-1",
-        owner: "card",
-        reason: "contributor-proposal",
-        isContributor: true,
-        decisions: 2,
-        fields: ["might", "tags"],
-      });
+    it("lists the card fields that still differ from the live card", () => {
+      const entries = buildWorkspaceQueueEntries(
+        sources({
+          submissions: [submission],
+          cardDifferences: [submissionDifference({ might: 5, tags: ["yasuo", "ionia"] })],
+        }),
+      );
+      expect(entries.map((entry) => entry.item)).toEqual([
+        expect.objectContaining({
+          id: "card:contributor-proposal:yasuo-unforgiven:sub-1",
+          owner: "card",
+          reason: "contributor-proposal",
+          isContributor: true,
+          decisions: 2,
+          fields: ["might", "tags"],
+        }),
+      ]);
+    });
+
+    it("drops a field the catalog has since adopted", () => {
+      const entries = buildWorkspaceQueueEntries(
+        sources({
+          submissions: [submission],
+          cardDifferences: [submissionDifference({ superTypes: ["champion"] })],
+        }),
+      );
+      expect(entries[0]?.item).toMatchObject({ owner: "card", decisions: 1, fields: [] });
     });
 
     it("skips the card item when its face proposals are queued elsewhere", () => {
       const entries = buildWorkspaceQueueEntries(
         sources({
-          submissions: [{ ...submission, proposedDiff: ["printing.OGN-205.rarity"] }],
+          submissions: [submission],
           linkedPrintings: [
             linked({ provider: "usersubmission", candidateCardId: "cc-9" }, { rarity: "epic" }),
           ],
@@ -522,9 +560,7 @@ describe("buildWorkspaceQueueEntries", () => {
     });
 
     it("keeps a card item when nothing else is left to settle", () => {
-      const entries = buildWorkspaceQueueEntries(
-        sources({ submissions: [{ ...submission, proposedDiff: [] }] }),
-      );
+      const entries = buildWorkspaceQueueEntries(sources({ submissions: [submission] }));
       expect(entries[0]?.item).toMatchObject({ owner: "card", decisions: 1 });
     });
 

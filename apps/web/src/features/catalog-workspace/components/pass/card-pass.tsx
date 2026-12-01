@@ -34,6 +34,7 @@ import {
   PassNotice,
   PassPlaceholder,
   PassTopBar,
+  SettledContributionBlock,
 } from "@/features/catalog-workspace/components/pass/pass-parts";
 import { PrintingsSection } from "@/features/catalog-workspace/components/pass/printings-section";
 import {
@@ -64,7 +65,9 @@ import { useQueueWorkspaceWrite } from "@/features/catalog-workspace/hooks/works
 import {
   buildCardPass,
   newPrintingGroups,
+  passContributor,
   seededPrintingDraft,
+  settledSubmissionIds,
 } from "@/features/catalog-workspace/lib/card-pass";
 import {
   CARD_RECORD_FIELDS,
@@ -252,6 +255,7 @@ function CardPassBody({
     (def) => (rowsByField.get(def.field)?.length ?? 0) > 0,
   );
   const shownDefs = showAll ? CARD_RECORD_FIELDS : pendingDefs;
+  const settled = settledSubmissionIds(detail, submissions);
   const shownFailures = pass.faces.reduce((sum, entry) => sum + entry.failedRehosts.length, 0);
   const substituteFailures = (navigation.reviewCard?.pending.failedImages ?? 0) - shownFailures;
   const landscape = getOrientation(card.types) === "landscape";
@@ -334,7 +338,7 @@ function CardPassBody({
         titleAction={
           !compare && (
             <span className="flex flex-wrap items-center gap-x-3">
-              {pendingDefs.length === 0 && (
+              {pendingDefs.length === 0 && settled.length === 0 && (
                 <span className="text-muted-foreground text-sm">Nothing pending</span>
               )}
               <Button
@@ -363,6 +367,20 @@ function CardPassBody({
           </Button>
         }
       >
+        {settled.map((candidateCardId) => {
+          const { name, note } = passContributor(detail, submissions, candidateCardId);
+          return (
+            <SettledContributionBlock
+              key={candidateCardId}
+              name={name}
+              note={note}
+              pending={decisions.markingApplied}
+              onMarkApplied={() => handleMarkApplied(candidateCardId)}
+              onReject={() => handleReject(candidateCardId, "Correction")}
+              onMove={handleMove && (() => handleMove(candidateCardId))}
+            />
+          );
+        })}
         {compare && (
           <CardCompareGrid
             card={card}

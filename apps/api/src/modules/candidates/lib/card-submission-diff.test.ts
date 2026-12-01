@@ -12,6 +12,8 @@ const LIVE_CARD = {
   power: 2,
   mightBonus: null,
   tags: ["zaun"],
+  superTypes: ["champion"],
+  domains: ["chaos", "fury"],
 };
 
 const LIVE_PRINTING: LivePrintingSnapshot = {
@@ -131,6 +133,33 @@ describe("computeProposedDiff", () => {
       liveSnapshot(),
     );
     expect(diff).toEqual(["card.energy", `printing.${EN_NORMAL}.artist`]);
+  });
+
+  it("reports super types and domains that differ", () => {
+    const diff = computeProposedDiff(
+      {
+        card: { name: "Jinx", superTypes: ["token"], domains: ["chaos", "fury"] },
+        printings: [],
+      },
+      liveSnapshot(),
+    );
+    expect(diff).toEqual(["card.superTypes"]);
+  });
+
+  it("reports a domain order change, since card domains are ordered", () => {
+    const diff = computeProposedDiff(
+      { card: { name: "Jinx", domains: ["fury", "chaos"] }, printings: [] },
+      liveSnapshot(),
+    );
+    expect(diff).toEqual(["card.domains"]);
+  });
+
+  it("treats empty super types and domains as no proposal", () => {
+    const diff = computeProposedDiff(
+      { card: { name: "Jinx", superTypes: [], domains: [] }, printings: [] },
+      liveSnapshot(),
+    );
+    expect(diff).toEqual([]);
   });
 
   it("reports an overnumbered flag that disagrees with the catalog", () => {

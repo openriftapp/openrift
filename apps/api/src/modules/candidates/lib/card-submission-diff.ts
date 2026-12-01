@@ -1,11 +1,10 @@
 /**
  * What a user submission actually proposed to change, expressed as field paths.
- * Not compared: `domains`/`superTypes` (junction tables), `setId` (slug vs uuid),
- * and rules/effect text (not `cards` columns). Printings match by linked printing
+ * Not compared: `setId` (slug vs uuid) and rules/effect text (not `cards` columns). Printings match by linked printing
  * id, else by `buildSizedPrintingLinkKey` (never hand-roll it); paths always use the
  * matched live side's unsized key.
  */
-import { hasFieldValue } from "@openrift/shared/catalog-field-compare";
+import { hasFieldValue, sameFieldValue } from "@openrift/shared/catalog-field-compare";
 import { resolveFinish } from "@openrift/shared/printing-accept";
 
 import { buildPrintingLinkKey, buildSizedPrintingLinkKey } from "../../../lib/printing-link-key.js";
@@ -86,6 +85,15 @@ export function computeProposedDiff(
     const proposedTags = proposed.card.tags ?? [];
     if (proposedTags.length > 0 && !sameTags(proposedTags, liveCard.tags)) {
       diff.push("card.tags");
+    }
+    const slugLists = [
+      ["superTypes", proposed.card.superTypes ?? [], liveCard.superTypes],
+      ["domains", proposed.card.domains ?? [], liveCard.domains],
+    ] as const;
+    for (const [field, proposedSlugs, liveSlugs] of slugLists) {
+      if (proposedSlugs.length > 0 && !sameFieldValue(proposedSlugs, liveSlugs, field)) {
+        diff.push(`card.${field}`);
+      }
     }
   }
 

@@ -179,6 +179,43 @@ export function ContributionBlock({
   );
 }
 
+export function SettledContributionBlock({
+  name,
+  note,
+  pending,
+  onMarkApplied,
+  onReject,
+  onMove,
+}: {
+  name: string;
+  note: string | null;
+  pending: boolean;
+  onMarkApplied: () => void;
+  onReject: () => void;
+  onMove?: () => void;
+}) {
+  return (
+    <div className="bg-violet-soft mb-2 flex flex-col gap-1.5 rounded-md px-3 py-2">
+      <p>
+        <span className="font-medium">{name}</span>
+        <span className="text-muted-foreground">
+          {" "}
+          sent a contribution with nothing left to apply
+        </span>
+      </p>
+      {note !== null && note.trim() !== "" && (
+        <p className="text-muted-foreground text-sm break-words">&ldquo;{note}&rdquo;</p>
+      )}
+      <ContributionActions
+        pending={pending}
+        onMarkApplied={onMarkApplied}
+        onReject={onReject}
+        onMove={onMove}
+      />
+    </div>
+  );
+}
+
 export function WorkspaceBack({ owner, history }: { owner: WorkspaceOwner; history: boolean }) {
   const trail = useLocation({ select: (location) => location.state.workspaceReview });
   const fromPrintingId = useLocation({

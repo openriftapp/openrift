@@ -118,7 +118,6 @@ export async function buildWorkspaceQueue(
       cardName: row.cardName,
       candidateCardId: row.candidateCardId,
       cardSlug: slugByNormName.get(row.normName) ?? null,
-      proposedDiff: row.proposedDiff,
       createdAt: row.createdAt,
     })),
     costKeywords,

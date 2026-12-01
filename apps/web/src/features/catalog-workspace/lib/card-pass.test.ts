@@ -1,6 +1,7 @@
 import type { AdminPrintingImageResponse } from "@openrift/shared/types/api/admin";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { buildAttentionSubmissions } from "@/features/admin/lib/attention-items";
 import { adminPrintingCode } from "@/features/admin/lib/face-rows";
 import {
   makeAdminCard,
@@ -18,6 +19,7 @@ import {
   newPrintingGroups,
   pendingWork,
   seededPrintingDraft,
+  settledSubmissionIds,
 } from "./card-pass";
 import type { PassRow } from "./card-pass";
 
@@ -474,5 +476,18 @@ describe("pendingWork", () => {
   it("names the one face that has the field when the card is on both", () => {
     const row = passRow({ faceFields: [[], ["Artist"]] });
     expect(pendingWork(row, "Buff")).toEqual(["Artist on Buff's face 2"]);
+  });
+});
+
+describe("settledSubmissionIds", () => {
+  it("returns a contribution the catalog already matches, and only that one", () => {
+    const settled = makeCandidateCard({ superTypes: ["token"] });
+    const open = makeCandidateCard({ might: 5 });
+    const detail = makeAdminCardDetail({
+      card: makeAdminCard({ superTypes: ["token"] }),
+      sources: [settled, open],
+    });
+    const submissions = buildAttentionSubmissions(detail, []);
+    expect(settledSubmissionIds(detail, submissions)).toEqual([settled.id]);
   });
 });

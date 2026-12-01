@@ -44,6 +44,8 @@ interface LiveCardSnapshot {
   power: number | null;
   mightBonus: number | null;
   tags: string[];
+  superTypes: string[];
+  domains: string[];
 }
 
 export interface LivePrintingSnapshot {
@@ -333,6 +335,18 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
             .selectFrom("cards")
             .select(["slug", "name", "might", "energy", "power", "mightBonus", "tags"])
             .select(primaryCardTypeSql("cards.id").as("type"))
+            .select([
+              sql<
+                string[]
+              >`coalesce((select array_agg(super_type_slug order by super_type_slug) from card_super_types where card_id = cards.id), '{}')`.as(
+                "superTypes",
+              ),
+              sql<
+                string[]
+              >`coalesce((select array_agg(domain_slug order by sort_order) from card_domains where card_id = cards.id), '{}')`.as(
+                "domains",
+              ),
+            ])
             .where("id", "=", cardId)
             .executeTakeFirst()) ?? null)
         : null;
@@ -345,6 +359,8 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
             power: cardRow.power,
             mightBonus: cardRow.mightBonus,
             tags: cardRow.tags,
+            superTypes: cardRow.superTypes,
+            domains: cardRow.domains,
           }
         : null;
 

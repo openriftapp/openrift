@@ -323,6 +323,21 @@ export function passContributor(
   };
 }
 
+export function settledSubmissionIds(
+  detail: AdminCardDetailResponse,
+  submissions: readonly AttentionSubmission[],
+): string[] {
+  const open = new Set(submissions.map((submission) => submission.candidateCardId));
+  return detail.sources
+    .filter(
+      (source) =>
+        source.provider === USER_SUBMISSION_PROVIDER &&
+        source.checkedAt === null &&
+        !open.has(source.id),
+    )
+    .map((source) => source.id);
+}
+
 function uniqueLabels(suggestions: readonly { label: string }[]): string[] {
   return [...new Set(suggestions.map((suggestion) => suggestion.label))];
 }

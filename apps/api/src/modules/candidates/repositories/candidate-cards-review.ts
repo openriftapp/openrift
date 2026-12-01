@@ -20,6 +20,8 @@ export interface ProposedCard {
   power?: number | null;
   mightBonus?: number | null;
   tags?: string[];
+  superTypes?: string[];
+  domains?: string[];
 }
 
 /** The proposed printing values, in the shape `candidate_printings` stores them. */
@@ -217,7 +219,16 @@ export function candidateReviewRepo(db: Kysely<Database>) {
     ): Promise<{ card: ProposedCard; printings: ProposedPrinting[] } | null> {
       const card = await db
         .selectFrom("candidateCards")
-        .select(["name", "types", "might", "energy", "power", "mightBonus"])
+        .select([
+          "name",
+          "types",
+          "might",
+          "energy",
+          "power",
+          "mightBonus",
+          "superTypes",
+          "domains",
+        ])
         .select(translatedCandidateTags("candidateCards").as("tags"))
         .where("id", "=", candidateCardId)
         .executeTakeFirst();

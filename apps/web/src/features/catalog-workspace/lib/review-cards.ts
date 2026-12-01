@@ -140,7 +140,7 @@ export function pendingSummary(card: ReviewCard): string {
     counted(pending.newPrintings, "new printing"),
   ].filter((part) => part !== null);
   if (parts.length === 0 && pending.cardItems > 0) {
-    return "Contribution to check";
+    return "Contribution, nothing left to apply";
   }
   return parts.join(" · ");
 }

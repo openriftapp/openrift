@@ -46,7 +46,6 @@ interface WorkspaceSubmissionRow {
   cardName: string;
   candidateCardId: string;
   cardSlug: string | null;
-  proposedDiff: string[];
   createdAt: Date;
 }
 
@@ -178,17 +177,16 @@ export function linkedPrintingDifferences(
   };
 }
 
-function contributorCardFields(proposedDiff: readonly string[]): string[] {
-  return proposedDiff
-    .filter((key) => key.startsWith("card.") && key !== "card.new")
-    .map((key) => key.slice("card.".length));
-}
-
 export function buildWorkspaceQueueEntries(sources: WorkspaceQueueSources): WorkspaceQueueEntry[] {
   const collector = new EntryCollector();
+  const submissionCardFields = new Map<string, string[]>();
 
   for (const row of sources.cardDifferences) {
     const fields = cardSourceDifferences(row);
+    if (row.provider === USER_SUBMISSION_PROVIDER) {
+      submissionCardFields.set(row.id, fields);
+      continue;
+    }
     if (fields.length === 0) {
       continue;
     }
@@ -307,7 +305,7 @@ export function buildWorkspaceQueueEntries(sources: WorkspaceQueueSources): Work
     if (row.cardSlug === null) {
       continue;
     }
-    const fields = contributorCardFields(row.proposedDiff);
+    const fields = submissionCardFields.get(row.candidateCardId) ?? [];
     if (fields.length === 0 && coveredSubmissions.has(row.candidateCardId)) {
       continue;
     }
