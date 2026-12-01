@@ -427,7 +427,7 @@ export function draftFromCandidatePrinting(
   };
 }
 
-export function picksRarity(draft: CreationDraft): boolean {
+function picksRarity(draft: CreationDraft): boolean {
   return draft.target === "accept" || draft.pickRarity === true;
 }
 
