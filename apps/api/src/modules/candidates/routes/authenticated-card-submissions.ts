@@ -117,6 +117,7 @@ export const cardSubmissionsRouter = {
       submitterUserId: context.userId,
       card,
       note: input.submissionNote ?? null,
+      target: result.target,
     });
 
     return { ok: true };

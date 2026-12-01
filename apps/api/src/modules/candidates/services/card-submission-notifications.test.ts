@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import type { Repos } from "../../../deps.js";
 import type { EmailDeps } from "../../../email.js";
 import type { CardSubmissionAlert } from "./card-submission-notifications.js";
-import { notifyAdminsOfCardSubmission } from "./card-submission-notifications.js";
+import {
+  notifyAdminsOfCardSubmission,
+  submissionReviewUrl,
+} from "./card-submission-notifications.js";
 
 const ADMIN = { userId: "admin-1", email: "admin@example.com", name: "Riven" };
 
@@ -25,6 +28,7 @@ const SUBMISSION: CardSubmissionAlert = {
   submitterUserId: "user-1",
   card: CARD,
   note: "The art is from the alternate printing",
+  target: { kind: "correction", cardSlug: "azir-emperor-of-the-sands", printingId: null },
 };
 
 function makeRepos(recipients: { userId: string; email: string; name: string | null }[]) {
@@ -74,14 +78,14 @@ describe("notifyAdminsOfCardSubmission", () => {
     expect(first.listUnsubscribeUrl).not.toBe(second.listUnsubscribeUrl);
   });
 
-  it("links to the candidates tab filtered to user submissions", async () => {
+  it("links to the submission's workspace page", async () => {
     const { repos } = makeRepos([ADMIN]);
     const { deps, sendEmail } = makeDeps();
 
     await notifyAdminsOfCardSubmission(repos, SUBMISSION, deps);
 
     expect(sendEmail.mock.calls[0]![0].html).toContain(
-      "https://openrift.app/admin/review?filter=contributors",
+      "https://openrift.app/admin/workspace/cards/azir-emperor-of-the-sands",
     );
   });
 
@@ -142,5 +146,41 @@ describe("notifyAdminsOfCardSubmission", () => {
     await notifyAdminsOfCardSubmission(repos, SUBMISSION, deps);
 
     expect(sendEmail.mock.calls[0]![0].html).toContain("user-1");
+  });
+});
+
+describe("submissionReviewUrl", () => {
+  const BASE_URL = "https://openrift.app";
+  const NAME = "Azir / 100%";
+  const ENCODED = "Azir%20%2F%20100%25";
+
+  it.each([
+    {
+      name: "a new card to its new-card pass",
+      target: { kind: "new_card" as const, cardSlug: null, printingId: null },
+      url: `${BASE_URL}/admin/workspace/cards/new/${ENCODED}`,
+    },
+    {
+      name: "a correction to the card's pass",
+      target: { kind: "correction" as const, cardSlug: "azir", printingId: "p-1" },
+      url: `${BASE_URL}/admin/workspace/cards/azir`,
+    },
+    {
+      name: "an image for one linked printing to that printing's record",
+      target: { kind: "image" as const, cardSlug: "azir", printingId: "p-1" },
+      url: `${BASE_URL}/admin/workspace/printings/p-1`,
+    },
+    {
+      name: "images for several or unlinked printings to the card's pass",
+      target: { kind: "image" as const, cardSlug: "azir", printingId: null },
+      url: `${BASE_URL}/admin/workspace/cards/azir`,
+    },
+    {
+      name: "a submission without a live card slug to the review queue",
+      target: { kind: "correction" as const, cardSlug: null, printingId: null },
+      url: `${BASE_URL}/admin/workspace/cards?queue=review&q=${ENCODED}`,
+    },
+  ])("links $name", ({ target, url }) => {
+    expect(submissionReviewUrl(BASE_URL, NAME, target)).toBe(url);
   });
 });

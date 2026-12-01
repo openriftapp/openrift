@@ -7,10 +7,11 @@ const BASE: CardSubmissionAlertEmailInput = {
   recipientName: "Riven",
   submitterName: "Garen",
   submitterEmail: "contributor@example.com",
+  kind: "new_card",
   cardName: "Azir, Emperor of the Sands",
   printings: [{ publicCode: "OGN-123/298", setName: "Origins", language: "en", finish: "foil" }],
   note: null,
-  reviewUrl: "https://openrift.app/admin/review?filter=contributors",
+  workspaceUrl: "https://openrift.app/admin/workspace/cards/azir",
   unsubscribeUrl: "https://openrift.app/api/v1/unsubscribe?token=abc",
 };
 
@@ -21,8 +22,20 @@ describe("buildCardSubmissionAlertEmail", () => {
     expect(html).toContain("Garen");
     expect(html).toContain("Azir, Emperor of the Sands");
     expect(html).toContain(BASE.submitterEmail);
-    expect(html).toContain("https://openrift.app/admin/review?filter=contributors");
+    expect(html).toContain("https://openrift.app/admin/workspace/cards/azir");
     expect(html).toContain(BASE.unsubscribeUrl);
+  });
+
+  it.each([
+    { kind: "new_card" as const, subject: "New card submission: Azir, Emperor of the Sands" },
+    { kind: "correction" as const, subject: "Card correction: Azir, Emperor of the Sands" },
+    { kind: "image" as const, subject: "New image: Azir, Emperor of the Sands" },
+  ])("names a $kind submission's kind in the subject", ({ kind, subject }) => {
+    expect(buildCardSubmissionAlertEmail({ ...BASE, kind }).subject).toBe(subject);
+  });
+
+  it("labels the button as opening the workspace", () => {
+    expect(buildCardSubmissionAlertEmail(BASE).html).toContain("Open in workspace");
   });
 
   it("does not claim the mail is about trading activity", () => {

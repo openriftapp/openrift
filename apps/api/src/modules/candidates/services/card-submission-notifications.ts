@@ -5,15 +5,33 @@ import { sendChannelEmail } from "../../../email.js";
 import type { EmailDeps } from "../../../email.js";
 import { buildCardSubmissionAlertEmail } from "../../../emails/card-submission-emails.js";
 import type { CardSubmissionPrintingLine } from "../../../emails/card-submission-emails.js";
+import type { SubmissionReviewTarget } from "./ingest-user-submission.js";
 
 export interface CardSubmissionAlert {
   submitterUserId: string;
   card: IngestCard;
   note: string | null;
+  target: SubmissionReviewTarget;
 }
 
-function reviewUrl(appBaseUrl: string): string {
-  return `${appBaseUrl}/admin/review?filter=contributors`;
+export function submissionReviewUrl(
+  appBaseUrl: string,
+  cardName: string,
+  target: SubmissionReviewTarget,
+): string {
+  const workspace = `${appBaseUrl}/admin/workspace`;
+  const cards = `${workspace}/cards`;
+  const name = encodeURIComponent(cardName);
+  if (target.kind === "new_card") {
+    return `${cards}/new/${name}`;
+  }
+  if (target.kind === "image" && target.printingId !== null) {
+    return `${workspace}/printings/${target.printingId}`;
+  }
+  if (target.cardSlug !== null) {
+    return `${cards}/${encodeURIComponent(target.cardSlug)}`;
+  }
+  return `${cards}?queue=review&q=${name}`;
 }
 
 function printingLines(card: IngestCard): CardSubmissionPrintingLine[] {
@@ -54,7 +72,7 @@ export async function notifyAdminsOfCardSubmission(
     }
 
     const submitter = await repos.users.getById(submission.submitterUserId);
-    const url = reviewUrl(deps.appBaseUrl);
+    const url = submissionReviewUrl(deps.appBaseUrl, submission.card.name, submission.target);
     const printings = printingLines(submission.card);
 
     for (const recipient of recipients) {
@@ -63,10 +81,11 @@ export async function notifyAdminsOfCardSubmission(
           recipientName: recipient.name,
           submitterName: submitter?.name ?? null,
           submitterEmail: submitter?.email ?? submission.submitterUserId,
+          kind: submission.target.kind,
           cardName: submission.card.name,
           printings,
           note: submission.note,
-          reviewUrl: url,
+          workspaceUrl: url,
           unsubscribeUrl,
         }),
       );

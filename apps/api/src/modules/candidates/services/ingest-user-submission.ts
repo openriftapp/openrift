@@ -266,12 +266,19 @@ async function checkOtherSides(
   });
 }
 
+export interface SubmissionReviewTarget {
+  kind: CardSubmissionKind;
+  cardSlug: string | null;
+  printingId: string | null;
+}
+
 /**
  * Outcome of an in-app submission. Discriminated so the route can map it to a
  * typed oRPC error without this service depending on oRPC.
  */
+
 export type UserSubmissionResult =
-  | { status: "ok"; candidateCardId: string }
+  | { status: "ok"; candidateCardId: string; target: SubmissionReviewTarget }
   | { status: "rate_limited"; limit: number }
   | { status: "invalid"; errors: string[] };
 
@@ -401,18 +408,27 @@ export function ingestUserSubmission(
       },
       snapshot,
     );
+    const kind = inferSubmissionKind(card, cardLinked);
     await submissions.insert({
       userId,
       provider: USER_SUBMISSION_PROVIDER,
       externalId: card.external_id,
       candidateCardId,
-      kind: inferSubmissionKind(card, cardLinked),
+      kind,
       cardName: card.name,
       cardSlug,
       note: submissionNote,
       proposedDiff,
     });
 
-    return { status: "ok", candidateCardId };
+    return {
+      status: "ok",
+      candidateCardId,
+      target: {
+        kind,
+        cardSlug,
+        printingId: printingEntries.length === 1 ? (printingEntries[0]?.printingId ?? null) : null,
+      },
+    };
   });
 }

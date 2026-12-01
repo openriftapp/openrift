@@ -1,8 +1,15 @@
+import type { CardSubmissionKind } from "@openrift/shared/contracts/card-submissions";
 import { escapeHtml } from "@openrift/shared/strings";
 
 import { emailButton, MUTED_TEXT, renderEmailLayout } from "./layout.js";
 
 const FOOTER_NOTE = "You're receiving this because you're an OpenRift admin.";
+
+const KIND_HEADINGS: Record<CardSubmissionKind, string> = {
+  new_card: "New card submission",
+  correction: "Card correction",
+  image: "New image",
+};
 
 export interface CardSubmissionPrintingLine {
   publicCode: string | null;
@@ -15,10 +22,11 @@ export interface CardSubmissionAlertEmailInput {
   recipientName: string | null;
   submitterName: string | null;
   submitterEmail: string;
+  kind: CardSubmissionKind;
   cardName: string;
   printings: CardSubmissionPrintingLine[];
   note: string | null;
-  reviewUrl: string;
+  workspaceUrl: string;
   unsubscribeUrl: string;
 }
 
@@ -36,7 +44,8 @@ export function buildCardSubmissionAlertEmail(input: CardSubmissionAlertEmailInp
 } {
   const submitter = input.submitterName ?? input.submitterEmail;
   const greeting = input.recipientName ? `Hi ${escapeHtml(input.recipientName)},` : "Hi,";
-  const subject = `New card submission: ${input.cardName}`;
+  const heading = KIND_HEADINGS[input.kind];
+  const subject = `${heading}: ${input.cardName}`;
 
   const printingsHtml =
     input.printings.length > 0
@@ -53,14 +62,14 @@ export function buildCardSubmissionAlertEmail(input: CardSubmissionAlertEmailInp
     ${printingsHtml}
     ${noteHtml}
     <p style="margin:0 0 20px;color:${MUTED_TEXT};font-size:12px;">Submitted by ${escapeHtml(input.submitterEmail)}</p>
-    <p style="margin:0;">${emailButton("Review submissions", input.reviewUrl)}</p>
+    <p style="margin:0;">${emailButton("Open in workspace", input.workspaceUrl)}</p>
   `;
 
   return {
     subject,
     html: renderEmailLayout({
       locale: "en",
-      heading: "New card submission",
+      heading,
       bodyHtml,
       footerNote: FOOTER_NOTE,
       unsubscribe: { url: input.unsubscribeUrl, label: "Card submission alerts" },

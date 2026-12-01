@@ -83,7 +83,12 @@ describe.skipIf(!ctx)("card submission admin notifications (integration)", () =>
     const sent: { to: string; subject: string }[] = [];
     await notifyAdminsOfCardSubmission(
       repos,
-      { submitterUserId: SUBMITTER_ID, card: CARD, note: "Spotted in a promo pack" },
+      {
+        submitterUserId: SUBMITTER_ID,
+        card: CARD,
+        note: "Spotted in a promo pack",
+        target: { kind: "new_card", cardSlug: null, printingId: null },
+      },
       makeDeps(sent),
     );
 

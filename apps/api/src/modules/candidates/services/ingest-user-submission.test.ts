@@ -256,7 +256,11 @@ describe("ingestUserSubmission printing links", () => {
     { printingId: OTHER_CARD_PRINTING_ID, cardId: "other-card-uuid" },
   ];
 
-  async function ingest(printing: Record<string, unknown>, cardName = "Ahri, Alluring") {
+  async function ingest(
+    printing: Record<string, unknown>,
+    cardName = "Ahri, Alluring",
+    cardFields: Partial<CardSubmissionInput["card"]> = {},
+  ) {
     const insertCandidatePrinting = vi.fn().mockResolvedValue(undefined);
     const insertSubmission = vi.fn().mockResolvedValue("submission-id");
     const liveSnapshot = vi.fn().mockResolvedValue({
@@ -293,7 +297,10 @@ describe("ingestUserSubmission printing links", () => {
     };
     const transact = ((fn: (r: unknown) => Promise<unknown>) => fn(repos)) as Transact;
     const card = buildUserSubmissionCard(
-      submission({ card: { name: cardName }, printings: [{ ...imagePrinting, ...printing }] }),
+      submission({
+        card: { name: cardName, ...cardFields },
+        printings: [{ ...imagePrinting, ...printing }],
+      }),
       USER_ID,
       STAMP,
     );
@@ -317,6 +324,36 @@ describe("ingestUserSubmission printing links", () => {
     expect(result.status).toBe("ok");
     expect(linked).toEqual([printingId]);
   });
+
+  it.each([
+    {
+      name: "an image with its linked printing",
+      printing: { printing_id: PROMO_ID },
+      cardName: "Ahri, Alluring",
+      cardFields: {},
+      target: { kind: "image", cardSlug: "ahri-alluring", printingId: PROMO_ID },
+    },
+    {
+      name: "a correction with the live card's slug",
+      printing: {},
+      cardName: "Ahri, Alluring",
+      cardFields: { might: 4 },
+      target: { kind: "correction", cardSlug: "ahri-alluring", printingId: BASE_ID },
+    },
+    {
+      name: "a new card without a linked printing",
+      printing: {},
+      cardName: "Unknown Card",
+      cardFields: {},
+      target: { kind: "new_card", printingId: null },
+    },
+  ])(
+    "returns $name as the admin alert's target",
+    async ({ printing, cardName, cardFields, target }) => {
+      const { result } = await ingest(printing, cardName, cardFields);
+      expect(result).toMatchObject({ status: "ok", target });
+    },
+  );
 
   it("compares against the claimed printing when recording the diff", async () => {
     const { liveSnapshot } = await ingest({ printing_id: PROMO_ID });
