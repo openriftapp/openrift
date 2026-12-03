@@ -18,11 +18,10 @@ import type { LockedCard, ScannerEvents } from "@/features/scan/lib/scan-locks";
 import { appendLock, lockFromTrack, resolvePrintingIn } from "@/features/scan/lib/scan-locks";
 import type { ScanFrameDecision, ScanLoop } from "@/features/scan/lib/scan-loop";
 import {
-  IDLE_PACE_DELAY_MS,
   PAUSED_POLL_MS,
   createFpsWindow,
+  frameDelayMs,
   publishDue,
-  shouldPaceFrame,
 } from "@/features/scan/lib/scan-pacing";
 import type { ScannerReadout } from "@/features/scan/lib/scan-readout";
 import { EMPTY_READOUT, aimHintInputFor, buildReadout } from "@/features/scan/lib/scan-readout";
@@ -262,17 +261,27 @@ export function useScanFrames(options: ScanFramesOptions): ScanFrames {
         return;
       }
       if (settingsRef.current.paused) {
-        setTimeout(() => requestAnimationFrame(loop), PAUSED_POLL_MS);
+        setTimeout(() => {
+          if (generation === runGenerationRef.current) {
+            requestAnimationFrame(loop);
+          }
+        }, PAUSED_POLL_MS);
         return;
       }
       const run = runRef.current;
+      const frameStartedAt = performance.now();
       const inFlight = options.shouldCatchUp(run.settling.disturbed, run.cardInGuide)
         ? options.runCatchUp()
         : runFrame();
       options.setFrameInFlight(inFlight);
       const scheduleNext = () => {
-        if (shouldPaceFrame(run.idlePace, run.sweeping)) {
-          setTimeout(() => requestAnimationFrame(loop), IDLE_PACE_DELAY_MS);
+        const delay = frameDelayMs(run.idlePace, run.sweeping, performance.now() - frameStartedAt);
+        if (delay > 0) {
+          setTimeout(() => {
+            if (generation === runGenerationRef.current) {
+              requestAnimationFrame(loop);
+            }
+          }, delay);
         } else {
           requestAnimationFrame(loop);
         }
