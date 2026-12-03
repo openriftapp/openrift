@@ -38,7 +38,7 @@ describe("menu backdrop inside a sheet", () => {
       </Sheet>,
     );
 
-    expect(await backdropLayer()).toHaveClass("relative", "z-50");
+    expect(await backdropLayer()).toHaveClass("absolute", "top-0", "left-0", "z-50");
   });
 
   it("puts the dropdown menu's backdrop in a z-50 layer above the sheet", async () => {
@@ -55,6 +55,6 @@ describe("menu backdrop inside a sheet", () => {
       </Sheet>,
     );
 
-    expect(await backdropLayer()).toHaveClass("relative", "z-50");
+    expect(await backdropLayer()).toHaveClass("absolute", "top-0", "left-0", "z-50");
   });
 });
