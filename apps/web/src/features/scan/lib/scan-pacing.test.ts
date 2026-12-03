@@ -2,18 +2,18 @@ import { IDLE_AFTER_NO_WINNER_FRAMES } from "@openrift/shared/scan/session-optio
 import { describe, expect, it } from "vitest";
 
 import {
-  IDLE_PACE_MIN_FRAME_MS,
+  ACTIVE_FRAME_INTERVAL_MS,
+  IDLE_PACE_DELAY_MS,
   PUBLISH_THROTTLE_MS,
   SETTLE_TRUST_MS,
   createFpsWindow,
+  frameDelayMs,
   idlePaceStart,
   nextIdlePace,
   publishDue,
   settleBlocksFrame,
   shouldPaceFrame,
 } from "./scan-pacing";
-
-const SLOW = IDLE_PACE_MIN_FRAME_MS + 100;
 
 function idleFor(frames: number, totalMs: number) {
   let pace = idlePaceStart();
@@ -38,21 +38,39 @@ describe("nextIdlePace", () => {
 
 describe("shouldPaceFrame", () => {
   it("paces a long idle streak of slow frames", () => {
-    expect(shouldPaceFrame(idleFor(IDLE_AFTER_NO_WINNER_FRAMES, SLOW), false)).toBe(true);
+    expect(shouldPaceFrame(idleFor(IDLE_AFTER_NO_WINNER_FRAMES, 500), false)).toBe(true);
   });
 
-  it("keeps full speed while the streak is short", () => {
-    expect(shouldPaceFrame(idleFor(IDLE_AFTER_NO_WINNER_FRAMES - 1, SLOW), false)).toBe(false);
+  it("paces a long idle streak on fast devices too", () => {
+    expect(shouldPaceFrame(idleFor(IDLE_AFTER_NO_WINNER_FRAMES, 30), false)).toBe(true);
   });
 
-  it("keeps full speed on a device whose frames are already cheap", () => {
-    expect(
-      shouldPaceFrame(idleFor(IDLE_AFTER_NO_WINNER_FRAMES, IDLE_PACE_MIN_FRAME_MS), false),
-    ).toBe(false);
+  it("keeps active speed while the streak is short", () => {
+    expect(shouldPaceFrame(idleFor(IDLE_AFTER_NO_WINNER_FRAMES - 1, 500), false)).toBe(false);
   });
 
   it("never paces a sweep, which passes each card only briefly", () => {
-    expect(shouldPaceFrame(idleFor(IDLE_AFTER_NO_WINNER_FRAMES, SLOW), true)).toBe(false);
+    expect(shouldPaceFrame(idleFor(IDLE_AFTER_NO_WINNER_FRAMES, 500), true)).toBe(false);
+  });
+});
+
+describe("frameDelayMs", () => {
+  it("returns the remaining active interval for fast frames", () => {
+    expect(frameDelayMs(idlePaceStart(), false, 40)).toBe(ACTIVE_FRAME_INTERVAL_MS - 40);
+  });
+
+  it("returns 0 when a slow frame already exceeded the active interval", () => {
+    expect(frameDelayMs(idlePaceStart(), false, ACTIVE_FRAME_INTERVAL_MS + 50)).toBe(0);
+  });
+
+  it("returns the idle delay once the idle streak is reached", () => {
+    expect(frameDelayMs(idleFor(IDLE_AFTER_NO_WINNER_FRAMES, 30), false, 30)).toBe(
+      IDLE_PACE_DELAY_MS,
+    );
+  });
+
+  it("returns 0 during a sweep", () => {
+    expect(frameDelayMs(idleFor(IDLE_AFTER_NO_WINNER_FRAMES, 30), true, 10)).toBe(0);
   });
 });
 

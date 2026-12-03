@@ -1,13 +1,13 @@
-export const SLOW_DEVICE_MAX_FRAME_RATE = 30;
+export const SCANNER_MAX_FRAME_RATE = 30;
 
-export function scannerVideoConstraints(slowDevice: boolean): MediaTrackConstraints {
+export function scannerVideoConstraints(capFrameRate = true): MediaTrackConstraints {
   return {
     facingMode: { ideal: "environment" },
     width: { ideal: 1920 },
     height: { ideal: 1080 },
     // A hard max: browsers may ignore an ideal constraint. Caller retries
     // without the cap if no mode fits.
-    ...(slowDevice ? { frameRate: { max: SLOW_DEVICE_MAX_FRAME_RATE } } : {}),
+    ...(capFrameRate ? { frameRate: { max: SCANNER_MAX_FRAME_RATE } } : {}),
   };
 }
 
