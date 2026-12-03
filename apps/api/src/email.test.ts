@@ -58,7 +58,7 @@ function emailDeps(sendEmail = vi.fn().mockResolvedValue(undefined)) {
 describe("createEmailDeps", () => {
   it("takes the base URL and unsubscribe secret from config", () => {
     const sendEmail = vi.fn();
-    const log = {} as Logger;
+    const log = {} as unknown as Logger;
     const config = { appBaseUrl: "https://example.test", auth: { secret: "s" } } as Config;
     expect(createEmailDeps(config, sendEmail, log)).toEqual({
       sendEmail,

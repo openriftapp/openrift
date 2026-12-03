@@ -176,7 +176,7 @@ function StraightenDialogBody({
     return () => {
       cancelled = true;
     };
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- runs once per opened image; the stored quad is read as it was on open
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- runs once per opened image; the stored quad is read as it was on open
   }, [imageId]);
 
   // Detection waits for the scan manifest, which can still be loading when the original lands.
@@ -184,7 +184,9 @@ function StraightenDialogBody({
     if (!awaitingDetection || original === null || serving.status === "loading") {
       return;
     }
+    // oxlint-disable-next-line react/set-state-in-effect -- clears the flag that waits on the async scan manifest
     setAwaitingDetection(false);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- detect is a render-local closure over the inputs listed below
     void detect(original);
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- detect is a render-local closure over the inputs listed here
   }, [awaitingDetection, original, serving.status, boardDetectorUrl]);

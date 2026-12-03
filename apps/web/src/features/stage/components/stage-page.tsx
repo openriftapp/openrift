@@ -67,7 +67,7 @@ function StageBuilder({ initialIds }: { initialIds: readonly string[] }) {
       unsubscribe();
       usePresentQueueStore.getState().reset();
     };
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- mount only: `initialIds` is the URL's queue at arrival, and re-running on a later search change would stomp the draft mid-edit
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- mount only: `initialIds` is the URL's queue at arrival, and re-running on a later search change would stomp the draft mid-edit
   }, []);
 
   const start = () => {

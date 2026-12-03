@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { versionHeadersMiddleware } from "./version-headers.js";
 
 describe("versionHeadersMiddleware", () => {
-  function appWith(cacheControl?: string, buildId = "abc1234"): Hono {
+  function appWith(cacheControl?: string, buildId = "abc1234") {
     return new Hono().use("*", versionHeadersMiddleware(buildId)).get("/api/thing", (c) => {
       if (cacheControl !== undefined) {
         c.header("Cache-Control", cacheControl);

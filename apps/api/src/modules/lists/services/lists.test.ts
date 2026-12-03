@@ -1,5 +1,6 @@
 import type { ListIntent, ListKind } from "@openrift/shared/types/api/list";
-import type { DeleteResult, Selectable } from "kysely";
+import { DeleteResult } from "kysely";
+import type { Selectable } from "kysely";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ListsTable } from "../../../db/tables/lists.js";
@@ -70,9 +71,11 @@ function createMockRepos(overrides: MockOverrides = {}) {
     .mockResolvedValue(
       overrides.bulkResult ?? { inserted: overrides.entries?.length ?? 0, updated: 0 },
     );
-  const deleteEntriesByIds = vi.fn().mockResolvedValue({
-    numDeletedRows: BigInt(overrides.deleteCount ?? overrides.entries?.length ?? 0),
-  } as DeleteResult);
+  const deleteEntriesByIds = vi
+    .fn()
+    .mockResolvedValue(
+      new DeleteResult(BigInt(overrides.deleteCount ?? overrides.entries?.length ?? 0)),
+    );
   const entriesForMove = vi.fn().mockResolvedValue(overrides.entries ?? []);
   const ownedCopyTargets = vi.fn().mockResolvedValue(overrides.ownedCopies ?? []);
   const printingCardIds = vi.fn().mockResolvedValue(overrides.printings ?? []);

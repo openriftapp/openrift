@@ -117,44 +117,39 @@ export function cardFiltersPredicate(
   return (printing) => {
     const { card } = printing;
     const artVariant = printing.artVariant || WellKnown.artVariant.NORMAL;
-    if (
-      !(
-        includes(filters.sets, printing.setSlug) &&
-        includes(filters.languages, printing.language) &&
-        matchesDomains(filters.domains, card.domains) &&
-        overlaps(filters.types, card.types) &&
-        overlaps(filters.superTypes, card.superTypes) &&
-        includes(filters.rarities, printing.rarity) &&
-        includes(filters.artVariants, artVariant) &&
-        includes(filters.finishes, printing.finish) &&
-        includes(filters.cardSizes, printing.size) &&
-        notExcluded(filters.setsExclude, printing.setSlug) &&
-        notExcluded(filters.languagesExclude, printing.language) &&
-        notExcluded(filters.raritiesExclude, printing.rarity) &&
-        noneExcluded(filters.typesExclude, card.types) &&
-        notExcluded(filters.artVariantsExclude, artVariant) &&
-        notExcluded(filters.finishesExclude, printing.finish) &&
-        noneExcluded(filters.superTypesExclude, card.superTypes) &&
-        noneExcluded(filters.domainsExclude, card.domains) &&
-        noneExcluded(filters.keywordsExclude, card.keywords) &&
-        noneExcluded(filters.tagsExclude, card.tags) &&
-        overlaps(filters.keywords, card.keywords) &&
-        overlaps(filters.tags, card.tags) &&
-        matchesFlag(filters.isStandard, isStandardPrinting(printing)) &&
-        matchesFlag(filters.isSigned, printing.isSigned) &&
-        matchesFlag(filters.isOvernumbered, printing.isOvernumbered) &&
-        matchesRange(card.energy, filters.energy) &&
-        matchesRange(card.might, filters.might) &&
-        matchesRange(card.power, filters.power) &&
-        matchesRange(getPrice?.(printing) ?? null, filters.price) &&
-        matchesFlag(filters.isBanned, bansInEffect(card, options.legality).length > 0) &&
-        matchesFlag(
-          filters.hasErrata,
-          errataForLanguage(card.errata, printing.language) !== null,
-        ) &&
-        matchesFlag(filters.hasNoImage, printing.images.length === 0)
-      )
-    ) {
+    if (!(
+      includes(filters.sets, printing.setSlug) &&
+      includes(filters.languages, printing.language) &&
+      matchesDomains(filters.domains, card.domains) &&
+      overlaps(filters.types, card.types) &&
+      overlaps(filters.superTypes, card.superTypes) &&
+      includes(filters.rarities, printing.rarity) &&
+      includes(filters.artVariants, artVariant) &&
+      includes(filters.finishes, printing.finish) &&
+      includes(filters.cardSizes, printing.size) &&
+      notExcluded(filters.setsExclude, printing.setSlug) &&
+      notExcluded(filters.languagesExclude, printing.language) &&
+      notExcluded(filters.raritiesExclude, printing.rarity) &&
+      noneExcluded(filters.typesExclude, card.types) &&
+      notExcluded(filters.artVariantsExclude, artVariant) &&
+      notExcluded(filters.finishesExclude, printing.finish) &&
+      noneExcluded(filters.superTypesExclude, card.superTypes) &&
+      noneExcluded(filters.domainsExclude, card.domains) &&
+      noneExcluded(filters.keywordsExclude, card.keywords) &&
+      noneExcluded(filters.tagsExclude, card.tags) &&
+      overlaps(filters.keywords, card.keywords) &&
+      overlaps(filters.tags, card.tags) &&
+      matchesFlag(filters.isStandard, isStandardPrinting(printing)) &&
+      matchesFlag(filters.isSigned, printing.isSigned) &&
+      matchesFlag(filters.isOvernumbered, printing.isOvernumbered) &&
+      matchesRange(card.energy, filters.energy) &&
+      matchesRange(card.might, filters.might) &&
+      matchesRange(card.power, filters.power) &&
+      matchesRange(getPrice?.(printing) ?? null, filters.price) &&
+      matchesFlag(filters.isBanned, bansInEffect(card, options.legality).length > 0) &&
+      matchesFlag(filters.hasErrata, errataForLanguage(card.errata, printing.language) !== null) &&
+      matchesFlag(filters.hasNoImage, printing.images.length === 0)
+    )) {
       return false;
     }
     if (needMarkerSlugs) {

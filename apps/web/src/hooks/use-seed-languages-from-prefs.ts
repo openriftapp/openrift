@@ -35,6 +35,6 @@ export function useSeedLanguagesFromPrefs(urlLanguages?: readonly string[]) {
         replace: true,
       });
     }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- one-shot on hydrate
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- one-shot on hydrate
   }, [prefsHydrated]);
 }

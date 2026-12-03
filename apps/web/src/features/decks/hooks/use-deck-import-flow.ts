@@ -227,12 +227,13 @@ export function useDeckImportFlow() {
     autoParsedRef.current = true;
     setRawText(prefillCode);
     if (prefillName) {
+      // oxlint-disable-next-line react/set-state-in-effect -- one-shot URL prefill, guarded by autoParsedRef
       setDeckName(prefillName);
     }
     const { format, entries, warnings } = parseDeckImportAuto(prefillCode);
     setSourceNote(m.decks_import_source_from_link({ format: detectedFormatLabels()[format] }));
     finishParse(entries, warnings);
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- one-shot on mount; the ref guard keeps re-runs out
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- one-shot on mount; the ref guard keeps re-runs out
   }, [prefillCode]);
 
   const handleResolve = (index: number, card: ResolvedCard) => {

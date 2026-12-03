@@ -1453,19 +1453,19 @@ describe("tradelistHoldersForCard (Discord bot lookup)", () => {
   });
 });
 
-// Keep the rule fixtures honest against the schema (a typo'd rule would silently
-// produce no entries and pass with `toHaveLength(0)` elsewhere).
-const _typecheckRules: ListRule[] = [
-  { kind: "wish", filter: filters(), quantity: { mode: "fixed", n: 1 }, excludeIds: [] },
-  {
-    kind: "trade",
-    filter: filters(),
-    collectionIds: null,
-    keepPerCard: { mode: "fixed", n: 0 },
-    keepCopyIds: [],
-  },
-];
-void _typecheckRules;
+it("builds rule fixtures that type-check against ListRule", () => {
+  const rules: ListRule[] = [
+    { kind: "wish", filter: filters(), quantity: { mode: "fixed", n: 1 }, excludeIds: [] },
+    {
+      kind: "trade",
+      filter: filters(),
+      collectionIds: null,
+      keepPerCard: { mode: "fixed", n: 0 },
+      keepCopyIds: [],
+    },
+  ];
+  expect(rules).toHaveLength(2);
+});
 
 describe("wantedCardPerWanter", () => {
   const want = (ownerUserId: string, cardId: string, buyQuantity: number) => ({

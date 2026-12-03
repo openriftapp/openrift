@@ -6,11 +6,11 @@ import { afterEach } from "vitest";
 // jsdom doesn't implement ResizeObserver; components that observe layout
 // rely on it. A no-op stub is enough for tests that don't measure layout.
 globalThis.ResizeObserver ??= class {
-  observe(_target: Element): void {
-    void _target;
+  observe(): void {
+    // no-op
   }
-  unobserve(_target: Element): void {
-    void _target;
+  unobserve(): void {
+    // no-op
   }
   disconnect(): void {
     // no-op

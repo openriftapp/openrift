@@ -61,10 +61,11 @@ export function useImportFlow() {
     }
     setRawText(handoff.rawText);
     if (handoff.collectionId) {
+      // oxlint-disable-next-line react/set-state-in-effect -- consumes a one-shot store handoff on mount
       setCollectionId(handoff.collectionId);
     }
     handleParse(handoff.rawText);
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount to consume a one-shot handoff
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- runs once on mount to consume a one-shot handoff
   }, []);
 
   const importIntoList = async (listId: string) => {
