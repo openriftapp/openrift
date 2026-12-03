@@ -30,7 +30,7 @@ function DropdownMenuContent({
   Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
   return (
     <MenuPrimitive.Portal
-      className="absolute top-0 left-0 z-50" // custom: lifts the menu's internal backdrop above a z-50 sheet or dialog without anchoring the portal to the bottom of body (where height changes would detach the positioner)
+      className="absolute top-0 left-0 z-50" // custom: z-50 lifts the backdrop above a z-50 sheet; pinned at 0,0 so body height changes cannot shift the menu
     >
       <MenuPrimitive.Positioner
         className="isolate z-50 outline-none"
