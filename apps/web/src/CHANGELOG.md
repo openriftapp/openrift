@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03
+
+### Other
+
+- fix(App): **Menus stay attached** — an open menu, like the card filters' More menu, no longer drifts away from its button when the page below it changes height.
+
 ## 2026-12-01
 
 ### Other

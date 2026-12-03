@@ -34,7 +34,7 @@ function ContextMenuContent({
   Pick<ContextMenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
   return (
     <ContextMenuPrimitive.Portal
-      className="relative z-50" // custom: lifts the menu's internal backdrop above a z-50 sheet or dialog, so outside touches can't reach other triggers
+      className="absolute top-0 left-0 z-50" // custom: z-50 lifts the backdrop above a z-50 sheet; pinned at 0,0 so body height changes cannot shift the menu
     >
       <ContextMenuPrimitive.Positioner
         className="isolate z-50 outline-none"
