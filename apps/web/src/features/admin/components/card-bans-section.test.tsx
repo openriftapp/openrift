@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const captured = vi.hoisted(() => ({ remove: vi.fn() }));
+const captured = vi.hoisted(() => ({ remove: vi.fn(), update: vi.fn() }));
 
 const ban = {
   id: "ban-1",
@@ -17,7 +17,7 @@ const ban = {
 vi.mock("@/features/cards/hooks/use-card-bans", () => ({
   useCardBans: () => ({ data: [ban], isPending: false }),
   useCreateCardBan: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useUpdateCardBan: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateCardBan: () => ({ mutateAsync: captured.update, isPending: false }),
   useRemoveCardBan: () => ({ mutateAsync: captured.remove, isPending: false }),
 }));
 vi.mock("@/features/admin/hooks/use-formats", () => ({
@@ -36,6 +36,26 @@ async function liftBan(user: ReturnType<typeof userEvent.setup>) {
 describe("CardBansSection writes", () => {
   beforeEach(() => {
     captured.remove.mockReset().mockResolvedValue(undefined);
+    captured.update.mockReset().mockResolvedValue(undefined);
+  });
+
+  it("saves an edited ban when Enter is pressed in a field", async () => {
+    const user = userEvent.setup();
+    render(<CardBansSection cardId="card-1" />);
+    await user.click(screen.getByRole("button", { name: "Edit the Standard ban" }));
+    await user.type(screen.getByLabelText("Reason (optional)"), "Too strong{Enter}");
+
+    expect(captured.update).toHaveBeenCalledOnce();
+    expect(captured.update.mock.calls[0]?.[0]).toMatchObject({ reason: "Too strong" });
+  });
+
+  it("does not save when the date picker opens inside the editor", async () => {
+    const user = userEvent.setup();
+    render(<CardBansSection cardId="card-1" />);
+    await user.click(screen.getByRole("button", { name: "Edit the Standard ban" }));
+    await user.click(screen.getByRole("button", { name: "Select date" }));
+
+    expect(captured.update).not.toHaveBeenCalled();
   });
 
   it("lifts a ban directly when no runWrite is given", async () => {

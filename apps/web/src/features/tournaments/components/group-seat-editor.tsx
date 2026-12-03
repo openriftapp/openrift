@@ -10,22 +10,13 @@ import {
 } from "@dnd-kit/core";
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import type { GroupStageView } from "@openrift/shared/types/api/pod-tournament";
-import { EllipsisVerticalIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { Heading } from "@/components/heading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { DragChip } from "@/features/tournaments/components/drag-chip";
+import { DragChip, SeatActionMenu } from "@/features/tournaments/components/drag-chip";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import { useReplaceGroupSeats } from "@/features/tournaments/hooks/use-tournament-run";
 import type { SeatGroup } from "@/features/tournaments/lib/group-seat-editor";
@@ -99,41 +90,28 @@ function SwapMenu({
   refocus: boolean;
   onRefocused: () => void;
 }) {
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (refocus) {
-      triggerRef.current?.focus();
-      onRefocused();
-    }
-  }, [refocus, onRefocused]);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        ref={triggerRef}
-        aria-label={m.tournaments_seat_editor_swap_label({ name })}
-        render={
-          <Button variant="ghost-muted" size="icon-xs" className="pointer-coarse:size-9">
-            <EllipsisVerticalIcon />
-          </Button>
-        }
-      />
-      <DropdownMenuContent align="end">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{m.tournaments_seat_editor_swap_with()}</DropdownMenuLabel>
-          {options.map((option) => (
-            <DropdownMenuItem key={option.playerId} onClick={() => onSwap(option.playerId)}>
-              <span>{option.name}</span>
-              <span className="text-muted-foreground ml-auto pl-3">
-                {m.tournaments_seat_editor_swap_seat({
-                  label: option.groupLabel,
-                  seat: option.seat,
-                })}
-              </span>
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <SeatActionMenu
+      triggerLabel={m.tournaments_seat_editor_swap_label({ name })}
+      heading={m.tournaments_seat_editor_swap_with()}
+      actions={options.map((option) => ({
+        key: option.playerId,
+        label: (
+          <>
+            <span>{option.name}</span>
+            <span className="text-muted-foreground ml-auto pl-3">
+              {m.tournaments_seat_editor_swap_seat({
+                label: option.groupLabel,
+                seat: option.seat,
+              })}
+            </span>
+          </>
+        ),
+        onSelect: () => onSwap(option.playerId),
+      }))}
+      refocus={refocus}
+      onRefocused={onRefocused}
+    />
   );
 }
 

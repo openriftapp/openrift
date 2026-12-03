@@ -1,9 +1,9 @@
 import type { JobRunView } from "@openrift/shared/contracts/admin/job-runs";
-import { formatRelativeTime } from "@openrift/shared/format-date";
 import { CheckIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
+import { AdminInstant } from "@/features/admin/components/admin-instant";
 import { cn } from "@/lib/utils";
 
 type JobRunLineStatus = "running" | "failed" | "succeeded";
@@ -27,6 +27,28 @@ export function JobRunStatusMessage({
   );
 }
 
+export function ErrorsList({
+  errors,
+  max = 5,
+  className,
+}: {
+  errors: string[];
+  max?: number;
+  className?: string;
+}) {
+  if (errors.length === 0) {
+    return null;
+  }
+  return (
+    <ul className={cn("text-muted-foreground mt-1 ml-5 list-disc", className)}>
+      {errors.slice(0, max).map((err, index) => (
+        <li key={`${index}:${err}`}>{err}</li>
+      ))}
+      {errors.length > max && <li>...and {errors.length - max} more</li>}
+    </ul>
+  );
+}
+
 export function JobRunStatusLine({
   run,
   runningText,
@@ -43,7 +65,11 @@ export function JobRunStatusLine({
   if (run.status === "running") {
     return (
       <JobRunStatusMessage status="running">
-        {runningText ?? `Started ${formatRelativeTime(run.startedAt)}`}
+        {runningText ?? (
+          <>
+            Started <AdminInstant at={run.startedAt} relative />
+          </>
+        )}
       </JobRunStatusMessage>
     );
   }

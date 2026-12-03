@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { CopyTextButton } from "@/components/copy-text-button";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { m } from "@/paraglide/messages.js";
@@ -32,7 +33,11 @@ export function CopyTextPanel({
 
   if (text.length === 0) {
     return emptyNote === undefined ? null : (
-      <p className="text-muted-foreground text-sm">{emptyNote}</p>
+      <Empty>
+        <EmptyHeader>
+          <EmptyDescription>{emptyNote}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 

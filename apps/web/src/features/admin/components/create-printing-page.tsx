@@ -9,6 +9,7 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ComboboxPicker } from "@/components/combobox-picker";
+import { EmptyState } from "@/components/empty-state";
 import { PageDescription } from "@/components/layout/page-top-bar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,8 @@ import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Input } from "@/components/ui/input";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
+import { ImagePlaceholder } from "@/features/admin/components/image-placeholder";
+import { JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
 import { useCreatePrinting } from "@/features/admin/hooks/use-admin-card-mutations";
 import { useAdminCardDetail } from "@/features/admin/hooks/use-admin-card-queries";
 import { useDistributionChannels } from "@/features/admin/hooks/use-distribution-channels";
@@ -170,7 +173,7 @@ export function CreatePrintingPage() {
     return (
       <>
         {topBar}
-        <p className="text-muted-foreground">Loading…</p>
+        <JobRunStatusMessage status="running">Loading…</JobRunStatusMessage>
       </>
     );
   }
@@ -178,7 +181,7 @@ export function CreatePrintingPage() {
     return (
       <>
         {topBar}
-        <p className="text-muted-foreground">Card not found.</p>
+        <EmptyState title="Card not found" />
       </>
     );
   }
@@ -369,16 +372,12 @@ export function CreatePrintingPage() {
                 src={imageUrl.trim()}
                 alt="Card reference"
                 className="max-h-[70vh] w-full rounded-md object-contain"
-                fallback={
-                  <div className="text-muted-foreground border-input flex h-48 items-center justify-center rounded-md border border-dashed px-3 text-center">
-                    This URL did not load an image.
-                  </div>
-                }
+                fallback={<ImagePlaceholder>This URL did not load an image.</ImagePlaceholder>}
               />
             ) : (
-              <div className="text-muted-foreground border-input flex h-48 items-center justify-center rounded-md border border-dashed px-3 text-center">
+              <ImagePlaceholder>
                 Paste an image URL to preview the card while you type.
-              </div>
+              </ImagePlaceholder>
             )}
             <Input
               id="create-printing-image"

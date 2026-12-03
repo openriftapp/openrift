@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { SELECT_NONE, SimpleSelect } from "@/components/ui/simple-select";
 import {
   ImageUrlCell,
@@ -289,9 +290,9 @@ export function CandidateActiveCell<TKey extends string>({
           </span>
         ))}
       {blankRejected && isRequired && (
-        <p id={alertId} role="alert" className="text-destructive mt-1 text-xs">
+        <FieldError id={alertId} className="mt-1 text-xs">
           {field.label} is required.
-        </p>
+        </FieldError>
       )}
       {onActiveChange &&
         !field.readOnly &&

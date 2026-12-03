@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 import { Fragment, memo, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { OrnamentRule } from "@/components/ui/ornament";
-import { Pressable } from "@/components/ui/pressable";
 import { useAdminSettings } from "@/features/admin/hooks/use-admin-settings";
+import { GroupJumpLabel } from "@/features/cards/components/group-jump-label";
 import { useFilterSearchKey } from "@/features/cards/hooks/use-filter-search";
 import { useFollowSelectedRow } from "@/features/cards/hooks/use-follow-selected-row";
 import { useFollowSelection } from "@/features/cards/hooks/use-follow-selection";
@@ -39,7 +39,6 @@ import { useScopeEffect, useScopeLayoutEffect } from "@/hooks/use-scope-effect";
 import { useWindowScrollMargin } from "@/hooks/use-window-scroll-margin";
 import type { GroupInfo } from "@/lib/card-group-types";
 import type { CardRenderContext, CardViewerItem } from "@/lib/card-viewer-types";
-import { STICKY_SURFACE } from "@/lib/sticky-surface";
 import { cn } from "@/lib/utils";
 import { useWindowVirtualizerFresh } from "@/lib/virtualizer-fresh";
 import { useDisplayStore } from "@/stores/display-store";
@@ -73,23 +72,15 @@ const GroupHeaderLabel = memo(function GroupHeaderLabel({
   name,
   groupId,
   onSelect,
-  className,
+  pill,
 }: {
   slug: string;
   name: string;
   groupId: string;
   onSelect: (groupId: string) => void;
-  className?: string;
+  pill?: "sticky";
 }) {
-  return (
-    <Pressable
-      className={cn("flex flex-row gap-3 text-sm", className)}
-      onClick={() => onSelect(groupId)}
-    >
-      {slug && <span className="text-muted-foreground font-medium">{slug}</span>}
-      <span className="font-semibold">{name}</span>
-    </Pressable>
-  );
+  return <GroupJumpLabel slug={slug} name={name} pill={pill} onClick={() => onSelect(groupId)} />;
 });
 
 function scrollToRow(virtualizer: Virtualizer<Window, Element>, rowIndex: number): void {
@@ -450,10 +441,7 @@ export function CardGrid({
                     ),
                   )
                 }
-                className={cn(
-                  STICKY_SURFACE,
-                  "ring-border/70 pointer-events-auto rounded-lg px-3 py-1 shadow-sm ring-1",
-                )}
+                pill="sticky"
               />
             </OrnamentRule>
           </div>

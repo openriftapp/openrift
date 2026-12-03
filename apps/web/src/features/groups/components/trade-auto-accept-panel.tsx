@@ -2,7 +2,7 @@ import type { FriendGroupDetailResponse } from "@openrift/shared/types/api/frien
 
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { useUpdateGroupTradeAutoAccept } from "@/features/groups/hooks/use-friend-group-mutations";
 import { useRequiredUserId } from "@/hooks/use-session";
 import { m } from "@/paraglide/messages.js";
@@ -45,25 +45,20 @@ export function TradeAutoAcceptPanel({
       description={m.groups_auto_accept_description()}
     >
       {rows.map((row) => (
-        <Label
-          key={row.key}
-          className="flex items-start gap-3 font-normal"
-          htmlFor={`auto-accept-${row.key}`}
-        >
+        <Field key={row.key} orientation="horizontal">
           <Checkbox
             id={`auto-accept-${row.key}`}
-            className="mt-0.5"
             checked={settings[row.key]}
             onCheckedChange={(checked) =>
               update.mutate({ slug, userId: viewerId, ...settings, [row.key]: checked === true })
             }
             disabled={update.isPending}
           />
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span>{row.label}</span>
-            <span className="text-muted-foreground text-sm">{row.hint}</span>
-          </span>
-        </Label>
+          <FieldContent>
+            <FieldLabel htmlFor={`auto-accept-${row.key}`}>{row.label}</FieldLabel>
+            <FieldDescription>{row.hint}</FieldDescription>
+          </FieldContent>
+        </Field>
       ))}
     </SettingsSection>
   );

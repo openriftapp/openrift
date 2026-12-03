@@ -16,7 +16,8 @@ import { PageDescription, PageTopBarButton } from "@/components/layout/page-top-
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SimpleSelect } from "@/components/ui/simple-select";
@@ -154,7 +155,7 @@ function ParticipantRow({
             : null}
         </span>
         {canForceArchiveList(eligibility) ? (
-          <div className="mt-1 flex items-center gap-2">
+          <Field orientation="horizontal" className="mt-1">
             <Checkbox
               id={forceId}
               checked={forced}
@@ -162,10 +163,10 @@ function ParticipantRow({
                 setForced(tournamentId, participantId, checked === true)
               }
             />
-            <Label htmlFor={forceId} className="font-normal">
+            <FieldLabel htmlFor={forceId} className="font-normal">
               {m.tournaments_archive_force()}
-            </Label>
-          </div>
+            </FieldLabel>
+          </Field>
         ) : null}
       </div>
       {blocked ? null : (
@@ -204,7 +205,7 @@ function SendBar({
   return (
     <div className="flex flex-col gap-2">
       {plan.duplicates.size > 0 ? (
-        <p className="text-destructive text-sm">{m.tournaments_archive_duplicate()}</p>
+        <FieldError>{m.tournaments_archive_duplicate()}</FieldError>
       ) : null}
       <p className="text-muted-foreground text-sm">
         {[
@@ -243,9 +244,7 @@ function EventSummary({ state }: { state: ArchiveListStateResponse }) {
       </span>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <TextLink
-          href={uvsgamesEventUrl(uvsgamesEventId)}
-          target="_blank"
-          rel="noreferrer"
+          render={<ExternalAnchor href={uvsgamesEventUrl(uvsgamesEventId)} />}
           className="inline-flex items-center gap-1"
         >
           {m.tournaments_archive_view_uvsgames()}

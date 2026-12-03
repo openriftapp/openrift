@@ -1,9 +1,8 @@
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { MoveUpDownButtons } from "@/components/ui/sortable-grip";
 import { Switch } from "@/components/ui/switch";
 import { moveInOrder, toggleInOrder } from "@/features/account/lib/ordered-toggle";
 
@@ -48,40 +47,28 @@ export function OrderedToggleList<T extends string>({
         const id = `${idPrefix}-${value}`;
         return (
           <div key={value} className="flex min-h-8 items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+            <Field orientation="horizontal" className="w-auto">
               <Switch
                 id={id}
                 checked={enabled}
                 disabled={keepOne && enabled && order.length === 1}
                 onCheckedChange={() => onChange(toggleInOrder(order, value))}
               />
-              <Label htmlFor={id} className="font-normal">
-                {label}
-              </Label>
+              <FieldLabel htmlFor={id}>{label}</FieldLabel>
               {meta === undefined ? null : (
                 <span className="text-muted-foreground text-xs">{meta}</span>
               )}
               {enabled && index === 0 && <Badge variant="subtle">{firstBadge}</Badge>}
-            </div>
+            </Field>
             <div className="flex items-center gap-0.5">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                disabled={!enabled || index === 0}
-                onClick={() => onChange(moveInOrder(order, value, -1))}
-                aria-label={moveUpLabel(label)}
-              >
-                <ArrowUpIcon className="size-3" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                disabled={!enabled || index === order.length - 1}
-                onClick={() => onChange(moveInOrder(order, value, 1))}
-                aria-label={moveDownLabel(label)}
-              >
-                <ArrowDownIcon className="size-3" />
-              </Button>
+              <MoveUpDownButtons
+                upLabel={moveUpLabel(label)}
+                downLabel={moveDownLabel(label)}
+                onMoveUp={() => onChange(moveInOrder(order, value, -1))}
+                onMoveDown={() => onChange(moveInOrder(order, value, 1))}
+                upDisabled={!enabled || index === 0}
+                downDisabled={!enabled || index === order.length - 1}
+              />
             </div>
           </div>
         );

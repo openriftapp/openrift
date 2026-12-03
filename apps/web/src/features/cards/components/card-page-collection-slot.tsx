@@ -3,8 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { BookmarkPlusIcon } from "lucide-react";
 import { lazy, Suspense } from "react";
 
+import { SignInLink } from "@/components/signed-out-cta";
 import { buttonVariants } from "@/components/ui/button";
-import { TextLink } from "@/components/ui/text-link";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useSession } from "@/hooks/use-session";
 import { useSignInSearch } from "@/hooks/use-sign-in-search";
@@ -70,9 +70,7 @@ function TrackCollectionNudge() {
       </Link>
       <p className="text-muted-foreground text-center text-sm">
         {m.auth_signup_have_account()}{" "}
-        <TextLink render={<Link rel="nofollow" to="/login" search={search} />}>
-          {m.common_sign_in()}
-        </TextLink>
+        <SignInLink variant="default">{m.common_sign_in()}</SignInLink>
       </p>
     </div>
   );

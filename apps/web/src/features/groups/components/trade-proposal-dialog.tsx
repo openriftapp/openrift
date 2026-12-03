@@ -19,9 +19,10 @@ import {
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
 import { Input } from "@/components/ui/input";
-import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { QuantityStepperField } from "@/components/ui/quantity-stepper";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { RadioOptionRow } from "@/components/ui/radio-option-row";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PrintingVariantLine } from "@/features/cards/components/printing-row";
 import { printingDisplayName } from "@/features/cards/lib/card-meta";
 import { useCreateTrade } from "@/features/groups/hooks/use-card-trades";
@@ -133,7 +134,11 @@ export function TradeProposalDialog({
         {open && firstChoice !== undefined ? (
           <Suspense
             fallback={
-              <div className="text-muted-foreground py-4 text-sm">{m.trades_loading_lists()}</div>
+              <Skeleton
+                role="status"
+                aria-label={m.trades_loading_lists()}
+                className="h-24 w-full"
+              />
             }
           >
             <ProposalBody
@@ -289,15 +294,14 @@ function ProposalBody({
     ) : null;
 
   const stepper = (
-    <div className="flex items-center justify-between gap-4 py-2">
-      <span>{m.trades_how_many()}</span>
-      <QuantityStepper
-        value={effectiveQuantity}
-        onValueChange={setQuantity}
-        max={maxQuantity}
-        editable
-      />
-    </div>
+    <QuantityStepperField
+      variant="plain"
+      label={m.trades_how_many()}
+      value={effectiveQuantity}
+      onValueChange={setQuantity}
+      max={maxQuantity}
+      editable
+    />
   );
 
   if (existingMatch) {

@@ -4,8 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
-import { FieldError } from "@/components/ui/field";
-import { Label } from "@/components/ui/label";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { useFilterActions } from "@/features/cards/hooks/use-card-filters";
 import { DeckFormDialog, DeckFormFooter } from "@/features/decks/components/deck-form-dialog";
 import type { DeckFormControls } from "@/features/decks/components/deck-form-dialog";
@@ -78,8 +77,8 @@ function EditFormatTagsForm({
       <p className="text-muted-foreground text-sm">
         {m.decks_format_tag_change_description({ nounPlural: config.nounPlural })}
       </p>
-      <div className="space-y-2">
-        <Label htmlFor="edit-format-tag-picker">{capitalize(config.nounPlural)}</Label>
+      <Field>
+        <FieldLabel htmlFor="edit-format-tag-picker">{capitalize(config.nounPlural)}</FieldLabel>
         <TagMultiSelect
           triggerId="edit-format-tag-picker"
           category={config.category}
@@ -88,7 +87,7 @@ function EditFormatTagsForm({
           onChange={setSelected}
           triggerClassName="w-full"
         />
-      </div>
+      </Field>
       {updateDeck.isError && (
         <FieldError>{errorText(updateDeck.error, m.decks_dialog_details_save_failed())}</FieldError>
       )}

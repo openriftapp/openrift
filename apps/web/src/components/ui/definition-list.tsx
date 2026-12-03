@@ -47,4 +47,23 @@ function DefinitionDetail({ className, ...props }: React.ComponentProps<"dd">) {
   return <dd data-slot="definition-detail" className={cn("min-w-0", className)} {...props} />;
 }
 
-export { DefinitionList, DefinitionTerm, DefinitionDetail };
+function DefinitionItem({
+  label,
+  icon,
+  className,
+  children,
+}: {
+  label: React.ReactNode;
+  icon?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      <DefinitionTerm icon={icon}>{label}</DefinitionTerm>
+      <DefinitionDetail className={className}>{children}</DefinitionDetail>
+    </>
+  );
+}
+
+export { DefinitionList, DefinitionTerm, DefinitionDetail, DefinitionItem };

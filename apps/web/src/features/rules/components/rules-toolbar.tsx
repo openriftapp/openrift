@@ -7,6 +7,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronDownIcon, FileClockIcon, SlidersHorizontalIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { PAGE_HERO_EYEBROW_CLASS, PageHero } from "@/components/layout/page-hero";
 import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,14 +17,17 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { IndicatorDot } from "@/components/ui/indicator-dot";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { POPUP_GROUP_LABEL } from "@/components/ui/popup-group-label";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { RadioOptionRow } from "@/components/ui/radio-option-row";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ruleVersionLabels } from "@/features/rules/lib/rule-version-label";
+import { ruleKindDescription, ruleKindTitle } from "@/features/rules/lib/rules-kinds";
 import type { RulesView } from "@/features/rules/lib/rules-version-loader";
 import {
   isRulesChangesView,
@@ -51,22 +55,17 @@ export function ChangesViewToggle({
         <FileClockIcon className="size-4" aria-hidden="true" />
         {m.rules_show_changes_short()}
       </span>
-      <ToggleGroup
-        variant="outline"
-        spacing={0}
+      <SegmentedControl
         aria-label={m.rules_show_changes()}
-        value={[hasPreviousVersion ? view : "off"]}
+        options={[
+          { value: "off", label: m.rules_changes_off() },
+          { value: "inline", label: m.rules_changes_inline() },
+          { value: "side", label: m.rules_changes_side() },
+        ]}
+        value={hasPreviousVersion ? view : "off"}
         disabled={!hasPreviousVersion}
-        onValueChange={([next]) => {
-          if (isRulesChangesView(next)) {
-            setView(kind, next);
-          }
-        }}
-      >
-        <ToggleGroupItem value="off">{m.rules_changes_off()}</ToggleGroupItem>
-        <ToggleGroupItem value="inline">{m.rules_changes_inline()}</ToggleGroupItem>
-        <ToggleGroupItem value="side">{m.rules_changes_side()}</ToggleGroupItem>
-      </ToggleGroup>
+        onValueChange={(next) => setView(kind, next)}
+      />
     </div>
   );
 
@@ -121,16 +120,12 @@ export function ChangesViewOptions({
           }
         >
           <SlidersHorizontalIcon className="size-4" />
-          {changed && (
-            <span className="bg-primary ring-background absolute top-0.5 right-0.5 size-2 rounded-full ring-2" />
-          )}
+          {changed && <IndicatorDot placement="corner" />}
         </TooltipTrigger>
         <TooltipContent>{m.rules_view_options()}</TooltipContent>
       </Tooltip>
       <PopoverContent align="end" className="w-72 gap-1.5">
-        <p className="text-muted-foreground px-2 pb-1 text-xs font-medium">
-          {m.rules_changes_heading()}
-        </p>
+        <p className={cn(POPUP_GROUP_LABEL, "px-2 pb-1")}>{m.rules_changes_heading()}</p>
         <RadioGroup
           aria-label={m.rules_show_changes()}
           value={view}
@@ -224,7 +219,7 @@ function RulesLanguageSelect({
   );
 }
 
-export function KindTabs({ kind }: { kind: RuleKind | "glossary" }) {
+function KindTabs({ kind }: { kind: RuleKind | "glossary" }) {
   const navigate = useNavigate();
   const glossaryEnabled = useFeatureEnabled("glossary");
   return (
@@ -268,13 +263,15 @@ export function RulesViewToggle({
 }) {
   const navigate = useNavigate();
   return (
-    <ToggleGroup
-      variant="outline"
-      spacing={0}
+    <SegmentedControl
       aria-label={m.rules_view_label()}
-      value={[view]}
-      onValueChange={([next]) => {
-        if (next === view || (next !== "document" && next !== "infractions")) {
+      options={[
+        { value: "document", label: m.rules_view_document() },
+        { value: "infractions", label: m.rules_view_infractions() },
+      ]}
+      value={view}
+      onValueChange={(next) => {
+        if (next === view) {
           return;
         }
         void navigate({
@@ -285,10 +282,7 @@ export function RulesViewToggle({
         });
       }}
       className="shrink-0"
-    >
-      <ToggleGroupItem value="document">{m.rules_view_document()}</ToggleGroupItem>
-      <ToggleGroupItem value="infractions">{m.rules_view_infractions()}</ToggleGroupItem>
-    </ToggleGroup>
+    />
   );
 }
 
@@ -433,5 +427,40 @@ export function RulesSearchBar({
       trailing={trailing}
       className={cn("min-w-0 flex-1 md:min-w-[200px]", className)}
     />
+  );
+}
+
+export function RulesHero({
+  kind,
+  title,
+  lead,
+  phoneFacts,
+  children,
+}: {
+  kind: RuleKind | "glossary";
+  title?: string;
+  lead?: string;
+  phoneFacts?: readonly string[];
+  children?: ReactNode;
+}) {
+  return (
+    <PageHero
+      eyebrow={
+        <>
+          <div className="mb-2">
+            <KindTabs kind={kind} />
+          </div>
+          <span className={cn(PAGE_HERO_EYEBROW_CLASS, "max-md:hidden")}>
+            {m.rules_hero_eyebrow()}
+          </span>
+        </>
+      }
+      title={title ?? (kind === "glossary" ? m.glossary_title() : ruleKindTitle(kind))}
+      lead={lead ?? (kind === "glossary" ? m.glossary_intro() : ruleKindDescription(kind))}
+      compactOnPhone
+      phoneFacts={phoneFacts}
+    >
+      {children}
+    </PageHero>
   );
 }

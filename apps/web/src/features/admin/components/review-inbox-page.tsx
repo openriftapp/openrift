@@ -3,8 +3,8 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { DatabaseIcon, UserIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextLink } from "@/components/ui/text-link";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { InstantCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
@@ -173,27 +173,19 @@ export function ReviewInboxPage() {
               });
             }}
           />
-          <ToggleGroup
-            variant="outline"
-            spacing={0}
-            value={[filter]}
+          <SegmentedControl<ReviewFilter>
+            value={filter}
             aria-label="Review filter"
-            onValueChange={([next]) => {
-              const match = REVIEW_FILTERS.find((option) => option === next);
-              if (!match) {
-                return;
-              }
+            onValueChange={(match) => {
               void navigate({
                 search: (prev) => ({ ...prev, filter: match === "all" ? undefined : match }),
               });
             }}
-          >
-            {REVIEW_FILTERS.map((option) => (
-              <ToggleGroupItem key={option} value={option}>
-                {REVIEW_FILTER_LABELS[option]} ({filterCounts[option]})
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            options={REVIEW_FILTERS.map((option) => ({
+              value: option,
+              label: `${REVIEW_FILTER_LABELS[option]} (${filterCounts[option]})`,
+            }))}
+          />
           <div className="flex flex-wrap items-center gap-1.5">
             {REVIEW_KIND_ORDER.map((kind) => (
               <Badge key={kind} variant={REVIEW_KIND_TONES[kind]}>

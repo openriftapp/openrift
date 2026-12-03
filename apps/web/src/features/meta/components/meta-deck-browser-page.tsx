@@ -16,11 +16,11 @@ import {
 } from "@/components/layout/page-top-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
-import { PAGER_SCROLL_TARGET, Pager } from "@/components/ui/pager";
+import { PAGER_SCROLL_TARGET } from "@/components/ui/pager";
 import { RowList, RowListLink } from "@/components/ui/row-list";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { MetaArchiveDeckTile } from "@/features/meta/components/meta-archive-deck-tile";
 import { MetaDeckFilterControls } from "@/features/meta/components/meta-deck-filter-controls";
 import { deckIndexGrid, MetaDeckIndexRow } from "@/features/meta/components/meta-deck-index-row";
@@ -30,7 +30,7 @@ import {
   IndexSortHeader,
 } from "@/features/meta/components/meta-index-sort-button";
 import { MetaOverlayNote } from "@/features/meta/components/meta-overlay-note";
-import { MetaPageSizePicker } from "@/features/meta/components/meta-page-size-picker";
+import { MetaPager } from "@/features/meta/components/meta-pager";
 import { MetaScopeEmpty } from "@/features/meta/components/meta-scope-empty";
 import { useMetaDeckFacets, useMetaDecks } from "@/features/meta/hooks/use-meta";
 import { useMetaDeckCosts } from "@/features/meta/hooks/use-meta-deck-costs";
@@ -345,23 +345,22 @@ function MetaDeckBrowser({ signedIn, countAside }: { signedIn: boolean; countAsi
         </div>
 
         {(total > 0 || filters.perPage !== DEFAULT_DECK_PAGE_SIZE) && (
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <Pager
-              page={shownPageNumber}
-              totalPages={metaPageCount(total, shownPerPage)}
-              onPageChange={handlePageChange}
-              label={m.meta_browser_pages_aria()}
-              scrollTargetId={DECK_LIST_ID}
-            />
-            <MetaPageSizePicker
-              value={filters.perPage as MetaPageSizeValue}
-              isDefault={filters.perPage === DEFAULT_DECK_PAGE_SIZE}
-              total={total}
-              itemLabel={(size) => m.meta_browser_per_page({ size })}
-              ariaLabel={m.meta_browser_per_page_aria()}
-              onChange={handlePerPageChange}
-            />
-          </div>
+          <MetaPager
+            className="mt-6"
+            page={shownPageNumber}
+            totalPages={metaPageCount(total, shownPerPage)}
+            onPageChange={handlePageChange}
+            label={m.meta_browser_pages_aria()}
+            scrollTargetId={DECK_LIST_ID}
+            pageSize={{
+              value: filters.perPage as MetaPageSizeValue,
+              isDefault: filters.perPage === DEFAULT_DECK_PAGE_SIZE,
+              total,
+              itemLabel: (size) => m.meta_browser_per_page({ size }),
+              ariaLabel: m.meta_browser_per_page_aria(),
+              onChange: handlePerPageChange,
+            }}
+          />
         )}
       </div>
     </div>
@@ -378,27 +377,16 @@ function ViewToggle({
   size: ControlSize;
 }) {
   return (
-    <ToggleGroup
-      variant="outline"
-      size={size}
-      spacing={0}
-      value={[view]}
-      onValueChange={([next]) => {
-        if (next === "list" || next === "grid") {
-          onChange(next);
-        }
-      }}
+    <SegmentedControl
       aria-label={m.meta_browser_layout()}
-    >
-      <ToggleGroupItem value="list">
-        <ListIcon aria-hidden />
-        {m.meta_browser_view_list()}
-      </ToggleGroupItem>
-      <ToggleGroupItem value="grid">
-        <LayoutGridIcon aria-hidden />
-        {m.meta_browser_view_grid()}
-      </ToggleGroupItem>
-    </ToggleGroup>
+      size={size}
+      value={view}
+      onValueChange={onChange}
+      options={[
+        { value: "list", label: m.meta_browser_view_list(), icon: ListIcon },
+        { value: "grid", label: m.meta_browser_view_grid(), icon: LayoutGridIcon },
+      ]}
+    />
   );
 }
 

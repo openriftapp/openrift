@@ -1,4 +1,3 @@
-import { CheckIcon } from "lucide-react";
 import { Suspense, useState } from "react";
 
 import { SearchInput } from "@/components/search-input";
@@ -13,6 +12,7 @@ import {
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Pressable } from "@/components/ui/pressable";
+import { SelectionStamp } from "@/components/ui/selection-mark";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import {
@@ -139,9 +139,7 @@ function LegendGrid({
               <span className="text-2xs relative w-full truncate font-semibold text-white">
                 {option.name}
               </span>
-              {option.cardId === selectedCardId && (
-                <CheckIcon className="text-primary absolute top-1 right-1 size-4" />
-              )}
+              {option.cardId === selectedCardId && <SelectionStamp />}
             </Pressable>
           ))}
         </div>

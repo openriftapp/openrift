@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 
 import { IntroBanner } from "@/components/intro-banner";
 import { Callout } from "@/components/ui/callout";
+import { StepMarker } from "@/components/ui/step-marker";
 import { TextLink } from "@/components/ui/text-link";
 import { m } from "@/paraglide/messages.js";
 
@@ -37,9 +38,7 @@ export function DeckBuilderIntroBanner({
         {introStepTitles(format).map((title, index) => (
           <li key={title}>
             <Callout variant="inset" className="flex h-full items-center gap-2 p-2 text-sm">
-              <span className="bg-primary/10 text-primary flex size-5 shrink-0 items-center justify-center rounded-full font-semibold">
-                {index + 1}
-              </span>
+              <StepMarker>{index + 1}</StepMarker>
               <span className="font-medium">{title}</span>
             </Callout>
           </li>

@@ -4,11 +4,13 @@ import { m } from "@/paraglide/messages.js";
 
 /** `value` is `"user"` for a personal tournament, else the organization id. */
 export function HostField({
+  id,
   value,
   disabled = false,
   className,
   onChange,
 }: {
+  id?: string;
   value: string;
   disabled?: boolean;
   className?: string;
@@ -22,6 +24,7 @@ export function HostField({
 
   return (
     <SimpleSelect
+      id={id}
       items={hostItems}
       value={value}
       disabled={disabled}

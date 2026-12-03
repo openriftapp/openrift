@@ -1,9 +1,6 @@
-import { matchesTextQuery } from "@openrift/shared/search-fold";
 import type { MarkerResponse } from "@openrift/shared/types/api/admin";
-import { CheckIcon } from "lucide-react";
-import { useState } from "react";
 
-import { SearchInput } from "@/components/search-input";
+import { PickerSection } from "@/components/picker-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,9 +10,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { Pressable } from "@/components/ui/pressable";
-import { cn } from "@/lib/utils";
 
 export function PrintingDeskMarkerBrowser({
   markers,
@@ -26,18 +20,8 @@ export function PrintingDeskMarkerBrowser({
   selected: readonly string[];
   onToggle: (slug: string) => void;
 }) {
-  const [query, setQuery] = useState("");
-
-  const visible = markers.filter((marker) => matchesTextQuery(query, [marker.label, marker.slug]));
-
   return (
-    <Dialog
-      onOpenChange={(next) => {
-        if (!next) {
-          setQuery("");
-        }
-      }}
-    >
+    <Dialog>
       <DialogTrigger render={<Button variant="ghost" />}>Browse all</DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
@@ -47,47 +31,28 @@ export function PrintingDeskMarkerBrowser({
           </DialogDescription>
         </DialogHeader>
 
-        <SearchInput
-          value={query}
-          onValueChange={setQuery}
-          placeholder="Filter by name…"
-          aria-label="Filter markers"
+        <PickerSection
+          options={markers.map((marker) => ({
+            value: marker.slug,
+            keywords: [marker.label, marker.slug],
+            label: (
+              <>
+                <span className="block truncate">{marker.label}</span>
+                {marker.description !== null && (
+                  <span className="text-muted-foreground block truncate text-xs">
+                    {marker.description}
+                  </span>
+                )}
+              </>
+            ),
+            meta: <span className="font-mono">{marker.slug}</span>,
+          }))}
+          checked={new Set(selected)}
+          onPick={onToggle}
+          searchPlaceholder="Filter by name…"
+          noMatchesText="Nothing here matches that."
+          emptyText="No markers yet."
         />
-
-        <div className="max-h-[55vh] overflow-y-auto rounded-lg border">
-          {visible.map((marker) => {
-            const isSelected = selected.includes(marker.slug);
-            return (
-              <Pressable
-                key={marker.id}
-                aria-pressed={isSelected}
-                onClick={() => onToggle(marker.slug)}
-                className="hover:bg-muted/50 flex w-full items-baseline gap-2 px-3 py-2 text-sm"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate">{marker.label}</span>
-                  {marker.description !== null && (
-                    <span className="text-muted-foreground block text-xs">
-                      {marker.description}
-                    </span>
-                  )}
-                </span>
-                <span className="text-muted-foreground shrink-0 font-mono text-xs">
-                  {marker.slug}
-                </span>
-                <CheckIcon
-                  className={cn("size-4 shrink-0", isSelected ? "text-primary" : "invisible")}
-                />
-              </Pressable>
-            );
-          })}
-
-          {visible.length === 0 && (
-            <Empty>
-              <EmptyDescription>Nothing here matches that.</EmptyDescription>
-            </Empty>
-          )}
-        </div>
       </DialogContent>
     </Dialog>
   );

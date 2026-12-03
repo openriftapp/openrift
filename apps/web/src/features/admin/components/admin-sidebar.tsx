@@ -5,7 +5,6 @@ import {
   ActivityIcon,
   CalendarClockIcon,
   CameraIcon,
-  ChevronRightIcon,
   GaugeIcon,
   SquareDashedIcon,
   CloudIcon,
@@ -46,9 +45,9 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   NestedSidebar,
+  SidebarCollapsibleGroup,
   SidebarContent,
   SidebarGroup,
   SidebarGroupLabel,
@@ -327,24 +326,14 @@ export function AdminSidebar() {
           const open =
             openGroups[group.label] ?? group.pages.some((page) => isCurrent(currentPath, page.to));
           return (
-            <Collapsible
+            <SidebarCollapsibleGroup
               key={group.label}
+              label={group.label}
               open={open}
               onOpenChange={(next) => setOpenGroups((prev) => ({ ...prev, [group.label]: next }))}
             >
-              <SidebarGroup>
-                <SidebarGroupLabel
-                  className="group hover:bg-sidebar-accent cursor-pointer gap-1.5 transition-colors"
-                  render={<CollapsibleTrigger />}
-                >
-                  <ChevronRightIcon className="size-3! transition-transform group-data-[panel-open]:rotate-90" />
-                  <span className="min-w-0 flex-1 truncate text-left">{group.label}</span>
-                </SidebarGroupLabel>
-                <CollapsibleContent className="overflow-hidden transition-[height] duration-200 data-[ending-style]:h-0 data-[starting-style]:h-0">
-                  {menu}
-                </CollapsibleContent>
-              </SidebarGroup>
-            </Collapsible>
+              {menu}
+            </SidebarCollapsibleGroup>
           );
         })}
       </SidebarContent>

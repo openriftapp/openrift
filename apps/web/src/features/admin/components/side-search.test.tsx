@@ -39,14 +39,14 @@ describe("SideSearch", () => {
   it("offers a side shown by several printings once", async () => {
     render(<SideSearch onPick={vi.fn()} />);
     await userEvent.type(screen.getByLabelText("Code of the other face"), "SGN-T0");
-    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(await screen.findAllByRole("option")).toHaveLength(2);
   });
 
   it("leaves out excluded sides", async () => {
     render(<SideSearch excludeFaceIds={["face-bird"]} onPick={vi.fn()} />);
     await userEvent.type(screen.getByLabelText("Code of the other face"), "SGN-T0");
-    expect(screen.getAllByRole("button")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: /Gold/u })).toBeInTheDocument();
+    expect(await screen.findAllByRole("option")).toHaveLength(1);
+    expect(screen.getByRole("option", { name: /Gold/u })).toBeInTheDocument();
   });
 
   it("hands the picked side back and clears the query", async () => {
@@ -54,7 +54,7 @@ describe("SideSearch", () => {
     render(<SideSearch onPick={onPick} />);
     const input = screen.getByLabelText("Code of the other face");
     await userEvent.type(input, "T05");
-    await userEvent.click(screen.getByRole("button", { name: /Gold/u }));
+    await userEvent.click(screen.getByRole("option", { name: /Gold/u }));
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ faceId: "face-gold" }));
     expect(input).toHaveValue("");
   });

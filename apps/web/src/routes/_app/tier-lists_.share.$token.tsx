@@ -3,14 +3,13 @@ import type { PublicTierListDetailResponse } from "@openrift/shared/types/api/ti
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { LinkGoneState } from "@/components/link-gone-state";
+import { RoutePending } from "@/components/route-pending";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { publicTierListQueryOptions } from "@/features/stage/lib/tier-lists-queries";
 import { seoHead } from "@/lib/seo";
 import { notFoundOnSentinel } from "@/lib/server-fns/api-error";
 import { shareImageVersion, tierListShareImageUrl } from "@/lib/share-image";
 import { getSiteUrl } from "@/lib/site-config";
-import { cn, PAGE_WIDTH, PAGE_PADDING } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 interface SharedTierListHeadData {
@@ -76,10 +75,5 @@ export const Route = createFileRoute("/_app/tier-lists_/share/$token")({
 });
 
 function SharedTierListPending() {
-  return (
-    <div className={cn(PAGE_PADDING, PAGE_WIDTH.full, "flex flex-col gap-4 py-4 pt-6")}>
-      <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-72 w-full" />
-    </div>
-  );
+  return <RoutePending className="py-4 pt-6" bodyClassName="h-72" />;
 }

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ComboboxPicker } from "@/components/combobox-picker";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import {
   SHOP_SEARCH_MIN_LENGTH,
@@ -70,7 +71,9 @@ export function ShopsPanel({ slug }: { slug: string }) {
           ))}
         </RowList>
       ) : (
-        <p className="text-muted-foreground text-sm">{m.groups_shops_none_linked()}</p>
+        <Empty>
+          <EmptyDescription>{m.groups_shops_none_linked()}</EmptyDescription>
+        </Empty>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <AddShopPicker slug={slug} disabled={atLimit} />

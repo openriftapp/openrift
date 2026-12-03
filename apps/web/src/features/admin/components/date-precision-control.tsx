@@ -1,6 +1,6 @@
 import type { ReleasePrecision } from "@openrift/shared/set-release";
 
-import { DeskSegmented } from "@/features/admin/components/printing-desk-shared";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
 const PRECISION_OPTIONS = [
   { value: "day", label: "Day" },
@@ -29,10 +29,10 @@ export function DatePrecisionControl({
     : PRECISION_OPTIONS.filter((option) => option.value !== "quarter");
   const shown = !includeQuarter && value === "quarter" ? "month" : value;
   return (
-    <DeskSegmented
-      ariaLabel={ariaLabel}
+    <SegmentedControl
+      aria-label={ariaLabel}
       value={shown}
-      onChange={onChange}
+      onValueChange={onChange}
       options={options}
       className={className}
       disabled={disabled}

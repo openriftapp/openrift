@@ -4,10 +4,15 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
-import { PanelLeftIcon } from "lucide-react";
+import { ChevronRightIcon, PanelLeftIcon } from "lucide-react"; // custom: SidebarCollapsibleGroup chevron
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Collapsible, // custom: SidebarCollapsibleGroup
+  CollapsibleContent, // custom: SidebarCollapsibleGroup
+  CollapsibleTrigger, // custom: SidebarCollapsibleGroup
+} from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -707,8 +712,48 @@ function NestedSidebar({
   );
 }
 
+// custom: a group whose label folds its content; `action` takes a SidebarGroupAction
+function SidebarCollapsibleGroup({
+  label,
+  open,
+  onOpenChange,
+  action,
+  className,
+  children,
+}: {
+  label: React.ReactNode;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  action?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Collapsible open={open} onOpenChange={onOpenChange}>
+      <SidebarGroup className={className}>
+        <SidebarGroupLabel
+          className={cn(
+            "group hover:bg-sidebar-accent cursor-pointer gap-1.5 transition-colors",
+            action !== undefined && "pr-8",
+          )}
+          render={<CollapsibleTrigger />}
+        >
+          {/* size-3! beats SidebarGroupLabel's own [&>svg]:size-4. */}
+          <ChevronRightIcon className="size-3! transition-transform group-data-[panel-open]:rotate-90" />
+          <span className="min-w-0 flex-1 truncate text-left">{label}</span>
+        </SidebarGroupLabel>
+        {action}
+        <CollapsibleContent className="overflow-hidden transition-[height] duration-200 data-[ending-style]:h-0 data-[starting-style]:h-0">
+          {children}
+        </CollapsibleContent>
+      </SidebarGroup>
+    </Collapsible>
+  );
+}
+
 export {
   Sidebar,
+  SidebarCollapsibleGroup, // custom: SidebarCollapsibleGroup
   SidebarContent,
   SidebarFooter,
   SidebarGroup,

@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { PageDescription } from "@/components/layout/page-top-bar";
 import { Switch } from "@/components/ui/switch";
 import { TextLink } from "@/components/ui/text-link";
-import { InstantCell } from "@/features/admin/components/admin-crud-shared";
+import { CountCell, InstantCell, TextCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
@@ -34,40 +34,12 @@ function TitleCell({ row }: AdminCellSlotProps<AdminBoardState>) {
   }
   return (
     <TextLink
-      className="underline"
+      variant="underlined"
       render={<Link to="/board/$token" params={{ token: row.shareToken }} />}
     >
       {row.title}
     </TextLink>
   );
-}
-
-function OwnerCell({ row }: AdminCellSlotProps<AdminBoardState>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="text-muted-foreground">{row.ownerName ?? "—"}</span>;
-}
-
-function RulesCell({ row }: AdminCellSlotProps<AdminBoardState>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="text-muted-foreground">{rulesLabel(row)}</span>;
-}
-
-function StepsCell({ row }: AdminCellSlotProps<AdminBoardState>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="text-muted-foreground">{row.stepCount}</span>;
-}
-
-function SharedCell({ row }: AdminCellSlotProps<AdminBoardState>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="text-muted-foreground">{row.shareToken === null ? "No" : "Yes"}</span>;
 }
 
 function FeaturedCell({ row }: AdminCellSlotProps<AdminBoardState>) {
@@ -87,14 +59,36 @@ function FeaturedCell({ row }: AdminCellSlotProps<AdminBoardState>) {
 
 const columns: AdminColumnDef<AdminBoardState>[] = [
   { header: "Title", sortValue: (b) => b.title, cell: <TitleCell /> },
-  { header: "Owner", width: "w-44", sortValue: (b) => b.ownerName ?? "", cell: <OwnerCell /> },
-  { header: "Rules", width: "w-64", sortValue: rulesLabel, cell: <RulesCell /> },
-  { header: "Steps", width: "w-20", sortValue: (b) => b.stepCount, cell: <StepsCell /> },
+  {
+    header: "Owner",
+    width: "w-44",
+    sortValue: (b) => b.ownerName ?? "",
+    cell: (
+      <TextCell<AdminBoardState> value={(b) => b.ownerName} className="text-muted-foreground" />
+    ),
+  },
+  {
+    header: "Rules",
+    width: "w-64",
+    sortValue: rulesLabel,
+    cell: <TextCell<AdminBoardState> value={rulesLabel} className="text-muted-foreground" />,
+  },
+  {
+    header: "Steps",
+    width: "w-20",
+    sortValue: (b) => b.stepCount,
+    cell: <CountCell<AdminBoardState> count={(b) => b.stepCount} />,
+  },
   {
     header: "Shared",
     width: "w-20",
     sortValue: (b) => (b.shareToken === null ? 0 : 1),
-    cell: <SharedCell />,
+    cell: (
+      <TextCell<AdminBoardState>
+        value={(b) => (b.shareToken === null ? "No" : "Yes")}
+        className="text-muted-foreground"
+      />
+    ),
   },
   {
     header: "Featured",

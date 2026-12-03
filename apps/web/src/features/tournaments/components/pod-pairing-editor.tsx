@@ -18,22 +18,14 @@ import type {
   PodRoundResponse,
   PodSnapshotPlayer,
 } from "@openrift/shared/types/api/pod-tournament";
-import { EllipsisVerticalIcon, PlusIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
 
 import { Heading } from "@/components/heading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { DragChip, DragGrip } from "@/features/tournaments/components/drag-chip";
+import { DragChip, DragGrip, SeatActionMenu } from "@/features/tournaments/components/drag-chip";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   useReplaceCutPairing,
@@ -465,13 +457,6 @@ function DraggablePlayer({
     id: `player:${playerId}`,
     data: { type: "pod-player", playerId } satisfies PodPlayerDragData,
   });
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (refocus) {
-      triggerRef.current?.focus();
-      onRefocused();
-    }
-  }, [refocus, onRefocused]);
   return (
     <div
       ref={setNodeRef}
@@ -487,27 +472,18 @@ function DraggablePlayer({
         <DragGrip />
         <ChipContent name={name} score={score} />
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          ref={triggerRef}
-          aria-label={m.tournaments_pairing_editor_move_label({ name })}
-          render={
-            <Button variant="ghost-muted" size="icon-xs" className="mx-0.5 pointer-coarse:size-9">
-              <EllipsisVerticalIcon />
-            </Button>
-          }
-        />
-        <DropdownMenuContent align="end">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>{m.tournaments_pairing_editor_move_to()}</DropdownMenuLabel>
-            {moveOptions.map((option) => (
-              <DropdownMenuItem key={option.key} onClick={() => onMove(option.target)}>
-                {option.label}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <SeatActionMenu
+        triggerLabel={m.tournaments_pairing_editor_move_label({ name })}
+        heading={m.tournaments_pairing_editor_move_to()}
+        actions={moveOptions.map((option) => ({
+          key: option.key,
+          label: option.label,
+          onSelect: () => onMove(option.target),
+        }))}
+        refocus={refocus}
+        onRefocused={onRefocused}
+        className="mx-0.5"
+      />
     </div>
   );
 }

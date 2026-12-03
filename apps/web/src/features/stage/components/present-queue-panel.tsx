@@ -1,5 +1,6 @@
 import { useDroppable } from "@dnd-kit/core";
 
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { StageQueueList } from "@/features/stage/components/card-queue-editor";
 import type { QueueSource } from "@/features/stage/components/queue-source-picker";
@@ -29,7 +30,11 @@ export function PresentQueuePanel({ onAdd }: { onAdd: (source: QueueSource) => v
         )}
       >
         {ids.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{m.stage_queue_empty()}</p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyDescription>{m.stage_queue_empty()}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <StageQueueList
             ids={ids}

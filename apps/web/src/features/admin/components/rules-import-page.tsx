@@ -2,6 +2,7 @@ import { RULE_LANGUAGES } from "@openrift/shared/rules";
 import type { RuleKind, RuleLanguage } from "@openrift/shared/types/api/rules";
 import { useState } from "react";
 
+import { ConfirmActionButton } from "@/components/confirm-action-dialog";
 import { Heading } from "@/components/heading";
 import {
   SectionHeader,
@@ -11,9 +12,11 @@ import {
 } from "@/components/section-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Code } from "@/components/ui/code";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Textarea } from "@/components/ui/textarea";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
@@ -101,16 +104,6 @@ export function RulesImportPage() {
     }
   }
 
-  async function handleDelete(entry: AdminRuleVersion) {
-    await runReportedMutation(() =>
-      deleteMutation.mutateAsync({
-        kind: entry.kind,
-        language: entry.language,
-        version: entry.version,
-      }),
-    );
-  }
-
   const canImport = version.trim() && content.trim() && !importMutation.isPending;
 
   const versionsByKind = new Map<RuleKind, AdminRuleVersion[]>([
@@ -128,17 +121,17 @@ export function RulesImportPage() {
         <SectionHeaderGroup>
           <SectionHeaderTitle>Import Rules</SectionHeaderTitle>
           <SectionHeaderDescription>
-            Paste rules as one per line: <code>{"<rule_number>. <markdown>"}</code>. Use{" "}
-            <code># Heading</code> for titles, <code>## Subheading</code> for subtitles, and a
-            literal <code>\n</code> inside a line for hard newlines. Importing an existing version
+            Paste rules as one per line: <Code>{"<rule_number>. <markdown>"}</Code>. Use{" "}
+            <Code># Heading</Code> for titles, <Code>## Subheading</Code> for subtitles, and a
+            literal <Code>\n</Code> inside a line for hard newlines. Importing an existing version
             replaces its rules; empty number, name and comments keep the stored ones.
           </SectionHeaderDescription>
         </SectionHeaderGroup>
       </SectionHeader>
 
       <div className="grid max-w-xl gap-4">
-        <div className="grid gap-1.5">
-          <Label htmlFor="kind">Kind</Label>
+        <Field>
+          <FieldLabel htmlFor="kind">Kind</FieldLabel>
           <SimpleSelect
             id="kind"
             items={KIND_ITEMS}
@@ -146,10 +139,10 @@ export function RulesImportPage() {
             onChange={setKind}
             className="w-full"
           />
-        </div>
+        </Field>
 
-        <div className="grid gap-1.5">
-          <Label htmlFor="language">Language</Label>
+        <Field>
+          <FieldLabel htmlFor="language">Language</FieldLabel>
           <SimpleSelect
             id="language"
             items={LANGUAGE_ITEMS}
@@ -157,46 +150,46 @@ export function RulesImportPage() {
             onChange={setLanguage}
           />
           {language !== "en" && (
-            <p className="text-muted-foreground text-sm">
+            <FieldDescription>
               Translations need the English version of the same date. Leave number, name and
               comments empty to use the English ones.
-            </p>
+            </FieldDescription>
           )}
-        </div>
+        </Field>
 
-        <div className="grid gap-1.5">
-          <Label htmlFor="rules-version-date">Version (date)</Label>
+        <Field>
+          <FieldLabel htmlFor="rules-version-date">Version (date)</FieldLabel>
           <DatePicker
             id="rules-version-date"
             value={version || null}
             onValueChange={setVersion}
             onClear={() => setVersion("")}
           />
-        </div>
+        </Field>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="grid gap-1.5">
-            <Label htmlFor="document-version">Number (optional)</Label>
+          <Field>
+            <FieldLabel htmlFor="document-version">Number (optional)</FieldLabel>
             <Input
               id="document-version"
               value={documentVersion}
               onChange={(e) => setDocumentVersion(e.target.value)}
               placeholder="1.4"
             />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="label">Name (optional)</Label>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="label">Name (optional)</FieldLabel>
             <Input
               id="label"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="Vendetta"
             />
-          </div>
+          </Field>
         </div>
 
-        <div className="grid gap-1.5">
-          <Label htmlFor="comments">Comments (optional, markdown)</Label>
+        <Field>
+          <FieldLabel htmlFor="comments">Comments (optional, markdown)</FieldLabel>
           <Textarea
             id="comments"
             value={comments}
@@ -204,10 +197,10 @@ export function RulesImportPage() {
             placeholder="Notes about this version, source links, change summary..."
             rows={4}
           />
-        </div>
+        </Field>
 
-        <div className="grid gap-1.5">
-          <Label htmlFor="content">Rules Content</Label>
+        <Field>
+          <FieldLabel htmlFor="content">Rules Content</FieldLabel>
           <Textarea
             id="content"
             value={content}
@@ -218,7 +211,7 @@ export function RulesImportPage() {
             rows={16}
             className="font-mono text-sm"
           />
-        </div>
+        </Field>
 
         <Button
           onClick={() => void handleImport()}
@@ -229,7 +222,7 @@ export function RulesImportPage() {
         </Button>
 
         {result && (
-          <div className="bg-muted rounded-md p-3 text-sm">
+          <Callout variant="inset" className="text-sm">
             <p className="font-semibold">
               {`${RESULT_STATUS_LABELS[result.status]} ${KIND_LABELS[result.kind]} v${result.version} (${DISPLAY_LOCALE_LABELS[result.language]})`}
             </p>
@@ -237,7 +230,7 @@ export function RulesImportPage() {
               {result.rulesCount} rules total: {result.added} added, {result.modified} modified,{" "}
               {result.removed} removed
             </p>
-          </div>
+          </Callout>
         )}
 
         {importMutation.isError && (
@@ -262,7 +255,13 @@ export function RulesImportPage() {
                 <VersionRow
                   key={`${entry.kind}-${entry.language}-${entry.version}`}
                   entry={entry}
-                  onDelete={() => void handleDelete(entry)}
+                  onDelete={() =>
+                    deleteMutation.mutateAsync({
+                      kind: entry.kind,
+                      language: entry.language,
+                      version: entry.version,
+                    })
+                  }
                   isDeleting={deleteMutation.isPending}
                 />
               ))}
@@ -288,7 +287,7 @@ function VersionRow({
   isDeleting,
 }: {
   entry: AdminRuleVersion;
-  onDelete: () => void;
+  onDelete: () => Promise<unknown>;
   isDeleting: boolean;
 }) {
   const updateMutation = useUpdateRuleVersion();
@@ -348,9 +347,17 @@ function VersionRow({
               <Button variant="outline" onClick={startEdit}>
                 Edit
               </Button>
-              <Button variant="destructive" onClick={onDelete} disabled={isDeleting}>
+              <ConfirmActionButton
+                title={`Delete ${KIND_LABELS[entry.kind]} rules v${entry.version} (${DISPLAY_LOCALE_LABELS[entry.language]})?`}
+                description="The rules text of this version is removed. This cannot be undone."
+                confirmLabel="Delete"
+                destructive
+                onConfirm={onDelete}
+                disabled={isDeleting}
+                trigger={<Button variant="destructive" />}
+              >
                 Delete
-              </Button>
+              </ConfirmActionButton>
             </>
           )}
         </div>

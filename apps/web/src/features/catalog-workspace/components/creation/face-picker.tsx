@@ -1,5 +1,6 @@
 import { Suspense, useState } from "react";
 
+import { PickerSection } from "@/components/picker-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,27 +32,20 @@ function CardFaces({
       (language === undefined || face.fields.language === language),
   );
 
-  if (faces.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        This card has no other face to pick in this language.
-      </p>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-1.5">
-      {faces.map((face) => (
-        <Button
-          key={face.faceId}
-          variant="outline"
-          className="h-auto w-full justify-start py-1.5"
-          onClick={() => onPick(face)}
-        >
-          <FaceOption face={face} showCard={false} />
-        </Button>
-      ))}
-    </div>
+    <PickerSection
+      options={faces.map((face) => ({
+        value: face.faceId,
+        label: <FaceOption face={face} showCard={false} />,
+      }))}
+      emptyText="This card has no other face to pick in this language."
+      onPick={(faceId) => {
+        const face = faces.find((entry) => entry.faceId === faceId);
+        if (face !== undefined) {
+          onPick(face);
+        }
+      }}
+    />
   );
 }
 

@@ -1,4 +1,5 @@
 import type { PrintingDistributionChannel } from "@openrift/shared/types/catalog";
+import { Link } from "@tanstack/react-router";
 
 import { BREADCRUMB_SEP } from "@/lib/breadcrumb";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,38 @@ export function PrintingChannelCell({
         {first.channel.label}
         {extraCount > 0 && <span className="text-muted-foreground/70"> +{extraCount}</span>}
       </div>
+    </div>
+  );
+}
+
+export function ChannelLink({
+  link,
+  language,
+}: {
+  link: PrintingDistributionChannel;
+  language: string;
+}) {
+  return (
+    <div className="min-w-0 flex-1">
+      <Link
+        to="/promos/$language"
+        params={{ language }}
+        hash={`lang-${language}-ch-${link.channel.id}`}
+        className="hover:text-foreground block"
+      >
+        {link.ancestorLabels.length > 0 && (
+          <span className="text-muted-foreground">
+            {link.ancestorLabels.join(BREADCRUMB_SEP)}
+            {BREADCRUMB_SEP}
+          </span>
+        )}
+        <span className="font-semibold underline decoration-dotted underline-offset-2">
+          {link.channel.label}
+        </span>
+      </Link>
+      {link.distributionNote && (
+        <p className="text-muted-foreground italic">{link.distributionNote}</p>
+      )}
     </div>
   );
 }

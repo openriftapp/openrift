@@ -8,8 +8,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { PageTopBarButton } from "@/components/layout/page-top-bar";
+import {
+  SectionHeaderDescription,
+  SectionHeaderGroup,
+  SectionHeaderTitle,
+} from "@/components/section-header";
 import { Pager } from "@/components/ui/pager";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { AdminFilterSelect } from "@/features/admin/components/admin-filters";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
@@ -209,20 +214,16 @@ export function MetaMirrorPage() {
 
       <div className="space-y-6 pt-3">
         <div className="space-y-2">
-          <ToggleGroup
-            variant="outline"
-            spacing={0}
-            value={[source]}
-            onValueChange={([next]) => pickSource(next)}
+          <SegmentedControl<MetaSource>
+            value={source}
+            onValueChange={pickSource}
+            options={META_CATALOG_PROVIDERS.map((provider) => ({
+              value: provider,
+              label: META_SOURCE_LABELS[provider],
+            }))}
             aria-label="Source"
             className="hidden sm:flex"
-          >
-            {META_CATALOG_PROVIDERS.map((provider) => (
-              <ToggleGroupItem key={provider} value={provider}>
-                {META_SOURCE_LABELS[provider]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          />
           <div className="sm:hidden">
             <AdminFilterSelect
               value={source}
@@ -269,10 +270,12 @@ export function MetaMirrorPage() {
           <div className="min-w-0 space-y-4">
             <MirrorFilters source={source} filters={filters} applyFilter={applyFilter} />
             {active !== undefined && (
-              <div>
-                <h2 className="font-medium">{active.label}</h2>
-                <p className="text-muted-foreground text-sm">{active.description}</p>
-              </div>
+              <SectionHeaderGroup>
+                <SectionHeaderTitle level={3} as="h2">
+                  {active.label}
+                </SectionHeaderTitle>
+                <SectionHeaderDescription>{active.description}</SectionHeaderDescription>
+              </SectionHeaderGroup>
             )}
             {selectionMode !== null && rows.length > 0 && (
               <MirrorSelectionBar

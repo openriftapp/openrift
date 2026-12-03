@@ -12,14 +12,22 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
+import { Heading } from "@/components/heading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SegmentedBar } from "@/components/ui/segmented-bar";
+import { TextLink } from "@/components/ui/text-link";
 import { InstantCell } from "@/features/admin/components/admin-crud-shared";
 import type { AdminCellSlotProps } from "@/features/admin/components/admin-table";
 import { AdminTable } from "@/features/admin/components/admin-table";
+import { JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
 import { HealthCard } from "@/features/admin/components/meta-health-card";
 import type { SourcedAlert } from "@/features/admin/components/meta-health-card";
-import { MetaRunCellView, MetaToneDot } from "@/features/admin/components/meta-overview-shared";
+import {
+  JobLabelCell,
+  JobLastRunCell,
+  MetaToneDot,
+} from "@/features/admin/components/meta-overview-shared";
 import { MetaJobRunControl, MetaRunMenu } from "@/features/admin/components/meta-run-menu";
 import { useRejectPassingNoResults } from "@/features/admin/hooks/use-admin-meta-catalog";
 import { useJobSchedulesQuery } from "@/features/admin/hooks/use-job-schedules";
@@ -90,21 +98,20 @@ function RejectPassingButton({ source, count }: { source: MetaSource; count: num
 }
 
 function SegmentBar({ segments, label }: { segments: Segment[]; label: string }) {
-  const visible = segments.filter((segment) => segment.count > 0);
+  if (segments.every((segment) => segment.count === 0)) {
+    return <div role="img" aria-label={label} className="bg-muted h-3.5 w-full rounded-sm" />;
+  }
   return (
-    <div
+    <SegmentedBar
       role="img"
       aria-label={label}
-      className="bg-muted flex h-3.5 gap-0.5 overflow-hidden rounded-sm"
-    >
-      {visible.map((segment) => (
-        <div
-          key={segment.key}
-          className={cn("min-w-1.5", segment.colorClass)}
-          style={{ flexGrow: segment.count }}
-        />
-      ))}
-    </div>
+      className="bg-muted h-3.5 gap-0.5 rounded-sm"
+      segments={segments.map((segment) => ({
+        key: segment.key,
+        value: segment.count,
+        className: cn("min-w-1.5", segment.colorClass),
+      }))}
+    />
   );
 }
 
@@ -121,14 +128,22 @@ function SegmentLegend({ segments }: { segments: Segment[] }) {
               {segment.target !== undefined && segment.count > 0 && (
                 <>
                   {" · "}
-                  <Link
-                    from="/admin/meta"
-                    to="/admin/meta"
-                    search={(prev) => ({ ...prev, detail: undefined, ...segment.target?.search })}
-                    className="text-primary text-sm hover:underline"
+                  <TextLink
+                    className="text-sm"
+                    render={
+                      <Link
+                        from="/admin/meta"
+                        to="/admin/meta"
+                        search={(prev) => ({
+                          ...prev,
+                          detail: undefined,
+                          ...segment.target?.search,
+                        })}
+                      />
+                    }
                   >
                     {segment.target.label}
-                  </Link>
+                  </TextLink>
                 </>
               )}
               {segment.action !== undefined && segment.count > 0 && (
@@ -292,18 +307,6 @@ interface SourceJobRow {
   cell: MetaRunCell | null;
 }
 
-function JobLabelCell({ row }: AdminCellSlotProps<SourceJobRow>) {
-  if (!row) {
-    return null;
-  }
-  return (
-    <>
-      <div className="font-medium">{row.entry.label}</div>
-      <div className="text-muted-foreground">{row.entry.description}</div>
-    </>
-  );
-}
-
 function JobScheduleCell({ row }: AdminCellSlotProps<SourceJobRow>) {
   if (!row) {
     return null;
@@ -311,13 +314,6 @@ function JobScheduleCell({ row }: AdminCellSlotProps<SourceJobRow>) {
   return (
     <span className={cn(row.cron === null && "text-muted-foreground")}>{row.cron ?? "Manual"}</span>
   );
-}
-
-function JobLastRunCell({ row }: AdminCellSlotProps<SourceJobRow>) {
-  if (!row || row.cell === null) {
-    return null;
-  }
-  return <MetaRunCellView cell={row.cell} />;
 }
 
 function JobRunAction({
@@ -360,15 +356,20 @@ export function MetaSourceDetail({
   const header = (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="space-y-1">
-        <Link
-          from="/admin/meta"
-          to="/admin/meta"
-          search={(prev) => ({ ...prev, detail: undefined })}
-          className="text-muted-foreground text-sm hover:underline"
+        <TextLink
+          variant="muted"
+          className="text-sm"
+          render={
+            <Link
+              from="/admin/meta"
+              to="/admin/meta"
+              search={(prev) => ({ ...prev, detail: undefined })}
+            />
+          }
         >
           Overview
-        </Link>
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
+        </TextLink>
+        <Heading level={2} className="flex items-center gap-2">
           {status !== undefined && (
             <MetaToneDot
               tone={sourceTone(
@@ -379,7 +380,7 @@ export function MetaSourceDetail({
             />
           )}
           {label}
-        </h2>
+        </Heading>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Link
@@ -413,7 +414,7 @@ export function MetaSourceDetail({
     return (
       <div className="space-y-4">
         {header}
-        <p className="text-muted-foreground">Loading…</p>
+        <JobRunStatusMessage status="running">Loading…</JobRunStatusMessage>
       </div>
     );
   }
@@ -484,9 +485,14 @@ export function MetaSourceDetail({
           <AdminTable
             bare
             columns={[
-              { header: "Job", width: "max-w-md", wrap: true, cell: <JobLabelCell /> },
+              {
+                header: "Job",
+                width: "max-w-md",
+                wrap: true,
+                cell: <JobLabelCell<SourceJobRow> />,
+              },
               { header: "Schedule (UTC)", cell: <JobScheduleCell /> },
-              { header: "Last run", cell: <JobLastRunCell /> },
+              { header: "Last run", cell: <JobLastRunCell<SourceJobRow> /> },
               {
                 header: "Next run",
                 cell: <InstantCell<SourceJobRow> at={(row) => row.nextRun} />,

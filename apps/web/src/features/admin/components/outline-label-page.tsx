@@ -10,8 +10,8 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import type {
   FrameOutlineLabel,
@@ -333,8 +333,8 @@ export function OutlineLabelPage() {
           adds a card, a right click on an outline deletes it, Delete removes the selected one, +
           and - zoom.
         </PageDescription>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="label-files">Frames</Label>
+        <Field>
+          <FieldLabel htmlFor="label-files">Frames</FieldLabel>
           <Input
             id="label-files"
             type="file"
@@ -342,15 +342,15 @@ export function OutlineLabelPage() {
             accept="image/*,.json"
             onChange={(event) => void openFiles(event.target.files)}
           />
-          {openError && <p className="text-destructive">{openError}</p>}
+          {openError && <FieldError>{openError}</FieldError>}
           {keptAutosave > 0 && (
-            <p className="text-muted-foreground">
+            <FieldDescription>
               Kept this browser&apos;s autosave for {keptAutosave}{" "}
               {pluralize(keptAutosave, "frame", "frames")} that differ from the opened
               scan-labels.json.
-            </p>
+            </FieldDescription>
           )}
-        </div>
+        </Field>
         {frame ? (
           <>
             <div className="flex flex-wrap items-center gap-2">

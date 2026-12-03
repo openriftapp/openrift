@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { ImportEntryRow } from "@/features/collections/components/import-entry-row";
@@ -208,13 +209,10 @@ export function CollectionImportPreviewStep({
           />
 
           {collectionId === "__new__" && (
-            <div className="flex items-center gap-2">
-              <label
-                className="text-sm font-medium whitespace-nowrap"
-                htmlFor="new-collection-name"
-              >
+            <Field orientation="horizontal" className="w-auto">
+              <FieldLabel className="whitespace-nowrap" htmlFor="new-collection-name">
                 {m.collections_import_collection_name_label()}
-              </label>
+              </FieldLabel>
               <Input
                 id="new-collection-name"
                 value={newCollectionName}
@@ -222,7 +220,7 @@ export function CollectionImportPreviewStep({
                 placeholder={m.collections_import_collection_name_placeholder()}
                 className="w-[240px]"
               />
-            </div>
+            </Field>
           )}
 
           <Button

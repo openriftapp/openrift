@@ -6,9 +6,8 @@ import { Link } from "@tanstack/react-router";
 
 import { cardLinkVariants } from "@/components/ui/card-link";
 import { CardRow } from "@/components/ui/card-list";
-import { UserAvatar } from "@/components/user-avatar";
+import { MemberChip } from "@/features/groups/components/member-chip";
 import { LIST_INTENT_ICON, listIntentLabel, listKindNoun } from "@/lib/list-intent";
-import { memberName } from "@/lib/member-name";
 import { cn } from "@/lib/utils";
 
 export function SharedListRow({
@@ -46,13 +45,12 @@ export function SharedListRow({
           params={{ slug, userId: member.userId }}
           className="hover:bg-muted relative z-10 flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1"
         >
-          <UserAvatar
+          <MemberChip
             image={member.userImage}
             name={member.userName}
             gravatarHash={member.gravatarHash}
-            size="sm"
+            labelClassName="hidden sm:inline"
           />
-          <span className="hidden text-sm sm:inline">{memberName(member.userName)}</span>
         </Link>
       ) : null}
     </CardRow>

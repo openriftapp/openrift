@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 
 import { Disclosure } from "@/components/disclosure";
 import { PROSE_MARKUP } from "@/components/message-markup";
-import { Code } from "@/components/ui/code";
+import { Code, CodeBlock } from "@/components/ui/code";
 import { TextLink } from "@/components/ui/text-link";
 import { tournamentTokenUrl } from "@/features/tournaments/lib/tournament-display";
 import { getSiteUrl } from "@/lib/site-config";
@@ -122,9 +122,7 @@ export function DeckCheckIngestGuide({
 
       <div className="flex flex-col gap-1.5">
         <p className="font-semibold">{m.tournaments_deck_check_ingest_example_body_heading()}</p>
-        <pre className="bg-muted overflow-x-auto rounded-md p-3">
-          {buildExamplePayload(tournamentId)}
-        </pre>
+        <CodeBlock>{buildExamplePayload(tournamentId)}</CodeBlock>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -204,9 +202,7 @@ export function DeckCheckIngestGuide({
           {m.tournaments_deck_check_ingest_response_entries()} <Code>entries</Code>{" "}
           {m.tournaments_deck_check_ingest_response_keyed_by()} <Code>externalId</Code>.
         </p>
-        <pre className="bg-muted overflow-x-auto rounded-md p-3">
-          {buildExampleResponse(tournamentId)}
-        </pre>
+        <CodeBlock>{buildExampleResponse(tournamentId)}</CodeBlock>
         <p className="text-muted-foreground">
           <ParaglideMessage message={m.tournaments_deck_check_ingest_claim} markup={PROSE_MARKUP} />
         </p>

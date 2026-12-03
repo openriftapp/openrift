@@ -1,8 +1,8 @@
 import { ParaglideMessage } from "@inlang/paraglide-js-react";
 
 import { Heading } from "@/components/heading";
-import { PROSE_MARKUP, linkMarkup } from "@/components/message-markup";
-import { Code } from "@/components/ui/code";
+import { externalLinkMarkup, linkMarkup, PROSE_MARKUP } from "@/components/message-markup";
+import { Code, CodeBlock } from "@/components/ui/code";
 import {
   Table,
   TableBody,
@@ -11,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TextLink } from "@/components/ui/text-link";
 import { SOCIAL_LINKS } from "@/lib/social-links";
 import { m } from "@/paraglide/messages.js";
 
@@ -129,9 +128,7 @@ export default function TournamentDecklistApiArticle() {
             }}
           />
         </p>
-        <pre className="bg-muted mt-3 overflow-x-auto rounded-md p-3 text-sm">
-          {EXAMPLE_REQUEST}
-        </pre>
+        <CodeBlock className="mt-3 text-sm">{EXAMPLE_REQUEST}</CodeBlock>
         <ul className="text-muted-foreground mt-3 space-y-2">
           <li>
             <Code>tournamentId</Code>
@@ -203,9 +200,7 @@ export default function TournamentDecklistApiArticle() {
         <p className="text-muted-foreground">
           <ParaglideMessage message={m.help_tournament_api_response} markup={PROSE_MARKUP} />
         </p>
-        <pre className="bg-muted mt-3 overflow-x-auto rounded-md p-3 text-sm">
-          {EXAMPLE_RESPONSE}
-        </pre>
+        <CodeBlock className="mt-3 text-sm">{EXAMPLE_RESPONSE}</CodeBlock>
         <p className="text-muted-foreground mt-3">
           <Code>entryId</Code>{" "}
           <ParaglideMessage message={m.help_tournament_api_response_entry} markup={PROSE_MARKUP} />
@@ -249,16 +244,8 @@ export default function TournamentDecklistApiArticle() {
             markup={{
               link: linkMarkup("/api/doc"),
               link2: linkMarkup("/api/ui"),
-              link3: ({ children }) => (
-                <TextLink href={SOCIAL_LINKS.discordInvite} target="_blank" rel="noreferrer">
-                  {children}
-                </TextLink>
-              ),
-              link4: ({ children }) => (
-                <TextLink href={SOCIAL_LINKS.githubIssues} target="_blank" rel="noreferrer">
-                  {children}
-                </TextLink>
-              ),
+              link3: externalLinkMarkup(SOCIAL_LINKS.discordInvite),
+              link4: externalLinkMarkup(SOCIAL_LINKS.githubIssues),
             }}
           />
         </p>

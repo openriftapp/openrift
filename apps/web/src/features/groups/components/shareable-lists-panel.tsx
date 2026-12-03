@@ -2,8 +2,7 @@ import { ParaglideMessage } from "@inlang/paraglide-js-react";
 import type { FriendGroupShareableListResponse } from "@openrift/shared/types/api/friend-group";
 import type { ListIntent, ListKind } from "@openrift/shared/types/api/list";
 import { Link } from "@tanstack/react-router";
-import { FolderIcon, HandshakeIcon, HeartIcon } from "lucide-react";
-import type { ComponentType, SVGProps } from "react";
+import { useId } from "react";
 
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Badge } from "@/components/ui/badge";
@@ -16,18 +15,13 @@ import {
   useUnshareListFromFriendGroup,
 } from "@/features/groups/hooks/use-friend-group-sharing";
 import { LIST_KIND_ICON } from "@/features/lists/components/create-list-dialog";
+import { LIST_INTENT_ICON } from "@/lib/list-intent";
 import { m } from "@/paraglide/messages.js";
 
 const INTENT_LABEL: Record<ListIntent, () => string> = {
   wish: () => m.share_intent_wish(),
   trade: () => m.share_intent_trade(),
   organize: () => m.share_intent_organize(),
-};
-
-const INTENT_ICON: Record<ListIntent, ComponentType<SVGProps<SVGSVGElement>>> = {
-  wish: HeartIcon,
-  trade: HandshakeIcon,
-  organize: FolderIcon,
 };
 
 const KIND_COUNT: Record<ListKind, (count: number) => string> = {
@@ -93,14 +87,16 @@ function ShareableListRow({
   share: ReturnType<typeof useShareListWithFriendGroup>;
   unshare: ReturnType<typeof useUnshareListFromFriendGroup>;
 }) {
+  const nameId = useId();
   const isShared = row.sharedAt !== null;
-  const IntentIcon = INTENT_ICON[row.listIntent];
+  const IntentIcon = LIST_INTENT_ICON[row.listIntent];
   const KindIcon = LIST_KIND_ICON[row.listKind];
   const kindCount = KIND_COUNT[row.listKind](row.entryCount);
   return (
     <RowListItem className="justify-between">
       <div className="flex items-center gap-3">
         <Checkbox
+          aria-labelledby={nameId}
           checked={isShared}
           onCheckedChange={(checked) => {
             if (checked) {
@@ -112,7 +108,9 @@ function ShareableListRow({
           disabled={share.isPending || unshare.isPending}
         />
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-medium">{row.listName}</span>
+          <span id={nameId} className="font-medium">
+            {row.listName}
+          </span>
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge size="sm" variant="outline" className="gap-1">
               <IntentIcon className="size-3" />

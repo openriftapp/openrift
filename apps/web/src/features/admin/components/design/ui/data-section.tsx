@@ -15,6 +15,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { MetaItem } from "@/components/ui/meta-item";
 import { Pager } from "@/components/ui/pager";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { SegmentedBar } from "@/components/ui/segmented-bar";
 import { Separator } from "@/components/ui/separator";
 import {
   Table,
@@ -58,6 +59,7 @@ const GROUPS = {
   chart: { id: "data-chart", title: "Chart" },
   pager: { id: "data-pager", title: "Pager" },
   metaItem: { id: "data-meta-item", title: "Meta item" },
+  segmentedBar: { id: "data-segmented-bar", title: "Segmented bar" },
 } as const;
 
 export const DATA_GROUPS: readonly DesignGroup[] = Object.values(GROUPS);
@@ -211,6 +213,47 @@ export function DataSection() {
               Summoner Skirmish at the Piltover Hextech Guild
             </MetaItem>
           </div>
+        </DemoRow>
+      </DemoGroup>
+
+      <DemoGroup
+        {...GROUPS.segmentedBar}
+        hint="Segments sized by their share of the summed values; zero segments drop out and an all-zero bar renders nothing. A segment without color or className is a gap."
+      >
+        <DemoRow
+          label="tooltips"
+          hint="Hover a segment; each is an image named by its label."
+          className="block"
+        >
+          <SegmentedBar
+            tooltips
+            className="h-2.5 max-w-md"
+            segments={[
+              { key: "fury", value: 18, color: "var(--chart-4)", label: "Fury: 18" },
+              { key: "calm", value: 12, color: "var(--chart-2)", label: "Calm: 12" },
+              { key: "mind", value: 6, color: "var(--chart-1)", label: "Mind: 6" },
+            ]}
+          />
+        </DemoRow>
+        <DemoRow label="gap segment" hint="The missing share stays empty." className="block">
+          <SegmentedBar
+            className="bg-muted h-1.5 max-w-md"
+            segments={[
+              { key: "owned", value: 30, className: "bg-success" },
+              { key: "borrowed", value: 4, className: "bg-violet" },
+              { key: "missing", value: 6 },
+            ]}
+          />
+        </DemoRow>
+        <DemoRow label="content" hint="Text inside each segment." className="block">
+          <SegmentedBar
+            className="border-border/50 h-8 max-w-md rounded-md border text-xs font-medium"
+            segments={[
+              { key: "common", value: 7, className: "bg-muted", children: "Common 7" },
+              { key: "uncommon", value: 3, className: "bg-chart-2/40", children: "Uncommon 3" },
+              { key: "rare", value: 1, className: "bg-chart-1/50", children: "1" },
+            ]}
+          />
         </DemoRow>
       </DemoGroup>
     </DemoSection>

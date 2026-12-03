@@ -4,9 +4,8 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
 import { useState } from "react";
 
+import { ComboboxPicker } from "@/components/combobox-picker";
 import { LanguageChip } from "@/components/language-chip";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useCards } from "@/features/cards/hooks/use-cards";
 
 const MAX_MATCHES = 8;
@@ -42,30 +41,33 @@ export function SideSearch({
   }
 
   return (
-    <div className="space-y-2">
-      <Input
-        id={id}
-        aria-label="Code of the other face"
-        value={query}
-        placeholder="SGN-T05"
-        disabled={disabled}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      {matches.map((side) => (
-        <Button
-          key={side.faceId}
-          variant="outline"
-          className="w-full justify-start"
-          disabled={disabled}
-          onClick={() => {
-            onPick(side);
-            setQuery("");
-          }}
-        >
-          {side.card.name} · {formatPrintingCode(side.publicCode)} · {side.finish}
-          {side.language !== WellKnown.language.EN && <LanguageChip code={side.language} />}
-        </Button>
-      ))}
-    </div>
+    <ComboboxPicker
+      trigger="input"
+      filter="none"
+      id={id}
+      aria-label="Code of the other face"
+      placeholder="SGN-T05"
+      disabled={disabled}
+      query={query}
+      onQueryChange={setQuery}
+      value={null}
+      clearOnSelect
+      options={matches.map((side) => ({
+        value: side.faceId,
+        label: `${side.card.name} · ${formatPrintingCode(side.publicCode)} · ${side.finish}`,
+        detail:
+          side.language === WellKnown.language.EN ? undefined : (
+            <LanguageChip code={side.language} />
+          ),
+      }))}
+      emptyText={needle.length >= 3 ? "No face has that code." : "Type at least three characters."}
+      onChange={(faceId) => {
+        const side = matches.find((match) => match.faceId === faceId);
+        if (side) {
+          onPick(side);
+          setQuery("");
+        }
+      }}
+    />
   );
 }

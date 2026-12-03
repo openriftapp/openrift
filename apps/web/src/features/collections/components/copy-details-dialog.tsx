@@ -24,7 +24,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
-import { Label } from "@/components/ui/label";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 import { PickerList, PickerRow } from "@/components/ui/picker-list";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
@@ -377,9 +384,9 @@ function CopyEditor({
         </DialogDescription>
       </DialogHeader>
 
-      <div className="flex max-h-[60vh] flex-col gap-4 overflow-y-auto px-0.5">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="copy-condition">{m.collections_copies_condition_label()}</Label>
+      <FieldGroup className="max-h-[60vh] overflow-y-auto px-0.5">
+        <Field>
+          <FieldLabel htmlFor="copy-condition">{m.collections_copies_condition_label()}</FieldLabel>
           <SimpleSelect
             id="copy-condition"
             items={[
@@ -391,12 +398,12 @@ function CopyEditor({
             onChange={setConditionValue}
             className="w-full"
           />
-        </div>
+        </Field>
 
         {isGraded && (
           <div className="flex gap-3">
-            <div className="flex flex-1 flex-col gap-1.5">
-              <Label htmlFor="copy-grader">{m.collections_copies_grader_label()}</Label>
+            <Field className="flex-1">
+              <FieldLabel htmlFor="copy-grader">{m.collections_copies_grader_label()}</FieldLabel>
               <SimpleSelect
                 id="copy-grader"
                 items={graders.map((row) => ({ value: row.slug, label: row.label }))}
@@ -405,9 +412,9 @@ function CopyEditor({
                 placeholder={m.collections_copies_grader_placeholder()}
                 className="w-full"
               />
-            </div>
-            <div className="flex w-24 flex-col gap-1.5">
-              <Label htmlFor="copy-grade">{m.collections_copies_grade_label()}</Label>
+            </Field>
+            <Field className="w-24">
+              <FieldLabel htmlFor="copy-grade">{m.collections_copies_grade_label()}</FieldLabel>
               <SimpleSelect
                 id="copy-grade"
                 items={GRADE_OPTIONS.map((grade) => ({ value: grade, label: grade }))}
@@ -416,19 +423,21 @@ function CopyEditor({
                 placeholder={m.collections_copies_grade_label()}
                 className="w-full"
               />
-            </div>
+            </Field>
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <Field orientation="horizontal">
           <Switch id="copy-altered" checked={isAltered} onCheckedChange={setIsAltered} />
-          <Label htmlFor="copy-altered" className="font-normal">
+          <FieldLabel htmlFor="copy-altered" className="font-normal">
             {m.collections_copies_altered_label()}
-          </Label>
-        </div>
+          </FieldLabel>
+        </Field>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="copy-notes-public">{m.collections_copies_notes_public_label()}</Label>
+        <Field>
+          <FieldLabel htmlFor="copy-notes-public">
+            {m.collections_copies_notes_public_label()}
+          </FieldLabel>
           <Textarea
             id="copy-notes-public"
             value={notesPublic}
@@ -437,10 +446,12 @@ function CopyEditor({
             rows={2}
             placeholder={m.collections_copies_notes_public_placeholder()}
           />
-        </div>
+        </Field>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="copy-notes-private">{m.collections_copies_notes_private_label()}</Label>
+        <Field>
+          <FieldLabel htmlFor="copy-notes-private">
+            {m.collections_copies_notes_private_label()}
+          </FieldLabel>
           <Textarea
             id="copy-notes-private"
             value={notesPrivate}
@@ -449,15 +460,15 @@ function CopyEditor({
             rows={2}
             placeholder={m.collections_copies_notes_private_placeholder()}
           />
-          <p className="text-muted-foreground text-xs">
+          <FieldDescription>
             {copy.groupId === null
               ? m.collections_copies_notes_private_hint_personal()
               : m.collections_copies_notes_private_hint_group()}
-          </p>
-        </div>
+          </FieldDescription>
+        </Field>
 
-        <div className="flex flex-col gap-1.5">
-          <Label>{m.collections_copies_links_label()}</Label>
+        <FieldSet>
+          <FieldLegend variant="label">{m.collections_copies_links_label()}</FieldLegend>
           <LinkRowsField
             links={links}
             onChange={setLinks}
@@ -465,8 +476,8 @@ function CopyEditor({
             isValidUrl={(url) => URL_PATTERN.test(url)}
             titlePlaceholder={m.collections_copies_link_title_placeholder()}
           />
-        </div>
-      </div>
+        </FieldSet>
+      </FieldGroup>
 
       <DialogFooter>
         <Button

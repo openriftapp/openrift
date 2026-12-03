@@ -1,10 +1,11 @@
 import { formatRelativeTime } from "@openrift/shared/format-date";
 import type { PublicUserBundleListResponse } from "@openrift/shared/types/api/user-share";
 import { Link } from "@tanstack/react-router";
-import { CheckIcon, ChevronRightIcon, GlobeIcon, UsersIcon } from "lucide-react";
+import { CheckIcon, GlobeIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { CardLink } from "@/components/ui/card-link";
+import { ProfileTileTitle, ViaGroupBadge } from "@/features/groups/components/profile-tile-parts";
 import { UserProfilePreviewFan } from "@/features/groups/components/user-profile-preview-fan";
 import { listEntryCountLabel } from "@/features/lists/lib/list-entry-count";
 import { DATE_WORDS } from "@/lib/date-words";
@@ -34,10 +35,9 @@ export function UserProfileListTile({
       className="gap-2 p-4"
       render={<Link to="/users/share/$token/lists/$listId" params={{ token, listId: list.id }} />}
     >
-      <div className="flex items-start gap-2">
-        <span className="min-w-0 flex-1 font-medium break-words">{list.name}</span>
-        <ChevronRightIcon className="text-muted-foreground/40 mt-0.5 size-4 shrink-0" />
-      </div>
+      <ProfileTileTitle>
+        <span className="font-medium break-words">{list.name}</span>
+      </ProfileTileTitle>
       {showVisibility ? (
         <div className="flex flex-wrap gap-1.5">
           <VisibilityBadges list={list} />
@@ -74,16 +74,7 @@ function VisibilityBadges({ list }: { list: PublicUserBundleListResponse }) {
         </Badge>
       ) : null}
       {list.viaGroups.map((group) => (
-        <Badge
-          size="sm"
-          key={group.id}
-          variant="outline"
-          className="max-w-[10rem] gap-1"
-          title={m.user_profile_shared_with({ group: group.name })}
-        >
-          <UsersIcon className="size-3 shrink-0" />
-          <span className="truncate">{group.name}</span>
-        </Badge>
+        <ViaGroupBadge key={group.id} name={group.name} />
       ))}
     </>
   );

@@ -15,15 +15,19 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ShowMoreButton } from "@/components/show-more-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { InlineCountStepper } from "@/components/ui/inline-count-stepper";
 import { Input } from "@/components/ui/input";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AdminCellSlotProps } from "@/features/admin/components/admin-table";
 import { AdminTable } from "@/features/admin/components/admin-table";
+import { MetaProviderBadge } from "@/features/admin/components/meta-overview-shared";
 import {
   useMetaEventDrift,
   useReleaseMetaEventOverlayField,
@@ -67,31 +71,24 @@ function SourceHeader({ source }: { source: MetaEventDrift["sources"][number] })
 
   return (
     <div className="flex items-center gap-1.5">
-      <Badge variant={provider.variant}>{provider.label}</Badge>
+      <MetaProviderBadge provider={source.provider ?? "manual"} />
       {!source.hasMirror && <span className="text-muted-foreground">not mirrored</span>}
-      <span className="text-muted-foreground tabular-nums">#{source.priority}</span>
-      <Button
-        size="sm"
-        variant="ghost"
-        aria-label={`Raise ${provider.label}'s priority`}
-        disabled={setPriority.isPending || source.priority >= MAX_PRIORITY}
-        onClick={() => {
-          void move(1);
-        }}
-      >
-        <ChevronUpIcon />
-      </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        aria-label={`Lower ${provider.label}'s priority`}
-        disabled={setPriority.isPending || source.priority <= MIN_PRIORITY}
-        onClick={() => {
+      <InlineCountStepper
+        count={`#${source.priority}`}
+        countClassName="text-muted-foreground font-normal"
+        decrementLabel={`Lower ${provider.label}'s priority`}
+        incrementLabel={`Raise ${provider.label}'s priority`}
+        decrementIcon={<ChevronDownIcon />}
+        incrementIcon={<ChevronUpIcon />}
+        decrementDisabled={setPriority.isPending || source.priority <= MIN_PRIORITY}
+        incrementDisabled={setPriority.isPending || source.priority >= MAX_PRIORITY}
+        onDecrement={() => {
           void move(-1);
         }}
-      >
-        <ChevronDownIcon />
-      </Button>
+        onIncrement={() => {
+          void move(1);
+        }}
+      />
     </div>
   );
 }
@@ -322,9 +319,11 @@ export function MetaEventDriftPanel({
   }
   if (data.sources.length === 0) {
     return (
-      <p className="text-muted-foreground">
-        No source is linked to this event, so every value here was entered by hand.
-      </p>
+      <Empty>
+        <EmptyDescription>
+          No source is linked to this event, so every value here was entered by hand.
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -345,7 +344,9 @@ export function MetaEventDriftPanel({
       </p>
 
       {contested.length === 0 && !showAgreed ? (
-        <p className="text-muted-foreground">Every field matches its sources.</p>
+        <Empty>
+          <EmptyDescription>Every field matches its sources.</EmptyDescription>
+        </Empty>
       ) : (
         <div className="overflow-x-auto">
           <AdminTable
@@ -373,16 +374,15 @@ export function MetaEventDriftPanel({
       )}
 
       {agreed.length > 0 && (
-        <Button
-          variant="ghost"
-          size="sm"
+        <ShowMoreButton
+          className="mt-0 justify-start"
           onClick={() => {
             setShowAgreed(!showAgreed);
           }}
         >
           {showAgreed ? "Hide" : "Show"} {agreed.length} {pluralize(agreed.length, "field")} that
           agree
-        </Button>
+        </ShowMoreButton>
       )}
     </div>
   );

@@ -2,8 +2,12 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { TextLink } from "@/components/ui/text-link";
 import { formatCatalogFieldValue } from "@/features/admin/lib/field-value-text";
-import { RecordSection } from "@/features/catalog-workspace/components/record/record-pane";
+import {
+  RecordEmpty,
+  RecordSection,
+} from "@/features/catalog-workspace/components/record/record-pane";
 import { useValueLabels } from "@/features/catalog-workspace/hooks/use-value-labels";
 
 export interface ExistingPrinting {
@@ -30,18 +34,23 @@ export function ExistingPrintingsSection({
   return (
     <RecordSection title={title}>
       {printings.length === 0 ? (
-        <p className="text-muted-foreground text-sm">No printings yet.</p>
+        <RecordEmpty>No printings yet.</RecordEmpty>
       ) : (
         <ul className="flex flex-col gap-1.5 text-sm">
           {printings.map((printing) => (
             <li key={printing.key} className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <Link
-                to="/admin/workspace/printings/$printingId"
-                params={{ printingId: printing.printingId }}
-                className="font-mono underline"
+              <TextLink
+                variant="underlined"
+                className="font-mono"
+                render={
+                  <Link
+                    to="/admin/workspace/printings/$printingId"
+                    params={{ printingId: printing.printingId }}
+                  />
+                }
               >
                 {printing.code}
-              </Link>
+              </TextLink>
               <span className="text-muted-foreground flex-1">
                 {[
                   printing.language,

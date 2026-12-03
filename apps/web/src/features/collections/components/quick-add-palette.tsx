@@ -14,6 +14,7 @@ import {
 } from "@/components/command-palette/quick-add-stepper";
 import { SearchProblems } from "@/components/command-palette/search-problems";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { Kbd } from "@/components/ui/kbd";
 import { Pressable } from "@/components/ui/pressable";
 import { SimpleSelect } from "@/components/ui/simple-select";
@@ -391,9 +392,13 @@ function PaletteInner({
         )}
 
         {query.length > 0 && results.length === 0 && (
-          <div className="text-muted-foreground px-3 py-8 text-sm">
-            {m.collections_copies_quick_no_matches({ query })}
-          </div>
+          <Empty>
+            <EmptyHeader>
+              <EmptyDescription>
+                {m.collections_copies_quick_no_matches({ query })}
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
 
         {results.map((card, index) => {

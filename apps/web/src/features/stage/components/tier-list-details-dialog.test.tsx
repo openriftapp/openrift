@@ -1,9 +1,12 @@
 import type { TierListResponse } from "@openrift/shared/types/api/tier-list";
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+const captured = vi.hoisted(() => ({ mutate: vi.fn() }));
+
 vi.mock("@/features/stage/hooks/use-tier-lists", () => ({
-  useUpdateTierList: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateTierList: () => ({ mutate: captured.mutate, isPending: false }),
 }));
 
 const { TierListDetailsDialog } = await import("./tier-list-details-dialog");
@@ -27,5 +30,18 @@ describe("TierListDetailsDialog", () => {
     rerender(dialog(true));
 
     expect(await screen.findByLabelText("Title")).toHaveValue("Best legends");
+  });
+
+  it("saves on Enter in the title field", async () => {
+    const user = userEvent.setup();
+    render(dialog(true));
+    const input = await screen.findByLabelText("Title");
+    await user.clear(input);
+    await user.type(input, "Patch picks{Enter}");
+
+    expect(captured.mutate).toHaveBeenCalledWith(
+      { id: "list-1", title: "Patch picks", description: "Patch notes" },
+      expect.anything(),
+    );
   });
 });

@@ -12,8 +12,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TradePreferenceEditor } from "@/features/groups/components/trade-preference-editor";
 import { useUpdateList } from "@/features/lists/hooks/use-lists";
@@ -98,8 +98,8 @@ export function ListEditDialog({
           </DialogHeader>
 
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="list-edit-name">{m.common_name()}</Label>
+            <Field>
+              <FieldLabel htmlFor="list-edit-name">{m.common_name()}</FieldLabel>
               <Input
                 id="list-edit-name"
                 value={name}
@@ -108,7 +108,7 @@ export function ListEditDialog({
                 // oxlint-disable-next-line jsx-a11y/no-autofocus -- intentional: dialog input should grab focus
                 autoFocus
               />
-            </div>
+            </Field>
 
             {supportsPrefs && (
               <div className="flex flex-col gap-2">

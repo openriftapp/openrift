@@ -3,7 +3,7 @@ import { pluralize } from "@openrift/shared/strings";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { NotFoundFallback } from "@/components/error-message";
-import { Skeleton } from "@/components/ui/skeleton";
+import { RoutePending } from "@/components/route-pending";
 import { publicSetListQueryOptions } from "@/features/cards/lib/public-sets-queries";
 import { metaDecksQueryOptions, metaPlayerQueryOptions } from "@/features/meta/lib/meta-queries";
 import {
@@ -17,7 +17,6 @@ import { initQueryOptions } from "@/lib/init-queries";
 import { breadcrumbJsonLd, seoHead } from "@/lib/seo";
 import { notFoundOnSentinel } from "@/lib/server-fns/api-error";
 import { getSiteUrl } from "@/lib/site-config";
-import { PAGE_WIDTH, PAGE_PADDING, cn } from "@/lib/utils";
 
 /**
  * The route key is the identity a source filed the player's standings rows
@@ -83,11 +82,5 @@ export const Route = createFileRoute("/_app/meta_/players_/$key")({
 });
 
 function MetaPlayerPending() {
-  return (
-    <div className={cn(PAGE_PADDING, PAGE_WIDTH.capped, "flex flex-col gap-4 py-4")}>
-      <Skeleton className="h-40 w-full" />
-      <Skeleton className="h-6 w-40" />
-      <Skeleton className="h-64 w-full" />
-    </div>
-  );
+  return <RoutePending width="capped" className="py-4" />;
 }

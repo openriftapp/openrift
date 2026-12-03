@@ -2,6 +2,7 @@ import type { MetaDeckSummary } from "@openrift/shared/types/api/meta";
 import { useState } from "react";
 
 import { Heading } from "@/components/heading";
+import { SectionHeader } from "@/components/section-header";
 import { ShowMoreButton } from "@/components/show-more-button";
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { MetaArchiveDeckTile } from "@/features/meta/components/meta-archive-deck-tile";
@@ -55,7 +56,7 @@ export function MetaArchivedDecks({
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <SectionHeader layout="inline">
         <Heading>{m.meta_archived_decks_heading()}</Heading>
         {(remaining > 0 || expanded) && (
           <ShowMoreButton
@@ -70,7 +71,7 @@ export function MetaArchivedDecks({
             }}
           />
         )}
-      </div>
+      </SectionHeader>
       <div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {shown.map((deck) => (

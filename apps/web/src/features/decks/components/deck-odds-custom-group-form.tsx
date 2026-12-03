@@ -1,10 +1,11 @@
 import type { LabelMap } from "@openrift/shared/enum-label";
 import { enumLabel } from "@openrift/shared/enum-label";
 import { WellKnown } from "@openrift/shared/well-known";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { OddsGroupDef } from "@/features/decks/lib/deck-odds-groups";
 import { m } from "@/paraglide/messages.js";
@@ -23,6 +24,7 @@ export function DeckOddsCustomGroupForm({
   typeLabels: LabelMap;
   onAdd: (group: OddsGroupDef) => void;
 }) {
+  const idPrefix = useId();
   const [label, setLabel] = useState("");
   const [types, setTypes] = useState<ReadonlySet<string>>(new Set());
   const [energyMin, setEnergyMin] = useState("");
@@ -68,10 +70,14 @@ export function DeckOddsCustomGroupForm({
       />
       <div className="flex flex-wrap items-center gap-3">
         {CUSTOM_GROUP_TYPES.map((type) => (
-          <label key={type} className="flex cursor-pointer items-center gap-1.5 text-sm">
-            <Checkbox checked={types.has(type)} onCheckedChange={() => toggleType(type)} />
-            {enumLabel(typeLabels, type)}
-          </label>
+          <Field key={type} orientation="horizontal" className="w-auto">
+            <Checkbox
+              id={`${idPrefix}-${type}`}
+              checked={types.has(type)}
+              onCheckedChange={() => toggleType(type)}
+            />
+            <FieldLabel htmlFor={`${idPrefix}-${type}`}>{enumLabel(typeLabels, type)}</FieldLabel>
+          </Field>
         ))}
       </div>
       <div className="text-muted-foreground flex items-center gap-1.5 text-sm">

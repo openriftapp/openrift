@@ -5,7 +5,6 @@ import { enumLabel } from "@openrift/shared/enum-label";
 import { sideKey } from "@openrift/shared/printing-side";
 import type { Printing } from "@openrift/shared/types/catalog";
 import type { GroupByField } from "@openrift/shared/types/search";
-import { LinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Fragment } from "react";
 
@@ -13,14 +12,15 @@ import { CardIcon } from "@/components/card-icon";
 import { Pressable } from "@/components/ui/pressable";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
 import { FilterIcon } from "@/features/cards/components/filter-icon";
+import { GroupLabelText } from "@/features/cards/components/group-jump-label";
 import { PrintingChannelCell } from "@/features/cards/components/printing-channel-cell";
 import { PrintingNotesCell } from "@/features/cards/components/printing-notes-cell";
 import { CatalogPrintingVariantLine } from "@/features/cards/components/printing-row";
+import { SectionAnchorLink } from "@/features/cards/components/promo-section-divider";
 import { rowActivateProps } from "@/features/cards/lib/card-row-interactions";
 import type { ActionsColumn } from "@/features/collections/lib/collection-table";
 import { getTypeIconPaths } from "@/lib/icons";
 import { cn } from "@/lib/utils";
-import { m } from "@/paraglide/messages.js";
 
 export const CARD_TABLE_ROW_HEIGHT = 56;
 export const CARD_TABLE_HEADER_HEIGHT = 48;
@@ -187,9 +187,7 @@ export function CardTableGroupHeader({
 }: CardTableGroupHeaderProps) {
   const content = (
     <span className="flex flex-row gap-3 text-sm">
-      {slug && <span className="text-muted-foreground font-medium">{slug}</span>}
-      <span className="font-semibold">{name}</span>
-      <span className="text-muted-foreground tabular-nums">({count})</span>
+      <GroupLabelText slug={slug} name={name} count={count} />
     </span>
   );
   return (
@@ -199,15 +197,7 @@ export function CardTableGroupHeader({
     >
       <div className="col-span-full flex items-center justify-center gap-2 py-2">
         {onClick ? <Pressable onClick={onClick}>{content}</Pressable> : content}
-        {anchorId && (
-          <a
-            href={`#${anchorId}`}
-            aria-label={m.cards_link_to_aria({ name })}
-            className="text-muted-foreground/60 hover:text-foreground transition-colors"
-          >
-            <LinkIcon className="size-3.5" />
-          </a>
-        )}
+        {anchorId && <SectionAnchorLink anchorId={anchorId} name={name} />}
       </div>
     </div>
   );

@@ -156,7 +156,7 @@ describe("TradeStatusChip", () => {
     const chip = screen.getByTitle(
       "Reserved (incoming) · 1 of this printing (3 across all printings)",
     );
-    expect(chip).toHaveTextContent("1(3)");
+    expect(chip).toHaveTextContent("1 (3)");
   });
 
   it("hides a matching total", () => {

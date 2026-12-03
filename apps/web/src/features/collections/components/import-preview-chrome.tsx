@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Input } from "@/components/ui/input";
 import { Pressable } from "@/components/ui/pressable";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -296,12 +297,7 @@ export function ImportTroubleNote({ needsAttentionCount }: { needsAttentionCount
         message={m.collections_import_trouble}
         markup={{
           link: ({ children }) => (
-            <TextLink
-              variant="muted"
-              href={SOCIAL_LINKS.githubIssues}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <TextLink variant="muted" render={<ExternalAnchor href={SOCIAL_LINKS.githubIssues} />}>
               {children}
             </TextLink>
           ),

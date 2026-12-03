@@ -3,7 +3,7 @@ import type { MetaEventDetail } from "@openrift/shared/types/api/meta";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { NotFoundFallback } from "@/components/error-message";
-import { Skeleton } from "@/components/ui/skeleton";
+import { RoutePending } from "@/components/route-pending";
 import { metaEventHasArchivedResults, metaEventSeoTitle } from "@/features/meta/lib/meta-format";
 import { metaEventQueryOptions, metaStandingsQueryOptions } from "@/features/meta/lib/meta-queries";
 import {
@@ -15,7 +15,6 @@ import { initQueryOptions } from "@/lib/init-queries";
 import { breadcrumbJsonLd, seoHead } from "@/lib/seo";
 import { notFoundOnSentinel } from "@/lib/server-fns/api-error";
 import { getSiteUrl } from "@/lib/site-config";
-import { PAGE_WIDTH, PAGE_PADDING, cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/meta_/$slug")({
   validateSearch: metaStandingsSearchSchema,
@@ -83,11 +82,5 @@ export const Route = createFileRoute("/_app/meta_/$slug")({
 });
 
 function MetaEventPending() {
-  return (
-    <div className={cn(PAGE_PADDING, PAGE_WIDTH.full, "flex flex-col gap-4 py-4")}>
-      <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-5 w-40" />
-      <Skeleton className="h-96 w-full" />
-    </div>
-  );
+  return <RoutePending className="py-4" bodyClassName="h-96" />;
 }

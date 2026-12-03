@@ -2,6 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { UnreadDot } from "@/components/layout/help-menu";
+import { LogoLink } from "@/components/layout/logo-link";
 import { NavCountBadge } from "@/components/layout/nav-count-badge";
 import type { HeaderLinkConfig, NavFlags } from "@/components/layout/nav-items";
 import {
@@ -187,14 +188,7 @@ export function MobileNav({
       <SheetContent side="left">
         <SheetHeader>
           <SheetTitle>
-            <Link
-              to="/cards"
-              className="font-heading flex items-center gap-2 font-bold"
-              onClick={() => onOpenChange(false)}
-            >
-              <img src="/logo-color.svg" alt="OpenRift" className="size-6" />
-              OpenRift
-            </Link>
+            <LogoLink size="sm" onNavigate={() => onOpenChange(false)} scrollsOnHome={false} />
           </SheetTitle>
         </SheetHeader>
         <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">

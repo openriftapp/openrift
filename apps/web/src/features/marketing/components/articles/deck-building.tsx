@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Callout } from "@/components/ui/callout";
 import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
 import { TextLink } from "@/components/ui/text-link";
+import { FilterIcon } from "@/features/cards/components/filter-icon";
 import { ArticleFeatureCard, StepRow } from "@/features/marketing/components/article-cards";
 import { ZoneOverview } from "@/features/marketing/components/articles/zone-overview";
 import { useDeckFormatList, useZoneOrder } from "@/hooks/use-enums";
@@ -160,19 +161,25 @@ export default function DeckBuildingArticle() {
         <p className="text-muted-foreground">{m.help_deck_building_rules_intro()}</p>
 
         <DefinitionList className="text-muted-foreground mt-3">
-          <DefinitionTerm icon={<TypeIcon src="/images/types/legend.svg" />}>
+          <DefinitionTerm
+            icon={<FilterIcon category="types" value="legend" className="size-3.5" />}
+          >
             {zoneName("legend")}
           </DefinitionTerm>
           <DefinitionDetail>{m.help_deck_building_rules_legend_detail()}</DefinitionDetail>
-          <DefinitionTerm icon={<TypeIcon src="/images/supertypes/champion.svg" />}>
+          <DefinitionTerm
+            icon={<FilterIcon category="superTypes" value="champion" className="size-3.5" />}
+          >
             {zoneName("champion")}
           </DefinitionTerm>
           <DefinitionDetail>{m.help_deck_building_rules_champion_detail()}</DefinitionDetail>
-          <DefinitionTerm icon={<TypeIcon src="/images/types/rune.svg" />}>
+          <DefinitionTerm icon={<FilterIcon category="types" value="rune" className="size-3.5" />}>
             {zoneName("runes")}
           </DefinitionTerm>
           <DefinitionDetail>{m.help_deck_building_rules_runes_detail()}</DefinitionDetail>
-          <DefinitionTerm icon={<TypeIcon src="/images/types/battlefield.svg" />}>
+          <DefinitionTerm
+            icon={<FilterIcon category="types" value="battlefield" className="size-3.5" />}
+          >
             {zoneName("battlefield")}
           </DefinitionTerm>
           <DefinitionDetail>{m.help_deck_building_rules_battlefield_detail()}</DefinitionDetail>
@@ -282,8 +289,4 @@ export default function DeckBuildingArticle() {
       </section>
     </div>
   );
-}
-
-function TypeIcon({ src }: { src: string }) {
-  return <img src={src} alt="" className="size-3.5" />;
 }

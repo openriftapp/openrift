@@ -13,6 +13,8 @@ import {
 } from "@/components/layout/page-hero";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TextLink } from "@/components/ui/text-link";
+import { CardGridSkeleton } from "@/features/cards/components/card-grid-skeleton";
 import { CardThumbnail } from "@/features/cards/components/card-thumbnail";
 import { useCardThumbnailDisplay } from "@/features/cards/hooks/use-card-thumbnail-display";
 import { publicSetDetailQueryOptions } from "@/features/cards/lib/public-sets-queries";
@@ -65,9 +67,9 @@ export function SetDetailPage() {
         width="full"
         eyebrow={
           <span className={cn(PAGE_HERO_EYEBROW_CLASS, "flex items-center gap-1.5")}>
-            <Link to="/sets" className="hover:underline">
+            <TextLink variant="inherit" render={<Link to="/sets" />}>
               {m.sets_title()}
-            </Link>
+            </TextLink>
             <span aria-hidden="true" className="text-muted-foreground">
               /
             </span>
@@ -124,13 +126,7 @@ export function SetDetailPending() {
     <>
       <PageHero width="full" title={<Skeleton className="h-12 w-64" />} />
       <div className={cn("pt-3", PAGE_PADDING_NO_TOP)}>
-        <div className={SET_GRID}>
-          {Array.from({ length: 20 }, (_, i) => (
-            <div key={i} className="p-1.5">
-              <Skeleton className="aspect-card rounded-lg" />
-            </div>
-          ))}
-        </div>
+        <CardGridSkeleton count={20} padded gridClassName={SET_GRID} />
       </div>
     </>
   );

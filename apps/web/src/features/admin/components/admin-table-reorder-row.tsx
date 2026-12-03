@@ -3,10 +3,10 @@ import { DndContext, closestCenter } from "@dnd-kit/core";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon } from "lucide-react";
+import { GripVerticalIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
+import { MoveUpDownButtons } from "@/components/ui/sortable-grip";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { adminReorderAnnouncements } from "@/features/admin/lib/admin-reorder-announcements";
 import { cn } from "@/lib/utils";
@@ -126,28 +126,14 @@ export function ReorderableRow({
             <GripVerticalIcon className="size-3.5" />
           </button>
           {onMove && (
-            <>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6"
-                aria-label="Move up"
-                disabled={!canMoveUp || locked}
-                onClick={() => onMove(-1)}
-              >
-                <ArrowUpIcon className="size-3.5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6"
-                aria-label="Move down"
-                disabled={!canMoveDown || locked}
-                onClick={() => onMove(1)}
-              >
-                <ArrowDownIcon className="size-3.5" />
-              </Button>
-            </>
+            <MoveUpDownButtons
+              upLabel="Move up"
+              downLabel="Move down"
+              upDisabled={!canMoveUp || locked}
+              downDisabled={!canMoveDown || locked}
+              onMoveUp={() => onMove(-1)}
+              onMoveDown={() => onMove(1)}
+            />
           )}
         </div>
       </TableCell>

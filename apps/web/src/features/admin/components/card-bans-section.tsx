@@ -1,13 +1,11 @@
-import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
-import { Heading } from "@/components/heading";
-import { Button } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BanEditor } from "@/features/admin/components/ban-editor";
 import { BanRow } from "@/features/admin/components/ban-row";
+import { InlineListSection } from "@/features/admin/components/inline-list-section";
 import { useFormats } from "@/features/admin/hooks/use-formats";
 import type { BanDraft } from "@/features/admin/lib/ban-draft";
 import {
@@ -73,83 +71,80 @@ export function CardBansSection({
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <Heading level={2}>Bans</Heading>
-
-      {isPending && <Skeleton className="h-16 w-full" />}
-
-      {!isPending && rows.length === 0 && (
-        <p className="text-muted-foreground text-sm">This card is legal in every format.</p>
-      )}
-
-      {rows.length > 0 && (
-        <CardList>
-          {rows.map((ban) =>
-            editingId === ban.id ? (
-              <li key={ban.id} className="p-1.5">
-                <BanEditor
-                  draft={draft}
-                  formats={openFormats}
-                  lockedFormatName={ban.formatName}
-                  isPending={updateBan.isPending}
-                  submitLabel="Save"
-                  onChange={changeDraft}
-                  onSubmit={() => void submit()}
-                  onCancel={() => setEditingId(null)}
+    <InlineListSection
+      title="Bans"
+      isEmpty={!isPending && rows.length === 0}
+      emptyText="This card is legal in every format."
+      list={
+        isPending ? (
+          <Skeleton className="h-16 w-full" />
+        ) : (
+          <CardList>
+            {rows.map((ban) =>
+              editingId === ban.id ? (
+                <li key={ban.id} className="p-1.5">
+                  <BanEditor
+                    draft={draft}
+                    formats={openFormats}
+                    lockedFormatName={ban.formatName}
+                    isPending={updateBan.isPending}
+                    submitLabel="Save"
+                    onChange={changeDraft}
+                    onSubmit={() => void submit()}
+                    onCancel={() => setEditingId(null)}
+                  />
+                </li>
+              ) : (
+                <BanRow
+                  key={ban.id}
+                  ban={ban}
+                  onEdit={() => {
+                    setAdding(false);
+                    setDraft(banDraftFromBan(ban));
+                    setEditingId(ban.id);
+                  }}
+                  onRemove={() => setRemovingId(ban.id)}
                 />
-              </li>
-            ) : (
-              <BanRow
-                key={ban.id}
-                ban={ban}
-                onEdit={() => {
-                  setAdding(false);
-                  setDraft(banDraftFromBan(ban));
-                  setEditingId(ban.id);
-                }}
-                onRemove={() => setRemovingId(ban.id)}
-              />
-            ),
-          )}
-        </CardList>
-      )}
-
-      {adding && (
-        <BanEditor
-          draft={draft}
-          formats={openFormats}
-          lockedFormatName={null}
-          isPending={createBan.isPending}
-          submitLabel="Add"
-          onChange={changeDraft}
-          onSubmit={() => void submit()}
-          onCancel={() => setAdding(false)}
+              ),
+            )}
+          </CardList>
+        )
+      }
+      editor={
+        adding ? (
+          <BanEditor
+            draft={draft}
+            formats={openFormats}
+            lockedFormatName={null}
+            isPending={createBan.isPending}
+            submitLabel="Add"
+            onChange={changeDraft}
+            onSubmit={() => void submit()}
+            onCancel={() => setAdding(false)}
+          />
+        ) : null
+      }
+      addLabel="Add ban"
+      onAdd={
+        !isPending && (formats ?? []).length > 0
+          ? () => {
+              setEditingId(null);
+              setDraft(newBanDraft(selectableFormats(formats ?? [], rows, null).at(0)?.id ?? ""));
+              setAdding(true);
+            }
+          : undefined
+      }
+      removeDialog={
+        <ConfirmActionDialog
+          open={removing !== null}
+          onOpenChange={(open) => setRemovingId(open ? removingId : null)}
+          title={`Lift the ${removing?.formatName ?? ""} ban?`}
+          description="The card counts as legal in that format again as soon as this is removed."
+          confirmLabel="Remove ban"
+          isPending={removeBan.isPending}
+          onConfirm={() => void confirmRemove()}
         />
-      )}
-
-      {!adding && !isPending && (formats ?? []).length > 0 && (
-        <Button
-          variant="outline"
-          onClick={() => {
-            setEditingId(null);
-            setDraft(newBanDraft(selectableFormats(formats ?? [], rows, null).at(0)?.id ?? ""));
-            setAdding(true);
-          }}
-        >
-          <PlusIcon />
-          Add ban
-        </Button>
-      )}
-
-      <ConfirmActionDialog
-        open={removing !== null}
-        onOpenChange={(open) => setRemovingId(open ? removingId : null)}
-        title={`Lift the ${removing?.formatName ?? ""} ban?`}
-        description="The card counts as legal in that format again as soon as this is removed."
-        confirmLabel="Remove ban"
-        isPending={removeBan.isPending}
-        onConfirm={() => void confirmRemove()}
-      />
-    </section>
+      }
+    />
   );
 }

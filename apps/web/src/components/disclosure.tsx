@@ -5,12 +5,10 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { IconChip } from "@/components/ui/icon-chip";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/**
- * A titled panel that starts closed unless `defaultOpen`. Its content still
- * mounts eagerly, so a child that fetches takes `onOpenChange` and gates its own query on it.
- */
+/** A titled panel that starts closed unless `defaultOpen`; its content mounts only while open. */
 export function Disclosure({
   title,
   variant = "boxed",
@@ -30,7 +28,6 @@ export function Disclosure({
   defaultOpen?: boolean;
   /** `heading` only: a leading icon chip inside the trigger. */
   icon?: ComponentType<SVGProps<SVGSVGElement>>;
-  /** `heading` only: a muted count after the title. */
   count?: number;
   headingLevel?: "h2" | "h3" | "h4";
   className?: string;
@@ -65,7 +62,7 @@ export function Disclosure({
             {icon === undefined ? null : <IconChip icon={icon} size="sm" />}
             {title}
             {count === undefined ? null : (
-              <span className="text-muted-foreground/60 tabular-nums">{count}</span>
+              <span className="text-muted-foreground/60 tabular-nums">{formatCount(count)}</span>
             )}
           </CollapsibleTrigger>
         </SectionHeading>
@@ -93,7 +90,14 @@ export function Disclosure({
           />
         }
       >
-        {title}
+        {count === undefined ? (
+          title
+        ) : (
+          <span className="inline-flex items-baseline gap-1.5">
+            {title}
+            <span className="text-muted-foreground/60 tabular-nums">{formatCount(count)}</span>
+          </span>
+        )}
       </CollapsibleTrigger>
       <CollapsibleContent
         className={cn(boxed ? "px-3 pt-2 pb-3 text-sm" : "pt-2", contentClassName)}

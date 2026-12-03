@@ -4,6 +4,7 @@ import type { AdminMetaEventList } from "@openrift/shared/types/api/meta";
 import { META_EVENT_SOURCE_FILTERS, META_EVENT_TIERS } from "@openrift/shared/types/enums";
 import type { MetaEventSourceFilter } from "@openrift/shared/types/enums";
 
+import { Eyebrow } from "@/components/heading";
 import {
   AdminDateRangeFilter,
   AdminFilterSelect,
@@ -104,9 +105,9 @@ export function EventsRail({
     <nav aria-label="Published states" className="flex flex-wrap gap-x-8 gap-y-3">
       {railEntries(counts).map((group) => (
         <div key={group.label} className="flex flex-wrap items-center gap-1">
-          <span className="text-muted-foreground pr-1 text-xs font-medium tracking-wide uppercase">
+          <Eyebrow as="span" className="pr-1 text-xs">
             {group.label}
-          </span>
+          </Eyebrow>
           {group.entries.map((entry) => (
             <MetaRailLink
               key={entry.id}

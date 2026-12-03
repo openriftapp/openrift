@@ -2,6 +2,7 @@ import { enumLabel, labelMap } from "@openrift/shared/enum-label";
 import type { AvailableFilters } from "@openrift/shared/filters-available";
 import type { SearchVocabulary } from "@openrift/shared/search-query/bind";
 import { XIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { Fragment } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -175,8 +176,7 @@ export function ActiveFilters({
         const displayFn = valueLabels[chip.valueLabel];
         const icon = chip.icon;
         return (
-          <div key={chip.param} className="flex min-w-0 flex-wrap items-center gap-1">
-            <span className="text-muted-foreground hidden text-xs sm:inline">{label}:</span>
+          <ChipGroup key={chip.param} label={label}>
             {filterState[chip.param].map((value) => (
               <FilterChip
                 key={`${chip.param}-${value}`}
@@ -191,19 +191,13 @@ export function ActiveFilters({
                 onRemove={() => toggleArrayFilter(chip.param, value)}
               />
             ))}
-          </div>
+          </ChipGroup>
         );
       }
       case "customTags": {
         if (chip.excluded) {
           return customTagExcludeGroups.map(({ categoryLabel, values }) => (
-            <div
-              key={`customTagsEx-${categoryLabel}`}
-              className="flex min-w-0 flex-wrap items-center gap-1"
-            >
-              <span className="text-muted-foreground hidden text-xs sm:inline">
-                {categoryLabel}:
-              </span>
+            <ChipGroup key={`customTagsEx-${categoryLabel}`} label={categoryLabel}>
               {values.map((slug) => {
                 const tag = customTagBySlug.get(slug);
                 return (
@@ -216,15 +210,11 @@ export function ActiveFilters({
                   />
                 );
               })}
-            </div>
+            </ChipGroup>
           ));
         }
         return customTagGroups.map(({ categorySlug, categoryLabel, values }) => (
-          <div
-            key={`customTags-${categorySlug}`}
-            className="flex min-w-0 flex-wrap items-center gap-1"
-          >
-            <span className="text-muted-foreground hidden text-xs sm:inline">{categoryLabel}:</span>
+          <ChipGroup key={`customTags-${categorySlug}`} label={categoryLabel}>
             {values.map((slug) => {
               const tag = customTagBySlug.get(slug);
               return (
@@ -236,17 +226,13 @@ export function ActiveFilters({
                 />
               );
             })}
-          </div>
+          </ChipGroup>
         ));
       }
       case "tags": {
         const groups = chip.excluded ? tagExcludeGroups : tagGroups;
         return groups.map(({ slug: groupSlug, label: groupLabel, tags }) => (
-          <div
-            key={`${chip.param}-${groupSlug}`}
-            className="flex min-w-0 flex-wrap items-center gap-1"
-          >
-            <span className="text-muted-foreground hidden text-xs sm:inline">{groupLabel}:</span>
+          <ChipGroup key={`${chip.param}-${groupSlug}`} label={groupLabel}>
             {tags.map((tag) => (
               <FilterChip
                 key={`${chip.param}-${tag}`}
@@ -260,7 +246,7 @@ export function ActiveFilters({
                 onRemove={() => toggleArrayFilter(chip.param, tag)}
               />
             ))}
-          </div>
+          </ChipGroup>
         ));
       }
       case "range": {
@@ -409,8 +395,7 @@ function RangeBadge({
   const valueLabel = rangeBadgeLabel(min, max, availableMin, availableMax, formatValue);
 
   return (
-    <div className="flex items-center gap-1">
-      <span className="text-muted-foreground hidden text-xs sm:inline">{label}:</span>
+    <ChipGroup label={label}>
       <FilterChip
         label={
           <>
@@ -422,6 +407,15 @@ function RangeBadge({
         removeLabel={m.cards_filter_clear_named({ label })}
         onRemove={onClear}
       />
+    </ChipGroup>
+  );
+}
+
+function ChipGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-1">
+      <span className="text-muted-foreground hidden text-xs sm:inline">{label}:</span>
+      {children}
     </div>
   );
 }

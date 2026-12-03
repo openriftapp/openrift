@@ -2,16 +2,15 @@ import { useDraggable } from "@dnd-kit/core";
 import { legendDisplayName } from "@openrift/shared/card-name";
 import type { DeckZone } from "@openrift/shared/types/enums";
 import { ImageOffIcon, LayersIcon, MinusIcon, PinIcon, PlusIcon, XIcon } from "lucide-react";
-import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { CountPill } from "@/components/ui/count-pill";
+import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { InlineCountStepper } from "@/components/ui/inline-count-stepper";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { CardPriceChip } from "@/features/cards/components/card-price-chip";
 import { CardLegalityRibbon } from "@/features/cards/components/card-ribbons";
 import { CardStrip, StripIconButton } from "@/features/cards/components/card-strip";
-import { AFTER_BORDER } from "@/features/cards/components/card-thumbnail";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { CARD_BORDER_RADIUS } from "@/features/cards/lib/card-grid-constants";
 import type { CardOpenTarget, HoverHandler } from "@/features/cards/lib/card-row-interactions";
@@ -202,6 +201,18 @@ function ThumbStepStrip({
 
 const EXACT_COPY = { exact: 1, other: 0, borrowed: 0, locked: 0, missing: 0 };
 
+export const THUMB_BORDER_OVER_IMAGE =
+  "has-[img]:after:pointer-events-none has-[img]:after:absolute has-[img]:after:inset-0 has-[img]:after:z-10 has-[img]:after:rounded-[inherit] has-[img]:after:border-card-edge has-[img]:after:border";
+
+export function DeckThumbFallback({ name }: { name: string }) {
+  return (
+    <div className="border-muted-foreground/25 bg-muted/30 flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-[inherit] border border-dashed p-2 text-center">
+      <ImageOffIcon aria-hidden="true" className="text-muted-foreground/70 size-5 shrink-0" />
+      <span className="text-muted-foreground line-clamp-3 text-xs">{name}</span>
+    </div>
+  );
+}
+
 export function ZoneThumb({
   deckId,
   card,
@@ -267,10 +278,6 @@ export function ZoneThumb({
     disabled: !enableDrag,
   });
 
-  // Keyed by URL so a changed printing pick retries fresh.
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const showFallback = !thumbnail || thumbnail === failedUrl;
-
   const interactiveProps = cardInteractiveProps(card, onCardClick);
 
   const thumbBody = (
@@ -283,8 +290,7 @@ export function ZoneThumb({
       }}
       className={cn(
         "group/thumb @container relative shrink-0",
-        // The fallback name card draws its own dashed outline instead.
-        !showFallback && AFTER_BORDER,
+        THUMB_BORDER_OVER_IMAGE,
         isLandscape ? LANDSCAPE_THUMB_CLASS : PORTRAIT_THUMB_CLASS,
         enableDrag && "cursor-grab active:cursor-grabbing",
         onCardClick && !enableDrag && "cursor-pointer",
@@ -302,20 +308,13 @@ export function ZoneThumb({
         printingId={hoverPrintingId ?? card.preferredPrintingId}
         className="block h-full w-full rounded-[inherit]"
       >
-        {showFallback ? (
-          <div className="border-muted-foreground/25 bg-muted/30 flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-[inherit] border border-dashed p-2 text-center">
-            <ImageOffIcon aria-hidden="true" className="text-muted-foreground/70 size-5 shrink-0" />
-            <span className="text-muted-foreground line-clamp-3 text-xs">{displayName}</span>
-          </div>
-        ) : (
-          <img
-            src={thumbnail}
-            alt={displayName}
-            className="h-full w-full rounded-[inherit] object-cover shadow-sm"
-            draggable={false}
-            onError={() => setFailedUrl(thumbnail)}
-          />
-        )}
+        <ImgWithFallback
+          src={thumbnail}
+          alt={displayName}
+          className="h-full w-full rounded-[inherit] object-cover shadow-sm"
+          draggable={false}
+          fallback={<DeckThumbFallback name={displayName} />}
+        />
       </DeckCardPageLink>
       {catalogCard && !hideBans && <CardLegalityRibbon card={catalogCard} />}
       {hasCustomPrinting && (

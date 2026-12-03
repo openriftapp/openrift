@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { ActionBand } from "@/components/ui/action-band";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { usePendingRefocus } from "@/features/tournaments/hooks/use-pending-refocus";
 import {
   useClearTournamentResult,
@@ -58,7 +59,13 @@ export function GroupCutPairingsSection({
 
   if (data.rounds.length === 0 || groupStage === null || groupStage.groups.length === 0) {
     if (!manage) {
-      return <p className="text-muted-foreground">{m.tournaments_group_not_drawn_yet()}</p>;
+      return (
+        <Empty>
+          <EmptyHeader>
+            <EmptyDescription>{m.tournaments_group_not_drawn_yet()}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      );
     }
     return <GenerateGroupsBand id={id} legendTiebreak={tournament.legendTiebreak} />;
   }

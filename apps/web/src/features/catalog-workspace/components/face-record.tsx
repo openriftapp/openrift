@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TextLink } from "@/components/ui/text-link";
 import { PrintingDeskEditFields } from "@/features/admin/components/printing-desk-form-page";
 import { DeskStatusBadge } from "@/features/admin/components/printing-desk-shared";
 import { PrintingImageBox } from "@/features/admin/components/printing-image-box";
@@ -218,13 +219,16 @@ function ReviewFaceRecord({
       />
 
       <RecordSection title="Card">
-        <Link
-          {...stopNavigation({ kind: "card" }, trail ?? { cardSlug, cardIndex: -1 })}
-          className="inline-flex items-center gap-1 underline"
+        <TextLink
+          variant="underlined"
+          className="inline-flex items-center gap-1"
+          render={
+            <Link {...stopNavigation({ kind: "card" }, trail ?? { cardSlug, cardIndex: -1 })} />
+          }
         >
           {detail.displayName}
           <ChevronRightIcon className="size-4" />
-        </Link>
+        </TextLink>
         <p className="text-muted-foreground text-sm">
           {faceCount} {pluralize(faceCount, "face")} · {printingCount}{" "}
           {pluralize(printingCount, "printing")}
@@ -250,16 +254,21 @@ function FacePrintingsSection({
       <ul className="space-y-1">
         {printings.map((printing) => (
           <li key={printing.id} className="flex flex-wrap items-center gap-2">
-            <Link
-              to="/admin/workspace/printings/$printingId"
-              params={{ printingId: printing.id }}
-              className="inline-flex items-center gap-1.5 underline"
+            <TextLink
+              variant="underlined"
+              className="inline-flex items-center gap-1.5"
+              render={
+                <Link
+                  to="/admin/workspace/printings/$printingId"
+                  params={{ printingId: printing.id }}
+                />
+              }
             >
               {printingPairName(printing, cardName)}
               <span className="font-mono">
                 <PrintingCode printing={adminCodedPrinting(printing)} />
               </span>
-            </Link>
+            </TextLink>
             <DeskStatusBadge row={printing} />
           </li>
         ))}
@@ -411,13 +420,14 @@ function DeskFaceBody({
                 </>
               )}
               · from{" "}
-              <Link
-                to="/admin/workspace/printings/$printingId"
-                params={{ printingId }}
-                className="underline"
+              <TextLink
+                variant="underlined"
+                render={
+                  <Link to="/admin/workspace/printings/$printingId" params={{ printingId }} />
+                }
               >
                 {pairName}
-              </Link>
+              </TextLink>
             </>
           }
         />
@@ -468,13 +478,17 @@ function DeskFaceBody({
         <ul className="space-y-1">
           {onPrintings.map((entry) => (
             <li key={entry.printingId} className="flex flex-wrap items-center gap-2">
-              <Link
-                to="/admin/workspace/printings/$printingId"
-                params={{ printingId: entry.printingId }}
-                className="underline"
+              <TextLink
+                variant="underlined"
+                render={
+                  <Link
+                    to="/admin/workspace/printings/$printingId"
+                    params={{ printingId: entry.printingId }}
+                  />
+                }
               >
                 {entry.code}
-              </Link>
+              </TextLink>
               <Badge variant="neutral">
                 {entry.canEdit ? "yours to edit" : "added by an admin"}
               </Badge>

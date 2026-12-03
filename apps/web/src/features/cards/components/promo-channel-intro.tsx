@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { MarkdownText } from "@/components/markdown-text";
 import { Button } from "@/components/ui/button";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { parsePromoAnnouncement } from "@/features/cards/lib/promo-announcement";
 import { DATE_WORDS } from "@/lib/date-words";
@@ -55,7 +56,7 @@ export function PromoChannelIntro({ description }: { description: string }) {
           {date && m.promos_announced({ date: formatShortDayYear(date, DATE_WORDS) })}
           {date && url && " · "}
           {url && (
-            <TextLink variant="muted" href={url} target="_blank" rel="noreferrer">
+            <TextLink variant="muted" render={<ExternalAnchor href={url} />}>
               {m.promos_announcement_link()}
             </TextLink>
           )}

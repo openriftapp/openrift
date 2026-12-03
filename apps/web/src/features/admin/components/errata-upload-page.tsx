@@ -1,15 +1,16 @@
 import type { UploadErrataResponse } from "@openrift/shared/contracts/admin/card-mutations";
 import { pluralize } from "@openrift/shared/strings";
-import { CheckIcon, EyeIcon, FileWarningIcon, UploadIcon, XIcon } from "lucide-react";
+import { EyeIcon, FileWarningIcon, UploadIcon } from "lucide-react";
 import { useState } from "react";
 
-import { Disclosure } from "@/components/disclosure";
 import { SettingsSection } from "@/components/layout/settings-section";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Code } from "@/components/ui/code";
+import { StatStrip } from "@/components/ui/stat-strip";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
+import { ErrorsList, JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
 import { JsonFileField } from "@/features/admin/components/json-file-field";
+import { JsonFormatHelp } from "@/features/admin/components/upload-format-help";
 import {
   UploadDiffTable,
   UploadEntryTable,
@@ -106,17 +107,13 @@ export function ErrataUploadPage() {
         {preview && <PreviewSummary data={preview} />}
 
         {upload.isSuccess && !preview && (
-          <p className="text-muted-foreground flex items-center gap-1 text-sm">
-            <CheckIcon className="text-success size-4 shrink-0" />
-            Errata applied successfully
-          </p>
+          <JobRunStatusMessage status="succeeded">Errata applied successfully</JobRunStatusMessage>
         )}
 
         {upload.isError && (
-          <p className="text-muted-foreground flex items-center gap-1 text-sm">
-            <XIcon className="text-destructive size-4 shrink-0" />
+          <JobRunStatusMessage status="failed">
             {errorText(upload.error, "Upload failed")}
-          </p>
+          </JobRunStatusMessage>
         )}
       </SettingsSection>
     </div>
@@ -145,7 +142,7 @@ const EXAMPLE_ERRATA_JSON = `[
 
 function FormatHelp() {
   return (
-    <Disclosure title="Format and example" contentClassName="space-y-3">
+    <JsonFormatHelp example={EXAMPLE_ERRATA_JSON}>
       <p>
         The file must contain a JSON array of entries (or an object with an <Code>entries</Code>{" "}
         field holding the array). Each entry has these fields:
@@ -180,33 +177,24 @@ function FormatHelp() {
           optional): when the change was first seen. Unannounced errata only.
         </li>
       </ul>
-      <p>Example:</p>
-      <pre className="bg-muted overflow-x-auto rounded-md p-3">
-        <code>{EXAMPLE_ERRATA_JSON}</code>
-      </pre>
-    </Disclosure>
+    </JsonFormatHelp>
   );
 }
 
 function PreviewSummary({ data }: { data: UploadErrataResponse }) {
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2 text-sm">
-        <Pill label="New" count={data.newCount} tone="success" />
-        <Pill label="Updated" count={data.updatedCount} tone="warning" />
-        <Pill label="Unchanged" count={data.unchangedCount} tone="neutral" />
-        <Pill label="Matches printed" count={data.matchesPrintedCount} tone="neutral" />
-        <Pill label="Errors" count={data.errors.length} tone="destructive" />
-      </div>
+      <StatStrip
+        items={[
+          { key: "new", value: data.newCount, label: "new", tone: "success" },
+          { key: "updated", value: data.updatedCount, label: "updated", tone: "warning" },
+          { key: "unchanged", value: data.unchangedCount, label: "unchanged" },
+          { key: "matches", value: data.matchesPrintedCount, label: "matches printed" },
+          { key: "errors", value: data.errors.length, label: "errors", tone: "destructive" },
+        ]}
+      />
 
-      {data.errors.length > 0 && (
-        <ul className="text-muted-foreground ml-5 list-disc text-sm">
-          {data.errors.slice(0, 10).map((err, index) => (
-            <li key={index}>{err}</li>
-          ))}
-          {data.errors.length > 10 && <li>...and {data.errors.length - 10} more</li>}
-        </ul>
-      )}
+      <ErrorsList errors={data.errors} max={10} className="mt-0 text-sm" />
 
       {data.newAnnouncements.length > 0 && (
         <EntryList
@@ -244,22 +232,6 @@ function PreviewSummary({ data }: { data: UploadErrataResponse }) {
         />
       )}
     </div>
-  );
-}
-
-function Pill({
-  label,
-  count,
-  tone,
-}: {
-  label: string;
-  count: number;
-  tone: "success" | "warning" | "destructive" | "neutral";
-}) {
-  return (
-    <Badge variant={tone} className="h-auto rounded-md px-2 py-0.5">
-      {label}: {count}
-    </Badge>
   );
 }
 

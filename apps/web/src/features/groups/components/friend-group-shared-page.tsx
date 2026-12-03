@@ -19,17 +19,16 @@ import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { Pressable } from "@/components/ui/pressable";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { UserAvatar } from "@/components/user-avatar";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { printingArt } from "@/features/cards/lib/card-meta";
 import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
 import { useCollections } from "@/features/collections/hooks/use-collections";
 import { useCopiesCollection } from "@/features/collections/hooks/use-copies-collection";
 import { deriveCollectionCovers } from "@/features/collections/lib/collection-cover-art";
+import { MemberChip } from "@/features/groups/components/member-chip";
 import { useFriendGroupShareableCollections } from "@/features/groups/hooks/use-friend-group-sharing";
 import { useFriendGroupDetail } from "@/features/groups/hooks/use-friend-groups";
 import { useRequiredUserId } from "@/hooks/use-session";
-import { memberName } from "@/lib/member-name";
 import { m } from "@/paraglide/messages.js";
 
 import { ContactMethodChips } from "./contact-method-chips";
@@ -261,13 +260,12 @@ function MemberSharesBlock({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex min-w-0 items-center gap-2 px-0.5">
-        <UserAvatar
+        <MemberChip
           image={member.userImage}
           name={member.userName}
           gravatarHash={member.gravatarHash}
-          size="sm"
+          labelClassName="font-medium"
         />
-        <span className="truncate font-medium">{memberName(member.userName)}</span>
         {collections.length > 0 ? (
           <CountPill>{collections.length}</CountPill>
         ) : (

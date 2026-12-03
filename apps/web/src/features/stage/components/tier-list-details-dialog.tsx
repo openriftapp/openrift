@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DialogForm } from "@/components/ui/dialog-form";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -54,6 +55,9 @@ function TierListDetailsForm({
   const trimmedTitle = title.trim();
 
   const handleSave = () => {
+    if (trimmedTitle === "") {
+      return;
+    }
     updateTierList.mutate(
       { id: tierList.id, title: trimmedTitle, description },
       {
@@ -64,7 +68,7 @@ function TierListDetailsForm({
   };
 
   return (
-    <>
+    <DialogForm onSubmit={handleSave}>
       <DialogHeader>
         <DialogTitle>{m.tier_lists_details_title()}</DialogTitle>
         <DialogDescription>{m.tier_lists_details_description()}</DialogDescription>
@@ -94,10 +98,10 @@ function TierListDetailsForm({
 
       <DialogFooter>
         <DialogCancel />
-        <Button onClick={handleSave} disabled={trimmedTitle === "" || updateTierList.isPending}>
+        <Button type="submit" disabled={trimmedTitle === ""} pending={updateTierList.isPending}>
           {m.common_save()}
         </Button>
       </DialogFooter>
-    </>
+    </DialogForm>
   );
 }

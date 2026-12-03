@@ -8,6 +8,7 @@ import { useState } from "react";
 import { ComboboxPicker } from "@/components/combobox-picker";
 import { LanguageChip } from "@/components/language-chip";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import type { FieldDef } from "@/features/admin/components/candidate-field-defs";
@@ -214,7 +215,7 @@ export function FaceFieldEditor({
         </Button>
         <span className="text-muted-foreground text-sm">Goes live as soon as you save.</span>
       </div>
-      {error !== null && <p className="text-destructive text-sm">{error}</p>}
+      {error !== null && <FieldError>{error}</FieldError>}
     </div>
   );
 }

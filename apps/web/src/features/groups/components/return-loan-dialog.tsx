@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
-import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { QuantityStepperField } from "@/components/ui/quantity-stepper";
 import { m } from "@/paraglide/messages.js";
 
 interface ReturnLoanDialogProps {
@@ -42,15 +42,14 @@ export function ReturnLoanDialog({
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
 
-          <div className="flex items-center justify-between gap-4 py-2">
-            <span>{m.loans_copies_returned()}</span>
-            <QuantityStepper
-              value={quantity}
-              onValueChange={setQuantity}
-              max={Math.max(1, outstanding)}
-              editable
-            />
-          </div>
+          <QuantityStepperField
+            variant="plain"
+            label={m.loans_copies_returned()}
+            value={quantity}
+            onValueChange={setQuantity}
+            max={Math.max(1, outstanding)}
+            editable
+          />
           <p className="text-muted-foreground text-sm">
             {m.loans_still_out({ count: outstanding })}
           </p>

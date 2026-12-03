@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card-list";
 import { CountPill } from "@/components/ui/count-pill";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
+import { RowList, RowListItem } from "@/components/ui/row-list";
 import { UserAvatar } from "@/components/user-avatar";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
 import { CardDetailNameButton } from "@/features/cards/components/card-detail-opener";
@@ -827,7 +828,7 @@ function MatchPersonRow({
   const incoming = match.direction === "incoming";
   const pref = incoming ? match.sellPref : match.buyPref;
   return (
-    <li className="flex items-start gap-3 border-b py-3 last:border-b-0">
+    <RowListItem className="items-start">
       <UserAvatar
         image={match.counterpartyImage}
         name={match.counterpartyName}
@@ -873,7 +874,7 @@ function MatchPersonRow({
         )}
         <MatchRowTradeAction match={match} liveTrade={liveTrade} />
       </div>
-    </li>
+    </RowListItem>
   );
 }
 
@@ -902,7 +903,7 @@ export function MatchPersonList({
   );
 
   return (
-    <ul className="flex flex-col">
+    <RowList variant="divided">
       {matches.map((match) => (
         <MatchPersonRow
           key={`${match.counterpartyUserId}:${match.buyEntryId}:${match.counterpartyListId}:${match.printingId}`}
@@ -913,7 +914,7 @@ export function MatchPersonList({
           hidePending={hidePending}
         />
       ))}
-    </ul>
+    </RowList>
   );
 }
 

@@ -6,9 +6,11 @@ import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { Skeleton } from "@/components/ui/skeleton";
-import { rankLabel } from "@/features/admin/components/meta-review-shared";
+import { MetaProviderBadge } from "@/features/admin/components/meta-overview-shared";
+import { PlayerSuggestionRow, rankLabel } from "@/features/admin/components/meta-review-shared";
 import { MetaStandingsRowPicker } from "@/features/admin/components/meta-standings-row-picker";
 import {
   useLinkMetaCrossSourcePlayers,
@@ -16,7 +18,6 @@ import {
   useSetMetaSourceContributes,
   useUnlinkMetaCrossSourcePlayer,
 } from "@/features/admin/hooks/use-admin-meta-overlays";
-import { sourceProviderDisplay } from "@/features/admin/lib/meta-source-review";
 import { crossSourceAutoLinks, crossSourceProgress } from "@/features/meta/lib/meta-cross-source";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 
@@ -39,7 +40,6 @@ function SourceHeader({
   rows: readonly MetaCrossSourceRow[];
   busy: boolean;
 }) {
-  const provider = sourceProviderDisplay(source.provider);
   const progress = crossSourceProgress(rows, source.provider);
   const contributes = useSetMetaSourceContributes();
 
@@ -60,7 +60,7 @@ function SourceHeader({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Badge variant={provider.variant}>{provider.label}</Badge>
+      <MetaProviderBadge provider={source.provider} />
       {source.contributes ? (
         <Badge variant="success">read</Badge>
       ) : (
@@ -142,14 +142,11 @@ function EntryRow({
             </p>
           )}
           {row.suggestions.map((suggestion) => (
-            <div key={suggestion.metaEventPlayerId} className="flex flex-wrap items-center gap-2">
-              <span className="text-muted-foreground tabular-nums">
-                {rankLabel(suggestion.rank, suggestion.rankIsTier)}
-              </span>
-              <span>{suggestion.playerName}</span>
-              {suggestion.isExact && <Badge variant="success">exact</Badge>}
-              {suggestion.deckId !== null && <Badge variant="outline">has a deck</Badge>}
-              <span className="text-muted-foreground">{suggestion.reasons.join(", ")}</span>
+            <PlayerSuggestionRow
+              key={suggestion.metaEventPlayerId}
+              suggestion={suggestion}
+              exact={suggestion.isExact}
+            >
               <Button
                 size="sm"
                 variant={suggestion.isExact ? "default" : "outline"}
@@ -162,7 +159,7 @@ function EntryRow({
                 <LinkIcon />
                 Same player
               </Button>
-            </div>
+            </PlayerSuggestionRow>
           ))}
           <div className="flex flex-wrap items-center gap-2">
             <MetaStandingsRowPicker
@@ -278,7 +275,11 @@ export function MetaCrossSourcePanel({
   }
 
   if (data.sources.length === 0) {
-    return <p className="text-muted-foreground">No mirrored source is linked to this event.</p>;
+    return (
+      <Empty>
+        <EmptyDescription>No mirrored source is linked to this event.</EmptyDescription>
+      </Empty>
+    );
   }
 
   const autoLinks = crossSourceAutoLinks(data.rows);
@@ -296,9 +297,11 @@ export function MetaCrossSourcePanel({
       ))}
 
       {data.rows.length === 0 && (
-        <p className="text-muted-foreground">
-          Every source linked to this event is read. There is nothing to match across.
-        </p>
+        <Empty>
+          <EmptyDescription>
+            Every source linked to this event is read. There is nothing to match across.
+          </EmptyDescription>
+        </Empty>
       )}
 
       {autoLinks.length > 0 && (

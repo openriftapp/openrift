@@ -60,7 +60,6 @@ function renderBody(props: Partial<Parameters<typeof AddEntryToCollectionDialogB
           collections={[binder, inbox]}
           printings={[printingA]}
           onConfirm={onConfirm}
-          onCancel={() => {}}
           isPending={false}
           {...props}
         />
@@ -158,7 +157,6 @@ function renderMultiBody(
           printingsByCardId={new Map()}
           printingLabel={(printing) => printing.printingId}
           onConfirm={onConfirm}
-          onCancel={() => {}}
           isPending={false}
           {...props}
         />

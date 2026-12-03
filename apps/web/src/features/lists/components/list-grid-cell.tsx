@@ -14,7 +14,6 @@ import { ListIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { memo } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { CardCell } from "@/features/cards/components/card-cell";
 import { CardCountStrip } from "@/features/cards/components/card-count-strip";
 import { CardStrip, StripIconButton } from "@/features/cards/components/card-strip";
@@ -28,6 +27,7 @@ import {
 import { useGridSelectionStore } from "@/features/cards/stores/grid-selection-store";
 import { SelectionCheckbox } from "@/features/collections/components/selection-checkbox";
 import type { ListEntryDragData } from "@/features/collections/lib/dnd-types";
+import { OnLoanChip } from "@/features/groups/components/on-loan-chip";
 import { TradePreferenceGridPill } from "@/features/groups/components/trade-preference-grid-pill";
 import { TradeStatusChip } from "@/features/groups/components/trade-status-chip";
 import { DraggableListEntry } from "@/features/lists/components/draggable-list-entry";
@@ -351,7 +351,7 @@ function buildStrip({
               {...ruleBadgeAction(entry, intent, dispatchDropFromRule)}
             />
             {tradeChip}
-            {onLoan && <Badge variant="secondary">{m.lists_entry_on_loan()}</Badge>}
+            {onLoan && <OnLoanChip count={1} />}
           </>
         }
       />
@@ -384,7 +384,7 @@ function buildStrip({
         left={
           <>
             {tradeChip}
-            {onLoan && <Badge variant="secondary">{m.lists_entry_on_loan()}</Badge>}
+            {onLoan && <OnLoanChip count={1} />}
           </>
         }
         center={

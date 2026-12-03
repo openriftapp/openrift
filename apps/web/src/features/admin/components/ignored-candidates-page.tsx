@@ -2,11 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { Undo2Icon } from "lucide-react";
 import { useState } from "react";
 
-import { Heading } from "@/components/heading";
 import { PageDescription } from "@/components/layout/page-top-bar";
+import { SettingsSection } from "@/components/layout/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { InstantCell } from "@/features/admin/components/admin-crud-shared";
+import { InstantCell, TextCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
@@ -46,18 +46,11 @@ interface PrintingLink {
   createdAt: string;
 }
 
-function ProviderBadgeCell({ row }: AdminCellSlotProps<IgnoredCard | IgnoredPrinting>) {
+function ProviderBadgeCell({ row }: AdminCellSlotProps<{ provider: string }>) {
   if (!row) {
     return null;
   }
   return <Badge variant="outline">{row.provider}</Badge>;
-}
-
-function ExternalIdCell({ row }: AdminCellSlotProps<{ externalId: string }>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="font-mono">{row.externalId}</span>;
 }
 
 function PrintingFinishCell({ row }: AdminCellSlotProps<IgnoredPrinting>) {
@@ -81,7 +74,7 @@ const cardColumns: AdminColumnDef<IgnoredCard>[] = [
   {
     header: "External ID",
     sortValue: (r) => r.externalId,
-    cell: <ExternalIdCell />,
+    cell: <TextCell<IgnoredCard> value={(r) => r.externalId} className="font-mono" />,
   },
   {
     header: "Ignored At",
@@ -101,7 +94,7 @@ const printingColumns: AdminColumnDef<IgnoredPrinting>[] = [
   {
     header: "External ID",
     sortValue: (r) => r.externalId,
-    cell: <ExternalIdCell />,
+    cell: <TextCell<IgnoredPrinting> value={(r) => r.externalId} className="font-mono" />,
   },
   {
     header: "Finish",
@@ -157,13 +150,6 @@ function PrintingUnignoreAction({ row }: AdminCellSlotProps<IgnoredPrinting>) {
   );
 }
 
-function LinkProviderCell({ row }: AdminCellSlotProps<PrintingLink>) {
-  if (!row) {
-    return null;
-  }
-  return <Badge variant="outline">{row.provider}</Badge>;
-}
-
 function LinkFinishCell({ row }: AdminCellSlotProps<PrintingLink>) {
   if (!row) {
     return null;
@@ -188,12 +174,12 @@ const printingLinkColumns: AdminColumnDef<PrintingLink>[] = [
     header: "Source",
     width: "w-36",
     sortValue: (r) => r.provider,
-    cell: <LinkProviderCell />,
+    cell: <ProviderBadgeCell />,
   },
   {
     header: "External ID",
     sortValue: (r) => r.externalId,
-    cell: <ExternalIdCell />,
+    cell: <TextCell<PrintingLink> value={(r) => r.externalId} className="font-mono" />,
   },
   {
     header: "Finish",
@@ -267,8 +253,7 @@ export function IgnoredCandidatesPage() {
   return (
     <div className="space-y-8">
       <AdminPageTopBar title="Review Decisions" />
-      <section className="space-y-3">
-        <Heading level={2}>Ignored Candidate Cards</Heading>
+      <SettingsSection title="Ignored Candidate Cards">
         <AdminTable
           columns={cardColumns}
           data={cards}
@@ -277,10 +262,9 @@ export function IgnoredCandidatesPage() {
           defaultSort={{ column: "Ignored At", direction: "desc" }}
           actions={<CardUnignoreAction />}
         />
-      </section>
+      </SettingsSection>
 
-      <section className="space-y-3">
-        <Heading level={2}>Ignored Candidate Printings</Heading>
+      <SettingsSection title="Ignored Candidate Printings">
         <AdminTable
           columns={printingColumns}
           data={printings}
@@ -289,14 +273,13 @@ export function IgnoredCandidatesPage() {
           defaultSort={{ column: "Ignored At", direction: "desc" }}
           actions={<PrintingUnignoreAction />}
         />
-      </section>
+      </SettingsSection>
 
       <DismissedValuesSection />
 
-      <section className="space-y-3">
-        <Heading level={2}>Pinned Printing Links</Heading>
+      <SettingsSection title="Pinned Printing Links">
         <PinnedPrintingLinks links={printingLinks} />
-      </section>
+      </SettingsSection>
     </div>
   );
 }

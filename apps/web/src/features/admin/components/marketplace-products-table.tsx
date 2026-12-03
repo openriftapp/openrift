@@ -6,7 +6,9 @@ import type {
 import { ALL_MARKETPLACES } from "@openrift/shared/types/pricing";
 import { WandSparklesIcon } from "lucide-react";
 
+import { SectionHeader, SectionHeaderActions } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { MarketplaceActionsCell } from "@/features/admin/components/marketplace-product-cells";
 import type { MarketplaceHandlers } from "@/features/admin/lib/marketplace-product-entries";
@@ -59,7 +61,9 @@ export function MarketplaceProductsTable({
 }) {
   if (ALL_MARKETPLACES.every((marketplace) => listings.rows[marketplace].length === 0)) {
     return (
-      <p className="text-muted-foreground text-sm">No marketplace products linked to this card.</p>
+      <Empty>
+        <EmptyDescription>No marketplace products linked to this card.</EmptyDescription>
+      </Empty>
     );
   }
 
@@ -82,11 +86,11 @@ export function MarketplaceProductsTable({
               minWidth="min-w-[60rem]"
               onOpenPrinting={onOpenPrinting}
               toolbar={
-                <div className="flex w-full items-center gap-2">
+                <SectionHeader align="center" className="w-full">
                   <SectionHeading as="h3" size="sm">
                     {SOURCE_CONFIGS[marketplace].displayName}
                   </SectionHeading>
-                  <div className="ml-auto flex items-center gap-2">
+                  <SectionHeaderActions>
                     <AcceptSuggestionsButton
                       mappings={listings.strong[marketplace]}
                       disabled={marketplaceHandlers.isAssigningToPrinting}
@@ -100,8 +104,8 @@ export function MarketplaceProductsTable({
                         onAccept={acceptMappings}
                       />
                     )}
-                  </div>
-                </div>
+                  </SectionHeaderActions>
+                </SectionHeader>
               }
               actions={
                 <MarketplaceActionsCell handlers={marketplaceHandlers} allCards={allCards} />

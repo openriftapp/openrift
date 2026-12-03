@@ -2,7 +2,13 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogCancel, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { m } from "@/paraglide/messages.js";
@@ -53,12 +59,12 @@ export function TakeConfirmDialog({
               </p>
             </div>
           )}
-          <div className="flex justify-end gap-2 pt-2">
+          <DialogFooter>
             <DialogCancel disabled={isPending} />
             <Button type="submit" pending={isPending}>
               {m.collections_dialog_take({ count: quantity })}
             </Button>
-          </div>
+          </DialogFooter>
         </DialogForm>
       </DialogContent>
     </Dialog>

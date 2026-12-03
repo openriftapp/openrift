@@ -13,6 +13,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/skeleton";
 import { m } from "@/paraglide/messages.js";
 
 export type ShareWithGroupFlow = "prompt" | "manage";
@@ -47,7 +50,7 @@ export function ShareWithGroupDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <Suspense
-          fallback={<div className="text-muted-foreground py-4 text-sm">{loadingLabel}</div>}
+          fallback={<Skeleton role="status" aria-label={loadingLabel} className="h-24 w-full" />}
         >
           {children}
         </Suspense>
@@ -82,7 +85,9 @@ export function ShareWithGroupPicker({
   if (items.length === 0) {
     return (
       <>
-        <p className="text-muted-foreground">{emptyMessage}</p>
+        <Empty>
+          <EmptyDescription>{emptyMessage}</EmptyDescription>
+        </Empty>
         <DialogFooter>
           <DialogCancel>{m.common_close()}</DialogCancel>
         </DialogFooter>
@@ -102,33 +107,34 @@ export function ShareWithGroupPicker({
           const checkboxId = `${idPrefix}-${item.id}`;
           const Icon = item.icon;
           return (
-            <li key={item.id} className="flex items-center gap-3">
-              <Checkbox
-                id={checkboxId}
-                checked={selectedIds.has(item.id)}
-                disabled={isPending}
-                onCheckedChange={(checked) => {
-                  setSelectedIds((prev) => {
-                    const next = new Set(prev);
-                    if (checked === false) {
-                      next.delete(item.id);
-                    } else {
-                      next.add(item.id);
-                    }
-                    return next;
-                  });
-                }}
-              />
-              <label
-                htmlFor={checkboxId}
-                className="flex min-w-0 flex-1 cursor-pointer items-center gap-2"
-              >
-                <Icon className="text-muted-foreground size-4 shrink-0" />
-                <span className="truncate font-medium">{item.name}</span>
-                {item.detail === undefined ? null : (
-                  <span className="text-muted-foreground shrink-0 text-xs">{item.detail}</span>
-                )}
-              </label>
+            <li key={item.id}>
+              <Field orientation="horizontal">
+                <Checkbox
+                  id={checkboxId}
+                  checked={selectedIds.has(item.id)}
+                  disabled={isPending}
+                  onCheckedChange={(checked) => {
+                    setSelectedIds((prev) => {
+                      const next = new Set(prev);
+                      if (checked === false) {
+                        next.delete(item.id);
+                      } else {
+                        next.add(item.id);
+                      }
+                      return next;
+                    });
+                  }}
+                />
+                <FieldLabel htmlFor={checkboxId} className="min-w-0">
+                  <Icon className="text-muted-foreground size-4 shrink-0" />
+                  <span className="truncate">{item.name}</span>
+                  {item.detail === undefined ? null : (
+                    <span className="text-muted-foreground shrink-0 text-xs font-normal">
+                      {item.detail}
+                    </span>
+                  )}
+                </FieldLabel>
+              </Field>
             </li>
           );
         })}

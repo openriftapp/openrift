@@ -1,10 +1,9 @@
 import type { AdminAuditEventResponse } from "@openrift/shared/contracts/admin/audit-events";
 import { Link } from "@tanstack/react-router";
-import { RefreshCwIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Disclosure } from "@/components/disclosure";
-import { PageDescription, PageTopBarButton } from "@/components/layout/page-top-bar";
+import { PageDescription } from "@/components/layout/page-top-bar";
 import { ShowMoreButton } from "@/components/show-more-button";
 import { Badge } from "@/components/ui/badge";
 import { TextLink } from "@/components/ui/text-link";
@@ -14,6 +13,7 @@ import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar"
 import type { AdminCellSlotProps } from "@/features/admin/components/admin-table";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import { DebouncedSearchInput } from "@/features/admin/components/debounced-search-input";
+import { RefreshCountdownButton } from "@/features/admin/components/refresh-countdown-button";
 import {
   useAuditActions,
   useAuditActors,
@@ -138,10 +138,12 @@ export function AuditLogPage() {
       <AdminPageTopBar
         title="Audit Log"
         actions={
-          <PageTopBarButton onClick={() => void events.refetch()} disabled={events.isFetching}>
-            <RefreshCwIcon className={events.isFetching ? "animate-spin" : ""} />
-            Refresh
-          </PageTopBarButton>
+          <RefreshCountdownButton
+            onRefresh={() => void events.refetch()}
+            isFetching={events.isFetching}
+            dataUpdatedAt={events.dataUpdatedAt}
+            intervalMs={false}
+          />
         }
       />
       <PageDescription>

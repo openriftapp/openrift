@@ -4,7 +4,9 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Heading } from "@/components/heading";
+import { ConfirmActionButton } from "@/components/confirm-action-dialog";
+import { EmptyState } from "@/components/empty-state";
+import { SettingsSection } from "@/components/layout/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -18,8 +20,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
@@ -81,32 +83,32 @@ function EditOrgDialog({ org }: { org: OrganizationSummaryResponse }) {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor={`edit-org-slug-${org.id}`}>Slug</Label>
+            <Field>
+              <FieldLabel htmlFor={`edit-org-slug-${org.id}`}>Slug</FieldLabel>
               <Input
                 id={`edit-org-slug-${org.id}`}
                 value={slug}
                 onChange={(event) => setSlug(event.target.value.toLowerCase())}
                 className="font-mono"
               />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor={`edit-org-name-${org.id}`}>Name</Label>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`edit-org-name-${org.id}`}>Name</FieldLabel>
               <Input
                 id={`edit-org-name-${org.id}`}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
               />
-            </div>
-            <div className="flex flex-col gap-2 sm:col-span-2">
-              <Label htmlFor={`edit-org-desc-${org.id}`}>Description</Label>
+            </Field>
+            <Field className="sm:col-span-2">
+              <FieldLabel htmlFor={`edit-org-desc-${org.id}`}>Description</FieldLabel>
               <Input
                 id={`edit-org-desc-${org.id}`}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
                 placeholder="Optional"
               />
-            </div>
+            </Field>
           </div>
           <DialogFooter>
             <DialogCancel />
@@ -126,11 +128,6 @@ function EditOrgDialog({ org }: { org: OrganizationSummaryResponse }) {
 
 function OrgRow({ org }: { org: OrganizationSummaryResponse }) {
   const deleteOrg = useAdminDeleteOrganization();
-  const [confirming, setConfirming] = useState(false);
-
-  async function handleDelete() {
-    await runReportedMutation(() => deleteOrg.mutateAsync(org.id));
-  }
 
   return (
     <RowListItem className="flex-wrap justify-between gap-2">
@@ -155,25 +152,15 @@ function OrgRow({ org }: { org: OrganizationSummaryResponse }) {
         >
           Members
         </Link>
-        {confirming ? (
-          <>
-            <Button
-              size="sm"
-              variant="destructive"
-              pending={deleteOrg.isPending}
-              onClick={() => void handleDelete()}
-            >
-              Confirm
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
-              Cancel
-            </Button>
-          </>
-        ) : (
-          <Button size="sm" variant="ghost-destructive" onClick={() => setConfirming(true)}>
-            Delete
-          </Button>
-        )}
+        <ConfirmActionButton
+          title={`Delete ${org.name}?`}
+          description="This cannot be undone."
+          confirmLabel="Delete"
+          onConfirm={() => deleteOrg.mutateAsync(org.id)}
+          trigger={<Button size="sm" variant="ghost-destructive" />}
+        >
+          Delete
+        </ConfirmActionButton>
       </span>
     </RowListItem>
   );
@@ -222,11 +209,10 @@ export function AdminOrganizationsPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8">
       <AdminPageTopBar title="Organizations" />
-      <section className="flex flex-col gap-6">
-        <Heading level={2}>Create organization</Heading>
+      <SettingsSection title="Create organization">
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="org-slug">Slug</Label>
+          <Field>
+            <FieldLabel htmlFor="org-slug">Slug</FieldLabel>
             <Input
               id="org-slug"
               value={slug}
@@ -234,28 +220,29 @@ export function AdminOrganizationsPage() {
               placeholder="rift-league"
               className="font-mono"
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="org-name">Name</Label>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="org-name">Name</FieldLabel>
             <Input
               id="org-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="Rift League"
             />
-          </div>
-          <div className="flex flex-col gap-2 sm:col-span-2">
-            <Label htmlFor="org-desc">Description</Label>
+          </Field>
+          <Field className="sm:col-span-2">
+            <FieldLabel htmlFor="org-desc">Description</FieldLabel>
             <Input
               id="org-desc"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               placeholder="Optional"
             />
-          </div>
-          <div className="flex flex-col gap-2 sm:col-span-2">
-            <Label>Owner</Label>
+          </Field>
+          <Field className="sm:col-span-2">
+            <FieldLabel htmlFor="org-owner">Owner</FieldLabel>
             <SimpleSelect
+              id="org-owner"
               items={userItems}
               value={ownerUserId === "" ? null : ownerUserId}
               onChange={setOwnerUserId}
@@ -263,7 +250,7 @@ export function AdminOrganizationsPage() {
               placeholder="Select owner..."
               className="w-full"
             />
-          </div>
+          </Field>
         </div>
         <Button
           className="w-fit"
@@ -273,12 +260,11 @@ export function AdminOrganizationsPage() {
         >
           Create
         </Button>
-      </section>
+      </SettingsSection>
 
-      <section className="flex flex-col gap-6">
-        <Heading level={2}>Organizations</Heading>
+      <SettingsSection title="Organizations">
         {data.items.length === 0 ? (
-          <p className="text-muted-foreground">No organizations yet.</p>
+          <EmptyState title="No organizations yet" />
         ) : (
           <RowList variant="divided">
             {data.items.map((org) => (
@@ -286,7 +272,7 @@ export function AdminOrganizationsPage() {
             ))}
           </RowList>
         )}
-      </section>
+      </SettingsSection>
     </div>
   );
 }

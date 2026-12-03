@@ -1,10 +1,9 @@
 import { isBanInEffect } from "@openrift/shared/card-ban";
 import type { CardBanResponse } from "@openrift/shared/contracts/admin/card-bans";
 import { formatDay } from "@openrift/shared/format-date";
-import { PencilIcon, XIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { RowEditActions } from "@/features/admin/components/inline-list-section";
 import { useCircuitList } from "@/hooks/use-enums";
 
 export function BanRow({
@@ -35,23 +34,12 @@ export function BanRow({
           {ban.reason}
         </span>
       )}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Edit the ${ban.formatName} ban`}
+      <RowEditActions
+        subject={`${ban.formatName} ban`}
+        onEdit={onEdit}
+        onRemove={onRemove}
         className="ml-auto"
-        onClick={onEdit}
-      >
-        <PencilIcon />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Remove the ${ban.formatName} ban`}
-        onClick={onRemove}
-      >
-        <XIcon />
-      </Button>
+      />
     </li>
   );
 }

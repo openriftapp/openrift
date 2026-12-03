@@ -19,8 +19,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { CardSearchDropdown } from "@/features/cards/components/card-search-dropdown";
 import { PrintingThumbnail } from "@/features/cards/components/printing-option-content";
@@ -105,19 +105,19 @@ export function EditPlayerDialog({
               <p className="text-muted-foreground">{participantName(entry.playerName)}</p>
             ) : (
               <>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="deck-check-player-name">{m.common_name()}</Label>
+                <Field>
+                  <FieldLabel htmlFor="deck-check-player-name">{m.common_name()}</FieldLabel>
                   <Input
                     id="deck-check-player-name"
                     value={playerName}
                     onChange={(event) => setPlayerName(event.target.value)}
                     maxLength={120}
                   />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="deck-check-riot-id">
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="deck-check-riot-id">
                     {m.tournaments_deck_check_riot_id_label()}
-                  </Label>
+                  </FieldLabel>
                   <Input
                     id="deck-check-riot-id"
                     value={riotId}
@@ -125,7 +125,7 @@ export function EditPlayerDialog({
                     maxLength={120}
                     placeholder="Player#EUW"
                   />
-                </div>
+                </Field>
               </>
             )}
             <SharingConsentFields
@@ -292,24 +292,27 @@ export function FixCardDialog({
           </DialogHeader>
           <div className="flex flex-col gap-4">
             {zoneOnly ? (
-              <div className="flex flex-col gap-1.5">
-                <Label>{m.tournaments_deck_check_card_name_label()}</Label>
+              <Field>
+                <FieldTitle>{m.tournaments_deck_check_card_name_label()}</FieldTitle>
                 <p className="text-muted-foreground text-sm">{card.rawName}</p>
-              </div>
+              </Field>
             ) : (
-              <div className="flex flex-col gap-1.5">
-                <Label>{m.tournaments_deck_check_card_name_label()}</Label>
+              <Field>
+                <FieldTitle>{m.tournaments_deck_check_card_name_label()}</FieldTitle>
                 <CardNameSearchField
                   key={String(open)}
                   initialName={card.rawName}
                   onNameChange={setName}
                 />
-              </div>
+              </Field>
             )}
             <div className="flex gap-3">
-              <div className="flex flex-1 flex-col gap-1.5">
-                <Label>{m.tournaments_deck_check_zone_label()}</Label>
+              <Field className="flex-1">
+                <FieldLabel htmlFor="deck-check-fix-zone">
+                  {m.tournaments_deck_check_zone_label()}
+                </FieldLabel>
                 <SimpleSelect
+                  id="deck-check-fix-zone"
                   items={zoneOrder.map((zone) => ({
                     value: zone,
                     label: enumLabel(zoneLabels, zone),
@@ -318,19 +321,19 @@ export function FixCardDialog({
                   onChange={setSection}
                   className="w-full"
                 />
-              </div>
+              </Field>
               {splittable ? (
-                <div className="flex w-28 flex-col gap-1.5">
-                  <Label htmlFor="deck-check-fix-copies">
+                <Field className="w-28">
+                  <FieldLabel htmlFor="deck-check-fix-copies">
                     {m.tournaments_deck_check_copies_to_move()}
-                  </Label>
+                  </FieldLabel>
                   <Input
                     id="deck-check-fix-copies"
                     inputMode="numeric"
                     value={copies}
                     onChange={(event) => setCopies(event.target.value.replaceAll(/[^0-9]/gu, ""))}
                   />
-                </div>
+                </Field>
               ) : null}
             </div>
             {splittable ? (
@@ -420,25 +423,28 @@ export function AddCardDialog({
             <DialogTitle>{m.tournaments_deck_check_add_card_title()}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label>{m.tournaments_deck_check_card_name_label()}</Label>
+            <Field>
+              <FieldTitle>{m.tournaments_deck_check_card_name_label()}</FieldTitle>
               <CardNameSearchField key={String(open)} onNameChange={setName} />
-            </div>
+            </Field>
             <div className="flex gap-3">
-              <div className="flex flex-1 flex-col gap-1.5">
-                <Label htmlFor="deck-check-card-quantity">
+              <Field className="flex-1">
+                <FieldLabel htmlFor="deck-check-card-quantity">
                   {m.tournaments_deck_check_copies_label()}
-                </Label>
+                </FieldLabel>
                 <Input
                   id="deck-check-card-quantity"
                   inputMode="numeric"
                   value={quantity}
                   onChange={(event) => setQuantity(event.target.value.replaceAll(/[^0-9]/gu, ""))}
                 />
-              </div>
-              <div className="flex flex-1 flex-col gap-1.5">
-                <Label>{m.tournaments_deck_check_zone_label()}</Label>
+              </Field>
+              <Field className="flex-1">
+                <FieldLabel htmlFor="deck-check-add-zone">
+                  {m.tournaments_deck_check_zone_label()}
+                </FieldLabel>
                 <SimpleSelect
+                  id="deck-check-add-zone"
                   items={zoneOrder.map((zone) => ({
                     value: zone,
                     label: enumLabel(zoneLabels, zone),
@@ -447,7 +453,7 @@ export function AddCardDialog({
                   onChange={setSection}
                   className="w-full"
                 />
-              </div>
+              </Field>
             </div>
           </div>
           <SaveError error={addCard.error} />

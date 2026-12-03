@@ -7,6 +7,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { BrandGlyph } from "@/components/ui/brand-glyph";
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardLink } from "@/components/ui/card-link";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { helpArticleLabels, visibleHelpArticles } from "@/features/marketing/components/articles";
 import { featureFlagsQueryOptions } from "@/lib/feature-flags";
@@ -29,9 +30,7 @@ export function HelpIndexPage() {
             <TextLink
               variant="inherit"
               className="text-foreground inline-flex items-baseline gap-1"
-              href={SOCIAL_LINKS.discordInvite}
-              target="_blank"
-              rel="noreferrer"
+              render={<ExternalAnchor href={SOCIAL_LINKS.discordInvite} />}
             >
               <BrandGlyph
                 icon={siDiscord}

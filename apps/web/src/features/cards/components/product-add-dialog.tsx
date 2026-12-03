@@ -12,8 +12,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useProductDetail } from "@/features/cards/hooks/use-products";
 import type { ProductCopyRow } from "@/features/cards/lib/product-copies";
 import {
@@ -162,8 +162,8 @@ function ProductAddBody({
         idPrefix="product-add"
       />
 
-      <div className="flex items-center justify-between gap-3">
-        <Label htmlFor="product-add-count">{m.products_add_count_label()}</Label>
+      <Field orientation="horizontal">
+        <FieldLabel htmlFor="product-add-count">{m.products_add_count_label()}</FieldLabel>
         <Input
           id="product-add-count"
           type="number"
@@ -173,7 +173,7 @@ function ProductAddBody({
           value={countText}
           onChange={(event) => setCountText(event.target.value)}
         />
-      </div>
+      </Field>
 
       <p className="text-muted-foreground text-sm" aria-live="polite">
         {countValid ? m.products_add_hint({ count: totalCards }) : m.products_add_prompt()}

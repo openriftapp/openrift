@@ -1,7 +1,16 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { DialogForm } from "@/components/ui/dialog-form";
+import { FieldError } from "@/components/ui/field";
 import { CardSearchDropdown } from "@/features/cards/components/card-search-dropdown";
 import type { AdminSearchableCard } from "@/features/cards/hooks/use-card-search";
 import { useAdminCardSearch } from "@/features/cards/hooks/use-card-search";
@@ -22,7 +31,16 @@ function PickCardBody({
   const [target, setTarget] = useState("");
   const results = useAdminCardSearch(cards, search);
   return (
-    <>
+    <DialogForm
+      onSubmit={() => {
+        if (target.length > 0) {
+          onPick(target);
+        }
+      }}
+    >
+      <DialogHeader>
+        <DialogTitle>Pick the card</DialogTitle>
+      </DialogHeader>
       <CardSearchDropdown
         results={results}
         onSearch={(query) => {
@@ -32,13 +50,14 @@ function PickCardBody({
         onSelect={setTarget}
         placeholder="Search by name…"
       />
-      <Button disabled={target.length === 0} pending={pending} onClick={() => onPick(target)}>
-        It is this card
-      </Button>
-      {error !== null && (
-        <p className="text-destructive text-sm">{errorText(error, "Could not link the card.")}</p>
-      )}
-    </>
+      {error !== null && <FieldError>{errorText(error, "Could not link the card.")}</FieldError>}
+      <DialogFooter>
+        <DialogCancel />
+        <Button type="submit" disabled={target.length === 0} pending={pending}>
+          It is this card
+        </Button>
+      </DialogFooter>
+    </DialogForm>
   );
 }
 
@@ -60,9 +79,6 @@ export function PickCardDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Pick the card</DialogTitle>
-        </DialogHeader>
         {open && <PickCardBody cards={cards} pending={pending} error={error} onPick={onPick} />}
       </DialogContent>
     </Dialog>

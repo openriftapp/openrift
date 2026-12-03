@@ -13,11 +13,12 @@ import { useState } from "react";
 
 import { Heading } from "@/components/heading";
 import { SearchInput } from "@/components/search-input";
+import { SectionHeader } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
-import { PAGER_SCROLL_TARGET, Pager } from "@/components/ui/pager";
+import { PAGER_SCROLL_TARGET } from "@/components/ui/pager";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SimpleSelect } from "@/components/ui/simple-select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CardDetailOverlayProvider } from "@/features/cards/components/card-detail-opener";
 import type { MetaCostFilterValue } from "@/features/meta/components/meta-deck-cost-filter";
 import {
@@ -31,7 +32,7 @@ import {
 import { MetaEventStandingsByLegend } from "@/features/meta/components/meta-event-standings-by-legend";
 import { MetaListShapeKey } from "@/features/meta/components/meta-list-shape-bar";
 import { MetaOverlayNote } from "@/features/meta/components/meta-overlay-note";
-import { MetaPageSizePicker } from "@/features/meta/components/meta-page-size-picker";
+import { MetaPager } from "@/features/meta/components/meta-pager";
 import { useMetaStandings } from "@/features/meta/hooks/use-meta";
 import { useMetaDeckBans } from "@/features/meta/hooks/use-meta-deck-bans";
 import { useMetaDeckCosts } from "@/features/meta/hooks/use-meta-deck-costs";
@@ -206,7 +207,7 @@ export function MetaEventStandings({
   return (
     <CardDetailOverlayProvider>
       <section className="mt-8">
-        <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <SectionHeader layout="inline" className="mb-3">
           <Heading>{m.meta_standings_heading()}</Heading>
           <p className="text-muted-foreground text-sm">
             {subtitleFor(firstPage.total, field.withLists)}
@@ -221,28 +222,23 @@ export function MetaEventStandings({
                 .join(" · ")}
             </p>
           )}
-        </div>
+        </SectionHeader>
 
         {(field.withLists > 0 || showSearch || showLegendFilter) && (
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {showLegendFilter && (
-              <ToggleGroup
-                variant="outline"
-                spacing={0}
-                value={[byLegend ? "legend" : "rank"]}
-                onValueChange={([next]) => {
-                  // Pressing the active item again sends no value.
-                  if (next === undefined) {
-                    return;
-                  }
+              <SegmentedControl
+                aria-label={m.meta_standings_order_aria()}
+                value={byLegend ? "legend" : "rank"}
+                onValueChange={(next) => {
                   setOpenLegends([]);
                   setView({ by: next === "legend" ? "legend" : undefined });
                 }}
-                aria-label={m.meta_standings_order_aria()}
-              >
-                <ToggleGroupItem value="rank">{m.meta_standings_by_rank()}</ToggleGroupItem>
-                <ToggleGroupItem value="legend">{m.meta_standings_by_legend()}</ToggleGroupItem>
-              </ToggleGroup>
+                options={[
+                  { value: "rank", label: m.meta_standings_by_rank() },
+                  { value: "legend", label: m.meta_standings_by_legend() },
+                ]}
+              />
             )}
             {showLegendFilter && (
               <SimpleSelect
@@ -262,24 +258,21 @@ export function MetaEventStandings({
               />
             )}
             {field.withLists > 0 && (
-              <ToggleGroup
-                variant="outline"
-                spacing={0}
-                value={[search.list === "with" ? "withList" : "all"]}
-                onValueChange={([next]) => {
-                  if (next === undefined) {
-                    return;
-                  }
+              <SegmentedControl
+                aria-label={m.meta_standings_which_entries()}
+                value={search.list === "with" ? "withList" : "all"}
+                onValueChange={(next) => {
                   setNarrowedToLists(false);
                   setView({ list: next === "withList" ? "with" : undefined });
                 }}
-                aria-label={m.meta_standings_which_entries()}
-              >
-                <ToggleGroupItem value="all">{m.meta_standings_all_entries()}</ToggleGroupItem>
-                <ToggleGroupItem value="withList">
-                  {m.meta_standings_with_decklist({ count: field.withLists })}
-                </ToggleGroupItem>
-              </ToggleGroup>
+                options={[
+                  { value: "all", label: m.meta_standings_all_entries() },
+                  {
+                    value: "withList",
+                    label: m.meta_standings_with_decklist({ count: field.withLists }),
+                  },
+                ]}
+              />
             )}
             {columns.value && (
               <MetaDeckCostFilter
@@ -386,31 +379,29 @@ export function MetaEventStandings({
             )}
           </div>
           {!byLegend && (page.total > 0 || search.per !== undefined) && (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-              <Pager
-                page={shown.page}
-                totalPages={totalPages}
-                onPageChange={(next) =>
-                  void navigate({
-                    search: (prev) => ({ ...prev, page: next === 1 ? undefined : next }),
-                    resetScroll: false,
-                  })
-                }
-                label={m.meta_standings_pages_aria()}
-                scrollTargetId={STANDINGS_ID}
-              />
-              <MetaPageSizePicker<MetaPageSize>
-                value={(search.per as MetaPageSize | undefined) ?? STANDINGS_PAGE_SIZE}
-                isDefault={search.per === undefined}
-                total={page.total}
-                allLabel={m.meta_standings_per_all()}
-                itemLabel={(size) => m.meta_standings_per_page({ size })}
-                ariaLabel={m.meta_standings_per_page_aria()}
-                onChange={(per) =>
-                  setView({ per: per === STANDINGS_PAGE_SIZE ? undefined : per }, true)
-                }
-              />
-            </div>
+            <MetaPager<MetaPageSize>
+              className="mt-4"
+              page={shown.page}
+              totalPages={totalPages}
+              onPageChange={(next) =>
+                void navigate({
+                  search: (prev) => ({ ...prev, page: next === 1 ? undefined : next }),
+                  resetScroll: false,
+                })
+              }
+              label={m.meta_standings_pages_aria()}
+              scrollTargetId={STANDINGS_ID}
+              pageSize={{
+                value: (search.per as MetaPageSize | undefined) ?? STANDINGS_PAGE_SIZE,
+                isDefault: search.per === undefined,
+                total: page.total,
+                allLabel: m.meta_standings_per_all(),
+                itemLabel: (size) => m.meta_standings_per_page({ size }),
+                ariaLabel: m.meta_standings_per_page_aria(),
+                onChange: (per) =>
+                  setView({ per: per === STANDINGS_PAGE_SIZE ? undefined : per }, true),
+              }}
+            />
           )}
         </div>
       </section>

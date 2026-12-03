@@ -2,7 +2,7 @@ import type { DeckViolation } from "@openrift/shared/deck-rules";
 import { CircleAlertIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { IssuesPopover } from "@/features/decks/components/deck-zone-header";
 
 /** Purely presentational: the public share page renders it, so owner-only deck hooks must never run here. */
 export function ViolationBadge({
@@ -15,24 +15,12 @@ export function ViolationBadge({
   progress?: string;
 }) {
   return (
-    <Popover>
-      <PopoverTrigger nativeButton={false} render={<span />}>
-        <Badge variant="warning" className="shrink-0 cursor-pointer rounded-md">
-          {formatLabel}
-          {progress && <span className="tabular-nums">· {progress}</span>}
-          <CircleAlertIcon className="size-3" />
-        </Badge>
-      </PopoverTrigger>
-      <PopoverContent side="bottom" align="start" className="w-auto max-w-80 p-2">
-        <ul className="space-y-0.5">
-          {/* Per-card codes repeat across cards, so the key needs the card. */}
-          {violations.map((violation) => (
-            <li key={`${violation.code}-${violation.cardId ?? "deck"}`} className="text-xs">
-              {violation.message}
-            </li>
-          ))}
-        </ul>
-      </PopoverContent>
-    </Popover>
+    <IssuesPopover issues={violations} nativeButton={false} trigger={<span />}>
+      <Badge variant="warning" className="shrink-0 cursor-pointer rounded-md">
+        {formatLabel}
+        {progress && <span className="tabular-nums">· {progress}</span>}
+        <CircleAlertIcon className="size-3" />
+      </Badge>
+    </IssuesPopover>
   );
 }

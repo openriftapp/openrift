@@ -7,39 +7,27 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ApiKeyRow } from "@/components/api-key-row";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
+import { SettingsRow } from "@/components/layout/settings-row";
 import { SettingsSection } from "@/components/layout/settings-section";
+import { MintedKeyDialog } from "@/components/minted-key-dialog";
+import { TextFieldDialog } from "@/components/text-field-dialog";
 import { Button } from "@/components/ui/button";
-import { Code } from "@/components/ui/code";
-import {
-  Dialog,
-  DialogCancel,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { DialogForm } from "@/components/ui/dialog-form";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { RadioOptionRow } from "@/components/ui/radio-option-row";
-import { RowList, RowListItem } from "@/components/ui/row-list";
+import { RowList } from "@/components/ui/row-list";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   useApiKeys,
   useCreateApiKey,
   useDeleteApiKey,
 } from "@/features/account/hooks/use-api-keys";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin";
-import {
-  DeckCheckKeyRow,
-  MintedKeyDialog,
-} from "@/features/tournaments/components/deck-check-keys-section";
+import { DeckCheckKeyRow } from "@/features/tournaments/components/deck-check-keys-section";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   useMintMyDeckCheckKey,
@@ -156,7 +144,13 @@ export function ApiKeysSection() {
       )}
 
       <CreateKeyDialog open={createOpen} onOpenChange={setCreateOpen} onCreated={setMintedToken} />
-      <MintedKeyDialog token={mintedToken} onClose={() => setMintedToken(null)} />
+      <MintedKeyDialog
+        token={mintedToken}
+        onClose={() => setMintedToken(null)}
+        title={m.profile_deck_check_minted_title()}
+        description={m.profile_deck_check_minted_description()}
+        label={m.profile_deck_check_token_label()}
+      />
     </SettingsSection>
   );
 }
@@ -173,27 +167,20 @@ function AccountKeyRow({ apiKey }: { apiKey: ApiKeyResponse }) {
   }
 
   return (
-    <RowListItem className="gap-3">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">
-          {apiKey.name ?? m.profile_deck_check_unnamed()}{" "}
-          {apiKey.start && (
-            <Code className="text-muted-foreground font-normal">{apiKey.start}…</Code>
-          )}
-        </span>
-        <span className="text-muted-foreground text-sm">{scopeSummary(apiKey)}</span>
-        <span className="text-muted-foreground text-sm">
-          {m.profile_deck_check_created({ date: formatDay(apiKey.createdAt) })}
-          {" · "}
-          {apiKey.expiresAt
-            ? m.profile_api_keys_expires({ date: formatDay(apiKey.expiresAt) })
-            : m.profile_api_keys_no_expiry()}
-          {" · "}
-          {apiKey.lastUsedAt
-            ? m.profile_deck_check_last_used({ date: formatDay(apiKey.lastUsedAt) })
-            : m.profile_deck_check_never_used()}
-        </span>
-      </div>
+    <ApiKeyRow
+      name={apiKey.name ?? m.profile_deck_check_unnamed()}
+      prefix={apiKey.start}
+      subtitle={scopeSummary(apiKey)}
+      facts={[
+        m.profile_deck_check_created({ date: formatDay(apiKey.createdAt) }),
+        apiKey.expiresAt
+          ? m.profile_api_keys_expires({ date: formatDay(apiKey.expiresAt) })
+          : m.profile_api_keys_no_expiry(),
+        apiKey.lastUsedAt
+          ? m.profile_deck_check_last_used({ date: formatDay(apiKey.lastUsedAt) })
+          : m.profile_deck_check_never_used(),
+      ]}
+    >
       <Button size="sm" variant="destructive" onClick={() => setConfirmOpen(true)}>
         {m.profile_deck_check_revoke()}
       </Button>
@@ -206,7 +193,7 @@ function AccountKeyRow({ apiKey }: { apiKey: ApiKeyResponse }) {
         isPending={deleteKey.isPending}
         onConfirm={() => void handleRevoke()}
       />
-    </RowListItem>
+    </ApiKeyRow>
   );
 }
 
@@ -276,7 +263,7 @@ function CreateKeyDialog({
   }
 
   return (
-    <Dialog
+    <TextFieldDialog
       open={open}
       onOpenChange={(nextOpen) => {
         if (nextOpen) {
@@ -287,99 +274,78 @@ function CreateKeyDialog({
         }
         onOpenChange(nextOpen);
       }}
+      title={m.profile_deck_check_create_title()}
+      description={m.profile_deck_check_create_description()}
+      leading={
+        <RadioGroup
+          value={kind}
+          onValueChange={(value) => setKind(value === "decklist" ? "decklist" : "account")}
+          aria-label={m.profile_api_keys_kind_label()}
+          className="gap-0"
+        >
+          <RadioOptionRow
+            value="account"
+            title={m.profile_api_keys_kind_account()}
+            description={m.profile_api_keys_kind_account_description()}
+          />
+          <RadioOptionRow
+            value="decklist"
+            title={m.profile_api_keys_kind_decklist()}
+            description={m.profile_api_keys_kind_decklist_description()}
+          />
+        </RadioGroup>
+      }
+      label={m.profile_deck_check_name_label()}
+      value={name}
+      onValueChange={setName}
+      inputProps={{
+        maxLength: 120,
+        placeholder:
+          kind === "account"
+            ? m.profile_api_keys_account_placeholder()
+            : m.profile_deck_check_name_placeholder(),
+      }}
+      error={<SaveError error={error} />}
+      submitLabel={m.profile_deck_check_create()}
+      canSubmit={canSubmit}
+      pending={pending}
+      onSubmit={() => void handleCreate()}
     >
-      <DialogContent>
-        <DialogForm onSubmit={() => void handleCreate()}>
-          <DialogHeader>
-            <DialogTitle>{m.profile_deck_check_create_title()}</DialogTitle>
-            <DialogDescription>{m.profile_deck_check_create_description()}</DialogDescription>
-          </DialogHeader>
-          <RadioGroup
-            value={kind}
-            onValueChange={(value) => setKind(value === "decklist" ? "decklist" : "account")}
-            aria-label={m.profile_api_keys_kind_label()}
-            className="gap-0"
-          >
-            <RadioOptionRow
-              value="account"
-              title={m.profile_api_keys_kind_account()}
-              description={m.profile_api_keys_kind_account_description()}
-            />
-            <RadioOptionRow
-              value="decklist"
-              title={m.profile_api_keys_kind_decklist()}
-              description={m.profile_api_keys_kind_decklist_description()}
-            />
-          </RadioGroup>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="api-key-name">{m.profile_deck_check_name_label()}</Label>
-            <Input
-              id="api-key-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder={
-                kind === "account"
-                  ? m.profile_api_keys_account_placeholder()
-                  : m.profile_deck_check_name_placeholder()
-              }
-              maxLength={120}
-            />
+      {kind === "account" && (
+        <>
+          <div className="flex flex-col gap-2">
+            {API_KEY_AREAS.map((area) => (
+              <SettingsRow key={area} label={areaLabel(area)}>
+                <SegmentedControl<ApiKeyAreaGrant>
+                  size="sm"
+                  aria-label={areaLabel(area)}
+                  options={(["none", "read", "write"] as const).map((grant) => ({
+                    value: grant,
+                    label: grantLabel(grant),
+                  }))}
+                  value={grants[area]}
+                  onValueChange={(next) => setGrants((prev) => ({ ...prev, [area]: next }))}
+                />
+              </SettingsRow>
+            ))}
           </div>
-          {kind === "account" && (
-            <>
-              <div className="flex flex-col gap-2">
-                {API_KEY_AREAS.map((area) => (
-                  <div key={area} className="flex flex-wrap items-center justify-between gap-2">
-                    <span id={`api-key-area-${area}`}>{areaLabel(area)}</span>
-                    <ToggleGroup
-                      variant="outline"
-                      spacing={0}
-                      size="sm"
-                      value={[grants[area]]}
-                      aria-labelledby={`api-key-area-${area}`}
-                      onValueChange={([next]) => {
-                        if (next === "none" || next === "read" || next === "write") {
-                          setGrants((prev) => ({ ...prev, [area]: next }));
-                        }
-                      }}
-                    >
-                      {(["none", "read", "write"] as const).map((grant) => (
-                        <ToggleGroupItem key={grant} value={grant}>
-                          {grantLabel(grant)}
-                        </ToggleGroupItem>
-                      ))}
-                    </ToggleGroup>
-                  </div>
-                ))}
-              </div>
-              <SimpleSelect
-                items={expiryItems}
-                value={expiry}
-                onChange={setExpiry}
-                label={m.profile_api_keys_expiry_label()}
-              />
-              {canGrantAdmin && (
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex flex-col gap-0.5">
-                    <Label htmlFor="api-key-admin">{m.profile_api_keys_admin_label()}</Label>
-                    <span className="text-muted-foreground text-sm">
-                      {m.profile_api_keys_admin_description()}
-                    </span>
-                  </div>
-                  <Switch id="api-key-admin" checked={admin} onCheckedChange={setAdmin} />
-                </div>
-              )}
-            </>
+          <SimpleSelect
+            items={expiryItems}
+            value={expiry}
+            onChange={setExpiry}
+            label={m.profile_api_keys_expiry_label()}
+          />
+          {canGrantAdmin && (
+            <SettingsRow
+              label={m.profile_api_keys_admin_label()}
+              htmlFor="api-key-admin"
+              description={m.profile_api_keys_admin_description()}
+            >
+              <Switch id="api-key-admin" checked={admin} onCheckedChange={setAdmin} />
+            </SettingsRow>
           )}
-          <SaveError error={error} />
-          <DialogFooter>
-            <DialogCancel />
-            <Button type="submit" disabled={!canSubmit} pending={pending}>
-              {m.profile_deck_check_create()}
-            </Button>
-          </DialogFooter>
-        </DialogForm>
-      </DialogContent>
-    </Dialog>
+        </>
+      )}
+    </TextFieldDialog>
   );
 }

@@ -11,21 +11,22 @@ import { clamp } from "@openrift/shared/math";
 import { uniquePrintings } from "@openrift/shared/printing-side";
 import type { Card } from "@openrift/shared/types/catalog";
 import { ChevronDownIcon, ShapesIcon } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
 import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Pressable } from "@/components/ui/pressable";
-import { SectionHeading } from "@/components/ui/section-heading";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Toggle } from "@/components/ui/toggle";
 import { pieceMarks } from "@/features/board-states/components/board-editor-piece-actions";
+import { BoardEditorSection } from "@/features/board-states/components/board-editor-section";
+import { SeatSwatch } from "@/features/board-states/components/seat-swatch";
 import type { BoardPieceActions } from "@/features/board-states/hooks/use-board-editor-piece-actions";
 import type { NewPieceDragData } from "@/features/board-states/lib/board-editor-drag";
 import { describeZone, pieceName } from "@/features/board-states/lib/board-labels";
@@ -52,15 +53,6 @@ export interface Placement {
   owner: BoardPlayer;
   kind: PieceKind;
   card: BoardCardRef | null;
-}
-
-function RailSection({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2">
-      <SectionHeading>{title}</SectionHeading>
-      {children}
-    </section>
-  );
 }
 
 function ownerLabel(player: BoardPlayer, playerCount: number): string {
@@ -94,11 +86,7 @@ function OwnerPills({
           onPressedChange={() => onChange(player)}
           style={player === value ? { borderColor: PLAYER_COLOR[player] } : undefined}
         >
-          <span
-            className="size-2 rounded-full"
-            style={{ backgroundColor: PLAYER_COLOR[player] }}
-            aria-hidden
-          />
+          <SeatSwatch player={player} shape="dot" />
           {ownerLabel(player, playerCount)}
         </Toggle>
       ))}
@@ -263,6 +251,7 @@ function PrintingSelect({ piece, actions }: { piece: BoardPiece; actions: BoardP
   const card = piece.card;
   const variantText = usePrintingVariantText();
   const printings = card ? uniquePrintings(printingsByCardId.get(card.cardId) ?? []) : [];
+  const id = useId();
   if (!card || printings.length < 2) {
     return null;
   }
@@ -271,15 +260,16 @@ function PrintingSelect({ piece, actions }: { piece: BoardPiece; actions: BoardP
     label: variantText(printing, printings),
   }));
   return (
-    <Label className="flex flex-col items-stretch gap-1">
-      {m.board_states_editor_printing()}
+    <Field>
+      <FieldLabel htmlFor={id}>{m.board_states_editor_printing()}</FieldLabel>
       <SimpleSelect
+        id={id}
         items={items}
         value={card.printingId ?? printings[0]?.printingId ?? ""}
         onChange={(next) => actions.setPrinting(next)}
         className="font-mono"
       />
-    </Label>
+    </Field>
   );
 }
 
@@ -321,8 +311,8 @@ function ShortcutLegend() {
 function CounterFields({ piece, actions }: { piece: BoardPiece; actions: BoardPieceActions }) {
   const { counter } = piece;
   return (
-    <div className="flex flex-col gap-1">
-      <Label htmlFor="board-piece-counter">{m.board_states_editor_counter()}</Label>
+    <Field>
+      <FieldLabel htmlFor="board-piece-counter">{m.board_states_editor_counter()}</FieldLabel>
       <div className="flex gap-1.5">
         <Input
           id="board-piece-counter"
@@ -362,7 +352,7 @@ function CounterFields({ piece, actions }: { piece: BoardPiece; actions: BoardPi
           />
         )}
       </div>
-    </div>
+    </Field>
   );
 }
 
@@ -378,7 +368,7 @@ function SelectedInspector({
   actions: BoardPieceActions;
 }) {
   return (
-    <RailSection title={m.board_states_editor_selected()}>
+    <BoardEditorSection title={m.board_states_editor_selected()}>
       <div className="flex items-center gap-2">
         {piece.card ? (
           <PreferredPrintingThumbnail cardId={piece.card.cardId} className="h-12" />
@@ -398,18 +388,19 @@ function SelectedInspector({
       />
       <PrintingSelect piece={piece} actions={actions} />
       {pieceMarks(piece).keywords && (
-        <Label className="flex flex-col items-stretch gap-1">
-          {m.board_states_editor_label()}
+        <Field>
+          <FieldLabel htmlFor="board-piece-label">{m.board_states_editor_label()}</FieldLabel>
           <Input
+            id="board-piece-label"
             value={piece.label ?? ""}
             maxLength={40}
             onChange={(event) => actions.setLabel(event.target.value)}
           />
-        </Label>
+        </Field>
       )}
       <CounterFields piece={piece} actions={actions} />
       <ShortcutLegend />
-    </RailSection>
+    </BoardEditorSection>
   );
 }
 
@@ -473,12 +464,12 @@ export function BoardEditorRail({
           actions={actions}
         />
       ) : (
-        <RailSection title={m.board_states_editor_selected()}>
+        <BoardEditorSection title={m.board_states_editor_selected()}>
           <span className="text-muted-foreground text-sm">
             {m.board_states_editor_nothing_selected()}
           </span>
           <ShortcutLegend />
-        </RailSection>
+        </BoardEditorSection>
       )}
     </div>
   );

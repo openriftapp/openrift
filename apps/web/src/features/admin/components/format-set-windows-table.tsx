@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
-import { SimpleSelect } from "@/components/ui/simple-select";
+import { DraftSelect, TextCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type {
   AdminCellSlotProps,
@@ -33,10 +33,6 @@ type WriteWindow = (
 
 function windowKey(row: Pick<AdminFormatSetResponse, "formatId" | "setId" | "circuit">) {
   return `${row.formatId}-${row.setId}-${row.circuit ?? GLOBAL_CIRCUIT}`;
-}
-
-function SetCell({ row }: AdminCellSlotProps<AdminFormatSetResponse>) {
-  return row ? <span className="font-mono">{row.setSlug}</span> : null;
 }
 
 type RowBusy = (row: AdminFormatSetResponse) => boolean;
@@ -123,19 +119,16 @@ function SetInput({ draft, setDraft }: AdminDraftSlotProps<WindowDraft>) {
   );
 }
 
-function CircuitInput({ draft, setDraft }: AdminDraftSlotProps<WindowDraft>) {
+function CircuitInput(slot: AdminDraftSlotProps<WindowDraft>) {
   const circuits = useCircuitList();
-  if (!draft || !setDraft) {
-    return null;
-  }
   return (
-    <SimpleSelect
+    <DraftSelect<WindowDraft>
+      {...slot}
+      field="circuit"
       items={[
         { value: GLOBAL_CIRCUIT, label: "Global" },
         ...circuits.map((circuit) => ({ value: circuit.slug, label: circuit.label })),
       ]}
-      value={draft.circuit}
-      onChange={(circuit) => setDraft((prev) => ({ ...prev, circuit }))}
       label="Region"
       className="w-52"
     />
@@ -199,7 +192,17 @@ export function FormatSetWindowsTable() {
       <AdminTable<AdminFormatSetResponse, WindowDraft>
         key={failedWrites}
         columns={[
-          { header: "Set", width: "w-24", cell: <SetCell />, addCell: <SetInput /> },
+          {
+            header: "Set",
+            width: "w-24",
+            cell: (
+              <TextCell<AdminFormatSetResponse>
+                value={(row) => row.setSlug}
+                className="font-mono"
+              />
+            ),
+            addCell: <SetInput />,
+          },
           {
             header: "Legal from",
             width: "w-44",

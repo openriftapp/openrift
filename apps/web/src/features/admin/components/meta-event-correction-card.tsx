@@ -6,11 +6,10 @@ import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { FieldChangeList } from "@/features/admin/components/meta-review-shared";
 import { MetaSubmissionResolve } from "@/features/admin/components/meta-submission-resolve";
 import { useApplyMetaEventCorrection } from "@/features/admin/hooks/use-admin-meta-submissions";
 import { metaEventCorrectionRows } from "@/features/meta/lib/meta-event-correction-review";
-import { cn } from "@/lib/utils";
 
 export function MetaEventCorrectionCard({ correction }: { correction: AdminMetaEventCorrection }) {
   const rows = metaEventCorrectionRows(correction.fieldEdits, correction.event);
@@ -69,36 +68,17 @@ export function MetaEventCorrectionCard({ correction }: { correction: AdminMetaE
       )}
 
       {rows.length > 0 && (
-        <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-          {rows.map((row) => {
-            const differs = row.current !== row.proposed;
-            const keep = differs && !skipped.has(row.field);
-            return (
-              <li key={row.field} className="flex flex-wrap items-center gap-2">
-                {applicable && differs && (
-                  <Checkbox
-                    checked={keep}
-                    aria-label={`Apply ${row.label}`}
-                    onCheckedChange={() => toggle(row.field)}
-                  />
-                )}
-                <span className="text-muted-foreground">{row.label}</span>
-                <span className="tabular-nums">{row.current}</span>
-                <span className="text-muted-foreground">→</span>
-                <span
-                  className={cn(
-                    "tabular-nums",
-                    keep ? "font-medium" : "text-muted-foreground",
-                    applicable && differs && !keep && "line-through",
-                  )}
-                >
-                  {row.proposed}
-                </span>
-                {!differs && <span className="text-muted-foreground">(already shown)</span>}
-              </li>
-            );
-          })}
-        </ul>
+        <FieldChangeList
+          rows={rows.map((row) => ({
+            field: row.field,
+            label: row.label,
+            from: row.current,
+            to: row.proposed,
+            unchanged: row.current === row.proposed,
+          }))}
+          dropped={applicable ? skipped : undefined}
+          onToggle={applicable ? toggle : undefined}
+        />
       )}
 
       {rows.length === 0 && event !== null && (

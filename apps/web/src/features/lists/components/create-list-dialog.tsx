@@ -18,8 +18,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Pressable } from "@/components/ui/pressable";
+import { RadioGroup } from "@/components/ui/radio-group";
+import { RadioOptionRow } from "@/components/ui/radio-option-row";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TradePreferenceEditor } from "@/features/groups/components/trade-preference-editor";
 import { useShareListWithFriendGroup } from "@/features/groups/hooks/use-friend-group-sharing";
@@ -28,7 +30,6 @@ import { useBulkAddListEntries, useCreateList } from "@/features/lists/hooks/use
 import type { InitialEntry } from "@/features/lists/lib/list-initial-entry";
 import { listKindLabel } from "@/features/lists/lib/list-kind-label";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
-import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 import { useDisplayStore } from "@/stores/display-store";
 
@@ -219,33 +220,30 @@ export function CreateListDialog({
               placeholder={m.lists_create_name_placeholder()}
             />
             {availableKinds.length > 1 && (
-              <div className="flex flex-col gap-1">
+              <RadioGroup
+                aria-label={m.lists_create_kind_label()}
+                value={kind}
+                onValueChange={(value) => setKind(value as ListKind)}
+                className="flex flex-col gap-1"
+              >
                 {availableKinds.map((option) => {
                   const meta = KIND_OPTIONS[option];
                   const Icon = meta.icon;
-                  const isSelected = kind === option;
                   return (
-                    <Pressable
+                    <RadioOptionRow
                       key={option}
-                      className={cn(
-                        "flex items-start gap-2 rounded-md border px-3 py-2 text-sm",
-                        isSelected
-                          ? "border-primary bg-primary/5"
-                          : "hover:bg-muted border-transparent",
-                      )}
-                      onClick={() => setKind(option)}
-                    >
-                      <Icon className="mt-0.5 size-4 shrink-0" />
-                      <div className="flex-1">
-                        <div className="font-medium">{listKindLabel(meta.kind)}</div>
-                        <div className="text-muted-foreground text-xs">
-                          {kindHints?.[option] ?? kindHint(intent, option)}
-                        </div>
-                      </div>
-                    </Pressable>
+                      value={option}
+                      title={
+                        <span className="flex items-center gap-2">
+                          <Icon className="size-4 shrink-0" />
+                          {listKindLabel(meta.kind)}
+                        </span>
+                      }
+                      description={kindHints?.[option] ?? kindHint(intent, option)}
+                    />
                   );
                 })}
-              </div>
+              </RadioGroup>
             )}
             {groups.length > 0 && (
               <div className="flex flex-col gap-2">
@@ -257,12 +255,12 @@ export function CreateListDialog({
                     ? m.lists_create_group_hint_organize()
                     : m.lists_create_group_hint_trade()}
                 </div>
-                <ul className="flex flex-col gap-2">
+                <FieldGroup data-slot="checkbox-group">
                   {groups.map((group) => {
                     const checkboxId = `create-list-group-${group.id}`;
                     const isSelected = selectedGroupIds.has(group.id);
                     return (
-                      <li key={group.id} className="flex items-center gap-2">
+                      <Field key={group.id} orientation="horizontal">
                         <Checkbox
                           id={checkboxId}
                           checked={isSelected}
@@ -279,13 +277,11 @@ export function CreateListDialog({
                             });
                           }}
                         />
-                        <label htmlFor={checkboxId} className="cursor-pointer text-sm">
-                          {group.name}
-                        </label>
-                      </li>
+                        <FieldLabel htmlFor={checkboxId}>{group.name}</FieldLabel>
+                      </Field>
                     );
                   })}
-                </ul>
+                </FieldGroup>
               </div>
             )}
             {supportsPrefs && (

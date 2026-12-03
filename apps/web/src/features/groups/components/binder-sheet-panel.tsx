@@ -4,8 +4,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import type {
   BinderSheetPaper,
@@ -107,37 +107,37 @@ export function BinderSheetPanel({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="binder-sheet-title">{m.binder_title_label()}</Label>
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="binder-sheet-title">{m.binder_title_label()}</FieldLabel>
           <Input
             id="binder-sheet-title"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
-        </div>
+        </Field>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="binder-sheet-subtitle">{m.binder_subtitle_label()}</Label>
+        <Field>
+          <FieldLabel htmlFor="binder-sheet-subtitle">{m.binder_subtitle_label()}</FieldLabel>
           <Input
             id="binder-sheet-subtitle"
             value={subtitle}
             onChange={(event) => setSubtitle(event.target.value)}
           />
-        </div>
+        </Field>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="binder-sheet-contact">{m.binder_contact_label()}</Label>
+        <Field>
+          <FieldLabel htmlFor="binder-sheet-contact">{m.binder_contact_label()}</FieldLabel>
           <Input
             id="binder-sheet-contact"
             value={contact}
             placeholder={m.binder_contact_placeholder()}
             onChange={(event) => setContact(event.target.value)}
           />
-        </div>
+        </Field>
 
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor="binder-sheet-size">{m.binder_size_label()}</Label>
+        <Field className="min-w-0">
+          <FieldLabel htmlFor="binder-sheet-size">{m.binder_size_label()}</FieldLabel>
           <SimpleSelect
             id="binder-sheet-size"
             items={sizes}
@@ -145,12 +145,12 @@ export function BinderSheetPanel({
             onChange={setSize}
             className="w-full"
           />
-          <p className="text-muted-foreground text-sm">{binderSheetSizeHint(size)}</p>
-        </div>
+          <FieldDescription>{binderSheetSizeHint(size)}</FieldDescription>
+        </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="binder-sheet-paper">{m.binder_paper_label()}</Label>
+          <Field className="min-w-0">
+            <FieldLabel htmlFor="binder-sheet-paper">{m.binder_paper_label()}</FieldLabel>
             <SimpleSelect
               id="binder-sheet-paper"
               items={papers}
@@ -158,10 +158,10 @@ export function BinderSheetPanel({
               onChange={setPaper}
               className="w-full"
             />
-          </div>
+          </Field>
 
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="binder-sheet-style">{m.binder_style_label()}</Label>
+          <Field className="min-w-0">
+            <FieldLabel htmlFor="binder-sheet-style">{m.binder_style_label()}</FieldLabel>
             <SimpleSelect
               id="binder-sheet-style"
               items={styles}
@@ -169,44 +169,40 @@ export function BinderSheetPanel({
               onChange={setStyle}
               className="w-full"
             />
-          </div>
+          </Field>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
+        <FieldGroup data-slot="checkbox-group">
+          <Field orientation="horizontal">
             <Checkbox
               id="binder-sheet-show-link"
               checked={showLink}
               onCheckedChange={(checked) => setShowLink(checked === true)}
             />
-            <label htmlFor="binder-sheet-show-link" className="cursor-pointer text-sm">
-              {m.binder_show_link()}
-            </label>
-          </div>
+            <FieldLabel htmlFor="binder-sheet-show-link">{m.binder_show_link()}</FieldLabel>
+          </Field>
 
-          <div className="flex items-center gap-2">
+          <Field orientation="horizontal">
             <Checkbox
               id="binder-sheet-cut-marks"
               checked={cutMarks}
               onCheckedChange={(checked) => setCutMarks(checked === true)}
             />
-            <label htmlFor="binder-sheet-cut-marks" className="cursor-pointer text-sm">
+            <FieldLabel htmlFor="binder-sheet-cut-marks">
               {size === "card" ? m.binder_cut_marks_card() : m.binder_cut_marks_sheet()}
-            </label>
-          </div>
+            </FieldLabel>
+          </Field>
 
-          <div className="flex items-center gap-2">
+          <Field orientation="horizontal">
             <Checkbox
               id="binder-sheet-ruler"
               checked={ruler}
               onCheckedChange={(checked) => setRuler(checked === true)}
             />
-            <label htmlFor="binder-sheet-ruler" className="cursor-pointer text-sm">
-              {m.binder_ruler()}
-            </label>
-          </div>
-        </div>
-      </div>
+            <FieldLabel htmlFor="binder-sheet-ruler">{m.binder_ruler()}</FieldLabel>
+          </Field>
+        </FieldGroup>
+      </FieldGroup>
 
       <div className="flex flex-col gap-2">
         <p className="text-muted-foreground text-sm">{m.binder_print_scale_note()}</p>

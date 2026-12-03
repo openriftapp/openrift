@@ -1,11 +1,18 @@
 import type { RuleRefKind } from "@openrift/shared/board-state";
 import { useQuery } from "@tanstack/react-query";
 import { SettingsIcon } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { PageTopBarButton } from "@/components/layout/page-top-bar";
-import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
 import { ruleVersionLabels } from "@/features/rules/lib/rule-version-label";
@@ -26,24 +33,26 @@ function RulesPinField({
   const versions = useQuery(ruleVersionsQueryOptions(kind)).data?.versions ?? [];
   const latest = versions.at(-1)?.version ?? null;
   const versionLabels = ruleVersionLabels(versions);
+  const id = useId();
   const versionItems = versions.toReversed().map((entry) => ({
     value: entry.version,
     label: versionLabels.get(entry.version) ?? entry.version,
   }));
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label className="flex items-center justify-between gap-2">
-        {label}
+    <Field>
+      <Field orientation="horizontal">
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
         <Switch
+          id={id}
           checked={value !== null}
           disabled={latest === null}
           onCheckedChange={(checked) => onChange(checked ? latest : null)}
         />
-      </Label>
+      </Field>
       {value === null ? null : (
-        <SimpleSelect items={versionItems} value={value} onChange={onChange} />
+        <SimpleSelect items={versionItems} value={value} onChange={onChange} label={label} />
       )}
-    </div>
+    </Field>
   );
 }
 
@@ -68,15 +77,17 @@ export function BoardEditorRulesPopover({
         {m.board_states_editor_settings()}
       </PopoverTrigger>
       <PopoverContent className="flex w-64 flex-col gap-3">
-        <span className="flex flex-col">
-          <span className="text-sm font-semibold">{m.board_states_editor_rules_version()}</span>
-          <span className="text-muted-foreground text-sm">
+        <PopoverHeader className="gap-0">
+          <PopoverTitle className="font-semibold">
+            {m.board_states_editor_rules_version()}
+          </PopoverTitle>
+          <PopoverDescription>
             {m.board_states_editor_rules_summary({
               core: coreRulesVersion ?? off,
               tournament: tournamentRulesVersion ?? off,
             })}
-          </span>
-        </span>
+          </PopoverDescription>
+        </PopoverHeader>
         <RulesPinField
           kind="core"
           label={m.board_states_editor_core_rules()}

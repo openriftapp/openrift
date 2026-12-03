@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { TextLink } from "@/components/ui/text-link";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import { useUpdateTournament } from "@/features/tournaments/hooks/use-tournament-mutations";
@@ -67,8 +67,8 @@ export function EventLinkSection({
       description={labels.description}
       contentClassName="gap-3"
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={inputId}>{labels.label}</Label>
+      <Field data-invalid={invalid || undefined}>
+        <FieldLabel htmlFor={inputId}>{labels.label}</FieldLabel>
         <Input
           id={inputId}
           value={input}
@@ -78,7 +78,7 @@ export function EventLinkSection({
           aria-invalid={invalid || undefined}
         />
         {invalid ? <FieldError>{labels.invalid}</FieldError> : null}
-      </div>
+      </Field>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           disabled={locked || !changed || updateTournament.isPending}
@@ -100,9 +100,7 @@ export function EventLinkSection({
         )}
         {linkedId === null ? null : (
           <TextLink
-            href={eventUrl(linkedId)}
-            target="_blank"
-            rel="noreferrer"
+            render={<ExternalAnchor href={eventUrl(linkedId)} />}
             className="inline-flex items-center gap-1"
           >
             {labels.open}

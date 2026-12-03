@@ -3,6 +3,7 @@ import { sideKey } from "@openrift/shared/printing-side";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { useState } from "react";
 
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Pressable } from "@/components/ui/pressable";
 import { PrintingRowContent } from "@/features/cards/components/printing-row";
@@ -48,7 +49,11 @@ export function ScanIdentifySearch({ allPrintings, onPick }: ScanIdentifySearchP
         aria-label={m.scan_identify_search_label()}
       />
       {searched && results.length === 0 && (
-        <p className="text-muted-foreground">{m.scan_identify_search_empty()}</p>
+        <Empty>
+          <EmptyHeader>
+            <EmptyDescription>{m.scan_identify_search_empty()}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
       <div className="flex min-h-0 flex-col gap-1 overflow-y-auto">
         {results.map((printing) => (

@@ -18,6 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
@@ -30,6 +31,7 @@ import {
 } from "@/features/admin/components/meta-event-source-states";
 import { MetaEventSourcesEditor } from "@/features/admin/components/meta-event-sources-editor";
 import { MetaEventUploadsPanel } from "@/features/admin/components/meta-event-uploads-panel";
+import { MetaResultsBadge } from "@/features/admin/components/meta-overview-shared";
 import { MetaPlayerDialog } from "@/features/admin/components/meta-player-dialog";
 import { MetaPublicLinkButton } from "@/features/admin/components/meta-public-link";
 import {
@@ -38,7 +40,6 @@ import {
   useDeleteMetaPlayer,
 } from "@/features/admin/hooks/use-admin-meta";
 import { useReleasePlayerOverlayField } from "@/features/admin/hooks/use-admin-meta-overlays";
-import { RESULTS_DISPLAY } from "@/features/admin/lib/meta-mirror-view";
 import { MetaListStatusBadge } from "@/features/meta/components/meta-list-status-badge";
 import { MetaTierBadge } from "@/features/meta/components/meta-tier-badge";
 import {
@@ -206,7 +207,6 @@ function StandingsCoverage({
 type DialogState = { mode: "create" } | { mode: "edit"; player: AdminMetaPlayer } | null;
 
 function EventFacts({ event, formatLabel }: { event: AdminMetaEvent; formatLabel: string }) {
-  const results = RESULTS_DISPLAY[event.results];
   const facts = [
     ["Date", formatDay(event.eventDate)],
     ["Format", formatLabel],
@@ -217,7 +217,7 @@ function EventFacts({ event, formatLabel }: { event: AdminMetaEvent; formatLabel
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge variant="success">Published</Badge>
-        <Badge variant={results.variant}>{results.label}</Badge>
+        <MetaResultsBadge results={event.results} />
         <MetaTierBadge tier={event.tier} />
       </div>
       <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
@@ -263,16 +263,14 @@ export function MetaEventPlayersPage({ eventId }: { eventId: string }) {
         }
         actions={
           <>
-            <a
+            <ExternalAnchor
               href={`/meta/${event.slug}`}
-              target="_blank"
-              rel="noreferrer"
               aria-label={`Open ${event.name} in the public archive`}
               className={buttonVariants({ variant: "ghost" })}
             >
               <span className="hidden sm:inline">Public page</span>
               <ExternalLinkIcon />
-            </a>
+            </ExternalAnchor>
             <PageTopBarButton aria-label="Edit details" onClick={() => setEditing(true)}>
               <PencilIcon />
               <span className="hidden sm:inline">Edit details</span>

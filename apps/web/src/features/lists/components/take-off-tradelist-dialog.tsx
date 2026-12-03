@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { RadioOptionRow } from "@/components/ui/radio-option-row";
@@ -129,14 +130,14 @@ export function TakeOffTradelistDialog({
           )}
 
           {sold && needsTypeConfirm && (
-            <div className="space-y-1.5">
-              <label htmlFor="take-off-confirm" className="text-sm font-medium">
+            <Field>
+              <FieldLabel htmlFor="take-off-confirm" className="block">
                 <ParaglideMessage
                   message={m.lists_entry_takeoff_type_confirm}
                   inputs={{ count }}
                   markup={PROSE_MARKUP}
                 />
-              </label>
+              </FieldLabel>
               <Input
                 id="take-off-confirm"
                 value={confirmText}
@@ -146,7 +147,7 @@ export function TakeOffTradelistDialog({
                 placeholder={String(count)}
                 disabled={isPending}
               />
-            </div>
+            </Field>
           )}
 
           <AlertDialogFooter>

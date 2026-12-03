@@ -1,13 +1,12 @@
 import type { ErrataAnnouncement } from "@openrift/shared/contracts/errata";
 import { formatDay } from "@openrift/shared/format-date";
-import { CheckIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Textarea } from "@/components/ui/textarea";
+import { InlineEditorForm } from "@/features/admin/components/inline-list-section";
 import { LanguageSelect } from "@/features/admin/components/language-select";
 import type { ErrataDraft } from "@/features/admin/lib/errata-draft";
 import { isErrataDraftComplete } from "@/features/admin/lib/errata-draft";
@@ -42,22 +41,28 @@ export function ErrataEditor({
   ];
 
   return (
-    <div className="space-y-3 rounded-md border p-3">
-      <div className="space-y-1">
-        <Label htmlFor="errata-language">Language</Label>
+    <InlineEditorForm
+      submitLabel={submitLabel}
+      canSubmit={isErrataDraftComplete(draft)}
+      isPending={isPending}
+      onSubmit={onSubmit}
+      onCancel={onCancel}
+      className="space-y-3"
+    >
+      <Field className="sm:w-48">
+        <FieldLabel htmlFor="errata-language">Language</FieldLabel>
         <LanguageSelect
           id="errata-language"
-          className="w-full sm:w-48"
           languages={languages}
           value={draft.language}
           onChange={(language) => onChange({ language })}
           disabled={languages.length < 2}
         />
-      </div>
+      </Field>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
-          <Label htmlFor="errata-rules">Corrected rules text</Label>
+        <Field>
+          <FieldLabel htmlFor="errata-rules">Corrected rules text</FieldLabel>
           <Textarea
             id="errata-rules"
             className="min-h-16"
@@ -65,9 +70,9 @@ export function ErrataEditor({
             value={draft.correctedRulesText}
             onChange={(event) => onChange({ correctedRulesText: event.target.value })}
           />
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="errata-effect">Corrected effect text</Label>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="errata-effect">Corrected effect text</FieldLabel>
           <Textarea
             id="errata-effect"
             className="min-h-16"
@@ -75,62 +80,50 @@ export function ErrataEditor({
             value={draft.correctedEffectText}
             onChange={(event) => onChange({ correctedEffectText: event.target.value })}
           />
-        </div>
+        </Field>
       </div>
 
-      <div className="space-y-1">
-        <Label htmlFor="errata-announcement">Announcement</Label>
+      <Field className="sm:w-96">
+        <FieldLabel htmlFor="errata-announcement">Announcement</FieldLabel>
         <SimpleSelect
           id="errata-announcement"
           items={announcementItems}
           value={draft.announcementId === "" ? UNANNOUNCED : draft.announcementId}
           onChange={(next) => onChange({ announcementId: next === UNANNOUNCED ? "" : next })}
-          className="w-full sm:w-96"
         />
-      </div>
+      </Field>
 
       {draft.announcementId === "" && (
         <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-40 flex-1 space-y-1">
-            <Label htmlFor="errata-source">Where it was seen (required)</Label>
+          <Field className="min-w-40 flex-1">
+            <FieldLabel htmlFor="errata-source">Where it was seen (required)</FieldLabel>
             <Input
               id="errata-source"
               placeholder="e.g. Riot card gallery"
               value={draft.source}
               onChange={(event) => onChange({ source: event.target.value })}
             />
-          </div>
-          <div className="min-w-40 flex-1 space-y-1">
-            <Label htmlFor="errata-source-url">Source link</Label>
+          </Field>
+          <Field className="min-w-40 flex-1">
+            <FieldLabel htmlFor="errata-source-url">Source link</FieldLabel>
             <Input
               id="errata-source-url"
               placeholder="https://…"
               value={draft.sourceUrl}
               onChange={(event) => onChange({ sourceUrl: event.target.value })}
             />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="errata-first-seen">First seen</Label>
+          </Field>
+          <Field className="w-44">
+            <FieldLabel htmlFor="errata-first-seen">First seen</FieldLabel>
             <DatePicker
               id="errata-first-seen"
               value={draft.effectiveDate || null}
-              className="w-44"
               onValueChange={(effectiveDate) => onChange({ effectiveDate })}
               onClear={() => onChange({ effectiveDate: "" })}
             />
-          </div>
+          </Field>
         </div>
       )}
-
-      <div className="flex gap-2">
-        <Button disabled={!isErrataDraftComplete(draft)} pending={isPending} onClick={onSubmit}>
-          <CheckIcon />
-          {submitLabel}
-        </Button>
-        <Button variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
-      </div>
-    </div>
+    </InlineEditorForm>
   );
 }

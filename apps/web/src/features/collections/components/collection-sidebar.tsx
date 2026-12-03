@@ -8,7 +8,6 @@ import {
   BookOpenIcon,
   BoxIcon,
   ChartBarIcon,
-  ChevronRightIcon,
   HistoryIcon,
   ArrowLeftRightIcon,
   InboxIcon,
@@ -27,9 +26,9 @@ import {
 } from "@/components/section-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   NestedSidebar,
+  SidebarCollapsibleGroup,
   SidebarContent,
   SidebarGroup,
   SidebarGroupAction,
@@ -146,25 +145,19 @@ function CollapsibleSidebarGroup({
   }
 
   return (
-    <Collapsible open={open} onOpenChange={(next) => setOpen(foldKey, next)}>
-      <SidebarGroup>
-        <SidebarGroupLabel
-          className="group hover:bg-sidebar-accent cursor-pointer gap-1.5 pr-8 transition-colors"
-          render={<CollapsibleTrigger />}
-        >
-          {/* size-3! beats SidebarGroupLabel's own [&>svg]:size-4, which would otherwise win on specificity and leave an oversized triangle leading the row. */}
-          <ChevronRightIcon className="size-3! transition-transform group-data-[panel-open]:rotate-90" />
-          <span className="min-w-0 flex-1 truncate text-left">{label}</span>
-        </SidebarGroupLabel>
+    <SidebarCollapsibleGroup
+      label={label}
+      open={open}
+      onOpenChange={(next) => setOpen(foldKey, next)}
+      action={
         <SidebarGroupAction title={createLabel} onClick={handleCreate}>
           <PlusIcon />
           <span className="sr-only">{createLabel}</span>
         </SidebarGroupAction>
-        <CollapsibleContent className="overflow-hidden transition-[height] duration-200 data-[ending-style]:h-0 data-[starting-style]:h-0">
-          <SidebarMenu className="gap-1">{children}</SidebarMenu>
-        </CollapsibleContent>
-      </SidebarGroup>
-    </Collapsible>
+      }
+    >
+      <SidebarMenu className="gap-1">{children}</SidebarMenu>
+    </SidebarCollapsibleGroup>
   );
 }
 

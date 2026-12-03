@@ -6,7 +6,13 @@ import { toast } from "sonner";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
+import {
+  DefinitionDetail,
+  DefinitionItem,
+  DefinitionList,
+  DefinitionTerm,
+} from "@/components/ui/definition-list";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { AdminInstant } from "@/features/admin/components/admin-instant";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
@@ -32,15 +38,6 @@ function formatUptime(seconds: number): string {
   }
   parts.push(`${minutes}m`);
   return parts.join(" ");
-}
-
-function StatRow({ label, value }: { label: string; value: string | number }) {
-  return (
-    <>
-      <DefinitionTerm>{label}</DefinitionTerm>
-      <DefinitionDetail className="font-mono">{value}</DefinitionDetail>
-    </>
-  );
 }
 
 function SectionTitle({
@@ -88,17 +85,29 @@ export function StatusPage() {
       <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
         <SettingsSection title={<SectionTitle icon={ServerIcon}>Server</SectionTitle>}>
           <DefinitionList>
-            <StatRow label="Uptime" value={formatUptime(server.uptimeSeconds)} />
-            <StatRow label="Environment" value={server.environment} />
-            <StatRow label="Bun" value={`v${server.bunVersion}`} />
+            <DefinitionItem label="Uptime" className="font-mono">
+              {formatUptime(server.uptimeSeconds)}
+            </DefinitionItem>
+            <DefinitionItem label="Environment" className="font-mono">
+              {server.environment}
+            </DefinitionItem>
+            <DefinitionItem label="Bun" className="font-mono">
+              {`v${server.bunVersion}`}
+            </DefinitionItem>
           </DefinitionList>
         </SettingsSection>
 
         <SettingsSection title={<SectionTitle icon={CpuIcon}>Memory</SectionTitle>}>
           <DefinitionList>
-            <StatRow label="RSS" value={`${server.memoryMb.rss} MB`} />
-            <StatRow label="Heap used" value={`${server.memoryMb.heapUsed} MB`} />
-            <StatRow label="Heap total" value={`${server.memoryMb.heapTotal} MB`} />
+            <DefinitionItem label="RSS" className="font-mono">
+              {`${server.memoryMb.rss} MB`}
+            </DefinitionItem>
+            <DefinitionItem label="Heap used" className="font-mono">
+              {`${server.memoryMb.heapUsed} MB`}
+            </DefinitionItem>
+            <DefinitionItem label="Heap total" className="font-mono">
+              {`${server.memoryMb.heapTotal} MB`}
+            </DefinitionItem>
           </DefinitionList>
         </SettingsSection>
 
@@ -110,11 +119,19 @@ export function StatusPage() {
                 {database.status}
               </Badge>
             </DefinitionDetail>
-            {database.sizeMb !== null && <StatRow label="Size" value={`${database.sizeMb} MB`} />}
-            {database.activeConnections !== null && (
-              <StatRow label="Connections" value={database.activeConnections} />
+            {database.sizeMb !== null && (
+              <DefinitionItem label="Size" className="font-mono">
+                {`${database.sizeMb} MB`}
+              </DefinitionItem>
             )}
-            <StatRow label="Migrations" value={database.totalMigrations} />
+            {database.activeConnections !== null && (
+              <DefinitionItem label="Connections" className="font-mono">
+                {database.activeConnections}
+              </DefinitionItem>
+            )}
+            <DefinitionItem label="Migrations" className="font-mono">
+              {database.totalMigrations}
+            </DefinitionItem>
             {database.latestMigration && (
               <>
                 <DefinitionTerm>Latest</DefinitionTerm>
@@ -130,24 +147,50 @@ export function StatusPage() {
       <div className="grid gap-8 sm:grid-cols-2">
         <SettingsSection title={<SectionTitle icon={ActivityIcon}>Application</SectionTitle>}>
           <DefinitionList>
-            <StatRow label="Users" value={formatCount(app.totalUsers)} />
-            <StatRow label="Signups (7d)" value={formatCount(app.recentSignups7d)} />
-            <StatRow label="Cards" value={formatCount(app.totalCards)} />
-            <StatRow label="Printings" value={formatCount(app.totalPrintings)} />
-            <StatRow label="Sets" value={formatCount(app.totalSets)} />
-            <StatRow label="Collections" value={formatCount(app.totalCollections)} />
-            <StatRow label="User decks" value={formatCount(app.totalUserDecks)} />
-            <StatRow label="Meta event decks" value={formatCount(app.totalMetaDecks)} />
-            <StatRow label="Wishlists" value={formatCount(app.totalWishlists)} />
-            <StatRow label="Tradelists" value={formatCount(app.totalTradelists)} />
-            <StatRow label="Friend groups" value={formatCount(app.totalFriendGroups)} />
-            <StatRow label="Copies" value={formatCount(app.totalCopies)} />
+            <DefinitionItem label="Users" className="font-mono">
+              {formatCount(app.totalUsers)}
+            </DefinitionItem>
+            <DefinitionItem label="Signups (7d)" className="font-mono">
+              {formatCount(app.recentSignups7d)}
+            </DefinitionItem>
+            <DefinitionItem label="Cards" className="font-mono">
+              {formatCount(app.totalCards)}
+            </DefinitionItem>
+            <DefinitionItem label="Printings" className="font-mono">
+              {formatCount(app.totalPrintings)}
+            </DefinitionItem>
+            <DefinitionItem label="Sets" className="font-mono">
+              {formatCount(app.totalSets)}
+            </DefinitionItem>
+            <DefinitionItem label="Collections" className="font-mono">
+              {formatCount(app.totalCollections)}
+            </DefinitionItem>
+            <DefinitionItem label="User decks" className="font-mono">
+              {formatCount(app.totalUserDecks)}
+            </DefinitionItem>
+            <DefinitionItem label="Meta event decks" className="font-mono">
+              {formatCount(app.totalMetaDecks)}
+            </DefinitionItem>
+            <DefinitionItem label="Wishlists" className="font-mono">
+              {formatCount(app.totalWishlists)}
+            </DefinitionItem>
+            <DefinitionItem label="Tradelists" className="font-mono">
+              {formatCount(app.totalTradelists)}
+            </DefinitionItem>
+            <DefinitionItem label="Friend groups" className="font-mono">
+              {formatCount(app.totalFriendGroups)}
+            </DefinitionItem>
+            <DefinitionItem label="Copies" className="font-mono">
+              {formatCount(app.totalCopies)}
+            </DefinitionItem>
           </DefinitionList>
         </SettingsSection>
 
         <SettingsSection title={<SectionTitle icon={TagIcon}>Pricing</SectionTitle>}>
           <DefinitionList>
-            <StatRow label="Total prices" value={formatCount(pricing.totalPrices)} />
+            <DefinitionItem label="Total prices" className="font-mono">
+              {formatCount(pricing.totalPrices)}
+            </DefinitionItem>
           </DefinitionList>
           {pricing.sources.map((source) => (
             <div key={source.marketplace} className="flex flex-col gap-2">
@@ -155,8 +198,12 @@ export function StatusPage() {
                 {source.marketplace}
               </SectionHeading>
               <DefinitionList>
-                <StatRow label="Products" value={formatCount(source.products)} />
-                <StatRow label="Price rows" value={formatCount(source.prices)} />
+                <DefinitionItem label="Products" className="font-mono">
+                  {formatCount(source.products)}
+                </DefinitionItem>
+                <DefinitionItem label="Price rows" className="font-mono">
+                  {formatCount(source.prices)}
+                </DefinitionItem>
                 <DefinitionTerm>Latest price</DefinitionTerm>
                 {source.latestPrice ? (
                   <DefinitionDetail className="font-mono">
@@ -171,7 +218,9 @@ export function StatusPage() {
             </div>
           ))}
           {pricing.sources.length === 0 && (
-            <p className="text-muted-foreground text-sm">No marketplace data</p>
+            <Empty>
+              <EmptyDescription>No marketplace data</EmptyDescription>
+            </Empty>
           )}
         </SettingsSection>
       </div>

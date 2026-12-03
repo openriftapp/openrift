@@ -1,16 +1,9 @@
-import { PageDescription } from "@/components/layout/page-top-bar";
 import {
-  DraftTextInput,
-  LabelCell,
-  SlugAddInput,
-  SlugCell,
-  validateSlugAndLabel,
-  WellKnownCell,
-} from "@/features/admin/components/admin-crud-shared";
-import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
-import { AdminTable } from "@/features/admin/components/admin-table";
-import type { AdminColumnDef } from "@/features/admin/components/admin-table";
-import { flatReorder } from "@/features/admin/lib/admin-reorder";
+  AdminTaxonomyTable,
+  EMPTY_TAXONOMY_DRAFT,
+  toTaxonomyDraft,
+} from "@/features/admin/components/admin-taxonomy-table";
+import type { TaxonomyDraft } from "@/features/admin/components/admin-taxonomy-table";
 import {
   useCreateDeckFormat,
   useDeckFormats,
@@ -26,81 +19,32 @@ interface DeckFormatRow {
   isWellKnown: boolean;
 }
 
-interface DeckFormatDraft {
-  slug: string;
-  label: string;
-}
-
-const columns: AdminColumnDef<DeckFormatRow, DeckFormatDraft>[] = [
-  {
-    header: "Slug",
-    sortValue: (deckFormat) => deckFormat.slug,
-    cell: <SlugCell<DeckFormatRow> />,
-    addCell: <SlugAddInput<DeckFormatDraft> placeholder="constructed" />,
-  },
-  {
-    header: "Label",
-    sortValue: (deckFormat) => deckFormat.label,
-    cell: <LabelCell<DeckFormatRow> />,
-    editCell: <DraftTextInput<DeckFormatDraft> field="label" />,
-    addCell: <DraftTextInput<DeckFormatDraft> field="label" placeholder="Constructed" />,
-  },
-  {
-    header: "Well-known",
-    cell: <WellKnownCell<DeckFormatRow> />,
-  },
-];
-
 export function DeckFormatsPage() {
   const { data } = useDeckFormats();
   const createMutation = useCreateDeckFormat({ inlineError: true });
   const updateMutation = useUpdateDeckFormat({ inlineError: true });
   const deleteMutation = useDeleteDeckFormat();
   const reorderMutation = useReorderDeckFormats();
-  const { deckFormats } = data;
 
   return (
-    <AdminTable
-      columns={columns}
-      data={deckFormats}
-      getRowKey={(deckFormat) => deckFormat.slug}
+    <AdminTaxonomyTable<DeckFormatRow, TaxonomyDraft>
+      title="Deck Formats"
+      description="Deck formats describe the construction rules a deck follows (e.g. Constructed, Freeform)."
+      rows={data.deckFormats}
       emptyText="No deck formats yet."
-      topBar={(actions) => <AdminPageTopBar title="Deck Formats" actions={actions} />}
-      toolbar={
-        <PageDescription>
-          Deck formats describe the construction rules a deck follows (e.g. Constructed, Freeform).
-        </PageDescription>
+      addLabel="Add Deck Format"
+      slugPlaceholder="constructed"
+      labelPlaceholder="Constructed"
+      slugExamples="constructed, freeform"
+      emptyDraft={EMPTY_TAXONOMY_DRAFT}
+      toDraft={toTaxonomyDraft}
+      onCreate={(draft) => createMutation.mutateAsync(draft)}
+      onUpdate={(draft) =>
+        updateMutation.mutateAsync({ slug: draft.slug, label: draft.label || undefined })
       }
-      add={{
-        emptyDraft: { slug: "", label: "" },
-        onSave: (draft) =>
-          createMutation.mutateAsync({
-            slug: draft.slug.trim(),
-            label: draft.label.trim(),
-          }),
-        validate: (draft) => validateSlugAndLabel(draft.slug, draft.label, "constructed, freeform"),
-        label: "Add Deck Format",
-      }}
-      edit={{
-        toDraft: (deckFormat) => ({
-          slug: deckFormat.slug,
-          label: deckFormat.label,
-        }),
-        onSave: (draft) =>
-          updateMutation.mutateAsync({
-            slug: draft.slug,
-            label: draft.label.trim() || undefined,
-          }),
-      }}
-      reorder={{
-        rowLabel: (row) => row.label,
-        moves: flatReorder(deckFormats, (format) => format.slug),
-        onReorder: (keys) => reorderMutation.mutateAsync(keys),
-        isPending: reorderMutation.isPending,
-      }}
-      delete={{
-        onDelete: (deckFormat) => deleteMutation.mutateAsync(deckFormat.slug),
-      }}
+      onDelete={(row) => deleteMutation.mutateAsync(row.slug)}
+      onReorder={(keys) => reorderMutation.mutateAsync(keys)}
+      reorderPending={reorderMutation.isPending}
     />
   );
 }

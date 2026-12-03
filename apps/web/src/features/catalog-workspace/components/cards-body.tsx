@@ -2,7 +2,7 @@ import { countNoun } from "@openrift/shared/strings";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { DebouncedSearchInput } from "@/features/admin/components/debounced-search-input";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin";
 import { ListState } from "@/features/catalog-workspace/components/list-state";
@@ -66,25 +66,13 @@ export function CardsBody({
         className="w-full sm:w-72"
       />
       {active === "all" && allFilter}
-      <ToggleGroup
-        variant="outline"
-        spacing={0}
-        value={[active]}
+      <SegmentedControl
+        value={active}
+        options={segments}
         aria-label="Show"
         className="max-w-full min-w-0 overflow-x-auto *:shrink-0 max-sm:w-full"
-        onValueChange={([next]) => {
-          const segment = segments.find((entry) => entry.value === next)?.value;
-          if (segment !== undefined) {
-            onView(segment === "all" ? undefined : segment);
-          }
-        }}
-      >
-        {segments.map((segment) => (
-          <ToggleGroupItem key={segment.value} value={segment.value}>
-            {segment.label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        onValueChange={(segment) => onView(segment === "all" ? undefined : segment)}
+      />
     </>
   );
 

@@ -4,6 +4,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import { siDiscord, siGithub } from "simple-icons";
 
 import { BrandGlyph } from "@/components/ui/brand-glyph";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { OrnamentRule } from "@/components/ui/ornament";
 import { COMMIT_HASH } from "@/lib/env";
 import { isOfficialInstance, OFFICIAL_HOST } from "@/lib/official-host";
@@ -59,33 +60,23 @@ export function Footer({ className }: { className?: string }) {
           {m.footer_developers()}
         </Link>
         <span aria-hidden="true"> · </span>
-        <a
-          href={SOCIAL_LINKS.discordInvite}
-          target="_blank"
-          rel="noreferrer"
-          className="hover:text-muted-foreground"
-        >
+        <ExternalAnchor href={SOCIAL_LINKS.discordInvite} className="hover:text-muted-foreground">
           <BrandGlyph
             icon={siDiscord}
             fallback={ExternalLinkIcon}
             className="mr-0.5 mb-px inline size-2.5 align-middle"
           />
           Discord
-        </a>
+        </ExternalAnchor>
         <span aria-hidden="true"> · </span>
-        <a
-          href={SOCIAL_LINKS.githubCommits}
-          target="_blank"
-          rel="noreferrer"
-          className="hover:text-muted-foreground"
-        >
+        <ExternalAnchor href={SOCIAL_LINKS.githubCommits} className="hover:text-muted-foreground">
           <BrandGlyph
             icon={siGithub}
             fallback={ExternalLinkIcon}
             className="mr-0.5 mb-px inline size-2.5 align-middle"
           />
           {COMMIT_HASH}
-        </a>
+        </ExternalAnchor>
       </p>
       {!official && (
         <p className="mt-1">

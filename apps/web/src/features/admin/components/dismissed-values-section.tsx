@@ -2,10 +2,11 @@ import type { DismissedValueRow } from "@openrift/shared/contracts/admin/card-mu
 import { useQuery } from "@tanstack/react-query";
 import { Undo2Icon } from "lucide-react";
 
-import { Heading } from "@/components/heading";
-import { PageDescription } from "@/components/layout/page-top-bar";
+import { SettingsSection } from "@/components/layout/settings-section";
 import { Button } from "@/components/ui/button";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
+import { TextCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
 import {
@@ -34,7 +35,7 @@ function ValueCell({ row }: AdminCellSlotProps<DismissedValueRow>) {
   }
   if (row.field === "imageUrl" && typeof row.value === "string") {
     return (
-      <TextLink href={row.value} target="_blank" rel="noreferrer" className="break-all">
+      <TextLink render={<ExternalAnchor href={row.value} />} className="break-all">
         {row.value}
       </TextLink>
     );
@@ -66,13 +67,6 @@ function RestoreAction({ row }: AdminCellSlotProps<DismissedValueRow>) {
   );
 }
 
-function TextCell({
-  row,
-  text,
-}: AdminCellSlotProps<DismissedValueRow> & { text: (row: DismissedValueRow) => string }) {
-  return row ? text(row) : null;
-}
-
 const fieldLabel = (row: DismissedValueRow) => FIELD_LABELS[row.field] ?? row.field;
 
 const columns: AdminColumnDef<DismissedValueRow>[] = [
@@ -80,32 +74,36 @@ const columns: AdminColumnDef<DismissedValueRow>[] = [
     header: "Card",
     width: "w-56",
     sortValue: (row) => row.cardName,
-    cell: <TextCell text={(row) => row.cardName} />,
+    cell: <TextCell<DismissedValueRow> value={(row) => row.cardName} />,
   },
   {
     header: "Entry",
     width: "w-32",
     sortValue: (row) => row.shortCode ?? "",
-    cell: <TextCell text={(row) => row.shortCode ?? "Card"} />,
+    cell: <TextCell<DismissedValueRow> value={(row) => row.shortCode ?? "Card"} />,
   },
   {
     header: "Source",
     width: "w-40",
     sortValue: (row) => row.provider,
-    cell: <TextCell text={(row) => row.provider} />,
+    cell: <TextCell<DismissedValueRow> value={(row) => row.provider} />,
   },
-  { header: "Field", width: "w-40", sortValue: fieldLabel, cell: <TextCell text={fieldLabel} /> },
+  {
+    header: "Field",
+    width: "w-40",
+    sortValue: fieldLabel,
+    cell: <TextCell<DismissedValueRow> value={fieldLabel} />,
+  },
   { header: "Dismissed value", wrap: true, cell: <ValueCell /> },
 ];
 
 export function DismissedValuesSection() {
   const { data } = useQuery(dismissedValuesQueryOptions);
   return (
-    <section className="space-y-3">
-      <Heading level={2}>Dismissed Suggestions</Heading>
-      <PageDescription>
-        A dismissed value stays hidden until its source reports a different one.
-      </PageDescription>
+    <SettingsSection
+      title="Dismissed Suggestions"
+      description="A dismissed value stays hidden until its source reports a different one."
+    >
       <AdminTable
         columns={columns}
         data={data?.items ?? []}
@@ -113,6 +111,6 @@ export function DismissedValuesSection() {
         emptyText="No dismissed suggestions."
         actions={<RestoreAction />}
       />
-    </section>
+    </SettingsSection>
   );
 }

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { linkMarkup, PROSE_MARKUP } from "./message-markup";
+import { externalLinkMarkup, linkMarkup, PROSE_MARKUP } from "./message-markup";
 
 describe("PROSE_MARKUP", () => {
   it("renders strong in the foreground color", () => {
@@ -30,5 +30,16 @@ describe("linkMarkup", () => {
     const Link = linkMarkup("/help/groups");
     render(<Link>groups</Link>);
     expect(screen.getByRole("link", { name: "groups" })).toHaveAttribute("href", "/help/groups");
+  });
+});
+
+describe("externalLinkMarkup", () => {
+  it("opens the wrapped text's href in a new tab", () => {
+    const Link = externalLinkMarkup("https://example.com/repo");
+    render(<Link>source</Link>);
+    const link = screen.getByRole("link", { name: "source" });
+    expect(link).toHaveAttribute("href", "https://example.com/repo");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noreferrer");
   });
 });

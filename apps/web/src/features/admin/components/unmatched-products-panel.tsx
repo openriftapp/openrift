@@ -10,7 +10,7 @@ import type { Marketplace } from "@openrift/shared/types/pricing";
 import { ALL_MARKETPLACES } from "@openrift/shared/types/pricing";
 import { useNavigate } from "@tanstack/react-router";
 import { BanIcon, EllipsisVerticalIcon, LinkIcon, XIcon } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 
 import { LanguageChip } from "@/components/language-chip";
 import { SearchInput } from "@/components/search-input";
@@ -22,17 +22,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TextCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminFilterSelect } from "@/features/admin/components/admin-filters";
-import { AdminTableGroupRow } from "@/features/admin/components/admin-table-group-row";
+import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
+import { AdminTable } from "@/features/admin/components/admin-table";
 import { ListingPrice } from "@/features/admin/components/marketplace-product-cells";
 import {
   useAssignToCardByMarketplace,
@@ -40,7 +33,7 @@ import {
   useIgnoreVariantsByMarketplace,
   useUnifiedMappings,
 } from "@/features/admin/hooks/use-unified-mappings";
-import { ADMIN_TABLE_CLASS, ADMIN_TABLE_SURFACE } from "@/features/admin/lib/admin-table-styles";
+import { EMPTY_VALUE_TEXT } from "@/features/admin/lib/field-value-text";
 import { displayedProductLanguage } from "@/features/admin/lib/marketplace-product-entries";
 import { SOURCE_CONFIGS } from "@/features/admin/lib/marketplace-sources";
 import { scopeUnmatchedRows } from "@/features/admin/lib/unmatched-scope";
@@ -51,7 +44,14 @@ import { runReportedMutation } from "@/lib/run-reported-mutation";
 
 import { ProductLink } from "./price-mappings-utils";
 
-const COLUMN_COUNT = 7;
+interface UnmatchedRow {
+  marketplace: Marketplace;
+  product: StagedProductResponse;
+}
+
+function rowKey({ marketplace, product }: UnmatchedRow): string {
+  return marketplaceSkuKey(marketplace, product.externalId, product.finish, product.language);
+}
 
 /** The card-detail route is keyed by `cardSlug`, not the UUID. */
 export function buildAssignSuccessNavigation(
@@ -72,6 +72,165 @@ export function buildAssignSuccessNavigation(
   };
 }
 
+function IdCell({ row }: AdminCellSlotProps<UnmatchedRow>) {
+  if (!row) {
+    return null;
+  }
+  return (
+    <ProductLink config={SOURCE_CONFIGS[row.marketplace]} externalId={row.product.externalId}>
+      #{row.product.externalId}
+    </ProductLink>
+  );
+}
+
+function ProductNameCell({ row }: AdminCellSlotProps<UnmatchedRow>) {
+  if (!row) {
+    return null;
+  }
+  return (
+    <span className="block max-w-80 truncate font-medium" title={row.product.productName}>
+      {row.product.productName}
+    </span>
+  );
+}
+
+function LanguageCell({ row }: AdminCellSlotProps<UnmatchedRow>) {
+  if (!row) {
+    return null;
+  }
+  const language = displayedProductLanguage(row.marketplace, row.product.language);
+  if (language === null) {
+    return <span className="text-muted-foreground">{EMPTY_VALUE_TEXT}</span>;
+  }
+  return <LanguageChip code={language} />;
+}
+
+function FinishCell({ row }: AdminCellSlotProps<UnmatchedRow>) {
+  const { labels } = useEnumOrders();
+  if (!row) {
+    return null;
+  }
+  return <Badge variant="outline">{enumLabel(labels.finishes, row.product.finish)}</Badge>;
+}
+
+function PriceCell({ row }: AdminCellSlotProps<UnmatchedRow>) {
+  if (!row) {
+    return null;
+  }
+  return <ListingPrice marketplace={row.marketplace} product={row.product} />;
+}
+
+const COLUMNS: AdminColumnDef<UnmatchedRow>[] = [
+  { header: "ID", width: "w-20", cell: <IdCell /> },
+  { header: "Product", cell: <ProductNameCell /> },
+  { header: "Language", width: "w-16", cell: <LanguageCell /> },
+  {
+    header: "Set",
+    cell: (
+      <TextCell<UnmatchedRow>
+        value={(row) => row.product.groupName}
+        truncate
+        className="text-muted-foreground max-w-60"
+      />
+    ),
+  },
+  { header: "Finish", width: "w-16", cell: <FinishCell /> },
+  { header: "Price", width: "w-20", align: "right", cell: <PriceCell /> },
+];
+
+function RowActions({
+  row,
+  assigning,
+  isBusy,
+  onToggleAssign,
+  onIgnoreVariant,
+  onIgnoreProduct,
+}: AdminCellSlotProps<UnmatchedRow> & {
+  assigning: string | null;
+  isBusy: (marketplace: Marketplace) => { assign: boolean; ignore: boolean };
+  onToggleAssign: (row: UnmatchedRow) => void;
+  onIgnoreVariant: (row: UnmatchedRow) => void;
+  onIgnoreProduct: (row: UnmatchedRow) => void;
+}) {
+  if (!row) {
+    return null;
+  }
+  const open = assigning === rowKey(row);
+  const busy = isBusy(row.marketplace);
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={busy.assign}
+        onClick={() => onToggleAssign(row)}
+        title="Assign this product to a card"
+      >
+        {open ? <XIcon /> : <LinkIcon />}
+        {open ? "Cancel" : "Assign"}
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="ghost" size="icon" title="More actions">
+              <EllipsisVerticalIcon className="size-4" />
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            disabled={busy.ignore}
+            onClick={() => onIgnoreProduct(row)}
+            title="Ignore every SKU of this upstream product"
+          >
+            <BanIcon className="size-3.5" />
+            Ignore entire product
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={busy.ignore}
+            onClick={() => onIgnoreVariant(row)}
+            title="Ignore this specific finish/language SKU"
+          >
+            <BanIcon className="size-3.5" />
+            Ignore variant
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
+}
+
+function AssignCardSearch({
+  allCards,
+  disabled,
+  onAssign,
+}: {
+  allCards: AssignableCardResponse[];
+  disabled: boolean;
+  onAssign: (card: { cardId: string; cardSlug: string }) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const results = useAssignableCardSearch(allCards, query);
+  return (
+    <div className="max-w-md">
+      <CardSearchDropdown
+        results={results}
+        onSearch={setQuery}
+        onSelect={(cardId) => {
+          // The card-detail route is keyed by slug, not id.
+          const card = allCards.find((c) => c.cardId === cardId);
+          if (card) {
+            onAssign({ cardId: card.cardId, cardSlug: card.cardSlug });
+          }
+        }}
+        disabled={disabled}
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- admin-only UI, autofocus is intentional
+        autoFocus
+      />
+    </div>
+  );
+}
+
 export function UnmatchedProductsPanel({ setSlug }: { setSlug?: string }) {
   const navigate = useNavigate();
   const { data } = useUnifiedMappings();
@@ -80,8 +239,10 @@ export function UnmatchedProductsPanel({ setSlug }: { setSlug?: string }) {
   const [finishFilter, setFinishFilter] = useState<"all" | string>("all");
   const [languageFilter, setLanguageFilter] = useState<"all" | string>("all");
   const [search, setSearch] = useState("");
+  const [assigning, setAssigning] = useState<string | null>(null);
 
   const { rows: allRows } = scopeUnmatchedRows(data.unmatchedProducts, setSlug);
+  const allCards = data.allCards as AssignableCardResponse[];
 
   const availableFinishes = [...new Set(allRows.map((row) => row.product.finish))].toSorted();
   const availableLanguages = [
@@ -118,253 +279,90 @@ export function UnmatchedProductsPanel({ setSlug }: { setSlug?: string }) {
   const ignoreVariants = useIgnoreVariantsByMarketplace();
   const ignoreProducts = useIgnoreProductsByMarketplace();
 
-  function mutationsFor(marketplace: Marketplace) {
-    return {
-      assign: assigns[marketplace],
-      ignoreVariant: ignoreVariants[marketplace],
-      ignoreProduct: ignoreProducts[marketplace],
-    };
-  }
-
   async function handleAssignToCard(
-    marketplace: Marketplace,
-    product: StagedProductResponse,
+    { marketplace, product }: UnmatchedRow,
     card: { cardId: string; cardSlug: string },
   ) {
-    const mutations = mutationsFor(marketplace);
+    setAssigning(null);
     const input = {
       externalId: product.externalId,
       finish: product.finish,
       language: product.language,
       cardId: card.cardId,
     };
-    if (await runReportedMutation(() => mutations.assign.mutateAsync(input))) {
+    if (await runReportedMutation(() => assigns[marketplace].mutateAsync(input))) {
       void navigate(buildAssignSuccessNavigation(marketplace, product, card));
     }
   }
 
-  return (
-    <div className="space-y-4">
-      <FilterBar
-        marketplaceFilter={marketplaceFilter}
-        onMarketplaceChange={setMarketplaceFilter}
-        finishFilter={finishFilter}
-        onFinishChange={setFinishFilter}
-        availableFinishes={availableFinishes}
-        languageFilter={languageFilter}
-        onLanguageChange={setLanguageFilter}
-        availableLanguages={availableLanguages}
-        search={search}
-        onSearchChange={setSearch}
-        totalCount={allRows.length}
-        filteredCount={filtered.length}
-      />
-
-      {filtered.length === 0 ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyDescription>
-              {allRows.length > 0
-                ? "No matches for the current filters."
-                : setSlug
-                  ? "No unmatched products in this set."
-                  : "No unmatched products."}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <div className={ADMIN_TABLE_SURFACE}>
-          <Table className={ADMIN_TABLE_CLASS}>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-20">ID</TableHead>
-                <TableHead>Product</TableHead>
-                <TableHead className="w-16">Language</TableHead>
-                <TableHead>Set</TableHead>
-                <TableHead className="w-16">Finish</TableHead>
-                <TableHead className="w-20 text-right">Price</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sortedRows.map((row, index) => {
-                const { marketplace, product } = row;
-                const key = marketplaceSkuKey(
-                  marketplace,
-                  product.externalId,
-                  product.finish,
-                  product.language,
-                );
-                const prevRow = sortedRows[index - 1];
-                const isFirstOfMarketplace = !prevRow || prevRow.marketplace !== marketplace;
-                const mutations = mutationsFor(marketplace);
-                return (
-                  <React.Fragment key={key}>
-                    {isFirstOfMarketplace && (
-                      <AdminTableGroupRow colSpan={COLUMN_COUNT}>
-                        {SOURCE_CONFIGS[marketplace].displayName}
-                      </AdminTableGroupRow>
-                    )}
-                    <UnmatchedProductRow
-                      marketplace={marketplace}
-                      product={product}
-                      allCards={data.allCards as AssignableCardResponse[]}
-                      onAssignToCard={(card) => void handleAssignToCard(marketplace, product, card)}
-                      isAssigning={mutations.assign.isPending}
-                      onIgnoreVariant={() =>
-                        mutations.ignoreVariant.mutate([
-                          {
-                            externalId: product.externalId,
-                            finish: product.finish,
-                            language: product.language,
-                          },
-                        ])
-                      }
-                      onIgnoreProduct={() =>
-                        mutations.ignoreProduct.mutate([{ externalId: product.externalId }])
-                      }
-                      isIgnoring={
-                        mutations.ignoreVariant.isPending || mutations.ignoreProduct.isPending
-                      }
-                    />
-                  </React.Fragment>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function UnmatchedProductRow({
-  marketplace,
-  product,
-  allCards,
-  onAssignToCard,
-  isAssigning,
-  onIgnoreVariant,
-  onIgnoreProduct,
-  isIgnoring,
-}: {
-  marketplace: Marketplace;
-  product: StagedProductResponse;
-  allCards: AssignableCardResponse[];
-  onAssignToCard: (card: { cardId: string; cardSlug: string }) => void;
-  isAssigning: boolean;
-  onIgnoreVariant: () => void;
-  onIgnoreProduct: () => void;
-  isIgnoring: boolean;
-}) {
-  const { labels } = useEnumOrders();
-  const [showAssign, setShowAssign] = useState(false);
-  const [cardSearchQuery, setCardSearchQuery] = useState("");
-
-  const config = SOURCE_CONFIGS[marketplace];
-
-  const filteredResults = useAssignableCardSearch(allCards, cardSearchQuery);
-  const productLanguage = displayedProductLanguage(marketplace, product.language);
+  const emptyText =
+    allRows.length > 0
+      ? "No matches for the current filters."
+      : setSlug
+        ? "No unmatched products in this set."
+        : "No unmatched products.";
 
   return (
-    <>
-      <TableRow>
-        <TableCell className="w-20">
-          <ProductLink config={config} externalId={product.externalId}>
-            #{product.externalId}
-          </ProductLink>
-        </TableCell>
-        <TableCell className="max-w-0">
-          <span className="block truncate font-medium" title={product.productName}>
-            {product.productName}
-          </span>
-        </TableCell>
-        <TableCell className="text-muted-foreground w-16">
-          {productLanguage === null ? (
-            <span className="text-muted-foreground/50">—</span>
-          ) : (
-            <LanguageChip code={productLanguage} />
-          )}
-        </TableCell>
-        <TableCell className="text-muted-foreground max-w-0">
-          <span className="block truncate" title={product.groupName ?? undefined}>
-            {product.groupName ?? <span className="text-muted-foreground/50">—</span>}
-          </span>
-        </TableCell>
-        <TableCell className="w-16">
-          <Badge variant="outline">{enumLabel(labels.finishes, product.finish)}</Badge>
-        </TableCell>
-        <TableCell className="w-20 text-right tabular-nums">
-          <ListingPrice marketplace={marketplace} product={product} />
-        </TableCell>
-        <TableCell className="py-0">
-          <div className="flex items-center justify-end gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isAssigning}
-              onClick={() => setShowAssign((v) => !v)}
-              title="Assign this product to a card"
-            >
-              {showAssign ? <XIcon /> : <LinkIcon />}
-              {showAssign ? "Cancel" : "Assign"}
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button variant="ghost" size="icon" title="More actions">
-                    <EllipsisVerticalIcon className="size-4" />
-                  </Button>
-                }
-              />
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  disabled={isIgnoring}
-                  onClick={onIgnoreProduct}
-                  title="Ignore every SKU of this upstream product"
-                >
-                  <BanIcon className="size-3.5" />
-                  Ignore entire product
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  disabled={isIgnoring}
-                  onClick={onIgnoreVariant}
-                  title="Ignore this specific finish/language SKU"
-                >
-                  <BanIcon className="size-3.5" />
-                  Ignore variant
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </TableCell>
-      </TableRow>
-      {showAssign && (
-        <TableRow>
-          <TableCell colSpan={COLUMN_COUNT} className="bg-muted/30">
-            <div className="max-w-md">
-              <CardSearchDropdown
-                results={filteredResults}
-                onSearch={setCardSearchQuery}
-                onSelect={(cardId) => {
-                  // The card-detail route is keyed by slug, not id.
-                  const card = allCards.find((c) => c.cardId === cardId);
-                  if (!card) {
-                    return;
-                  }
-                  onAssignToCard({ cardId: card.cardId, cardSlug: card.cardSlug });
-                  setShowAssign(false);
-                  setCardSearchQuery("");
-                }}
-                disabled={isAssigning}
-                // oxlint-disable-next-line jsx-a11y/no-autofocus -- admin-only UI, autofocus is intentional
-                autoFocus
-              />
-            </div>
-          </TableCell>
-        </TableRow>
-      )}
-    </>
+    <AdminTable
+      columns={COLUMNS}
+      data={sortedRows}
+      getRowKey={rowKey}
+      emptyText={emptyText}
+      toolbar={
+        <FilterBar
+          marketplaceFilter={marketplaceFilter}
+          onMarketplaceChange={setMarketplaceFilter}
+          finishFilter={finishFilter}
+          onFinishChange={setFinishFilter}
+          availableFinishes={availableFinishes}
+          languageFilter={languageFilter}
+          onLanguageChange={setLanguageFilter}
+          availableLanguages={availableLanguages}
+          search={search}
+          onSearchChange={setSearch}
+          totalCount={allRows.length}
+          filteredCount={filtered.length}
+        />
+      }
+      groupBy={{
+        key: (row) => row.marketplace,
+        label: (marketplace) => SOURCE_CONFIGS[marketplace as Marketplace].displayName,
+      }}
+      renderExpanded={(row) =>
+        assigning === rowKey(row) ? (
+          <AssignCardSearch
+            allCards={allCards}
+            disabled={assigns[row.marketplace].isPending}
+            onAssign={(card) => void handleAssignToCard(row, card)}
+          />
+        ) : null
+      }
+      actions={
+        <RowActions
+          assigning={assigning}
+          isBusy={(marketplace) => ({
+            assign: assigns[marketplace].isPending,
+            ignore: ignoreVariants[marketplace].isPending || ignoreProducts[marketplace].isPending,
+          })}
+          onToggleAssign={(row) => {
+            const key = rowKey(row);
+            setAssigning((current) => (current === key ? null : key));
+          }}
+          onIgnoreVariant={({ marketplace, product }) =>
+            ignoreVariants[marketplace].mutate([
+              {
+                externalId: product.externalId,
+                finish: product.finish,
+                language: product.language,
+              },
+            ])
+          }
+          onIgnoreProduct={({ marketplace, product }) =>
+            ignoreProducts[marketplace].mutate([{ externalId: product.externalId }])
+          }
+        />
+      }
+    />
   );
 }
 

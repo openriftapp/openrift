@@ -13,7 +13,8 @@ import {
 import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PAGER_SCROLL_TARGET, Pager } from "@/components/ui/pager";
+import { PAGER_SCROLL_TARGET } from "@/components/ui/pager";
+import { PopoverTitle } from "@/components/ui/popover";
 import { RowList } from "@/components/ui/row-list";
 import { FilterDropdownChip } from "@/features/cards/components/compact-filter-bar";
 import { MetaDecklistsToggle } from "@/features/meta/components/meta-decklists-toggle";
@@ -25,7 +26,7 @@ import {
   IndexSortButton,
   IndexSortHeader,
 } from "@/features/meta/components/meta-index-sort-button";
-import { MetaPageSizePicker } from "@/features/meta/components/meta-page-size-picker";
+import { MetaPager } from "@/features/meta/components/meta-pager";
 import { MetaScopeBar, ScopeSelect } from "@/features/meta/components/meta-scope-bar";
 import { MetaScopeEmpty } from "@/features/meta/components/meta-scope-empty";
 import {
@@ -246,33 +247,31 @@ export function MetaEventsPage() {
                 <EventList key={listKey} events={events} />
               )}
               {(matched > 0 || search.per !== undefined) && (
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-                  <Pager
-                    page={search.page ?? 1}
-                    totalPages={metaPageCount(matched, perPage)}
-                    onPageChange={(next) =>
-                      void navigate({
-                        search: (prev) => ({ ...prev, page: next === 1 ? undefined : next }),
-                        resetScroll: false,
-                      })
-                    }
-                    label={m.meta_events_pages_aria()}
-                    scrollTargetId={EVENT_LIST_ID}
-                  />
-                  <MetaPageSizePicker
-                    value={perPage}
-                    isDefault={perPage === DEFAULT_EVENT_PAGE_SIZE}
-                    total={matched}
-                    itemLabel={(size) => m.meta_events_per_page({ size })}
-                    ariaLabel={m.meta_events_per_page_aria()}
-                    onChange={(per) =>
+                <MetaPager
+                  className="mt-4"
+                  page={search.page ?? 1}
+                  totalPages={metaPageCount(matched, perPage)}
+                  onPageChange={(next) =>
+                    void navigate({
+                      search: (prev) => ({ ...prev, page: next === 1 ? undefined : next }),
+                      resetScroll: false,
+                    })
+                  }
+                  label={m.meta_events_pages_aria()}
+                  scrollTargetId={EVENT_LIST_ID}
+                  pageSize={{
+                    value: perPage,
+                    isDefault: perPage === DEFAULT_EVENT_PAGE_SIZE,
+                    total: matched,
+                    itemLabel: (size) => m.meta_events_per_page({ size }),
+                    ariaLabel: m.meta_events_per_page_aria(),
+                    onChange: (per) =>
                       setSearchParams(
                         { per: per === DEFAULT_EVENT_PAGE_SIZE ? undefined : per },
                         true,
-                      )
-                    }
-                  />
-                </div>
+                      ),
+                  }}
+                />
               )}
             </div>
           </>
@@ -359,7 +358,7 @@ function PlayersChip({
       contentClassName="w-72"
     >
       <div className="flex items-center justify-between px-1.5">
-        <span>{m.meta_events_players_label()}</span>
+        <PopoverTitle className="font-normal">{m.meta_events_players_label()}</PopoverTitle>
         {active && (
           <Button
             type="button"

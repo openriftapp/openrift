@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { ChartFootnote } from "@/features/decks/components/stats/chart-heading";
 import { SwapColumns } from "@/features/decks/components/swap-column-editor";
 import type { PlanSwapDraft, SwapDirection } from "@/features/decks/lib/deck-plan";
 import { m } from "@/paraglide/messages.js";
@@ -64,7 +65,7 @@ export function DeckSideboardTest({
             onRemove={onRemove}
             maxQuantityFor={maxQuantityFor}
           />
-          <p className="text-muted-foreground text-2xs mt-1.5">{m.decks_sideboard_test_note()}</p>
+          <ChartFootnote>{m.decks_sideboard_test_note()}</ChartFootnote>
         </>
       )}
     </div>

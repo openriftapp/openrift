@@ -1,5 +1,6 @@
 import type { Marketplace } from "@openrift/shared/types/pricing";
 
+import { Progress } from "@/components/ui/progress";
 import type { MetaDeckCost } from "@/features/meta/lib/meta-deck-collection";
 import { compactFormatterForMarketplace } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -25,18 +26,12 @@ export function MetaDeckOwnedBar({
 
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      <span
+      <Progress
+        value={percent}
         aria-hidden
-        className={cn(
-          "block h-1 overflow-hidden rounded-full",
-          complete ? "bg-border-accent/25" : "bg-muted",
-        )}
-      >
-        <span
-          className={cn("block h-full rounded-full", complete ? "bg-border-accent" : "bg-primary")}
-          style={{ width: `${percent}%` }}
-        />
-      </span>
+        trackClassName={cn(complete && "bg-border-accent/25")}
+        indicatorClassName={cn("rounded-full transition-none", complete && "bg-border-accent")}
+      />
       <span
         className={cn(
           "flex justify-between text-xs tabular-nums",

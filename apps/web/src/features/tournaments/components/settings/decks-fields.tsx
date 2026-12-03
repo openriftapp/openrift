@@ -4,10 +4,10 @@ import type {
   TournamentListLockMode,
 } from "@openrift/shared/types/api/tournament";
 import type { ReactNode } from "react";
+import { useId } from "react";
 
 import { DateTimeField } from "@/components/ui/date-time-field";
-import { FieldError } from "@/components/ui/field";
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { SwitchField } from "@/features/tournaments/components/settings/switch-field";
 import { deckSubmissionItems } from "@/features/tournaments/lib/tournament-display";
@@ -27,10 +27,12 @@ export function DeckSubmissionField({
   onChange: (value: TournamentDeckSubmission) => void;
 }) {
   const items = deckSubmissionItems();
+  const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label>{m.tournaments_settings_deck_submission_label()}</Label>
+    <Field>
+      <FieldLabel htmlFor={id}>{m.tournaments_settings_deck_submission_label()}</FieldLabel>
       <SimpleSelect
+        id={id}
         items={items}
         value={value}
         disabled={disabled}
@@ -43,7 +45,7 @@ export function DeckSubmissionField({
         placeholder={m.tournaments_settings_deck_submission_label()}
         className={className ?? "w-full"}
       />
-    </div>
+    </Field>
   );
 }
 
@@ -60,10 +62,12 @@ export function DeckFormatField({
 }) {
   const { formats } = useDeckFormatList();
   const items = formats.map((format) => ({ value: format.slug, label: format.label }));
+  const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label>{m.tournaments_settings_deck_format_label()}</Label>
+    <Field>
+      <FieldLabel htmlFor={id}>{m.tournaments_settings_deck_format_label()}</FieldLabel>
       <SimpleSelect
+        id={id}
         items={items}
         value={value}
         disabled={disabled}
@@ -72,10 +76,8 @@ export function DeckFormatField({
         placeholder={m.tournaments_settings_deck_format_label()}
         className={className ?? "w-full"}
       />
-      <span className="text-muted-foreground text-sm">
-        {m.tournaments_settings_deck_format_hint()}
-      </span>
-    </div>
+      <FieldDescription>{m.tournaments_settings_deck_format_hint()}</FieldDescription>
+    </Field>
   );
 }
 
@@ -96,10 +98,12 @@ export function DeckCircuitField({
     { value: GLOBAL_CIRCUIT, label: m.tournaments_settings_circuit_global() },
     ...circuits.map((circuit) => ({ value: circuit.slug, label: circuit.label })),
   ];
+  const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label>{m.tournaments_settings_circuit_label()}</Label>
+    <Field>
+      <FieldLabel htmlFor={id}>{m.tournaments_settings_circuit_label()}</FieldLabel>
       <SimpleSelect
+        id={id}
         items={items}
         value={value ?? GLOBAL_CIRCUIT}
         disabled={disabled}
@@ -107,8 +111,8 @@ export function DeckCircuitField({
         label={m.tournaments_settings_circuit_label()}
         className={className ?? "w-full"}
       />
-      <span className="text-muted-foreground text-sm">{m.tournaments_settings_circuit_hint()}</span>
-    </div>
+      <FieldDescription>{m.tournaments_settings_circuit_hint()}</FieldDescription>
+    </Field>
   );
 }
 
@@ -133,7 +137,7 @@ export function DeckDeadlineField({
   onTimeChange: (time: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <Field>
       <div className="flex flex-wrap items-end gap-2">
         <DateTimeField
           label={m.tournaments_settings_deadline_label()}
@@ -152,9 +156,9 @@ export function DeckDeadlineField({
       {error ? (
         <FieldError>{error}</FieldError>
       ) : hint ? (
-        <span className="text-muted-foreground text-sm">{hint}</span>
+        <FieldDescription>{hint}</FieldDescription>
       ) : null}
-    </div>
+    </Field>
   );
 }
 

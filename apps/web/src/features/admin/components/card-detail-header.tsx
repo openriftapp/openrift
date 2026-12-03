@@ -52,7 +52,7 @@ export function CardDetailHeader({
     <>
       <CheckCheckIcon />
       <span className="hidden sm:inline">Check all & next</span>
-      <Kbd className="bg-background/20 pointer-events-none ml-1 leading-none text-inherit opacity-60 max-sm:hidden">
+      <Kbd variant="inherit" className="ml-1 max-sm:hidden">
         Ctrl ⇧ ↵
       </Kbd>
     </>

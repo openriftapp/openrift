@@ -43,7 +43,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -453,27 +453,35 @@ function AddDeckDialog({
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label>{m.tournaments_deck_check_participant_label()}</Label>
+            <Field>
               {rosterItems.length === 0 ? (
-                <p className="text-muted-foreground text-sm">
-                  {m.tournaments_deck_check_no_participants_without_deck()}
-                </p>
+                <>
+                  <FieldTitle>{m.tournaments_deck_check_participant_label()}</FieldTitle>
+                  <p className="text-muted-foreground text-sm">
+                    {m.tournaments_deck_check_no_participants_without_deck()}
+                  </p>
+                </>
               ) : (
-                <SimpleSelect
-                  items={rosterItems}
-                  value={participantId}
-                  onChange={setParticipantId}
-                  label={m.tournaments_deck_check_participant_label()}
-                  placeholder={m.tournaments_deck_check_choose_participant()}
-                  className="w-full"
-                />
+                <>
+                  <FieldLabel htmlFor="manual-entry-participant">
+                    {m.tournaments_deck_check_participant_label()}
+                  </FieldLabel>
+                  <SimpleSelect
+                    id="manual-entry-participant"
+                    items={rosterItems}
+                    value={participantId}
+                    onChange={setParticipantId}
+                    label={m.tournaments_deck_check_participant_label()}
+                    placeholder={m.tournaments_deck_check_choose_participant()}
+                    className="w-full"
+                  />
+                </>
               )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="manual-entry-decklist">
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="manual-entry-decklist">
                 {m.tournaments_deck_check_decklist_label()}
-              </Label>
+              </FieldLabel>
               <Textarea
                 id="manual-entry-decklist"
                 value={decklist}
@@ -482,28 +490,28 @@ function AddDeckDialog({
                 className="font-mono"
                 placeholder={m.tournaments_deck_check_decklist_placeholder()}
               />
-              <p className="text-muted-foreground text-sm">
+              <FieldDescription>
                 <ParaglideMessage
                   message={m.tournaments_deck_check_manual_format}
                   markup={PROSE_MARKUP}
                 />
-              </p>
+              </FieldDescription>
               {parsed.totalCopies > 0 ? (
-                <p className="text-muted-foreground text-sm">
+                <FieldDescription>
                   {[
                     m.common_copies({ count: parsed.totalCopies }),
                     ...perZone.map(
                       ({ section, copies }) => `${enumLabel(zoneLabels, section)} ${copies}`,
                     ),
                   ].join(" · ")}
-                </p>
+                </FieldDescription>
               ) : null}
               {warnings.map((warning) => (
-                <p key={warning} className="text-destructive text-sm">
+                <FieldError key={warning} role="status">
                   {warning}
-                </p>
+                </FieldError>
               ))}
-            </div>
+            </Field>
           </div>
           <SaveError error={createEntry.error} />
           <DialogFooter>

@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Slider } from "@/components/ui/slider";
@@ -326,16 +326,16 @@ function ToCompleteSection({
             : m.meta_cost_matches_lists({ count: matches })}
         </span>
       </div>
-      <div className="flex items-center gap-2">
+      <Field orientation="horizontal">
         <Checkbox
           id={sideboardId}
           checked={includeSideboard}
           onCheckedChange={(checked) => onIncludeSideboardChange(checked === true)}
         />
-        <Label htmlFor={sideboardId} className="cursor-pointer font-normal">
+        <FieldLabel htmlFor={sideboardId} className="font-normal">
           {m.meta_cost_include_sideboard()}
-        </Label>
-      </div>
+        </FieldLabel>
+      </Field>
     </div>
   );
 }

@@ -1,8 +1,14 @@
 import type { MetaPendingSubmission } from "@openrift/shared/types/api/meta";
 import { Link } from "@tanstack/react-router";
 
-import { Heading } from "@/components/heading";
+import {
+  SectionHeader,
+  SectionHeaderDescription,
+  SectionHeaderGroup,
+  SectionHeaderTitle,
+} from "@/components/section-header";
 import { Badge } from "@/components/ui/badge";
+import { RowList } from "@/components/ui/row-list";
 import { TextLink } from "@/components/ui/text-link";
 import { formatRank } from "@/features/meta/lib/meta-format";
 import { metaSubmissionKindLabels } from "@/features/meta/lib/meta-submission-copy";
@@ -16,11 +22,15 @@ export function MetaEventPendingList({ items }: { items: readonly MetaPendingSub
 
   return (
     <section className="mt-8">
-      <Heading className="mb-1">{m.meta_pending_heading()}</Heading>
-      <p className="text-muted-foreground mb-3">{m.meta_pending_description()}</p>
-      <ul className="[&>li+li]:border-t">
+      <SectionHeader className="mb-3">
+        <SectionHeaderGroup>
+          <SectionHeaderTitle>{m.meta_pending_heading()}</SectionHeaderTitle>
+          <SectionHeaderDescription>{m.meta_pending_description()}</SectionHeaderDescription>
+        </SectionHeaderGroup>
+      </SectionHeader>
+      <RowList variant="divided">
         {items.map((item) => (
-          <li key={item.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-2">
+          <li key={item.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <span className="font-medium">{item.playerName ?? m.meta_pending_event_details()}</span>
             {item.rank !== null && (
               <span className="text-muted-foreground tabular-nums">
@@ -35,7 +45,7 @@ export function MetaEventPendingList({ items }: { items: readonly MetaPendingSub
             )}
           </li>
         ))}
-      </ul>
+      </RowList>
     </section>
   );
 }

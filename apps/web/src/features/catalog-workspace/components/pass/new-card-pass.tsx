@@ -15,13 +15,13 @@ import { Suspense, useRef, useState } from "react";
 import { RouteErrorFallback } from "@/components/error-message";
 import { Heading } from "@/components/heading";
 import { PageTopBarButton, PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { TextLink } from "@/components/ui/text-link";
+import { Kbd } from "@/components/ui/kbd";
+import { RowList, RowListItem } from "@/components/ui/row-list";
 import { hasDropdown, isValidOption } from "@/features/admin/components/candidate-field-defs";
 import {
   buildPreseededActiveCard,
@@ -50,9 +50,11 @@ import { buildSetReleaseYears } from "@/features/admin/lib/set-release-years";
 import { useAdminCardSearch } from "@/features/cards/hooks/use-card-search";
 import { setsQueryOptions } from "@/features/cards/lib/sets-queries";
 import { CreationPanel } from "@/features/catalog-workspace/components/creation/creation-panel";
+import { PartialCreateAlert } from "@/features/catalog-workspace/components/creation/partial-create-alert";
 import { NewCardFieldEditor } from "@/features/catalog-workspace/components/pass/new-card-pass-field-editor";
 import {
-  ContributorNote,
+  ContributorPanel,
+  PassFrame,
   PassNotice,
   PassPlaceholder,
   PassTopBar,
@@ -60,8 +62,10 @@ import {
 } from "@/features/catalog-workspace/components/pass/pass-parts";
 import { PickCardDialog } from "@/features/catalog-workspace/components/pass/pick-card-dialog";
 import { RecordFieldRow } from "@/features/catalog-workspace/components/record/field-row";
-import { Kbd } from "@/features/catalog-workspace/components/record/kbd";
-import { RecordSection } from "@/features/catalog-workspace/components/record/record-pane";
+import {
+  RecordEmpty,
+  RecordSection,
+} from "@/features/catalog-workspace/components/record/record-pane";
 import { WorkspaceUndoButton } from "@/features/catalog-workspace/components/workspace-undo-button";
 import { ignoredCardsUndo } from "@/features/catalog-workspace/hooks/candidate-undo";
 import { useReviewNavigation } from "@/features/catalog-workspace/hooks/use-card-pass";
@@ -88,7 +92,6 @@ import {
   printingGroupProviders,
   sourceDisplayName,
 } from "@/features/catalog-workspace/lib/new-card-pass";
-import { useWorkspaceRecordPaneStore } from "@/features/catalog-workspace/stores/workspace-record-pane-store";
 import { useEnumOrders } from "@/hooks/use-enums";
 import { errorText } from "@/lib/error-text";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
@@ -118,7 +121,6 @@ function NewCardPass({ normName }: { normName: string }) {
   useClearUndoOnLeave();
   const navigation = useReviewNavigation(newCardReviewKey(normName));
   useWorkspaceKeyboard(navigation);
-  const setPane = useWorkspaceRecordPaneStore((state) => state.setPane);
   const { data: access } = useAdminAccess();
   const { data: detail, isError, error, refetch } = useUnmatchedCardDetail(normName);
   const { data: setsData } = useQuery(setsQueryOptions);
@@ -158,16 +160,7 @@ function NewCardPass({ normName }: { normName: string }) {
     );
   }
 
-  return (
-    <section
-      ref={setPane}
-      tabIndex={-1}
-      aria-label="Card pass"
-      className="flex flex-col gap-4 pt-3 outline-none"
-    >
-      {body}
-    </section>
-  );
+  return <PassFrame>{body}</PassFrame>;
 }
 
 function NewCardPassBody({
@@ -378,7 +371,7 @@ function NewCardPassBody({
                 onClick={() => void queueWrite(ignoreCard)}
               >
                 Ignore
-                <Kbd>X</Kbd>
+                <Kbd variant="inherit">X</Kbd>
               </PageTopBarButton>
             )}
             {contributors[0] !== undefined && (
@@ -395,29 +388,25 @@ function NewCardPassBody({
               onClick={() => void queueWrite(createCard, { limit: "long" })}
             >
               {newCardCreateLabel(checked.size)}
-              <Kbd>A</Kbd>
+              <Kbd variant="inherit">A</Kbd>
             </PageTopBarPrimaryButton>
           </>
         }
       />
 
       {failures.length > 0 && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {failures.map((failure) => (
-              <p key={failure}>{failure}</p>
-            ))}
-            {createdSlug !== null && (
-              <TextLink
-                render={
-                  <Link to="/admin/workspace/cards/$cardSlug" params={{ cardSlug: createdSlug }} />
-                }
-              >
-                Open the card
-              </TextLink>
-            )}
-          </AlertDescription>
-        </Alert>
+        <PartialCreateAlert
+          linkLabel="Open the card"
+          link={
+            createdSlug === null ? null : (
+              <Link to="/admin/workspace/cards/$cardSlug" params={{ cardSlug: createdSlug }} />
+            )
+          }
+        >
+          {failures.map((failure) => (
+            <p key={failure}>{failure}</p>
+          ))}
+        </PartialCreateAlert>
       )}
 
       <div className="flex items-center gap-3">
@@ -435,21 +424,19 @@ function NewCardPassBody({
       </div>
 
       {contributors.map((source) => (
-        <ContributorNote
+        <ContributorPanel
           key={source.id}
           name={source.submittedByName ?? "Contributor"}
+          verb="sent this card"
           note={source.submissionNote}
         />
       ))}
 
       {isAdmin && similar.length > 0 && (
         <RecordSection title="Already in the catalog?">
-          <div className="flex flex-col">
+          <RowList variant="divided">
             {similar.map((card) => (
-              <div
-                key={card.id}
-                className="flex items-center gap-3 border-t py-1.5 first:border-t-0"
-              >
+              <RowListItem key={card.id}>
                 <span className="min-w-0 flex-1 break-words">{card.label}</span>
                 <Button
                   variant="outline"
@@ -459,9 +446,9 @@ function NewCardPassBody({
                 >
                   It is this card
                 </Button>
-              </div>
+              </RowListItem>
             ))}
-          </div>
+          </RowList>
           <p className="text-muted-foreground pt-2 text-sm">{pickAnother}</p>
         </RecordSection>
       )}
@@ -531,66 +518,68 @@ function NewCardPassBody({
 
       <RecordSection title="Printings to create">
         {groups.length === 0 ? (
-          <p className="text-muted-foreground">No source lists a printing.</p>
+          <RecordEmpty>No source lists a printing.</RecordEmpty>
         ) : (
-          <div className="flex flex-col">
-            {groups.map((group) => {
-              const complete = isDraftComplete(group.draft);
-              const id = `new-card-group-${group.key}`;
-              const lines = printingGroupLines(
-                group.draft,
-                printingGroupProviders(group.draft, detail.candidatePrintings, sources),
-                valueLabels,
-              );
-              const open = openGroup === group.key;
-              return (
-                <div key={group.key} className="border-t first:border-t-0">
-                  <div className="flex items-center gap-3 py-2">
-                    <Checkbox
-                      id={id}
-                      checked={checked.has(group.key)}
-                      disabled={!complete || busy}
-                      onCheckedChange={(value) => setPicks(new Map(picks).set(group.key, value))}
-                    />
-                    <PrintingImageBox
-                      url={draftImageUrl(group.draft)}
-                      alt={lines.summary}
-                      className="w-12 shrink-0"
-                      landscape={landscape}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <Label htmlFor={id} className="break-words">
-                        {lines.summary}
-                      </Label>
-                      <p className="text-muted-foreground text-sm break-words">{lines.details}</p>
-                    </div>
-                    {!complete && <Badge variant="warning">Incomplete</Badge>}
-                    <Button
-                      variant="link-muted"
-                      size="xs"
-                      onClick={() => setOpenGroup(open ? null : group.key)}
-                    >
-                      {open ? "Done" : "Edit"}
-                    </Button>
-                  </div>
-                  {open && (
-                    <div className="pb-3">
-                      <CreationPanel
-                        draft={group.draft}
-                        onChange={(draft) =>
-                          setGroupEdits(new Map(groupEdits).set(group.key, draft))
-                        }
-                        disabled={busy}
+          <>
+            <RowList variant="divided">
+              {groups.map((group) => {
+                const complete = isDraftComplete(group.draft);
+                const id = `new-card-group-${group.key}`;
+                const lines = printingGroupLines(
+                  group.draft,
+                  printingGroupProviders(group.draft, detail.candidatePrintings, sources),
+                  valueLabels,
+                );
+                const open = openGroup === group.key;
+                return (
+                  <li key={group.key}>
+                    <Field orientation="horizontal">
+                      <Checkbox
+                        id={id}
+                        checked={checked.has(group.key)}
+                        disabled={!complete || busy}
+                        onCheckedChange={(value) => setPicks(new Map(picks).set(group.key, value))}
                       />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                      <PrintingImageBox
+                        url={draftImageUrl(group.draft)}
+                        alt={lines.summary}
+                        className="w-12 shrink-0"
+                        landscape={landscape}
+                      />
+                      <FieldContent className="min-w-0">
+                        <FieldLabel htmlFor={id} className="break-words">
+                          {lines.summary}
+                        </FieldLabel>
+                        <FieldDescription className="break-words">{lines.details}</FieldDescription>
+                      </FieldContent>
+                      {!complete && <Badge variant="warning">Incomplete</Badge>}
+                      <Button
+                        variant="link-muted"
+                        size="xs"
+                        onClick={() => setOpenGroup(open ? null : group.key)}
+                      >
+                        {open ? "Done" : "Edit"}
+                      </Button>
+                    </Field>
+                    {open && (
+                      <div className="pt-3">
+                        <CreationPanel
+                          draft={group.draft}
+                          onChange={(draft) =>
+                            setGroupEdits(new Map(groupEdits).set(group.key, draft))
+                          }
+                          disabled={busy}
+                        />
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </RowList>
             <p className="text-muted-foreground pt-2 text-sm">
               Unticked ones stay on the card as new printings.
             </p>
-          </div>
+          </>
         )}
       </RecordSection>
 

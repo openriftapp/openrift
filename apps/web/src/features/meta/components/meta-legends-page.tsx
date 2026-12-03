@@ -13,7 +13,6 @@ import {
 } from "@/components/layout/page-top-bar";
 import { SearchInput } from "@/components/search-input";
 import { Badge } from "@/components/ui/badge";
-import { RankBand } from "@/components/ui/rank-band";
 import { RowList, RowListLink } from "@/components/ui/row-list";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
 import { DomainIcon } from "@/features/cards/components/domain-icon";
@@ -21,13 +20,14 @@ import {
   IndexSortButton,
   IndexSortHeader,
 } from "@/features/meta/components/meta-index-sort-button";
+import { MetaRankBand } from "@/features/meta/components/meta-rank-band";
 import { MetaScopeBar } from "@/features/meta/components/meta-scope-bar";
 import { MetaScopeEmpty } from "@/features/meta/components/meta-scope-empty";
 import { MetaTierBadge } from "@/features/meta/components/meta-tier-badge";
 import { useMetaLegends } from "@/features/meta/hooks/use-meta";
 import { useMetaEras } from "@/features/meta/hooks/use-meta-eras";
 import { metaEventCountries } from "@/features/meta/lib/meta-events-index";
-import { formatRank, metaShownLabel } from "@/features/meta/lib/meta-format";
+import { metaShownLabel } from "@/features/meta/lib/meta-format";
 import { metaIndexSearchWriter } from "@/features/meta/lib/meta-index-search";
 import { nextIndexSort, sortSearchPatch } from "@/features/meta/lib/meta-index-sort";
 import type { MetaLegendIndexEntry } from "@/features/meta/lib/meta-legend-page";
@@ -58,17 +58,6 @@ const LEGEND_INDEX_GRID =
   "grid grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.6fr)_4.5rem_4.5rem] items-center gap-x-3.5";
 
 const SortButton = IndexSortButton<MetaLegendIndexSort>;
-
-function Rank({ rank, rankIsTier }: { rank: number; rankIsTier: boolean }) {
-  return (
-    <RankBand
-      rank={rank}
-      text={formatRank(rank, rankIsTier)}
-      filled={false}
-      className="w-16 shrink-0"
-    />
-  );
-}
 
 function bestFinishFacts(entry: MetaLegendIndexEntry): string {
   const { event } = entry.bestFinish;
@@ -126,7 +115,7 @@ function LegendRow({ entry }: { entry: MetaLegendIndexEntry }) {
           {title !== null && <p className="text-muted-foreground truncate text-xs">{title}</p>}
         </div>
         <div className="flex min-w-0 items-center gap-3">
-          <Rank rank={best.rank} rankIsTier={best.rankIsTier} />
+          <MetaRankBand rank={best.rank} rankIsTier={best.rankIsTier} />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{best.event.name}</p>
             <p className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
@@ -158,7 +147,7 @@ function LegendRow({ entry }: { entry: MetaLegendIndexEntry }) {
           </p>
           {title !== null && <p className="text-muted-foreground truncate text-xs">{title}</p>}
           <div className="flex min-w-0 items-center gap-2.5">
-            <Rank rank={best.rank} rankIsTier={best.rankIsTier} />
+            <MetaRankBand rank={best.rank} rankIsTier={best.rankIsTier} />
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm">{best.event.name}</span>
               <span className="text-muted-foreground text-xs tabular-nums">

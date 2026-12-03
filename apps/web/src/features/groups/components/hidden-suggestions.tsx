@@ -2,6 +2,7 @@ import type { TradeSuggestionDismissal } from "@openrift/shared/types/api/card-t
 
 import { Disclosure } from "@/components/disclosure";
 import { Button } from "@/components/ui/button";
+import { RowList, RowListItem } from "@/components/ui/row-list";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { printingDisplayName } from "@/features/cards/lib/card-meta";
 import { useRestoreSuggestion } from "@/features/groups/hooks/use-trade-dismissals";
@@ -34,15 +35,14 @@ export function HiddenSuggestions({
   const names = namesByUser(groups);
   return (
     <Disclosure variant="heading" title={m.trades_market_hidden({ count: dismissals.length })}>
-      <ul className="flex flex-col">
+      <RowList>
         {dismissals.map((dismissal) => {
           const printing = printingsById[dismissal.printingId];
           const card = printing === undefined ? "" : printingDisplayName(printing);
           const name = memberName(names.get(dismissal.counterpartyUserId));
           return (
-            <li
+            <RowListItem
               key={`${dismissal.direction}:${dismissal.counterpartyUserId}:${dismissal.printingId}`}
-              className="flex items-center gap-3 border-b py-2 last:border-b-0"
             >
               <span className="min-w-0 flex-1 truncate">
                 {dismissal.direction === "incoming"
@@ -57,10 +57,10 @@ export function HiddenSuggestions({
               >
                 {m.trades_market_show_again()}
               </Button>
-            </li>
+            </RowListItem>
           );
         })}
-      </ul>
+      </RowList>
     </Disclosure>
   );
 }

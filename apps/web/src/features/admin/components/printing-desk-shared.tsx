@@ -1,5 +1,10 @@
+import type { ReactNode } from "react";
+
 import { Badge } from "@/components/ui/badge";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import type { SegmentedControlOption } from "@/components/ui/segmented-control";
 import type { ReleaseFields } from "@/features/admin/lib/printing-desk-status";
 import { DESK_STATUS_LABELS, deskPrintingStatus } from "@/features/admin/lib/printing-desk-status";
 
@@ -15,11 +20,6 @@ export function DeskStatusBadge({ row }: { row: ReleaseFields }) {
   );
 }
 
-export interface DeskSegmentedOption<T extends string> {
-  value: T;
-  label: string;
-}
-
 export function DeskSegmented<T extends string>({
   value,
   onChange,
@@ -30,31 +30,67 @@ export function DeskSegmented<T extends string>({
 }: {
   value: T;
   onChange: (value: T) => void;
-  options: readonly DeskSegmentedOption<T>[];
+  options: readonly SegmentedControlOption<T>[];
   ariaLabel: string;
   className?: string;
   disabled?: boolean;
 }) {
   return (
-    <ToggleGroup
+    <SegmentedControl
       aria-label={ariaLabel}
-      variant="outline"
-      spacing={0}
+      value={value}
+      onValueChange={onChange}
+      options={options}
       className={className}
       disabled={disabled}
-      value={[value]}
-      onValueChange={(next) => {
-        const picked = next.at(0);
-        if (typeof picked === "string") {
-          onChange(picked as T);
-        }
-      }}
-    >
-      {options.map((option) => (
-        <ToggleGroupItem key={option.value} value={option.value}>
-          {option.label}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    />
+  );
+}
+
+export interface DeskChip {
+  value: string;
+  label: ReactNode;
+  removeLabel: string;
+}
+
+export function DeskChipPickerField({
+  id,
+  label,
+  chips,
+  onRemove,
+  browser,
+  footer,
+  children,
+}: {
+  id: string;
+  label: string;
+  chips: readonly DeskChip[];
+  onRemove: (value: string) => void;
+  browser: ReactNode;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      {chips.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {chips.map((chip) => (
+            <Badge key={chip.value} variant="secondary">
+              {chip.label}
+              <ChipRemoveButton
+                aria-label={chip.removeLabel}
+                onClick={() => onRemove(chip.value)}
+              />
+            </Badge>
+          ))}
+        </div>
+      )}
+      <div className="flex items-center gap-2">
+        {children}
+        {browser}
+      </div>
+      {footer}
+    </Field>
   );
 }

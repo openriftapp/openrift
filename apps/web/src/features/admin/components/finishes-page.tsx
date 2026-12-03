@@ -1,15 +1,9 @@
-import { PageDescription } from "@/components/layout/page-top-bar";
 import {
-  DraftTextInput,
-  LabelCell,
-  SlugAddInput,
-  SlugCell,
-  validateSlugAndLabel,
-  WellKnownCell,
-} from "@/features/admin/components/admin-crud-shared";
-import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
-import { AdminTable } from "@/features/admin/components/admin-table";
-import type { AdminColumnDef } from "@/features/admin/components/admin-table";
+  AdminTaxonomyTable,
+  EMPTY_TAXONOMY_DRAFT,
+  toTaxonomyDraft,
+} from "@/features/admin/components/admin-taxonomy-table";
+import type { TaxonomyDraft } from "@/features/admin/components/admin-taxonomy-table";
 import {
   useCreateFinish,
   useDeleteFinish,
@@ -17,7 +11,6 @@ import {
   useReorderFinishes,
   useUpdateFinish,
 } from "@/features/admin/hooks/use-finishes";
-import { flatReorder } from "@/features/admin/lib/admin-reorder";
 
 interface FinishRow {
   slug: string;
@@ -26,85 +19,33 @@ interface FinishRow {
   isWellKnown: boolean;
 }
 
-interface FinishDraft {
-  slug: string;
-  label: string;
-}
-
-const columns: AdminColumnDef<FinishRow, FinishDraft>[] = [
-  {
-    header: "Slug",
-    sortValue: (finish) => finish.slug,
-    cell: <SlugCell<FinishRow> />,
-    addCell: <SlugAddInput<FinishDraft> placeholder="foil" />,
-  },
-  {
-    header: "Label",
-    sortValue: (finish) => finish.label,
-    cell: <LabelCell<FinishRow> />,
-    editCell: <DraftTextInput<FinishDraft> field="label" />,
-    addCell: <DraftTextInput<FinishDraft> field="label" placeholder="Foil" />,
-  },
-  {
-    header: "Well-known",
-    cell: <WellKnownCell<FinishRow> />,
-  },
-];
-
 export function FinishesPage() {
   const { data } = useFinishes();
   const createMutation = useCreateFinish({ inlineError: true });
   const updateMutation = useUpdateFinish({ inlineError: true });
   const deleteMutation = useDeleteFinish();
   const reorderMutation = useReorderFinishes();
-  const { finishes } = data;
 
   return (
-    <AdminTable
-      columns={columns}
-      data={finishes}
-      getRowKey={(finish) => finish.slug}
+    <AdminTaxonomyTable<FinishRow, TaxonomyDraft>
+      title="Finishes"
+      description="Finishes describe the physical treatment of a card (e.g. Non-Foil, Foil, Etched)."
+      rows={data.finishes}
       emptyText="No finishes yet."
-      topBar={(actions) => <AdminPageTopBar title="Finishes" actions={actions} />}
-      toolbar={
-        <PageDescription>
-          Finishes describe the physical treatment of a card (e.g. Non-Foil, Foil, Etched).
-        </PageDescription>
+      addLabel="Add Finish"
+      slugPlaceholder="foil"
+      labelPlaceholder="Foil"
+      slugExamples="foil, non-foil"
+      emptyDraft={EMPTY_TAXONOMY_DRAFT}
+      toDraft={toTaxonomyDraft}
+      onCreate={(draft) => createMutation.mutateAsync(draft)}
+      onUpdate={(draft) =>
+        updateMutation.mutateAsync({ slug: draft.slug, label: draft.label || undefined })
       }
-      add={{
-        emptyDraft: { slug: "", label: "" },
-        onSave: (draft) =>
-          createMutation.mutateAsync({
-            slug: draft.slug.trim(),
-            label: draft.label.trim(),
-          }),
-        validate: (draft) => validateSlugAndLabel(draft.slug, draft.label, "foil, non-foil"),
-        label: "Add Finish",
-      }}
-      edit={{
-        toDraft: (finish) => ({
-          slug: finish.slug,
-          label: finish.label,
-        }),
-        onSave: (draft) =>
-          updateMutation.mutateAsync({
-            slug: draft.slug,
-            label: draft.label.trim() || undefined,
-          }),
-      }}
-      reorder={{
-        rowLabel: (row) => row.label,
-        moves: flatReorder(finishes, (finish) => finish.slug),
-        onReorder: (keys) => reorderMutation.mutateAsync(keys),
-        isPending: reorderMutation.isPending,
-      }}
-      export={{
-        filename: "finishes.json",
-        transform: (rows) => rows.map(({ isWellKnown: _isWellKnown, ...rest }) => rest),
-      }}
-      delete={{
-        onDelete: (finish) => deleteMutation.mutateAsync(finish.slug),
-      }}
+      onDelete={(row) => deleteMutation.mutateAsync(row.slug)}
+      onReorder={(keys) => reorderMutation.mutateAsync(keys)}
+      reorderPending={reorderMutation.isPending}
+      exportFilename="finishes.json"
     />
   );
 }

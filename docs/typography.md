@@ -39,7 +39,7 @@ Rank marks (`RankBand` in `apps/web/src/components/ui/rank-band.tsx`) are the on
 ## Rules
 
 1. **Body text has no size class.** Don't add `text-base` or `text-sm` to a paragraph that's just body copy — leave it unstyled and let it inherit the root size. `text-sm` is for _compact_ surfaces (tables, buttons, dense forms), not for primary reading content.
-2. **Don't add `text-xl`.** It has no role in the scale. The OpenRift wordmark in `apps/web/src/components/layout/header.tsx` is the one documented exception (brand identity, not a heading tier).
+2. **Don't add `text-xl`.** It has no role in the scale. The OpenRift wordmark in `apps/web/src/components/layout/logo-link.tsx` is the one documented exception (brand identity, not a heading tier).
 3. **No arbitrary pixel sizes in components.** Don't use `text-[10px]`, `text-[11px]`, or any `text-[Npx]`. If you need micro-typography, use `text-2xs`. If `text-2xs` is genuinely too large, that's a scale change — discuss before extending. The one exception is the body/prose responsive base in `index.css`; nothing component-level should use arbitrary px.
 4. **Heading size and weight go together.** Always write the size _and_ weight together (`text-2xl font-bold`, `text-lg font-semibold`). The weight is part of the role.
 5. **Don't override shadcn defaults to land back on the same size.** `CardTitle` is already `text-base font-medium`; writing `<CardTitle className="text-base">` is noise. Only override when the role genuinely changes.

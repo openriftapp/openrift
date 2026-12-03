@@ -15,13 +15,13 @@ import {
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
 import { Input } from "@/components/ui/input";
-import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { Pressable } from "@/components/ui/pressable";
+import { QuantityStepperField } from "@/components/ui/quantity-stepper";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { RadioOptionRow } from "@/components/ui/radio-option-row";
-import { UserAvatar } from "@/components/user-avatar";
+import { MemberChip } from "@/features/groups/components/member-chip";
 import { CardMetaLine } from "@/features/groups/components/trade-row-parts";
 import { useCreateLoan, useLoanBorrowerOptions } from "@/features/groups/hooks/use-loans";
-import { memberName } from "@/lib/member-name";
 import { m } from "@/paraglide/messages.js";
 
 const FREE_TEXT = "__name__";
@@ -94,15 +94,11 @@ export function LendCardDialog({
                 key={member.userId}
                 value={member.userId}
                 title={
-                  <span className="flex min-w-0 items-center gap-3">
-                    <UserAvatar
-                      image={member.image}
-                      name={member.name}
-                      gravatarHash={member.gravatarHash}
-                      size="sm"
-                    />
-                    <span className="truncate">{memberName(member.name)}</span>
-                  </span>
+                  <MemberChip
+                    image={member.image}
+                    name={member.name}
+                    gravatarHash={member.gravatarHash}
+                  />
                 }
               />
             ))}
@@ -126,7 +122,7 @@ export function LendCardDialog({
                       <Badge
                         key={recent}
                         variant="secondary"
-                        className="cursor-pointer"
+                        render={<Pressable />}
                         onClick={() => setName(recent)}
                       >
                         {recent}
@@ -138,15 +134,14 @@ export function LendCardDialog({
             </label>
           </RadioGroup>
 
-          <div className="flex items-center justify-between gap-4">
-            <span>{m.loans_how_many()}</span>
-            <QuantityStepper
-              value={quantity}
-              onValueChange={setQuantity}
-              max={Math.max(1, maxQuantity)}
-              editable
-            />
-          </div>
+          <QuantityStepperField
+            variant="plain"
+            label={m.loans_how_many()}
+            value={quantity}
+            onValueChange={setQuantity}
+            max={Math.max(1, maxQuantity)}
+            editable
+          />
 
           <DialogFooter>
             <DialogCancel />

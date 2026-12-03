@@ -3,13 +3,12 @@ import type { MetaEventRunResponse } from "@openrift/shared/types/api/meta";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { NotFoundFallback } from "@/components/error-message";
-import { Skeleton } from "@/components/ui/skeleton";
+import { RoutePending } from "@/components/route-pending";
 import { metaRunQueryOptions } from "@/features/meta/lib/meta-queries";
 import { initQueryOptions } from "@/lib/init-queries";
 import { breadcrumbJsonLd, seoHead } from "@/lib/seo";
 import { notFoundOnSentinel } from "@/lib/server-fns/api-error";
 import { getSiteUrl } from "@/lib/site-config";
-import { PAGE_WIDTH, PAGE_PADDING, cn } from "@/lib/utils";
 
 export type MetaEventRunLoaderData = Pick<MetaEventRunResponse, "event" | "player">;
 
@@ -55,11 +54,5 @@ export const Route = createFileRoute("/_app/meta_/$slug_/players_/$key")({
 });
 
 function MetaEventRunPending() {
-  return (
-    <div className={cn(PAGE_PADDING, PAGE_WIDTH.capped, "flex flex-col gap-4 py-4")}>
-      <Skeleton className="h-40 w-full" />
-      <Skeleton className="h-6 w-40" />
-      <Skeleton className="h-96 w-full" />
-    </div>
-  );
+  return <RoutePending width="capped" className="py-4" bodyClassName="h-96" />;
 }

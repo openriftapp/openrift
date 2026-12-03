@@ -1,12 +1,12 @@
 import { ParaglideMessage } from "@inlang/paraglide-js-react";
 import type { QueryClient } from "@tanstack/react-query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { LayersIcon, ListIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { SignInLink } from "@/components/signed-out-cta";
 import { Button } from "@/components/ui/button";
 import { CommandEmpty } from "@/components/ui/command";
 import { PickerList, PickerRow } from "@/components/ui/picker-list";
@@ -16,7 +16,6 @@ import {
   ResponsivePopoverTrigger,
 } from "@/components/ui/responsive-popover";
 import { Spinner } from "@/components/ui/spinner";
-import { TextLink } from "@/components/ui/text-link";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { loadCollection } from "@/features/collections/lib/collection-load";
 import { useDeckList } from "@/features/decks/hooks/use-decks";
@@ -24,7 +23,6 @@ import { deckCardsForDeck } from "@/features/decks/lib/deck-card-rows";
 import { listDetailQueryOptions, listsQueryOptions } from "@/features/lists/lib/lists-queries";
 import { deckPrintingIds, listPrintingIds } from "@/features/stage/lib/present-queue-sources";
 import { useUserId } from "@/hooks/use-session";
-import { useSignInSearch } from "@/hooks/use-sign-in-search";
 import { listIntentLabel } from "@/lib/list-intent";
 import { m } from "@/paraglide/messages.js";
 
@@ -134,7 +132,6 @@ export function QueueSourcePicker({ onAdd }: { onAdd: (source: QueueSource) => v
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const deckRows = useDeckList({ enabled: openSource === "deck" });
-  const signIn = useSignInSearch();
   const lists = useQuery({
     ...listsQueryOptions(userId ?? ""),
     enabled: userId !== null && openSource === "list",
@@ -162,11 +159,7 @@ export function QueueSourcePicker({ onAdd }: { onAdd: (source: QueueSource) => v
         <ParaglideMessage
           message={m.stage_queue_source_signin}
           markup={{
-            link: ({ children }) => (
-              <TextLink variant="muted" render={<Link rel="nofollow" {...signIn} />}>
-                {children}
-              </TextLink>
-            ),
+            link: ({ children }) => <SignInLink>{children}</SignInLink>,
           }}
         />
       </p>

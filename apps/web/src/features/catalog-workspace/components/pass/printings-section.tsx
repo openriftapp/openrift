@@ -20,7 +20,10 @@ import { PrintingCode } from "@/features/cards/components/printing-code";
 import { faceHeading } from "@/features/catalog-workspace/components/pass/field-text";
 import type { NewPrintingRow } from "@/features/catalog-workspace/components/pass/new-printing-item";
 import { NewPrintingItem } from "@/features/catalog-workspace/components/pass/new-printing-item";
-import { RecordSection } from "@/features/catalog-workspace/components/record/record-pane";
+import {
+  RecordEmpty,
+  RecordSection,
+} from "@/features/catalog-workspace/components/record/record-pane";
 import type { CardPassModel, PassRow } from "@/features/catalog-workspace/lib/card-pass";
 import { pendingWork } from "@/features/catalog-workspace/lib/card-pass";
 import type { CreationDraft } from "@/features/catalog-workspace/lib/creation-draft";
@@ -153,9 +156,7 @@ export function PrintingsSection({
         }
       >
         <div className="flex flex-col gap-2">
-          {total === 0 && newRows.length === 0 && (
-            <p className="text-muted-foreground">No printings yet.</p>
-          )}
+          {total === 0 && newRows.length === 0 && <RecordEmpty>No printings yet.</RecordEmpty>}
           {substituteFailures > 0 && (
             <p className="text-muted-foreground">
               {countNoun(substituteFailures, "substitute image")} failed to rehost. Pick another on

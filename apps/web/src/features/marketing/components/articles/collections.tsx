@@ -76,9 +76,9 @@ export default function CollectionsArticle() {
                 <SearchIcon className="text-muted-foreground mr-1 inline size-3" />
                 <span className="text-muted-foreground">{m.help_collections_mock_search()}</span>
               </div>
-              <div className="bg-primary/10 text-primary text-2xs rounded-md px-2 py-0.5 font-medium">
+              <Badge variant="subtle" size="sm">
                 {m.help_collections_mock_card_count()}
-              </div>
+              </Badge>
             </div>
             <div className="grid grid-cols-4 gap-1.5">
               {Array.from({ length: 8 }, (_, index) => (

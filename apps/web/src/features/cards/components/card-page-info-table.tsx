@@ -11,6 +11,7 @@ import { Fragment } from "react";
 import { CardIcon } from "@/components/card-icon";
 import { LanguageChip } from "@/components/language-chip";
 import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
+import { TextLink } from "@/components/ui/text-link";
 import { FilterIcon } from "@/features/cards/components/filter-icon";
 import { FinishIcon } from "@/features/cards/components/finish-icon";
 import { RarityIcon } from "@/features/cards/components/rarity-icon";
@@ -38,15 +39,14 @@ export function CardPageInfoTable({
   const leftRows: InfoTableRow[] = [
     [
       m.card_detail_info_set(),
-      <Link
+      <TextLink
         key="set"
-        to="/sets/$setSlug"
-        params={{ setSlug: printing.setSlug }}
-        className="hover:text-foreground underline decoration-dotted underline-offset-2"
+        variant="dotted"
+        render={<Link to="/sets/$setSlug" params={{ setSlug: printing.setSlug }} />}
       >
         {printing.setSlug.toUpperCase()}
         {setById.get(printing.setId) && ` (${setById.get(printing.setId)?.name})`}
-      </Link>,
+      </TextLink>,
     ],
     [m.card_detail_info_code(), formatPublicCode(printing)],
   ];

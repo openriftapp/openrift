@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/features/catalog-workspace/components/record/kbd";
+import { Kbd } from "@/components/ui/kbd";
 import { usePassDismiss } from "@/features/catalog-workspace/hooks/use-card-pass";
 import { useRegisterRecordActions } from "@/features/catalog-workspace/hooks/use-register-record-actions";
 import { useQueueWorkspaceWrite } from "@/features/catalog-workspace/hooks/workspace-writes";
@@ -35,7 +35,7 @@ export function RecordDismissAll({
       onClick={() => void queueWrite((signal) => run.run(signal))}
     >
       Dismiss all {dismiss.suggestions}
-      <Kbd>D</Kbd>
+      <Kbd variant="inherit">D</Kbd>
     </Button>
   );
 }

@@ -4,10 +4,11 @@ import { ChevronDownIcon, ChevronRightIcon, FileUpIcon, SearchIcon } from "lucid
 import type { ReactNode } from "react";
 
 import { Eyebrow, Heading } from "@/components/heading";
-import { PROSE_MARKUP, linkMarkup } from "@/components/message-markup";
+import { externalLinkMarkup, linkMarkup, PROSE_MARKUP } from "@/components/message-markup";
 import { buttonVariants } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Code } from "@/components/ui/code";
 import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
 import {
   Table,
@@ -17,7 +18,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TextLink } from "@/components/ui/text-link";
 import { ImportRowShell } from "@/features/collections/components/import-row-shell";
 import { IMPORT_BUCKET_ICONS } from "@/features/collections/lib/import-bucket-icons";
 import type { ImportBucket } from "@/features/collections/lib/import-summary";
@@ -125,16 +125,8 @@ export default function ImportExportArticle() {
           <ParaglideMessage
             message={m.help_import_export_other_tools}
             markup={{
-              link: ({ children }) => (
-                <TextLink href={SOCIAL_LINKS.discordInvite} target="_blank" rel="noreferrer">
-                  {children}
-                </TextLink>
-              ),
-              link2: ({ children }) => (
-                <TextLink href={SOCIAL_LINKS.githubIssues} target="_blank" rel="noreferrer">
-                  {children}
-                </TextLink>
-              ),
+              link: externalLinkMarkup(SOCIAL_LINKS.discordInvite),
+              link2: externalLinkMarkup(SOCIAL_LINKS.githubIssues),
             }}
           />
         </p>
@@ -338,12 +330,9 @@ function FormatCard({
       </CardHeader>
       <CardContent className="flex flex-wrap gap-1">
         {columns.map((column) => (
-          <span
-            key={column}
-            className="bg-muted text-muted-foreground text-2xs rounded-md px-1.5 py-0.5 font-mono"
-          >
+          <Code key={column} className="text-muted-foreground text-2xs">
             {column}
-          </span>
+          </Code>
         ))}
       </CardContent>
     </Card>

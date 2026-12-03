@@ -1,7 +1,7 @@
 import type { TournamentDetailResponse } from "@openrift/shared/types/api/tournament";
 
 import { SettingsSection } from "@/components/layout/settings-section";
-import { Label } from "@/components/ui/label";
+import { Field, FieldTitle } from "@/components/ui/field";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import { SwitchField } from "@/features/tournaments/components/settings/switch-field";
 import { TokenLinkControl } from "@/features/tournaments/components/settings/token-link-control";
@@ -59,8 +59,8 @@ export function SignupLinksSection({
       />
       <SaveError error={updateTournament.error} />
       {showLink ? (
-        <div className="flex flex-col gap-2">
-          <Label>{linkLabel}</Label>
+        <Field>
+          <FieldTitle>{linkLabel}</FieldTitle>
           <TokenLinkControl
             url={registrationUrl}
             label={linkLabel}
@@ -83,7 +83,7 @@ export function SignupLinksSection({
             defaultQrOpen
             onSet={(enabled) => setSubmissionToken.mutateAsync({ id: detail.id, enabled })}
           />
-        </div>
+        </Field>
       ) : null}
     </SettingsSection>
   );

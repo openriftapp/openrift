@@ -33,18 +33,13 @@ vi.mock("@tanstack/react-router", () => ({
 
 vi.mock("@/components/ui/sidebar", () => ({
   NestedSidebar: Passthrough,
+  SidebarCollapsibleGroup: Passthrough,
   SidebarContent: Passthrough,
   SidebarGroup: Passthrough,
   SidebarGroupLabel: Passthrough,
   SidebarMenu: Passthrough,
   SidebarMenuItem: Passthrough,
   SidebarMenuButton: Passthrough,
-}));
-
-vi.mock("@/components/ui/collapsible", () => ({
-  Collapsible: Passthrough,
-  CollapsibleContent: Passthrough,
-  CollapsibleTrigger: Passthrough,
 }));
 
 vi.mock("@/features/admin/hooks/use-admin", () => ({

@@ -8,11 +8,11 @@ import {
   PageTopBarTitle,
 } from "@/components/layout/page-top-bar";
 import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Pressable } from "@/components/ui/pressable";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LegendGridDialog } from "@/features/match-tracker/components/legend-grid-dialog";
 import type { TrackedLegend } from "@/features/match-tracker/lib/match-legends";
 import { teamLabels } from "@/features/match-tracker/lib/match-teams";
@@ -44,31 +44,21 @@ function TeamToggle({
   onChange: (team: TeamId) => void;
 }) {
   return (
-    <ToggleGroup
+    <SegmentedControl
       className="shrink-0"
-      variant="outline"
-      spacing={0}
-      value={[String(team)]}
-      onValueChange={([next]) => {
-        if (next === "0" || next === "1") {
-          onChange(Number(next) as TeamId);
-        }
-      }}
-    >
-      {TEAM_OPTIONS.map((option) => (
-        <ToggleGroupItem
-          key={option}
-          value={String(option)}
-          aria-label={m.tracker_setup_put_on_team({
-            player: playerName,
-            team: teamLabels()[option],
-          })}
-          className="w-9"
-        >
-          {option + 1}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+      aria-label={playerName}
+      options={TEAM_OPTIONS.map((option) => ({
+        value: String(option),
+        label: option + 1,
+        ariaLabel: m.tracker_setup_put_on_team({
+          player: playerName,
+          team: teamLabels()[option],
+        }),
+        className: "w-9",
+      }))}
+      value={String(team)}
+      onValueChange={(next) => onChange(Number(next) as TeamId)}
+    />
   );
 }
 
@@ -175,57 +165,42 @@ export function SetupScreen() {
       <div className={cn(PAGE_WIDTH.capped, "px-safe flex flex-col gap-8 pt-3 pb-6")}>
         <PageDescription>{m.tracker_setup_description()}</PageDescription>
 
-        <div className="space-y-2">
-          <Label>{m.tracker_setup_players()}</Label>
-          <ToggleGroup
+        <FieldSet>
+          <FieldLegend variant="label">{m.tracker_setup_players()}</FieldLegend>
+          <SegmentedControl
             className="w-full"
-            variant="outline"
-            spacing={2}
             aria-label={m.tracker_setup_players()}
-            value={[String(players.length)]}
-            onValueChange={([next]) => {
-              const count = Number(next);
-              if (PLAYER_COUNT_OPTIONS.includes(count)) {
-                setPlayerCount(count);
-              }
-            }}
-          >
-            {PLAYER_COUNT_OPTIONS.map((count) => (
-              <ToggleGroupItem key={count} value={String(count)} className="flex-1">
-                {count}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
+            options={PLAYER_COUNT_OPTIONS.map((count) => ({
+              value: String(count),
+              label: count,
+              className: "flex-1",
+            }))}
+            value={String(players.length)}
+            onValueChange={(next) => setPlayerCount(Number(next))}
+          />
+        </FieldSet>
 
         {players.length === MAX_PLAYERS && (
-          <div className="space-y-2">
-            <Label>{m.tracker_setup_format()}</Label>
-            <ToggleGroup
+          <FieldSet>
+            <FieldLegend variant="label">{m.tracker_setup_format()}</FieldLegend>
+            <SegmentedControl
               className="w-full"
-              variant="outline"
-              spacing={2}
               aria-label={m.tracker_setup_format()}
-              value={[mode]}
-              onValueChange={([next]) => {
-                if (next === "ffa" || next === "teams") {
-                  resetPointsTargetDraft();
-                  setMode(next);
-                }
+              options={[
+                { value: "ffa", label: m.tracker_setup_format_ffa(), className: "flex-1" },
+                { value: "teams", label: m.tracker_setup_format_teams(), className: "flex-1" },
+              ]}
+              value={mode}
+              onValueChange={(next) => {
+                resetPointsTargetDraft();
+                setMode(next);
               }}
-            >
-              <ToggleGroupItem value="ffa" className="flex-1">
-                {m.tracker_setup_format_ffa()}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="teams" className="flex-1">
-                {m.tracker_setup_format_teams()}
-              </ToggleGroupItem>
-            </ToggleGroup>
-          </div>
+            />
+          </FieldSet>
         )}
 
-        <div className="flex flex-col gap-4">
-          <Label>{m.tracker_setup_seats()}</Label>
+        <FieldSet>
+          <FieldLegend variant="label">{m.tracker_setup_seats()}</FieldLegend>
           <div className="flex flex-col gap-2">
             {players.map((player, index) => (
               <SeatRow
@@ -242,24 +217,26 @@ export function SetupScreen() {
             ))}
           </div>
           <div className="flex flex-col gap-1">
-            <p className="text-muted-foreground text-xs">{m.tracker_setup_legend_optional()}</p>
+            <FieldDescription>{m.tracker_setup_legend_optional()}</FieldDescription>
             {teamsActive && !teamsBalanced && (
-              <p className="text-muted-foreground text-xs">{m.tracker_setup_balance_teams()}</p>
+              <FieldDescription>{m.tracker_setup_balance_teams()}</FieldDescription>
             )}
           </div>
-        </div>
+        </FieldSet>
 
-        <div className="space-y-2">
-          <Label htmlFor="points-target">{m.tracker_setup_points_to_win()}</Label>
-          <Input
-            id="points-target"
-            type="number"
-            min={1}
-            {...pointsTargetProps}
-            className="no-spinner w-24"
-          />
-          <p className="text-muted-foreground text-xs">{m.tracker_setup_points_hint()}</p>
-        </div>
+        <Field>
+          <FieldLabel htmlFor="points-target">{m.tracker_setup_points_to_win()}</FieldLabel>
+          <div>
+            <Input
+              id="points-target"
+              type="number"
+              min={1}
+              {...pointsTargetProps}
+              className="no-spinner w-24"
+            />
+          </div>
+          <FieldDescription>{m.tracker_setup_points_hint()}</FieldDescription>
+        </Field>
 
         <Button size="lg" className="w-full" disabled={!canStart} onClick={() => startGame()}>
           <PlayIcon className="size-4" />

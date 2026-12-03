@@ -3,7 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { InfoIcon, LinkIcon, ListIcon, ScanTextIcon, TableIcon } from "lucide-react";
 
 import { Heading } from "@/components/heading";
+import { PROSE_MARKUP } from "@/components/message-markup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { ArticleFeatureCard, StepRow } from "@/features/marketing/components/article-cards";
 import { SOCIAL_LINKS } from "@/lib/social-links";
@@ -37,9 +39,7 @@ export default function BrowserExtensionArticle() {
         <p className="mt-3">
           <TextLink
             className="font-medium"
-            href={SOCIAL_LINKS.extensionDownload}
-            target="_blank"
-            rel="noreferrer"
+            render={<ExternalAnchor href={SOCIAL_LINKS.extensionDownload} />}
           >
             {m.help_browser_extension_install_download()}
           </TextLink>
@@ -124,7 +124,7 @@ export default function BrowserExtensionArticle() {
             description={
               <ParaglideMessage
                 message={m.help_browser_extension_counts_step_3}
-                markup={{ code: ({ children }) => <span className="font-mono">{children}</span> }}
+                markup={{ code: PROSE_MARKUP.code }}
               />
             }
           />

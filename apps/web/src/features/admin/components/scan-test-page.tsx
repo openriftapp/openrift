@@ -6,20 +6,22 @@ import {
   CameraIcon,
   CameraOffIcon,
   CircleIcon,
-  CircleXIcon,
   RotateCcwIcon,
   SaveIcon,
   SquareIcon,
 } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Code } from "@/components/ui/code";
-import { Label } from "@/components/ui/label";
+import { DefinitionItem, DefinitionList } from "@/components/ui/definition-list";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
+import { JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
 import { useClipRecorder } from "@/features/admin/hooks/use-clip-recorder";
 import { useStartJob } from "@/features/admin/hooks/use-start-job";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
@@ -65,9 +67,11 @@ function LocksCard({ locks, labels }: { locks: LockedCard[]; labels: CardLabels 
       </CardHeader>
       <CardContent>
         {locks.length === 0 ? (
-          <p className="text-muted-foreground">
-            Nothing locked yet. A card locks once two to three agreeing frames add up.
-          </p>
+          <Empty>
+            <EmptyDescription>
+              Nothing locked yet. A card locks once two to three agreeing frames add up.
+            </EmptyDescription>
+          </Empty>
         ) : (
           <ul className="flex flex-col gap-2">
             {locks.map((lock) => (
@@ -150,14 +154,13 @@ function LiveFrameCard({ readout, labels, active }: LiveFrameCardProps) {
 
 function CameraInfoRows({ entries }: { entries: CameraInfoEntry[] }) {
   return (
-    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+    <DefinitionList>
       {entries.map(([key, value]) => (
-        <Fragment key={key}>
-          <dt className="text-muted-foreground">{key}</dt>
-          <dd className="break-words tabular-nums">{value}</dd>
-        </Fragment>
+        <DefinitionItem key={key} label={key} className="break-words tabular-nums">
+          {value}
+        </DefinitionItem>
       ))}
-    </dl>
+    </DefinitionList>
   );
 }
 
@@ -246,8 +249,8 @@ function EngineCard({ settings, onChange }: EngineCardProps) {
           camera is next started.
         </p>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="scan-mode">Mode</Label>
+        <Field>
+          <FieldLabel htmlFor="scan-mode">Mode</FieldLabel>
           <SimpleSelect
             id="scan-mode"
             items={MODES}
@@ -255,10 +258,10 @@ function EngineCard({ settings, onChange }: EngineCardProps) {
             onChange={(value) => onChange({ ...settings, mode: value as ScannerSettings["mode"] })}
             className="w-full"
           />
-        </div>
+        </Field>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="scan-resolution">Processing size</Label>
+        <Field>
+          <FieldLabel htmlFor="scan-resolution">Processing size</FieldLabel>
           <SimpleSelect
             id="scan-resolution"
             items={PROCESSING_SIZES}
@@ -266,10 +269,10 @@ function EngineCard({ settings, onChange }: EngineCardProps) {
             onChange={(value) => onChange({ ...settings, processingSize: Number(value) })}
             className="w-full"
           />
-        </div>
+        </Field>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="scan-tries">Candidates per frame</Label>
+        <Field>
+          <FieldLabel htmlFor="scan-tries">Candidates per frame</FieldLabel>
           <SimpleSelect
             id="scan-tries"
             items={CANDIDATE_TRIES}
@@ -277,7 +280,7 @@ function EngineCard({ settings, onChange }: EngineCardProps) {
             onChange={(value) => onChange({ ...settings, candidatesToTry: Number(value) })}
             className="w-full"
           />
-        </div>
+        </Field>
       </CardContent>
     </Card>
   );
@@ -296,7 +299,7 @@ function ServingCard({ serving }: { serving: ScanServing }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {serving.status === "loading" && (
-          <p className="text-muted-foreground">Resolving the manifest…</p>
+          <JobRunStatusMessage status="running">Resolving the manifest…</JobRunStatusMessage>
         )}
         {serving.status === "unavailable" && (
           <p className="text-muted-foreground">
@@ -314,10 +317,9 @@ function ServingCard({ serving }: { serving: ScanServing }) {
           </p>
         )}
         {latestRun?.status === "failed" && (
-          <p className="text-muted-foreground flex items-center gap-1.5">
-            <CircleXIcon className="text-destructive size-4 shrink-0" />
+          <JobRunStatusMessage status="failed">
             Last rebuild failed: {latestRun.errorMessage}
-          </p>
+          </JobRunStatusMessage>
         )}
         <div>
           <Button
@@ -566,17 +568,9 @@ export function ScanTestPage() {
             )}
 
             {recordError && (
-              <p className="text-muted-foreground flex items-center gap-1.5">
-                <CircleXIcon className="text-destructive size-4 shrink-0" />
-                {recordError}
-              </p>
+              <JobRunStatusMessage status="failed">{recordError}</JobRunStatusMessage>
             )}
-            {scanError && (
-              <p className="text-muted-foreground flex items-center gap-1.5">
-                <CircleXIcon className="text-destructive size-4 shrink-0" />
-                {scanError}
-              </p>
-            )}
+            {scanError && <JobRunStatusMessage status="failed">{scanError}</JobRunStatusMessage>}
             {cameraAvailable === false && (
               <p className="text-muted-foreground">
                 The camera needs a secure context, so it is unavailable over a plain http:// dev

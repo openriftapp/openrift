@@ -15,14 +15,14 @@ import type {
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/empty-state";
 import { SettingsGroup } from "@/components/layout/settings-group";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { TopBarBreadcrumbBar } from "@/components/layout/top-bar-breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { RadioOptionRow } from "@/components/ui/radio-option-row";
 import { RowList, RowListItem } from "@/components/ui/row-list";
@@ -194,14 +194,16 @@ function SyncForm({ payload }: { payload: PlayriftboundSyncPayload }) {
           )}
           {target === NEW_TOURNAMENT ? (
             <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="playriftbound-new-name">{m.common_name()}</Label>
+              <Field>
+                <FieldLabel htmlFor="playriftbound-new-name">{m.common_name()}</FieldLabel>
                 <NameField id="playriftbound-new-name" value={name} onChange={setName} />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>{m.tournaments_lib_viewer_role_host()}</Label>
-                <HostField value={hostValue} onChange={setHostValue} />
-              </div>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="playriftbound-new-host">
+                  {m.tournaments_lib_viewer_role_host()}
+                </FieldLabel>
+                <HostField id="playriftbound-new-host" value={hostValue} onChange={setHostValue} />
+              </Field>
             </div>
           ) : null}
         </SettingsSection>
@@ -245,14 +247,10 @@ export function PlayriftboundSyncPage() {
     >
       <div className={cn(PAGE_WIDTH.capped, "flex flex-col gap-6 pt-3", PAGE_PADDING_NO_TOP)}>
         {payload === undefined ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle>{m.tournaments_playriftbound_waiting_title()}</EmptyTitle>
-              <EmptyDescription>
-                {m.tournaments_playriftbound_waiting_description()}
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <EmptyState
+            title={m.tournaments_playriftbound_waiting_title()}
+            description={m.tournaments_playriftbound_waiting_description()}
+          />
         ) : (
           <SyncForm key={payload.readAt} payload={payload} />
         )}

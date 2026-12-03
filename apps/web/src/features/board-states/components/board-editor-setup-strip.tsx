@@ -3,8 +3,9 @@ import { MAX_BATTLEFIELDS } from "@openrift/shared/board-state";
 import { SlidersHorizontalIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLegend, FieldSet, FieldTitle } from "@/components/ui/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useBoardEditorStore } from "@/features/board-states/stores/board-editor-store";
 import { m } from "@/paraglide/messages.js";
@@ -34,27 +35,16 @@ function CountGroup({
   onChange: (count: number) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <Label>{label}</Label>
-      <ToggleGroup
+    <Field orientation="horizontal">
+      <FieldTitle>{label}</FieldTitle>
+      <SegmentedControl
+        aria-label={label}
         size="sm"
-        variant="outline"
-        spacing={0}
-        value={[String(value)]}
-        onValueChange={(next) => {
-          const first = next[0];
-          if (first !== undefined) {
-            onChange(Number(first));
-          }
-        }}
-      >
-        {counts.map((count) => (
-          <ToggleGroupItem key={count} value={String(count)}>
-            {count}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-    </div>
+        options={counts.map((count) => ({ value: String(count), label: count }))}
+        value={String(value)}
+        onValueChange={(next) => onChange(Number(next))}
+      />
+    </Field>
   );
 }
 
@@ -86,28 +76,19 @@ export function BoardEditorSetupStrip() {
             onChange={setPlayerCount}
           />
           {playerCount === 4 && (
-            <div className="flex items-center justify-between gap-3">
-              <Label>{m.board_states_editor_scoring()}</Label>
-              <ToggleGroup
+            <Field orientation="horizontal">
+              <FieldTitle>{m.board_states_editor_scoring()}</FieldTitle>
+              <SegmentedControl
+                aria-label={m.board_states_editor_scoring()}
                 size="sm"
-                variant="outline"
-                spacing={0}
-                value={[scoring]}
-                onValueChange={(next) => {
-                  const first = next[0];
-                  if (first === "players" || first === "teams") {
-                    setScoring(first);
-                  }
-                }}
-              >
-                <ToggleGroupItem value="players">
-                  {m.board_states_editor_scoring_players()}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="teams">
-                  {m.board_states_editor_scoring_teams()}
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </div>
+                options={[
+                  { value: "players", label: m.board_states_editor_scoring_players() },
+                  { value: "teams", label: m.board_states_editor_scoring_teams() },
+                ]}
+                value={scoring}
+                onValueChange={setScoring}
+              />
+            </Field>
           )}
           <CountGroup
             label={m.board_states_editor_battlefields()}
@@ -115,8 +96,8 @@ export function BoardEditorSetupStrip() {
             value={battlefieldCount}
             onChange={setBattlefieldCount}
           />
-          <div className="flex flex-col gap-2">
-            <Label>{m.board_states_editor_zones()}</Label>
+          <FieldSet>
+            <FieldLegend variant="label">{m.board_states_editor_zones()}</FieldLegend>
             <ToggleGroup
               size="sm"
               variant="outline"
@@ -139,7 +120,7 @@ export function BoardEditorSetupStrip() {
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
-          </div>
+          </FieldSet>
         </PopoverContent>
       </Popover>
     </div>

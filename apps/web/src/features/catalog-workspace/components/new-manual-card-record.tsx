@@ -3,12 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { FieldGroup } from "@/components/ui/field";
-import { Label } from "@/components/ui/label";
-import { TextLink } from "@/components/ui/text-link";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { ManualCardFields } from "@/features/admin/components/manual-card-fields";
 import { useCreateCard } from "@/features/admin/hooks/use-admin-card-mutations";
 import { useManualCardDraft } from "@/features/admin/hooks/use-manual-card-draft";
@@ -16,6 +13,7 @@ import { useCreateDeskPrinting } from "@/features/admin/hooks/use-printing-desk"
 import { adminKeys } from "@/features/admin/lib/admin-query-keys";
 import { readCreatedCardId } from "@/features/admin/lib/created-card-id";
 import { CreationPanel } from "@/features/catalog-workspace/components/creation/creation-panel";
+import { PartialCreateAlert } from "@/features/catalog-workspace/components/creation/partial-create-alert";
 import {
   RecordHeader,
   RecordPane,
@@ -165,26 +163,16 @@ export function NewManualCardRecord() {
       }
     >
       {notice !== null && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {notice}
-            {createdSlug !== null && (
-              <>
-                {" "}
-                <TextLink
-                  render={
-                    <Link
-                      to="/admin/workspace/cards/$cardSlug"
-                      params={{ cardSlug: createdSlug }}
-                    />
-                  }
-                >
-                  Open the card
-                </TextLink>
-              </>
-            )}
-          </AlertDescription>
-        </Alert>
+        <PartialCreateAlert
+          linkLabel="Open the card"
+          link={
+            createdSlug === null ? null : (
+              <Link to="/admin/workspace/cards/$cardSlug" params={{ cardSlug: createdSlug }} />
+            )
+          }
+        >
+          {notice}
+        </PartialCreateAlert>
       )}
       <RecordSection title="Card fields">
         <fieldset disabled={pending || createdSlug !== null} className="min-w-0">
@@ -197,15 +185,15 @@ export function NewManualCardRecord() {
       <RecordSection
         title="First printing"
         actions={
-          <span className="flex items-center gap-2">
+          <Field orientation="horizontal" className="w-auto">
             <Checkbox
               id="new-card-with-printing"
               checked={withPrinting}
               disabled={pending || createdSlug !== null}
               onCheckedChange={setWithPrinting}
             />
-            <Label htmlFor="new-card-with-printing">Create it with the card</Label>
-          </span>
+            <FieldLabel htmlFor="new-card-with-printing">Create it with the card</FieldLabel>
+          </Field>
         }
       >
         {withPrinting ? (

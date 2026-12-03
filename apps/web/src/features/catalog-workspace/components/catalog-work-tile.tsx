@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { InboxIcon } from "lucide-react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin";
 import { hasAdminSection } from "@/features/admin/lib/admin-sections";
@@ -70,7 +71,9 @@ export function CatalogWorkTile() {
             )}
           </div>
         ) : (
-          <p className="text-muted-foreground text-sm">The review list could not be loaded.</p>
+          <Alert variant="destructive">
+            <AlertDescription>The review list could not be loaded.</AlertDescription>
+          </Alert>
         )}
       </CardContent>
     </Card>

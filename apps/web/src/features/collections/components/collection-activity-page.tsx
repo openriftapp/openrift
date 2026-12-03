@@ -14,21 +14,23 @@ import {
   PlusIcon,
   SearchIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { CardIcon } from "@/components/card-icon";
 import { EmptyState } from "@/components/empty-state";
 import { PageTopBar, PageTopBarTitle } from "@/components/layout/page-top-bar";
 import { TopBarSlotPortal } from "@/components/layout/top-bar-slot";
+import { LoadMoreSentinel } from "@/components/load-more-sentinel";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { IconChip } from "@/components/ui/icon-chip";
 import { RowList, RowListItem, RowListLink } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
+import type { SegmentedControlOption } from "@/components/ui/segmented-control";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useSidebar } from "@/components/ui/sidebar";
 import { SimpleSelect } from "@/components/ui/simple-select";
-import { Spinner } from "@/components/ui/spinner";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
 import { PrintingVariantLine } from "@/features/cards/components/printing-row";
 import { RarityIcon } from "@/features/cards/components/rarity-icon";
@@ -50,9 +52,9 @@ import { m } from "@/paraglide/messages.js";
 import { useDisplayStore } from "@/stores/display-store";
 
 const ACTION_CONFIG = {
-  added: { icon: PlusIcon, color: "text-success" },
-  removed: { icon: MinusIcon, color: "text-destructive" },
-  moved: { icon: ArrowLeftRightIcon, color: "text-warning" },
+  added: { icon: PlusIcon, tone: "success" },
+  removed: { icon: MinusIcon, tone: "destructive" },
+  moved: { icon: ArrowLeftRightIcon, tone: "warning" },
 } as const;
 
 function Toolbar({
@@ -72,14 +74,14 @@ function Toolbar({
 }) {
   const { data: collections } = useCollections();
 
-  const actionOptions: { value: ActionFilter; label: string }[] = [
+  const actionOptions: SegmentedControlOption<ActionFilter>[] = [
     { value: "all", label: m.common_all() },
     { value: "added", label: m.collections_activity_added() },
     { value: "removed", label: m.collections_activity_removed() },
     { value: "moved", label: m.collections_activity_moved() },
   ];
 
-  const dateOptions: { value: DatePreset; label: string }[] = [
+  const dateOptions: SegmentedControlOption<DatePreset>[] = [
     { value: "all", label: m.collections_activity_all_time() },
     { value: "today", label: m.collections_activity_today() },
     { value: "week", label: m.collections_activity_7_days() },
@@ -105,44 +107,20 @@ function Toolbar({
         className="w-auto"
       />
 
-      <ToggleGroup
-        variant="outline"
-        spacing={0}
-        value={[actionFilter]}
-        onValueChange={([next]) => {
-          const option = actionOptions.find((entry) => entry.value === next);
-          if (option) {
-            onActionChange(option.value);
-          }
-        }}
+      <SegmentedControl
         aria-label={m.collections_activity_action()}
-      >
-        {actionOptions.map((opt) => (
-          <ToggleGroupItem key={opt.value} value={opt.value}>
-            {opt.label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        options={actionOptions}
+        value={actionFilter}
+        onValueChange={onActionChange}
+      />
 
-      <ToggleGroup
-        variant="outline"
-        spacing={0}
-        value={[datePreset]}
-        onValueChange={([next]) => {
-          const option = dateOptions.find((entry) => entry.value === next);
-          if (option) {
-            onDateChange(option.value);
-          }
-        }}
+      <SegmentedControl
         aria-label={m.collections_activity_time_range()}
+        options={dateOptions}
+        value={datePreset}
+        onValueChange={onDateChange}
         className="ml-auto"
-      >
-        {dateOptions.map((opt) => (
-          <ToggleGroupItem key={opt.value} value={opt.value}>
-            {opt.label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      />
     </div>
   );
 }
@@ -159,7 +137,6 @@ function EventCard({
   collectionFilter: string;
 }) {
   const config = ACTION_CONFIG[event.action];
-  const Icon = config.icon;
   const displayName = legendDisplayName({
     name: event.cardName,
     types: event.cardTypes,
@@ -182,14 +159,7 @@ function EventCard({
 
   return (
     <RowListLink render={<Link to="/cards" search={{ printingId: event.printingId }} />}>
-      <div
-        className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-full border",
-          "bg-background",
-        )}
-      >
-        <Icon className={cn("size-3.5", config.color)} />
-      </div>
+      <IconChip icon={config.icon} tone={config.tone} size="sm" shape="round" />
 
       <CardArtThumb
         shape="strip"
@@ -308,39 +278,6 @@ function DaySummary({
         </span>
       )}
       {unpriced > 0 && <span>{m.common_unpriced({ count: unpriced })}</span>}
-    </div>
-  );
-}
-
-function LoadMoreSentinel({
-  onIntersect,
-  isFetching,
-}: {
-  onIntersect: () => void;
-  isFetching: boolean;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || isFetching) {
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          onIntersect();
-        }
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [onIntersect, isFetching]);
-
-  return (
-    <div ref={ref} className="flex justify-center py-4">
-      {isFetching && <Spinner className="text-muted-foreground size-5" />}
     </div>
   );
 }
@@ -469,12 +406,11 @@ export function CollectionActivityPage() {
               </div>
             );
           })}
-          {hasNextPage && (
-            <LoadMoreSentinel
-              onIntersect={() => void fetchNextPage()}
-              isFetching={isFetchingNextPage}
-            />
-          )}
+          <LoadMoreSentinel
+            hasMore={hasNextPage}
+            loading={isFetchingNextPage}
+            onLoadMore={() => void fetchNextPage()}
+          />
         </>
       )}
     </div>

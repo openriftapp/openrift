@@ -4,6 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 
 import { Heading } from "@/components/heading";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { MatchSeamControls } from "@/features/match-tracker/components/match-seam-controls";
 import { PlayerPanel } from "@/features/match-tracker/components/player-panel";
 import { SetupScreen } from "@/features/match-tracker/components/setup-screen";
@@ -125,23 +126,25 @@ function WinnerBanner() {
   return (
     // z-30: above the seam controls (z-20), which don't sit in their own stacking context.
     <div className="bg-background/80 absolute inset-0 z-30 flex items-center justify-center p-4 backdrop-blur-sm">
-      <div className="bg-card w-full max-w-sm space-y-4 rounded-lg border p-6 text-center shadow-lg">
-        <TrophyIcon className="text-primary mx-auto size-10" />
-        <Heading level={2}>
-          {winner.isTeam
-            ? m.tracker_winner_team({ name: winner.name })
-            : m.tracker_winner_solo({ name: winner.name })}
-        </Heading>
-        <div className="flex flex-col gap-2">
-          <Button onClick={() => startGame()}>{m.tracker_rematch()}</Button>
-          <Button variant="outline" onClick={() => backToSetup()}>
-            {m.tracker_new_players()}
-          </Button>
-          <Button variant="ghost" onClick={() => dismissWinner()}>
-            {m.tracker_keep_adjusting()}
-          </Button>
-        </div>
-      </div>
+      <Card className="w-full max-w-sm text-center shadow-lg">
+        <CardContent className="space-y-4">
+          <TrophyIcon className="text-primary mx-auto size-10" />
+          <Heading level={2}>
+            {winner.isTeam
+              ? m.tracker_winner_team({ name: winner.name })
+              : m.tracker_winner_solo({ name: winner.name })}
+          </Heading>
+          <div className="flex flex-col gap-2">
+            <Button onClick={() => startGame()}>{m.tracker_rematch()}</Button>
+            <Button variant="outline" onClick={() => backToSetup()}>
+              {m.tracker_new_players()}
+            </Button>
+            <Button variant="ghost" onClick={() => dismissWinner()}>
+              {m.tracker_keep_adjusting()}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

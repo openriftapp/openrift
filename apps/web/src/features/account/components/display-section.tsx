@@ -17,12 +17,12 @@ import { toast } from "sonner";
 
 import { SettingsRow } from "@/components/layout/settings-row";
 import { SettingsSection } from "@/components/layout/settings-section";
+import { externalLinkMarkup } from "@/components/message-markup";
 import { Badge } from "@/components/ui/badge";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import type { SimpleSelectItem } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
-import { TextLink } from "@/components/ui/text-link";
 import { applyDisplayLocale } from "@/features/account/hooks/use-preferences-sync";
 import { themeLabels } from "@/features/account/lib/theme-labels";
 import { usePaletteStore } from "@/features/collections/stores/palette-store";
@@ -73,11 +73,7 @@ export function DisplaySection() {
           <ParaglideMessage
             message={m.profile_display_locale_beta_note}
             markup={{
-              link: ({ children }) => (
-                <TextLink href={SOCIAL_LINKS.discordInvite} target="_blank" rel="noreferrer">
-                  {children}
-                </TextLink>
-              ),
+              link: externalLinkMarkup(SOCIAL_LINKS.discordInvite),
             }}
           />
         }
@@ -279,10 +275,9 @@ function ThemePicker({
 }) {
   return (
     <SegmentedRadio
+      aria-label={m.profile_display_theme()}
       value={value ?? PREFERENCE_DEFAULTS.theme}
-      onValueChange={(next) =>
-        onChange(next === PREFERENCE_DEFAULTS.theme ? null : (next as Theme))
-      }
+      onValueChange={(next) => onChange(next === PREFERENCE_DEFAULTS.theme ? null : next)}
       options={themeOptions()}
     />
   );
@@ -310,8 +305,9 @@ function PalettePicker({
 }) {
   return (
     <SegmentedRadio
+      aria-label={m.profile_display_palette()}
       value={value ?? "default"}
-      onValueChange={(next) => onChange(next === "default" ? null : (next as Palette))}
+      onValueChange={(next) => onChange(next === "default" ? null : next)}
       options={paletteOptions()}
     />
   );
@@ -333,8 +329,9 @@ function DefaultCardViewPicker({
 }) {
   return (
     <SegmentedRadio
+      aria-label={m.profile_display_default_card_view()}
       value={value}
-      onValueChange={(next) => onChange(next as DefaultCardView)}
+      onValueChange={onChange}
       options={defaultCardViewOptions()}
     />
   );
@@ -344,13 +341,16 @@ function SegmentedRadio<TValue extends string>({
   value,
   onValueChange,
   options,
+  "aria-label": ariaLabel,
 }: {
   value: TValue;
   onValueChange: (value: TValue) => void;
   options: { value: TValue; label: ReactNode }[];
+  "aria-label": string;
 }) {
   return (
     <RadioGroup
+      aria-label={ariaLabel}
       value={value}
       onValueChange={(next) => onValueChange(next as TValue)}
       className="bg-muted inline-flex w-fit flex-row flex-wrap items-center gap-0.5 rounded-md p-0.5"

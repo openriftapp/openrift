@@ -7,11 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { CardContent } from "@/components/ui/card";
 import { CardLink } from "@/components/ui/card-link";
 import { TournamentMetaLine } from "@/features/tournaments/components/tournament-meta-line";
-import {
-  effectiveStateLabels,
-  primaryViewerRole,
-  viewerRoleLabels,
-} from "@/features/tournaments/lib/tournament-display";
+import { TournamentStateBadge } from "@/features/tournaments/components/tournament-state-badge";
+import { primaryViewerRole, viewerRoleLabels } from "@/features/tournaments/lib/tournament-display";
 import { m } from "@/paraglide/messages.js";
 
 export function TournamentCard({ tournament }: { tournament: TournamentSummaryResponse }) {
@@ -28,9 +25,7 @@ export function TournamentCard({ tournament }: { tournament: TournamentSummaryRe
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-          <Badge variant={state === "in_progress" ? "subtle" : "secondary"}>
-            {effectiveStateLabels()[state]}
-          </Badge>
+          <TournamentStateBadge state={state} />
           {role ? <Badge variant="outline">{viewerRoleLabels()[role]}</Badge> : null}
           {tournament.host.type === "organization" ? (
             <Badge variant="outline">{tournament.host.displayName}</Badge>

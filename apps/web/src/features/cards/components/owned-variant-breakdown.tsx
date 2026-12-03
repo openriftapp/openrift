@@ -1,10 +1,10 @@
 import type { Printing } from "@openrift/shared/types/catalog";
 import { Link } from "@tanstack/react-router";
 
+import { PLACE_ROW_CLASS, PlaceCount } from "@/features/cards/components/place-count-list";
 import { PrintingVariantLine } from "@/features/cards/components/printing-row";
 import { printingCollectionSearch } from "@/features/cards/lib/printing-search-link";
 import type { VariantCollectionBreakdownEntry } from "@/features/collections/hooks/use-owned-count";
-import { cn } from "@/lib/utils";
 
 export function OwnedVariantBreakdown({
   variants,
@@ -26,15 +26,9 @@ export function OwnedVariantBreakdown({
                   to="/collections/$collectionId"
                   params={{ collectionId: entry.collectionId }}
                   search={printingCollectionSearch(variant.printing)}
-                  className={cn(
-                    "flex items-center justify-between rounded-md px-2 py-1 text-sm",
-                    "hover:bg-muted transition-colors",
-                  )}
+                  className={PLACE_ROW_CLASS}
                 >
-                  <span className="truncate">{entry.collectionName}</span>
-                  <span className="text-muted-foreground ml-2 shrink-0 tabular-nums">
-                    &times;{entry.count}
-                  </span>
+                  <PlaceCount name={entry.collectionName} count={entry.count} />
                 </Link>
               </li>
             ))}

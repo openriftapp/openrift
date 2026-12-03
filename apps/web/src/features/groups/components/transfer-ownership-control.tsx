@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { ConfirmActionButton } from "@/components/confirm-action-dialog";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { useTransferFriendGroupOwnership } from "@/features/groups/hooks/use-friend-group-mutations";
 import { useRequiredUserId } from "@/hooks/use-session";
@@ -39,12 +39,12 @@ export function TransferOwnershipControl({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label className="flex items-center gap-2">
+    <FieldSet>
+      <FieldLegend variant="label" className="flex items-center gap-2">
         <CrownIcon className="size-4" />
         {m.groups_transfer_title()}
-      </Label>
-      <p className="text-muted-foreground text-sm">{m.groups_transfer_description()}</p>
+      </FieldLegend>
+      <FieldDescription>{m.groups_transfer_description()}</FieldDescription>
       <div className="flex flex-wrap items-center gap-2">
         <SimpleSelect
           items={items}
@@ -67,6 +67,6 @@ export function TransferOwnershipControl({
           {m.groups_transfer_title()}
         </ConfirmActionButton>
       </div>
-    </div>
+    </FieldSet>
   );
 }

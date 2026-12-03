@@ -5,7 +5,8 @@ import { Link } from "@tanstack/react-router";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Button } from "@/components/ui/button";
 import { Code } from "@/components/ui/code";
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldTitle } from "@/components/ui/field";
+import { TextLink } from "@/components/ui/text-link";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   AllowDeckEditsField,
@@ -129,27 +130,26 @@ export function DecksSection({
             }
           />
 
-          <div className="flex flex-col gap-1.5">
-            <Label>{m.tournaments_settings_push_label()}</Label>
-            <span className="text-muted-foreground text-sm">
+          <Field>
+            <FieldTitle>{m.tournaments_settings_push_label()}</FieldTitle>
+            <FieldDescription>
               <ParaglideMessage
                 message={m.tournaments_settings_push_hint}
                 inputs={{ id: detail.id }}
                 markup={{
                   code: ({ children }) => <Code className="break-all">{children}</Code>,
                   link: ({ children }) => (
-                    <Link
-                      to="/tournaments/$id/decks"
-                      params={{ id: detail.id }}
-                      className="text-foreground font-medium underline"
+                    <TextLink
+                      variant="underlined"
+                      render={<Link to="/tournaments/$id/decks" params={{ id: detail.id }} />}
                     >
                       {children}
-                    </Link>
+                    </TextLink>
                   ),
                 }}
               />
-            </span>
-          </div>
+            </FieldDescription>
+          </Field>
         </>
       ) : null}
       <SaveError error={updateTournament.error} />

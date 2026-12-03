@@ -78,7 +78,7 @@ export function FeedbackSection() {
         </DemoRow>
         <DemoRow
           label="Callout"
-          hint="variant inset is the borderless form for a note inside a Card, dialog or form."
+          hint="variant inset is the borderless form for a note inside a Card, dialog or form. tone violet marks a contributor's proposal."
           className="max-w-xl flex-col items-stretch"
         >
           <Callout className="text-sm">
@@ -95,6 +95,13 @@ export function FeedbackSection() {
               </p>
             </Callout>
           </div>
+          <Callout variant="inset" tone="violet" className="flex flex-col gap-1.5">
+            <p>
+              <span className="font-medium">Piltover Trader</span>
+              <span className="text-muted-foreground"> proposes</span>
+            </p>
+            <p>Artist: Sixmorevodka</p>
+          </Callout>
         </DemoRow>
       </DemoGroup>
 
@@ -102,6 +109,18 @@ export function FeedbackSection() {
         <DemoGrid>
           <Demo name="Progress" hint="Determinate completion, like imports and collection goals.">
             <Progress value={64} className="w-40" aria-label="Collection progress" />
+          </Demo>
+          <Demo
+            name="trackClassName + indicatorClassName"
+            hint="Restyles the bar without composing Base UI's root by hand."
+          >
+            <Progress
+              value={72}
+              className="w-40"
+              aria-label="Region average"
+              trackClassName="h-1.5"
+              indicatorClassName="bg-border-accent rounded-full"
+            />
           </Demo>
           <Demo name="Skeleton" hint="Loading placeholder shaped like the coming content.">
             <div className="flex items-center gap-2">

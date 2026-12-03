@@ -12,8 +12,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   useSetCollectionDeckbuilding,
   useUpdateCollection,
@@ -90,9 +96,9 @@ export function EditCollectionDialog({
             <DialogTitle>{m.collections_dialog_edit_title()}</DialogTitle>
             <DialogDescription>{m.collections_dialog_edit_description()}</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="collection-name">{m.common_name()}</Label>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="collection-name">{m.common_name()}</FieldLabel>
               <Input
                 id="collection-name"
                 value={name}
@@ -103,27 +109,23 @@ export function EditCollectionDialog({
                 autoFocus
               />
               {isInbox && (
-                <p className="text-muted-foreground text-xs">
-                  {m.collections_dialog_edit_inbox_note()}
-                </p>
+                <FieldDescription>{m.collections_dialog_edit_inbox_note()}</FieldDescription>
               )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="collection-deckbuilding"
-                  checked={deckbuildingAvailable}
-                  onCheckedChange={(checked) => setDeckbuildingAvailable(checked === true)}
-                />
-                <Label htmlFor="collection-deckbuilding">
+            </Field>
+            <Field orientation="horizontal">
+              <Checkbox
+                id="collection-deckbuilding"
+                checked={deckbuildingAvailable}
+                onCheckedChange={(checked) => setDeckbuildingAvailable(checked === true)}
+              />
+              <FieldContent>
+                <FieldLabel htmlFor="collection-deckbuilding">
                   {m.collections_dialog_edit_deckbuilding_label()}
-                </Label>
-              </div>
-              <p className="text-muted-foreground text-xs">
-                {m.collections_dialog_edit_deckbuilding_hint()}
-              </p>
-            </div>
-          </div>
+                </FieldLabel>
+                <FieldDescription>{m.collections_dialog_edit_deckbuilding_hint()}</FieldDescription>
+              </FieldContent>
+            </Field>
+          </FieldGroup>
           <DialogFooter>
             <DialogCancel disabled={isPending} />
             <Button pending={isPending} type="submit" disabled={!name.trim() || isPending}>

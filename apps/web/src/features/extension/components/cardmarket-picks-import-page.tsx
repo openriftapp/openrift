@@ -16,6 +16,7 @@ import { PROSE_MARKUP } from "@/components/message-markup";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { CountPill } from "@/components/ui/count-pill";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { RadioOptionRow } from "@/components/ui/radio-option-row";
@@ -97,12 +98,16 @@ function PicksReview({ payload }: { payload: CardmarketPicksPayload }) {
 
   if (resolution.isError) {
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="text-sm">{m.extension_picks_match_error()}</p>
-        <Button variant="outline" size="sm" onClick={() => void resolution.refetch()}>
-          {m.extension_picks_try_again()}
-        </Button>
-      </div>
+      <Empty>
+        <EmptyHeader>
+          <EmptyDescription>{m.extension_picks_match_error()}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button variant="outline" size="sm" onClick={() => void resolution.refetch()}>
+            {m.extension_picks_try_again()}
+          </Button>
+        </EmptyContent>
+      </Empty>
     );
   }
   if (resolution.data === undefined) {

@@ -13,13 +13,13 @@ import {
   FolderPlusIcon,
   InboxIcon,
   InfoIcon,
-  MinusIcon,
-  PlusIcon,
   TriangleAlertIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useId } from "react";
 
+import type { InlineFact } from "@/components/inline-facts";
+import { InlineFacts } from "@/components/inline-facts";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Callout } from "@/components/ui/callout";
@@ -33,6 +33,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { InlineCountStepper } from "@/components/ui/inline-count-stepper";
 import { Pressable } from "@/components/ui/pressable";
 import { useOpenCardDetail } from "@/features/cards/components/card-detail-opener";
 import { CardMiniRow } from "@/features/cards/components/card-mini-row";
@@ -165,8 +167,12 @@ export function ScanSessionTray({
     return (
       <div className="flex min-h-0 flex-auto flex-col gap-2">
         <div className="min-h-0 flex-auto overflow-y-auto overscroll-contain pt-1">
-          <p className="font-medium">{m.scan_tray_empty_title()}</p>
-          <p className="text-muted-foreground">{m.scan_tray_empty_description()}</p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>{m.scan_tray_empty_title()}</EmptyTitle>
+              <EmptyDescription>{m.scan_tray_empty_description()}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
           <UnidentifiedList
             cards={unidentified}
             onIdentify={onIdentifyMissed}
@@ -509,25 +515,16 @@ function TrayRow({
               {m.scan_tray_row_details()}
             </Button>
           )}
-          <div className="ml-auto flex items-center gap-2">
-            <Button
-              size="icon"
-              variant="outline"
-              onClick={() => onRemoveOne(row)}
-              aria-label={m.scan_tray_row_remove_one({ name })}
-            >
-              <MinusIcon />
-            </Button>
-            <span className="min-w-4 text-center tabular-nums">{count}</span>
-            <Button
-              size="icon"
-              variant="outline"
-              onClick={() => onAddOne(row)}
-              aria-label={m.scan_tray_row_add_another({ name })}
-            >
-              <PlusIcon />
-            </Button>
-          </div>
+          <InlineCountStepper
+            size="default"
+            variant="outline"
+            className="ml-auto gap-2"
+            count={count}
+            decrementLabel={m.scan_tray_row_remove_one({ name })}
+            incrementLabel={m.scan_tray_row_add_another({ name })}
+            onDecrement={() => onRemoveOne(row)}
+            onIncrement={() => onAddOne(row)}
+          />
         </div>
       )}
     </li>
@@ -545,33 +542,35 @@ function SummaryHead({
   prefix: string | null;
   showNew: boolean;
 }) {
-  return (
-    <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-      {prefix !== null && (
-        <>
-          <span className="font-medium">{prefix}</span>
-          <span className="text-muted-foreground">·</span>
-        </>
-      )}
+  const facts: InlineFact[] = [];
+  if (prefix !== null) {
+    facts.push({ key: "prefix", node: <span className="font-medium">{prefix}</span> });
+  }
+  facts.push({
+    key: "cards",
+    node: (
       <span className="font-medium tabular-nums">
         {summary.cards} {cardWord(summary.cards)}
       </span>
-      {formatValue !== null && (
-        <>
-          <span className="text-muted-foreground">·</span>
-          <span className="font-medium tabular-nums">{formatValue(summary.totalValue)}</span>
-        </>
-      )}
-      {showNew && summary.newCards !== null && summary.newCards > 0 && (
-        <>
-          <span className="text-muted-foreground">·</span>
-          <span className="text-success tabular-nums" title={m.scan_tray_new_title()}>
-            {m.scan_tray_new_count({ count: summary.newCards })}
-          </span>
-        </>
-      )}
-    </p>
-  );
+    ),
+  });
+  if (formatValue !== null) {
+    facts.push({
+      key: "value",
+      node: <span className="font-medium tabular-nums">{formatValue(summary.totalValue)}</span>,
+    });
+  }
+  if (showNew && summary.newCards !== null && summary.newCards > 0) {
+    facts.push({
+      key: "new",
+      node: (
+        <span className="text-success tabular-nums" title={m.scan_tray_new_title()}>
+          {m.scan_tray_new_count({ count: summary.newCards })}
+        </span>
+      ),
+    });
+  }
+  return <InlineFacts items={facts} className="min-w-0 text-sm" />;
 }
 
 function SummaryFacts({
@@ -583,7 +582,7 @@ function SummaryFacts({
   formatValue: ((value?: number | null) => string) | null;
   showNew: boolean;
 }) {
-  const facts: { key: string; node: ReactNode }[] = [];
+  const facts: InlineFact[] = [];
   if (showNew && summary.newCards !== null && summary.newCards > 0) {
     facts.push({
       key: "new",
@@ -614,19 +613,7 @@ function SummaryFacts({
       ),
     });
   }
-  if (facts.length === 0) {
-    return null;
-  }
-  return (
-    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-      {facts.map((fact, index) => (
-        <span key={fact.key} className="flex items-baseline gap-2">
-          {index > 0 && <span className="text-muted-foreground">·</span>}
-          {fact.node}
-        </span>
-      ))}
-    </p>
-  );
+  return <InlineFacts items={facts} className="text-sm" />;
 }
 
 function UnidentifiedList({

@@ -562,7 +562,6 @@ export function DeckOverview({
             coverThumb ? { thumbnail: coverThumb, position: deck.coverPosition ?? null } : undefined
           }
           domainDistribution={stats.domainDistribution}
-          domainTotal={stats.mainDeckCards}
           ownershipData={ownershipData}
           hideValue={hideDeckValue}
           marketplace={marketplace}

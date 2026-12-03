@@ -7,10 +7,17 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
-import { Label } from "@/components/ui/label";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useShareImagePreview } from "@/hooks/use-share-image-preview";
 import type { DownloadName } from "@/lib/download";
 import { downloadFilename } from "@/lib/download";
@@ -149,83 +156,66 @@ export function ShareImagePanel({
       {aspects.length > 1 || scales.length > 1 ? (
         <div className="flex flex-wrap gap-6">
           {aspects.length > 1 ? (
-            <div className="flex flex-col gap-2">
-              <Label>{m.share_image_shape_label()}</Label>
-              <ToggleGroup
+            <FieldSet>
+              <FieldLegend variant="label">{m.share_image_shape_label()}</FieldLegend>
+              <SegmentedControl
                 aria-label={m.share_image_shape_aria()}
-                variant="outline"
-                spacing={0}
-                value={[aspect]}
-                onValueChange={([next]) => {
-                  if (next === "landscape" || next === "vertical") {
-                    chooseAspect(next);
-                  }
-                }}
-              >
-                <ToggleGroupItem value="landscape">
-                  <RectangleHorizontalIcon className="size-4" />
-                  {m.share_image_shape_wide()}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="vertical">
-                  <RectangleVerticalIcon className="size-4" />
-                  {m.share_image_shape_tall()}
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </div>
+                options={[
+                  {
+                    value: "landscape",
+                    icon: RectangleHorizontalIcon,
+                    label: m.share_image_shape_wide(),
+                  },
+                  {
+                    value: "vertical",
+                    icon: RectangleVerticalIcon,
+                    label: m.share_image_shape_tall(),
+                  },
+                ]}
+                value={aspect}
+                onValueChange={chooseAspect}
+              />
+            </FieldSet>
           ) : null}
 
           {scales.length > 1 ? (
-            <div className="flex flex-col gap-2">
-              <Label>{m.share_image_size_label()}</Label>
-              <ToggleGroup
+            <FieldSet>
+              <FieldLegend variant="label">{m.share_image_size_label()}</FieldLegend>
+              <SegmentedControl
                 aria-label={m.share_image_size_aria()}
-                variant="outline"
-                spacing={0}
-                value={[String(scale)]}
-                onValueChange={([next]) => {
-                  const picked = Number(next);
-                  if (scales.includes(picked)) {
-                    setScale(picked);
-                  }
-                }}
-              >
-                {scales.map((option) => (
-                  <ToggleGroupItem key={option} value={String(option)}>
-                    {option}×
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-              <p className="text-muted-foreground text-sm">
+                options={scales.map((option) => ({ value: String(option), label: `${option}×` }))}
+                value={String(scale)}
+                onValueChange={(next) => setScale(Number(next))}
+              />
+              <FieldDescription>
                 {m.share_image_dimensions({
                   width: canvas.width * scale,
                   height: canvas.height * scale,
                 })}
-              </p>
-            </div>
+              </FieldDescription>
+            </FieldSet>
           ) : null}
         </div>
       ) : null}
 
       {qrNoun === undefined ? null : (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            {/* Bound to the wish, not the outcome: an unshared surface renders
-                without the code and the note below says so, so creating a link
-                later cannot flip a switch the user last saw off. */}
-            <Switch
-              id="share-image-qr"
-              checked={qrOn}
-              disabled={!qrAvailable}
-              onCheckedChange={setQrOn}
-            />
-            <Label htmlFor="share-image-qr" className="font-normal">
-              {QR_TOGGLE_LABEL[qrNoun]()}
-            </Label>
-          </div>
-          {qrOn && !qrAvailable ? (
-            <p className="text-muted-foreground text-sm">{m.share_image_qr_missing_link()}</p>
-          ) : null}
-        </div>
+        <Field orientation="horizontal">
+          {/* Bound to the wish, not the outcome: an unshared surface renders
+              without the code and the note below says so, so creating a link
+              later cannot flip a switch the user last saw off. */}
+          <Switch
+            id="share-image-qr"
+            checked={qrOn}
+            disabled={!qrAvailable}
+            onCheckedChange={setQrOn}
+          />
+          <FieldContent>
+            <FieldLabel htmlFor="share-image-qr">{QR_TOGGLE_LABEL[qrNoun]()}</FieldLabel>
+            {qrOn && !qrAvailable ? (
+              <FieldDescription>{m.share_image_qr_missing_link()}</FieldDescription>
+            ) : null}
+          </FieldContent>
+        </Field>
       )}
 
       <Button className="self-start" onClick={() => void handleDownload()} pending={downloading}>

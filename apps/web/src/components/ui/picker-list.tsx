@@ -1,6 +1,6 @@
 import { matchesTextQuery } from "@openrift/shared/search-fold";
 import { Command as CommandPrimitive } from "cmdk";
-import type { KeyboardEvent, ReactNode, Ref } from "react";
+import type { AriaAttributes, KeyboardEvent, ReactNode, Ref } from "react";
 import { useLayoutEffect, useRef } from "react";
 
 import { Command, CommandGroup, CommandInput, CommandList } from "@/components/ui/command";
@@ -128,6 +128,7 @@ interface PickerRowProps {
   onSelect?: () => void;
   selected?: boolean;
   disabled?: boolean;
+  "aria-current"?: AriaAttributes["aria-current"];
   className?: string;
   ref?: Ref<HTMLDivElement>;
   children: ReactNode;
@@ -181,6 +182,7 @@ export function PickerRow({
   onSelect,
   selected = false,
   disabled = false,
+  "aria-current": ariaCurrent,
   className,
   ref,
   children,
@@ -203,6 +205,7 @@ export function PickerRow({
       keywords={keywords}
       onSelect={onSelect}
       disabled={disabled}
+      aria-current={ariaCurrent}
       data-checked={selected || undefined}
       className={cn(
         "data-selected:bg-muted data-selected:text-foreground flex items-center gap-2 rounded-md px-1.5 py-1 text-sm outline-hidden data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",

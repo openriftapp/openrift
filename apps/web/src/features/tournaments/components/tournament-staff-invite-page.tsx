@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { PROSE_MARKUP } from "@/components/message-markup";
 import { SignedOutAuthButtons } from "@/components/signed-out-cta";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { MetaItem } from "@/components/ui/meta-item";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   TokenLandingCard,
@@ -45,12 +46,11 @@ function StaffInviteAction({
   }
   if (alreadyStaff) {
     return (
-      <div className="flex items-center gap-2 text-sm">
-        <CheckIcon className="size-4" />{" "}
+      <MetaItem icon={CheckIcon} className="text-sm">
         {role === "judge"
           ? m.tournaments_staff_invite_already_judge()
           : m.tournaments_staff_invite_already_organizer()}
-      </div>
+      </MetaItem>
     );
   }
   return (

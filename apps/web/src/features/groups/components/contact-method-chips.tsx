@@ -14,9 +14,11 @@ import { siDiscord, siSignal, siTelegram, siWhatsapp } from "simple-icons";
 
 import { CopyTextButton } from "@/components/copy-text-button";
 import { Eyebrow } from "@/components/heading";
+import { Badge } from "@/components/ui/badge";
 import { BrandGlyph } from "@/components/ui/brand-glyph";
 import type { BrandIconData } from "@/components/ui/brand-glyph";
 import { buttonVariants } from "@/components/ui/button";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Pressable } from "@/components/ui/pressable";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
@@ -75,37 +77,31 @@ function ContactChip({ method }: { method: ContactMethod }) {
   const { copied, copy } = useCopyToClipboard();
   const label = CONTACT_METHOD_LABELS[method.type];
   const href = contactHref(method);
-  const chipClass =
-    "bg-muted text-muted-foreground inline-flex h-5 max-w-full items-center gap-1.5 rounded-full px-2 text-xs";
-
-  const inner = (
-    <>
-      <ContactGlyph type={method.type} className="size-3" />
-      <span className="truncate">{method.value}</span>
-    </>
-  );
+  const chipClass = "hover:text-foreground max-w-full gap-1.5 transition-colors";
 
   if (href) {
     return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className={cn(chipClass, "hover:text-foreground transition-colors")}
-        title={`${label}: ${method.value}`}
+      <Badge
+        variant="neutral"
+        className={chipClass}
+        render={<ExternalAnchor href={href} title={`${label}: ${method.value}`} />}
       >
-        {inner}
-      </a>
+        <ContactGlyph type={method.type} className="size-3" />
+        <span className="truncate">{method.value}</span>
+      </Badge>
     );
   }
 
   return (
-    // oxlint-disable-next-line react/forbid-elements -- action chip sharing chipClass with anchor twin; Button would fork the shared styles
-    <button
-      type="button"
-      className={cn(chipClass, "hover:text-foreground transition-colors")}
-      title={m.groups_contact_copy_title({ label, value: method.value })}
-      onClick={() => void copy(method.value)}
+    <Badge
+      variant="neutral"
+      className={chipClass}
+      render={
+        <Pressable
+          title={m.groups_contact_copy_title({ label, value: method.value })}
+          onClick={() => void copy(method.value)}
+        />
+      }
     >
       <ContactGlyph type={method.type} className="size-3" />
       <span className="truncate">{method.value}</span>
@@ -114,7 +110,7 @@ function ContactChip({ method }: { method: ContactMethod }) {
       ) : (
         <CopyIcon className="size-3 shrink-0 opacity-60" aria-hidden="true" />
       )}
-    </button>
+    </Badge>
   );
 }
 
@@ -142,16 +138,13 @@ function ContactChipCompact({ method }: { method: ContactMethod }) {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {href === null ? null : (
-            // Base UI's button primitive stamps role="button" on a non-button render target.
-            <a
+            <ExternalAnchor
               href={href}
-              target="_blank"
-              rel="noreferrer"
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <ExternalLinkIcon />
               {m.groups_contact_open()}
-            </a>
+            </ExternalAnchor>
           )}
           <CopyTextButton
             size="sm"

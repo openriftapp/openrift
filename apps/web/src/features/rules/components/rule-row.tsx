@@ -1,9 +1,8 @@
 import { formatRuleNumber, ruleNumberDepth } from "@openrift/shared/rules";
 import { CheckIcon } from "lucide-react";
-import type { ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Eyebrow } from "@/components/heading";
+import { DiffPaneFrame } from "@/components/diff-pane-frame";
 import { Badge } from "@/components/ui/badge";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { Pressable } from "@/components/ui/pressable";
@@ -127,12 +126,16 @@ export function RuleRow({
         >
           {diff && changesView === "side" ? (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
-              <DiffPane title={previousVersionLabel} tone="old">
-                <InlineDiff {...diff} language={rule.language} side="old" />
-              </DiffPane>
-              <DiffPane title={versionLabel} tone="new">
-                <InlineDiff {...diff} language={rule.language} side="new" />
-              </DiffPane>
+              <DiffPaneFrame title={previousVersionLabel} tone="old" accent="success">
+                <div>
+                  <InlineDiff {...diff} language={rule.language} side="old" />
+                </div>
+              </DiffPaneFrame>
+              <DiffPaneFrame title={versionLabel} tone="new" accent="success">
+                <div>
+                  <InlineDiff {...diff} language={rule.language} side="new" />
+                </div>
+              </DiffPaneFrame>
             </div>
           ) : diff ? (
             <InlineDiff {...diff} language={rule.language} />
@@ -188,35 +191,6 @@ export function RuleRow({
         ) : null}
       </div>
       {!isTitle && !isSubtitle && <RuleExamplesList ruleNumber={rule.ruleNumber} />}
-    </div>
-  );
-}
-
-function DiffPane({
-  title,
-  tone,
-  children,
-}: {
-  title?: string;
-  tone: "old" | "new";
-  children: ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex min-w-0 flex-col gap-1 rounded-lg px-3 py-2",
-        tone === "old" ? "bg-muted/60" : "bg-card ring-success/40 ring-1",
-      )}
-    >
-      {title && (
-        <Eyebrow
-          as="p"
-          className={cn("text-xs", tone === "old" ? "text-muted-foreground" : "text-success")}
-        >
-          {title}
-        </Eyebrow>
-      )}
-      <div>{children}</div>
     </div>
   );
 }

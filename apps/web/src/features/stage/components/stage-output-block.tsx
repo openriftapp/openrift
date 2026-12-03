@@ -1,14 +1,12 @@
 import { ParaglideMessage } from "@inlang/paraglide-js-react";
-import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 
 import { SettingsSection } from "@/components/layout/settings-section";
+import { SignInLink } from "@/components/signed-out-cta";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TextLink } from "@/components/ui/text-link";
 import { OverlayOutputPanel } from "@/features/stage/components/overlay-output-panel";
 import { useUserId } from "@/hooks/use-session";
-import { useSignInSearch } from "@/hooks/use-sign-in-search";
 import { m } from "@/paraglide/messages.js";
 
 export function StageOutputBlock({
@@ -19,7 +17,6 @@ export function StageOutputBlock({
   canStart: boolean;
 }) {
   const userId = useUserId();
-  const signIn = useSignInSearch();
 
   return (
     <SettingsSection title={m.stage_output_title()}>
@@ -44,11 +41,7 @@ export function StageOutputBlock({
               <ParaglideMessage
                 message={m.stage_output_obs_signin}
                 markup={{
-                  link: ({ children }) => (
-                    <TextLink variant="muted" render={<Link rel="nofollow" {...signIn} />}>
-                      {children}
-                    </TextLink>
-                  ),
+                  link: ({ children }) => <SignInLink>{children}</SignInLink>,
                 }}
               />
             </p>

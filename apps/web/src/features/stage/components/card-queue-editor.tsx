@@ -5,12 +5,11 @@ import { legendDisplayName } from "@openrift/shared/card-name";
 import { getOrientation } from "@openrift/shared/card-orientation";
 import { printingCode } from "@openrift/shared/printing-label";
 import type { Printing } from "@openrift/shared/types/catalog";
-import { ChevronDownIcon, ChevronUpIcon, GripVerticalIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
 import { CardRow } from "@/components/ui/card-list";
 import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
+import { MoveUpDownButtons, SortableGrip } from "@/components/ui/sortable-grip";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
 import { PrintingVariantLabel } from "@/features/cards/components/printing-label";
 import { moveQueueEntry } from "@/features/cards/lib/card-queue";
@@ -99,27 +98,17 @@ function QueueRow({
       )}
     >
       <div ref={setSlotRef} className="pointer-events-none absolute inset-0" />
-      <span
-        ref={setActivatorNodeRef}
-        {...listeners}
-        aria-hidden
-        title={m.stage_queue_reorder_aria({ name: legendDisplayName(printing.card) })}
-        className={cn(
-          "text-muted-foreground hover:text-foreground flex size-6 shrink-0 items-center justify-center rounded-md",
-          "cursor-grab active:cursor-grabbing",
-          // dnd-kit's PointerSensor needs pointer events; the default
-          // touch-action scrolls the page and aborts the drag instead.
-          "touch-none",
-        )}
-      >
-        <GripVerticalIcon className="size-4" />
-      </span>
+      <SortableGrip
+        setActivatorNodeRef={setActivatorNodeRef}
+        listeners={listeners}
+        title={m.stage_queue_reorder_aria({ name })}
+      />
       <span className="text-muted-foreground w-6 shrink-0 text-center font-mono text-sm tabular-nums">
         {index + 1}
       </span>
       <QueueThumb printing={printing} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate">{legendDisplayName(printing.card)}</span>
+        <span className="truncate">{name}</span>
         <PrintingVariantLabel
           printing={printing}
           siblings={siblings}
@@ -128,27 +117,17 @@ function QueueRow({
         />
       </div>
       {rowAction?.(printing, index)}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        onClick={() => onMove(index, -1)}
-        disabled={index === 0}
-        aria-label={m.stage_queue_move_earlier_aria({ name: legendDisplayName(printing.card) })}
-      >
-        <ChevronUpIcon className="size-4" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        onClick={() => onMove(index, 1)}
-        disabled={isLast}
-        aria-label={m.stage_queue_move_later_aria({ name: legendDisplayName(printing.card) })}
-      >
-        <ChevronDownIcon className="size-4" />
-      </Button>
+      <MoveUpDownButtons
+        upLabel={m.stage_queue_move_earlier_aria({ name })}
+        downLabel={m.stage_queue_move_later_aria({ name })}
+        onMoveUp={() => onMove(index, -1)}
+        onMoveDown={() => onMove(index, 1)}
+        upDisabled={index === 0}
+        downDisabled={isLast}
+      />
       <ChipRemoveButton
         onClick={() => onRemove(index)}
-        aria-label={m.stage_queue_remove_aria({ name: legendDisplayName(printing.card) })}
+        aria-label={m.stage_queue_remove_aria({ name })}
       />
     </CardRow>
   );

@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   CollectionRadioPicker,
   NEW_COLLECTION_OPTION,
@@ -37,9 +38,11 @@ export function TradeAddTargetDialog({
         {open ? (
           <Suspense
             fallback={
-              <div className="text-muted-foreground py-4 text-sm">
-                {m.trades_loading_collections()}
-              </div>
+              <Skeleton
+                role="status"
+                aria-label={m.trades_loading_collections()}
+                className="h-24 w-full"
+              />
             }
           >
             <TradeAddTargetBody onClose={() => onOpenChange(false)} />

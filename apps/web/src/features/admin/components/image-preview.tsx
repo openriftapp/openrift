@@ -4,6 +4,8 @@ import type {
 } from "@openrift/shared/types/api/admin";
 import { useState } from "react";
 
+import { ExternalAnchor } from "@/components/ui/external-anchor";
+import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ImageZoom } from "@/features/admin/components/candidate-cell-display";
 import {
@@ -14,37 +16,30 @@ import { useLoadedImageSize } from "@/features/admin/hooks/use-loaded-image-size
 
 export function ImagePreview({ url, alt }: { url: string | null; alt: string }) {
   const { size, onLoad } = useLoadedImageSize(url);
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const imgError = url !== null && failedUrl === url;
   const resolution = size === null ? null : `${size.width}×${size.height}`;
 
   return (
     <div className="relative">
-      {url && !imgError ? (
+      {url ? (
         <ImageZoom url={url} alt={alt} className="block">
-          <img
+          <ImgWithFallback
             src={url}
             alt={alt}
             className="w-full rounded-md border object-contain"
             onLoad={onLoad}
-            onError={() => setFailedUrl(url)}
+            fallback={
+              <span className="bg-muted/30 text-muted-foreground hover:bg-muted/50 aspect-card flex w-full items-center justify-center rounded-md border">
+                Failed to load — click to open
+              </span>
+            }
           />
         </ImageZoom>
-      ) : url && imgError ? (
-        <a
-          href={url}
-          target="_blank"
-          rel="noreferrer"
-          className="bg-muted/30 text-muted-foreground hover:bg-muted/50 aspect-card flex w-full items-center justify-center rounded-md border"
-        >
-          Failed to load — click to open
-        </a>
       ) : (
         <div className="text-muted-foreground aspect-card flex w-full items-center justify-center rounded-md border">
           No image
         </div>
       )}
-      {resolution && !imgError && (
+      {resolution && (
         <span className="absolute right-1.5 bottom-1.5 rounded-md bg-black/60 px-1.5 py-0.5 text-white">
           {resolution}
         </span>
@@ -94,15 +89,13 @@ export function GroupImagePreview({
       </Tabs>
 
       <ImagePreview url={selected.url} alt="source" />
-      <a
+      <ExternalAnchor
         href={selected.url}
-        target="_blank"
-        rel="noreferrer"
         className="text-muted-foreground hover:text-foreground block truncate"
         title={selected.url}
       >
         {selected.url}
-      </a>
+      </ExternalAnchor>
     </div>
   );
 }

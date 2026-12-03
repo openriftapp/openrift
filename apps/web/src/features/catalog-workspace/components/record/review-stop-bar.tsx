@@ -2,12 +2,12 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { ChevronLeftIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { TextLink } from "@/components/ui/text-link";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin";
 import { useAdminCardDetail } from "@/features/admin/hooks/use-admin-card-queries";
 import { useProviderSettings } from "@/features/admin/hooks/use-provider-settings";
 import { buildAttentionSubmissions } from "@/features/admin/lib/attention-items";
-import { Kbd } from "@/features/catalog-workspace/components/record/kbd";
 import { RecordBanner } from "@/features/catalog-workspace/components/record/record-pane";
 import { useReviewNavigation } from "@/features/catalog-workspace/hooks/use-card-pass";
 import { useWorkspaceKeyboard } from "@/features/catalog-workspace/hooks/use-workspace-keyboard";
@@ -67,7 +67,7 @@ function StopBar({ trail, current }: { trail: ReviewTrail; current: ReviewStop }
         </TextLink>
         <Button size="sm" onClick={() => navigation.goNext()}>
           {next === null ? "Next card" : "Next printing"}
-          <Kbd>↵</Kbd>
+          <Kbd variant="inherit">↵</Kbd>
         </Button>
       </span>
     </RecordBanner>

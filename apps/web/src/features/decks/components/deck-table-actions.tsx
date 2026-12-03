@@ -4,6 +4,7 @@ import { MinusIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InlineCountStepper } from "@/components/ui/inline-count-stepper";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { bulkShiftLabels } from "@/features/decks/lib/bulk-shift-labels";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -34,9 +35,7 @@ export function DeckTableActions({
   onQuickAdd,
   onRemove,
 }: DeckTableActionsProps) {
-  const showBulkAdd =
-    shiftHeld && !addLabel && remainingCount !== undefined && remainingCount > 1 && !maxReached;
-  const showBulkRemove = shiftHeld && deckQuantity > 1;
+  const bulk = bulkShiftLabels({ shiftHeld, deckQuantity, remainingCount, maxReached, addLabel });
 
   if (removeLabel && deckQuantity > 0) {
     return (
@@ -65,8 +64,8 @@ export function DeckTableActions({
         onDecrement={(event) => onRemove(printing, event)}
         onIncrement={maxReached ? undefined : (event) => onQuickAdd(printing, event)}
         bulk={shiftHeld}
-        bulkDecrementLabel={showBulkRemove ? `-${deckQuantity}` : undefined}
-        bulkIncrementLabel={showBulkAdd ? `+${remainingCount}` : undefined}
+        bulkDecrementLabel={bulk.remove}
+        bulkIncrementLabel={bulk.add}
         decrementTooltip={m.decks_editor_shift_remove_all()}
         incrementTooltip={maxReached ? undefined : (addTooltip ?? m.decks_editor_shift_add_max())}
       />
@@ -80,24 +79,18 @@ export function DeckTableActions({
           <Button
             type="button"
             variant="default"
-            size={addLabel ? "sm" : showBulkAdd ? "xs" : "icon-sm"}
+            size={addLabel ? "sm" : bulk.add ? "xs" : "icon-sm"}
             disabled={maxReached}
             onClick={(event) => {
               event.stopPropagation();
               onQuickAdd(printing, event);
             }}
             aria-label={addAriaLabel ?? m.decks_editor_add_to_deck()}
-            className={cn(showBulkAdd && "h-(--control-h-sm) min-w-9 px-1 font-semibold")}
+            className={cn(bulk.add && "h-(--control-h-sm) min-w-9 px-1 font-semibold")}
           />
         }
       >
-        {!maxReached && addLabel ? (
-          addLabel
-        ) : showBulkAdd ? (
-          `+${remainingCount}`
-        ) : (
-          <PlusIcon className="size-3.5" />
-        )}
+        {!maxReached && addLabel ? addLabel : (bulk.add ?? <PlusIcon className="size-3.5" />)}
       </TooltipTrigger>
       {!maxReached && (
         <TooltipContent>{addTooltip ?? m.decks_editor_shift_add_max()}</TooltipContent>
@@ -117,18 +110,18 @@ export function DeckTableActions({
           render={
             <Button
               type="button"
-              variant={showBulkRemove ? "destructive" : "outline"}
-              size={showBulkRemove ? "xs" : "icon-sm"}
+              variant={bulk.remove ? "destructive" : "outline"}
+              size={bulk.remove ? "xs" : "icon-sm"}
               onClick={(event) => {
                 event.stopPropagation();
                 onRemove(printing, event);
               }}
               aria-label={m.decks_editor_remove_from_deck()}
-              className={cn(showBulkRemove && "h-(--control-h-sm) min-w-9 px-1 font-semibold")}
+              className={cn(bulk.remove && "h-(--control-h-sm) min-w-9 px-1 font-semibold")}
             />
           }
         >
-          {showBulkRemove ? `-${deckQuantity}` : <MinusIcon className="size-3.5" />}
+          {bulk.remove ?? <MinusIcon className="size-3.5" />}
         </TooltipTrigger>
         <TooltipContent>{m.decks_editor_shift_remove_all()}</TooltipContent>
       </Tooltip>

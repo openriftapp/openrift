@@ -4,6 +4,7 @@ import type {
 } from "@openrift/shared/types/api/admin";
 
 import { ConfirmActionButton } from "@/components/confirm-action-dialog";
+import { PageDescription } from "@/components/layout/page-top-bar";
 import { Button } from "@/components/ui/button";
 import {
   CountCell,
@@ -13,6 +14,7 @@ import {
   LabelCell,
   SlugAddInput,
   SlugCell,
+  TextCell,
 } from "@/features/admin/components/admin-crud-shared";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type {
@@ -29,13 +31,6 @@ import {
   useDeleteCustomTag,
   useUpdateCustomTag,
 } from "@/features/collections/hooks/use-custom-tags";
-
-function TagCategoryCell({ row }: AdminCellSlotProps<CustomTagResponse>) {
-  if (!row) {
-    return null;
-  }
-  return <span>{row.categoryLabel}</span>;
-}
 
 interface TagCategorySelectProps extends AdminDraftSlotProps<CustomTagDraft> {
   items: { value: string; label: string }[];
@@ -109,7 +104,7 @@ export function TagsSection({
     {
       header: "Category",
       sortValue: (t) => t.categoryLabel,
-      cell: <TagCategoryCell />,
+      cell: <TextCell<CustomTagResponse> value={(row) => row.categoryLabel} />,
       editCell: <TagCategorySelect items={categoryItems} />,
       addCell: <TagCategorySelect items={categoryItems} />,
     },
@@ -135,10 +130,10 @@ export function TagsSection({
       getRowKey={(t) => t.id}
       emptyText="No custom tags yet."
       toolbar={
-        <p className="text-muted-foreground">
+        <PageDescription>
           Admin-curated supplemental tags attachable to any card. Used by custom deck-builder
           formats (e.g. region-locked freeform). Pick a category to scope the tag to one format.
-        </p>
+        </PageDescription>
       }
       add={{
         emptyDraft: { id: "", slug: "", label: "", categoryId: defaultCategoryId, description: "" },

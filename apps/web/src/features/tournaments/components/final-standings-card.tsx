@@ -7,7 +7,7 @@ import type {
 
 import { Badge } from "@/components/ui/badge";
 import { Podium } from "@/components/ui/podium";
-import { RowList, RowListItem } from "@/components/ui/row-list";
+import { RowList } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import {
   Table,
@@ -20,7 +20,11 @@ import {
 import { MetaRunStrip } from "@/features/meta/components/meta-run-strip";
 import { exitLabel, finalStandingsSeats } from "@/features/tournaments/components/podium-seats";
 import { StandingsRankCell } from "@/features/tournaments/components/standings-rank-cell";
-import { SeedBadge, StandingsIdentity } from "@/features/tournaments/components/standings-table";
+import {
+  SeedBadge,
+  StandingsIdentity,
+  StandingsPhoneRow,
+} from "@/features/tournaments/components/standings-table";
 import { participantName } from "@/features/tournaments/lib/participant-name";
 import type { PlayerLegend } from "@/features/tournaments/lib/player-run";
 import { playerRunRounds } from "@/features/tournaments/lib/player-run";
@@ -70,27 +74,25 @@ export function FinalStandingsCard({
       </div>
       <RowList variant="divided" className="sm:hidden">
         {rows.map((row) => (
-          <RowListItem
+          <StandingsPhoneRow
             key={row.playerId}
-            className={standingsRowClass({
-              dropped: dropped(row.playerId),
-              leader: row.place === 1,
-            })}
-          >
-            <StandingsRankCell rank={row.place} />
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            rank={row.place}
+            dropped={dropped(row.playerId)}
+            identity={
               <StandingsIdentity
                 name={participantName(row.displayName)}
                 avatar={standingByPlayer.get(row.playerId)}
                 dropped={dropped(row.playerId)}
               />
-              <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-sm">
+            }
+            detail={
+              <>
                 <span>{exitLabel(row, cutSize)}</span>
                 <SeedBadge seed={row.seed} />
                 <Badge variant="neutral">{row.groupLabel}</Badge>
-              </div>
-            </div>
-          </RowListItem>
+              </>
+            }
+          />
         ))}
       </RowList>
       <div className="hidden sm:block">

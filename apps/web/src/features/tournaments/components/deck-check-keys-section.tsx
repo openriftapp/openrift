@@ -4,26 +4,15 @@ import { PencilIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ApiKeyRow } from "@/components/api-key-row";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { SettingsSection } from "@/components/layout/settings-section";
+import { MintedKeyDialog } from "@/components/minted-key-dialog";
+import { TextFieldDialog } from "@/components/text-field-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Code } from "@/components/ui/code";
-import { CopyField } from "@/components/ui/copy-field";
-import {
-  Dialog,
-  DialogCancel,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { DialogForm } from "@/components/ui/dialog-form";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RowList, RowListItem } from "@/components/ui/row-list";
+import { RowList } from "@/components/ui/row-list";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   useMintOrgDeckCheckKey,
@@ -115,7 +104,13 @@ function DeckCheckKeysCard(actions: DeckCheckKeyActions) {
         mintState={actions.mintState}
         onMinted={setMintedToken}
       />
-      <MintedKeyDialog token={mintedToken} onClose={() => setMintedToken(null)} />
+      <MintedKeyDialog
+        token={mintedToken}
+        onClose={() => setMintedToken(null)}
+        title={m.profile_deck_check_minted_title()}
+        description={m.profile_deck_check_minted_description()}
+        label={m.profile_deck_check_token_label()}
+      />
     </SettingsSection>
   );
 }
@@ -153,7 +148,7 @@ function CreateKeyDialog({
   };
 
   return (
-    <Dialog
+    <TextFieldDialog
       open={open}
       onOpenChange={(nextOpen) => {
         if (nextOpen) {
@@ -163,33 +158,17 @@ function CreateKeyDialog({
         }
         onOpenChange(nextOpen);
       }}
-    >
-      <DialogContent>
-        <DialogForm onSubmit={() => void handleCreate()}>
-          <DialogHeader>
-            <DialogTitle>{m.profile_deck_check_create_title()}</DialogTitle>
-            <DialogDescription>{m.profile_deck_check_create_description()}</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="deck-check-key-label">{m.profile_deck_check_name_label()}</Label>
-            <Input
-              id="deck-check-key-label"
-              value={label}
-              onChange={(event) => setLabel(event.target.value)}
-              placeholder={m.profile_deck_check_name_placeholder()}
-              maxLength={120}
-            />
-          </div>
-          <SaveError error={mintState.error} />
-          <DialogFooter>
-            <DialogCancel />
-            <Button type="submit" disabled={!label.trim()} pending={mintState.isPending}>
-              {m.profile_deck_check_create()}
-            </Button>
-          </DialogFooter>
-        </DialogForm>
-      </DialogContent>
-    </Dialog>
+      title={m.profile_deck_check_create_title()}
+      description={m.profile_deck_check_create_description()}
+      label={m.profile_deck_check_name_label()}
+      value={label}
+      onValueChange={setLabel}
+      inputProps={{ maxLength: 120, placeholder: m.profile_deck_check_name_placeholder() }}
+      error={<SaveError error={mintState.error} />}
+      submitLabel={m.profile_deck_check_create()}
+      pending={mintState.isPending}
+      onSubmit={() => void handleCreate()}
+    />
   );
 }
 
@@ -225,26 +204,22 @@ export function DeckCheckKeyRow({
   }
 
   return (
-    <RowListItem className="gap-3">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">
-          {apiKey.label ?? m.profile_deck_check_unnamed()}{" "}
-          <Code className="text-muted-foreground font-normal">{apiKey.tokenPrefix}…</Code>
-        </span>
-        {kindLabel && <span className="text-muted-foreground text-sm">{kindLabel}</span>}
-        <span className="text-muted-foreground text-sm">
-          {apiKey.createdByName
-            ? m.profile_deck_check_created_by({
-                date: formatDay(apiKey.createdAt),
-                name: apiKey.createdByName,
-              })
-            : m.profile_deck_check_created({ date: formatDay(apiKey.createdAt) })}
-          {" · "}
-          {apiKey.lastUsedAt
-            ? m.profile_deck_check_last_used({ date: formatDay(apiKey.lastUsedAt) })
-            : m.profile_deck_check_never_used()}
-        </span>
-      </div>
+    <ApiKeyRow
+      name={apiKey.label ?? m.profile_deck_check_unnamed()}
+      prefix={apiKey.tokenPrefix}
+      subtitle={kindLabel}
+      facts={[
+        apiKey.createdByName
+          ? m.profile_deck_check_created_by({
+              date: formatDay(apiKey.createdAt),
+              name: apiKey.createdByName,
+            })
+          : m.profile_deck_check_created({ date: formatDay(apiKey.createdAt) }),
+        apiKey.lastUsedAt
+          ? m.profile_deck_check_last_used({ date: formatDay(apiKey.lastUsedAt) })
+          : m.profile_deck_check_never_used(),
+      ]}
+    >
       {revoked ? (
         <>
           <Badge variant="secondary">{m.profile_deck_check_revoked_badge()}</Badge>
@@ -292,7 +267,7 @@ export function DeckCheckKeyRow({
         isPending={actions.removePending}
         onConfirm={() => void handleRemove()}
       />
-    </RowListItem>
+    </ApiKeyRow>
   );
 }
 
@@ -324,7 +299,7 @@ function RenameKeyDialog({
   };
 
   return (
-    <Dialog
+    <TextFieldDialog
       open={open}
       onOpenChange={(nextOpen) => {
         if (nextOpen) {
@@ -334,43 +309,15 @@ function RenameKeyDialog({
         }
         onOpenChange(nextOpen);
       }}
-    >
-      <DialogContent>
-        <DialogForm onSubmit={() => void handleRename()}>
-          <DialogHeader>
-            <DialogTitle>{m.profile_deck_check_rename_title()}</DialogTitle>
-          </DialogHeader>
-          <Input value={label} onChange={(event) => setLabel(event.target.value)} maxLength={120} />
-          <SaveError error={renameState.error} />
-          <DialogFooter>
-            <DialogCancel />
-            <Button type="submit" disabled={!label.trim()} pending={renameState.isPending}>
-              {m.common_save()}
-            </Button>
-          </DialogFooter>
-        </DialogForm>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-export function MintedKeyDialog({ token, onClose }: { token: string | null; onClose: () => void }) {
-  return (
-    <Dialog
-      open={token !== null}
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose();
-        }
-      }}
-    >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{m.profile_deck_check_minted_title()}</DialogTitle>
-          <DialogDescription>{m.profile_deck_check_minted_description()}</DialogDescription>
-        </DialogHeader>
-        <CopyField value={token ?? ""} aria-label={m.profile_deck_check_token_label()} mono />
-      </DialogContent>
-    </Dialog>
+      title={m.profile_deck_check_rename_title()}
+      label={m.profile_deck_check_name_label()}
+      value={label}
+      onValueChange={setLabel}
+      inputProps={{ maxLength: 120 }}
+      error={<SaveError error={renameState.error} />}
+      submitLabel={m.common_save()}
+      pending={renameState.isPending}
+      onSubmit={() => void handleRename()}
+    />
   );
 }

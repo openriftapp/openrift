@@ -11,6 +11,7 @@ import { Disclosure } from "@/components/disclosure";
 import { EmptyState } from "@/components/empty-state";
 import { TopBarBreadcrumbBar } from "@/components/layout/top-bar-breadcrumb";
 import { PersonPageHeader } from "@/components/person-page-header";
+import { SectionHeader } from "@/components/section-header";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -74,12 +75,12 @@ function LedgerSection({
   );
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <SectionHeader align="center" className="flex-wrap">
         <SectionHeading icon={icon} tone={tone} count={trades.length}>
           {heading}
         </SectionHeading>
         {bulk}
-      </div>
+      </SectionHeader>
       <ul className="flex flex-col gap-2">
         {trades.map((trade) => (
           <TradeRow

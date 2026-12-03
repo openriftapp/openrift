@@ -57,29 +57,34 @@ function ProductCoverFan({
 }
 
 function ProductTile({
-  product,
+  slug,
+  name,
+  coverCards,
+  teaser,
+  footer,
   titleAs,
   priority,
 }: {
-  product: ProductSummary;
+  slug: string;
+  name: string;
+  coverCards: ProductCoverCard[];
+  teaser?: string;
+  footer?: string;
   titleAs: "h2" | "h3";
   priority?: boolean;
 }) {
-  const teaser = markdownTeaser(product.description);
   return (
     <CardLink
-      render={<Link to="/products/$slug" params={{ slug: product.slug }} />}
+      render={<Link to="/products/$slug" params={{ slug }} />}
       className="flex-col gap-0 py-0"
     >
-      <ProductCoverFan coverCards={product.coverCards} priority={priority} />
+      <ProductCoverFan coverCards={coverCards} priority={priority} />
       <div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
         <Heading as={titleAs} className="truncate">
-          {product.name}
+          {name}
         </Heading>
         {teaser && <p className="text-muted-foreground line-clamp-2 text-sm">{teaser}</p>}
-        <p className="text-muted-foreground mt-auto pt-1 text-sm">
-          {formatProductCounts(product.cardTotal, product.printingCount)}
-        </p>
+        {footer && <p className="text-muted-foreground mt-auto pt-1 text-sm">{footer}</p>}
       </div>
     </CardLink>
   );
@@ -97,26 +102,20 @@ function BoosterGrid({ covers }: { covers: Record<string, ProductCoverCard[]> })
           const english = booster.languages.EN;
           return (
             <li key={slug}>
-              <CardLink
-                render={<Link to="/products/$slug" params={{ slug }} />}
-                className="flex-col gap-0 py-0"
-              >
-                <ProductCoverFan coverCards={covers[slug] ?? []} />
-                <div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
-                  <Heading as="h3" className="truncate">
-                    {boosterName(set?.name ?? booster.set)}
-                  </Heading>
-                  {english && (
-                    <p className="text-muted-foreground mt-auto pt-1 text-sm">
-                      {m.booster_page_lead({
-                        cards: formatCount(cardsPerPack(booster)),
-                        packs: formatCount(english.packsPerBox),
-                        boxes: formatCount(english.boxesPerCase),
-                      })}
-                    </p>
-                  )}
-                </div>
-              </CardLink>
+              <ProductTile
+                slug={slug}
+                name={boosterName(set?.name ?? booster.set)}
+                coverCards={covers[slug] ?? []}
+                footer={
+                  english &&
+                  m.booster_page_lead({
+                    cards: formatCount(cardsPerPack(booster)),
+                    packs: formatCount(english.packsPerBox),
+                    boxes: formatCount(english.boxesPerCase),
+                  })
+                }
+                titleAs="h3"
+              />
             </li>
           );
         })}
@@ -171,7 +170,11 @@ function ProductGrid({
         // link, so the button never nests inside the anchor.
         <li key={product.id} className="relative">
           <ProductTile
-            product={product}
+            slug={product.slug}
+            name={product.name}
+            coverCards={product.coverCards}
+            teaser={markdownTeaser(product.description)}
+            footer={formatProductCounts(product.cardTotal, product.printingCount)}
             titleAs={titleAs}
             priority={eager && index < EAGER_TILE_COUNT}
           />

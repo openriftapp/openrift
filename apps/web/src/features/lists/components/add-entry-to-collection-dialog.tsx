@@ -12,12 +12,15 @@ import { PickerSection } from "@/components/picker-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { FieldError } from "@/components/ui/field";
 import { QuantityStepperField } from "@/components/ui/quantity-stepper";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { ImportPrintingLabel } from "@/features/cards/components/printing-label";
@@ -68,7 +71,6 @@ interface AddEntryToCollectionDialogBodyProps {
   collections: CollectionResponse[];
   printings: Printing[];
   onConfirm: (input: { printingId: string; collectionId: string; quantity: number }) => void;
-  onCancel: () => void;
   isPending: boolean;
 }
 
@@ -78,7 +80,6 @@ export function AddEntryToCollectionDialogBody({
   collections,
   printings,
   onConfirm,
-  onCancel,
   isPending,
 }: AddEntryToCollectionDialogBodyProps) {
   const [printingId, setPrintingId] = useState(subject.printing.printingId);
@@ -139,14 +140,12 @@ export function AddEntryToCollectionDialogBody({
         editable
         disabled={isPending}
       />
-      <div className="flex justify-end gap-2 pt-2">
-        <Button variant="outline" onClick={onCancel} disabled={isPending}>
-          {m.common_cancel()}
-        </Button>
+      <DialogFooter>
+        <DialogCancel disabled={isPending} />
         <Button pending={isPending} type="submit" disabled={!canConfirm}>
           {m.lists_add_to_collection_confirm()}
         </Button>
-      </div>
+      </DialogFooter>
     </DialogForm>
   );
 }
@@ -164,7 +163,6 @@ interface AddEntriesToCollectionDialogBodyProps {
   printingsByCardId: ReadonlyMap<string, Printing[]>;
   printingLabel: (printing: Printing) => string;
   onConfirm: (input: { collectionId: string; picks: AddCopiesPick[] }) => void;
-  onCancel: () => void;
   isPending: boolean;
 }
 
@@ -175,7 +173,6 @@ export function AddEntriesToCollectionDialogBody({
   printingsByCardId,
   printingLabel,
   onConfirm,
-  onCancel,
   isPending,
 }: AddEntriesToCollectionDialogBodyProps) {
   const [collectionId, setCollectionId] = useState(
@@ -269,18 +266,14 @@ export function AddEntriesToCollectionDialogBody({
         />
       )}
       {overLimit && (
-        <p className="text-destructive text-sm">
-          {m.lists_add_to_collection_too_many({ max: MAX_COPIES_PER_ADD })}
-        </p>
+        <FieldError>{m.lists_add_to_collection_too_many({ max: MAX_COPIES_PER_ADD })}</FieldError>
       )}
-      <div className="flex justify-end gap-2 pt-2">
-        <Button variant="outline" onClick={onCancel} disabled={isPending}>
-          {m.common_cancel()}
-        </Button>
+      <DialogFooter>
+        <DialogCancel disabled={isPending} />
         <Button type="submit" disabled={!canConfirm} pending={isPending}>
           {m.lists_add_to_collection_confirm_multi({ count: total })}
         </Button>
-      </div>
+      </DialogFooter>
     </DialogForm>
   );
 }
@@ -341,7 +334,6 @@ function ConnectedBody({
         printingsByCardId={printingsByCardId}
         printingLabel={(printing) => formatImportPrintingLabel(printing, labels)}
         onConfirm={({ collectionId, picks }) => addPicks(collectionId, picks)}
-        onCancel={onClose}
         isPending={addCopies.isPending}
       />
     );
@@ -361,7 +353,6 @@ function ConnectedBody({
       onConfirm={({ printingId, collectionId, quantity }) =>
         addPicks(collectionId, [{ printingId, quantity }])
       }
-      onCancel={onClose}
       isPending={addCopies.isPending}
     />
   );

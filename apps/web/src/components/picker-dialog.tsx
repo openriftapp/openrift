@@ -7,6 +7,7 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import {
   DialogCancel,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
@@ -249,6 +251,7 @@ export function PickerDialogBody({
   const Title = alert ? AlertDialogTitle : DialogTitle;
   const Description = alert ? AlertDialogDescription : DialogDescription;
   const Cancel = alert ? AlertDialogCancel : DialogCancel;
+  const Footer = alert ? AlertDialogFooter : DialogFooter;
 
   const pick = (value: string) => {
     if (pending) {
@@ -284,14 +287,14 @@ export function PickerDialogBody({
       {create ? (
         <PickerCreateRow create={create} active={activeCreate} onActiveChange={setActiveCreate} />
       ) : null}
-      <div className="flex justify-end gap-2 pt-2">
+      <Footer>
         <Cancel disabled={pending}>{m.common_cancel()}</Cancel>
         {confirm ? (
           <Button type="submit" disabled={confirmDisabled} pending={pending}>
             {confirmLabel}
           </Button>
         ) : null}
-      </div>
+      </Footer>
     </>
   );
 

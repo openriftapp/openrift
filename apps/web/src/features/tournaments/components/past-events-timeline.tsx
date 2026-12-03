@@ -12,12 +12,10 @@ import { DateLeaf } from "@/components/ui/date-leaf";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
 import { ParticipantFacepile } from "@/features/tournaments/components/participant-facepile";
 import { TournamentMetaLine } from "@/features/tournaments/components/tournament-meta-line";
+import { TournamentStateBadge } from "@/features/tournaments/components/tournament-state-badge";
 import { participantName } from "@/features/tournaments/lib/participant-name";
 import { teamDisplayName } from "@/features/tournaments/lib/team-display";
-import {
-  effectiveStateLabels,
-  tournamentContextLabel,
-} from "@/features/tournaments/lib/tournament-display";
+import { tournamentContextLabel } from "@/features/tournaments/lib/tournament-display";
 import { m } from "@/paraglide/messages.js";
 
 function WinnerChip({ winner }: { winner: TournamentWinner }) {
@@ -50,9 +48,7 @@ function PastEventCard({
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
             <span className="truncate text-base font-medium">{tournament.name}</span>
-            {tournament.status === "cancelled" ? (
-              <Badge variant="neutral">{effectiveStateLabels().cancelled}</Badge>
-            ) : null}
+            {tournament.status === "cancelled" ? <TournamentStateBadge state="cancelled" /> : null}
             {showContext && tournamentContextLabel(tournament) ? (
               <Badge variant="outline" className="max-sm:hidden">
                 {tournamentContextLabel(tournament)}

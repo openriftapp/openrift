@@ -1,5 +1,4 @@
 import { enumLabel } from "@openrift/shared/enum-label";
-import { formatDay } from "@openrift/shared/format-date";
 import { pluralize } from "@openrift/shared/strings";
 import type { MetaOverlayQueueRow } from "@openrift/shared/types/api/meta";
 import { ArchiveXIcon, CheckIcon, LinkIcon, TriangleAlertIcon } from "lucide-react";
@@ -8,13 +7,16 @@ import { toast } from "sonner";
 import { ConfirmActionButton } from "@/components/confirm-action-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MetaCardNamePicker } from "@/features/admin/components/meta-card-name-picker";
 import { MetaEventSearchPicker } from "@/features/admin/components/meta-event-search-picker";
-import { rankLabel } from "@/features/admin/components/meta-review-shared";
+import {
+  EventSuggestionRow,
+  FieldChangeList,
+  PlayerSuggestionRow,
+} from "@/features/admin/components/meta-review-shared";
 import { MetaStandingsRowPicker } from "@/features/admin/components/meta-standings-row-picker";
 import { MetaSubmissionResolve } from "@/features/admin/components/meta-submission-resolve";
 import {
@@ -32,12 +34,8 @@ import {
 } from "@/features/admin/lib/meta-source-review";
 import { useZoneOrder } from "@/hooks/use-enums";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
-import { cn } from "@/lib/utils";
 
-/**
- * Pass `dropped` and `onToggle` together for an accept's claim picker; omit
- * both for a read-only list.
- */
+/** Pass `dropped` and `onToggle` together for an accept's claim picker; omit both for a read-only list. */
 export function OverlayChanges({
   changes,
   dropped,
@@ -49,53 +47,23 @@ export function OverlayChanges({
 }) {
   const real = changes.filter((change) => change.from !== change.to);
   if (real.length === 0) {
-    return <p className="text-muted-foreground text-sm">No field changes.</p>;
-  }
-  if (onToggle === undefined) {
     return (
-      <DefinitionList className="gap-y-1">
-        {real.map((change) => (
-          <div key={change.field} className="contents">
-            <DefinitionTerm className="font-normal">
-              {reviewFieldLabel(change.field)}
-            </DefinitionTerm>
-            <DefinitionDetail className="flex flex-wrap items-baseline gap-2">
-              <span className="text-muted-foreground line-through">
-                {reviewFieldValue(change.field, change.from)}
-              </span>
-              <span aria-hidden>→</span>
-              <span className="font-medium">{reviewFieldValue(change.field, change.to)}</span>
-            </DefinitionDetail>
-          </div>
-        ))}
-      </DefinitionList>
+      <Empty>
+        <EmptyDescription>No field changes.</EmptyDescription>
+      </Empty>
     );
   }
   return (
-    <ul className="space-y-1 text-sm">
-      {real.map((change) => {
-        const keep = dropped?.has(change.field) !== true;
-        return (
-          <li key={change.field} className="flex flex-wrap items-baseline gap-2">
-            <Checkbox
-              checked={keep}
-              aria-label={`Apply ${reviewFieldLabel(change.field)}`}
-              onCheckedChange={() => {
-                onToggle(change.field);
-              }}
-            />
-            <span className="text-muted-foreground">{reviewFieldLabel(change.field)}</span>
-            <span className={cn("text-muted-foreground", keep && "line-through")}>
-              {reviewFieldValue(change.field, change.from)}
-            </span>
-            <span aria-hidden>→</span>
-            <span className={keep ? "font-medium" : "text-muted-foreground line-through"}>
-              {reviewFieldValue(change.field, change.to)}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
+    <FieldChangeList
+      rows={real.map((change) => ({
+        field: change.field,
+        label: reviewFieldLabel(change.field),
+        from: reviewFieldValue(change.field, change.from),
+        to: reviewFieldValue(change.field, change.to),
+      }))}
+      dropped={dropped}
+      onToggle={onToggle}
+    />
   );
 }
 
@@ -196,16 +164,17 @@ export function EventMatches({
   return (
     <div className="space-y-2">
       {best === undefined ? (
-        <p className="text-muted-foreground text-sm">
-          No published event within {data.windowDays} {pluralize(data.windowDays, "day")} looks like
-          this one.
-        </p>
+        <Empty>
+          <EmptyDescription>
+            No published event within {data.windowDays} {pluralize(data.windowDays, "day")} looks
+            like this one.
+          </EmptyDescription>
+        </Empty>
       ) : (
-        <div className="bg-warning-soft flex flex-wrap items-center gap-2 rounded-md px-3 py-2 text-sm">
-          <span className="font-medium">{best.name}</span>
-          <span className="text-muted-foreground tabular-nums">{formatDay(best.eventDate)}</span>
-          <Badge variant="outline">{best.format}</Badge>
-          <span className="text-muted-foreground">{best.reasons.join(", ")}</span>
+        <EventSuggestionRow
+          suggestion={best}
+          className="bg-warning-soft rounded-md px-3 py-2 text-sm"
+        >
           <Button
             size="sm"
             variant={best.isExact ? "default" : "outline"}
@@ -218,7 +187,7 @@ export function EventMatches({
             <CheckIcon />
             Merge into this event
           </Button>
-        </div>
+        </EventSuggestionRow>
       )}
       <MetaEventSearchPicker
         disabled={busy}
@@ -255,38 +224,36 @@ export function PlayerMatches({ overlay }: { overlay: MetaOverlayQueueRow }) {
       </p>
       {isPending && <Skeleton className="h-16 w-full" />}
       {data !== undefined && suggestions.length === 0 && !linked && (
-        <p className="text-muted-foreground text-sm">
-          No standings row in this event shares this entry&apos;s name or its finish.
-        </p>
+        <Empty>
+          <EmptyDescription>
+            No standings row in this event shares this entry&apos;s name or its finish.
+          </EmptyDescription>
+        </Empty>
       )}
       {suggestions.length > 0 && (
         <ul className="space-y-1 rounded-md border px-3 py-2 text-sm">
           {suggestions.map((suggestion) => (
-            <li key={suggestion.metaEventPlayerId} className="flex flex-wrap items-center gap-2">
-              <span className="text-muted-foreground tabular-nums">
-                {rankLabel(suggestion.rank, suggestion.rankIsTier)}
-              </span>
-              <span className="font-medium">{suggestion.playerName}</span>
-              {suggestion.isExact && !suggestion.isCurrent && (
-                <Badge variant="success">exact</Badge>
-              )}
-              {suggestion.deckId !== null && <Badge variant="outline">has a deck</Badge>}
-              {suggestion.isCurrent && <Badge>linked</Badge>}
-              <span className="text-muted-foreground">{suggestion.reasons.join(", ")}</span>
-              {!suggestion.isCurrent && (
-                <Button
-                  size="sm"
-                  variant={suggestion.isExact && !linked ? "default" : "outline"}
-                  className="ml-auto"
-                  disabled={link.isPending}
-                  onClick={() => {
-                    void handleLink(suggestion.metaEventPlayerId, suggestion.playerName);
-                  }}
-                >
-                  <LinkIcon />
-                  Link to this entry
-                </Button>
-              )}
+            <li key={suggestion.metaEventPlayerId}>
+              <PlayerSuggestionRow
+                suggestion={suggestion}
+                exact={suggestion.isExact && !suggestion.isCurrent}
+                badge={suggestion.isCurrent && <Badge>linked</Badge>}
+              >
+                {!suggestion.isCurrent && (
+                  <Button
+                    size="sm"
+                    variant={suggestion.isExact && !linked ? "default" : "outline"}
+                    className="ml-auto"
+                    disabled={link.isPending}
+                    onClick={() => {
+                      void handleLink(suggestion.metaEventPlayerId, suggestion.playerName);
+                    }}
+                  >
+                    <LinkIcon />
+                    Link to this entry
+                  </Button>
+                )}
+              </PlayerSuggestionRow>
             </li>
           ))}
         </ul>

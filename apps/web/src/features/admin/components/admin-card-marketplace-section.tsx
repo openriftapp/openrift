@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { WandSparklesIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Kbd } from "@/components/ui/kbd";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IgnoredProductsNote } from "@/features/admin/components/ignored-products-note";
@@ -98,9 +99,9 @@ export function AdminCardMarketplaceSection({
   if (group === null || listings === null) {
     return (
       <div className="space-y-3">
-        <p className="text-muted-foreground text-sm">
-          No marketplace products linked to this card.
-        </p>
+        <Empty>
+          <EmptyDescription>No marketplace products linked to this card.</EmptyDescription>
+        </Empty>
         <IgnoredProductsNote />
       </div>
     );
@@ -174,7 +175,7 @@ export function AdminCardMarketplaceSection({
               <WandSparklesIcon />
               Accept {offered} {strongCount > 0 ? "strong" : "weak"}{" "}
               {pluralize(offered, "suggestion")}
-              <Kbd className="bg-background/20 pointer-events-none ml-1 leading-none text-inherit opacity-60">
+              <Kbd variant="inherit" className="ml-1">
                 Ctrl &#8629;
               </Kbd>
             </Button>

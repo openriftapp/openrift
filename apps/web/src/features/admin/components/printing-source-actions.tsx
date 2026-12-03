@@ -10,11 +10,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
-
-interface PrintingTarget {
-  id: string;
-  label: string;
-}
+import type { PrintingTarget } from "@/features/admin/components/printing-target-menu";
 
 interface PrintingSourceActionsProps {
   targets: PrintingTarget[];
@@ -99,7 +95,7 @@ export function PrintingSourceActions({
 
 interface PrintingSourceColumnActionsProps {
   row?: CandidateCardResponse | CandidatePrintingResponse;
-  targets: { id: string; label: string }[];
+  targets: PrintingTarget[];
   sourceLabels: Record<string, string>;
   onAssign: (input: { candidatePrintingIds: string[]; printingId: string | null }) => void;
   onCopy: (input: { id: string; printingId: string }) => void;

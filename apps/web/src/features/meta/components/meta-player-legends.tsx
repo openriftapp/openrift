@@ -1,6 +1,7 @@
 import { imageUrl } from "@openrift/shared/image-url";
 
 import { Heading } from "@/components/heading";
+import { SectionHeader } from "@/components/section-header";
 import { Card } from "@/components/ui/card";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { MetaIdentity } from "@/features/meta/components/meta-identity";
@@ -65,14 +66,14 @@ export function MetaPlayerLegends({
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <SectionHeader layout="inline">
         <Heading>{m.meta_player_legends_played()}</Heading>
         {withoutLegend > 0 && (
           <p className="text-muted-foreground text-xs">
             {m.meta_player_legends_without_legend({ count: withoutLegend })}
           </p>
         )}
-      </div>
+      </SectionHeader>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {entries.map((entry) => (
           <li key={entry.legend.cardId}>

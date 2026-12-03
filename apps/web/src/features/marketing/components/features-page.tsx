@@ -13,6 +13,7 @@ import {
   PageTopBarTitle,
 } from "@/components/layout/page-top-bar";
 import { BrandGlyph } from "@/components/ui/brand-glyph";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { featureChapters } from "@/features/marketing/lib/features-chapters";
 import { landingSummaryQueryOptions } from "@/features/marketing/lib/landing-summary-queries";
@@ -108,9 +109,7 @@ function ClosingBlock() {
         </p>
         <HeroCtas source="features-page" className="my-0 justify-start" />
         <TextLink
-          href={SOCIAL_LINKS.githubRepo}
-          target="_blank"
-          rel="noreferrer"
+          render={<ExternalAnchor href={SOCIAL_LINKS.githubRepo} />}
           className={FEATURE_ACTION_CLASS}
         >
           <BrandGlyph icon={siGithub} fallback={ExternalLinkIcon} />
@@ -354,9 +353,7 @@ export function FeaturesPage() {
           }),
           action: (
             <TextLink
-              href={SOCIAL_LINKS.discordBotInvite}
-              target="_blank"
-              rel="noreferrer"
+              render={<ExternalAnchor href={SOCIAL_LINKS.discordBotInvite} />}
               className={FEATURE_ACTION_CLASS}
             >
               {m.marketing_features_action_add_bot()}

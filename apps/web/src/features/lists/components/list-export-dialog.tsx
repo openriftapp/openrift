@@ -2,6 +2,7 @@ import type { ListEntryDetailResponse, ListKind } from "@openrift/shared/types/a
 import { useState } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import type { ExportPayload } from "@/features/collections/components/export-dialog";
 import { ExportDialog } from "@/features/collections/components/export-dialog";
@@ -63,31 +64,31 @@ export function ListExportDialog({
   const scopeControls = (
     <>
       {hasActiveFilters && (
-        <div className="flex items-center gap-2">
+        <Field orientation="horizontal">
           <Checkbox
             id="list-export-apply-filters"
             checked={applyFilters}
             onCheckedChange={(checked) => setApplyFilters(checked === true)}
           />
-          <label htmlFor="list-export-apply-filters" className="cursor-pointer text-sm">
+          <FieldLabel htmlFor="list-export-apply-filters">
             {m.lists_export_apply_filters({
               shown: filteredEntries.length,
               total: entries.length,
             })}
-          </label>
-        </div>
+          </FieldLabel>
+        </Field>
       )}
       {hasReserved && (
-        <div className="flex items-center gap-2">
+        <Field orientation="horizontal">
           <Checkbox
             id="list-export-exclude-reserved"
             checked={excludeReserved}
             onCheckedChange={(checked) => setExcludeReserved(checked === true)}
           />
-          <label htmlFor="list-export-exclude-reserved" className="cursor-pointer text-sm">
+          <FieldLabel htmlFor="list-export-exclude-reserved">
             {m.lists_export_exclude_reserved()}
-          </label>
-        </div>
+          </FieldLabel>
+        </Field>
       )}
     </>
   );

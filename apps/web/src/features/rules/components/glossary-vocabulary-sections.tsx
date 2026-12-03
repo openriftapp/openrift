@@ -2,10 +2,10 @@ import { matchesTextQuery } from "@openrift/shared/search-fold";
 
 import { CardIcon } from "@/components/card-icon";
 import { Heading } from "@/components/heading";
-import { Badge } from "@/components/ui/badge";
 import { RowList } from "@/components/ui/row-list";
 import { DomainIcon } from "@/features/cards/components/domain-icon";
 import { FilterIcon } from "@/features/cards/components/filter-icon";
+import { KeywordBadge } from "@/features/cards/components/keyword-badge";
 import { keywordAnchorSlug } from "@/features/rules/lib/glossary";
 import type { KeywordRow } from "@/features/rules/lib/glossary-content";
 import {
@@ -153,32 +153,6 @@ export function CardTypesSection({
   );
 }
 
-function KeywordPill({
-  name,
-  color,
-  darkText,
-}: {
-  name: string;
-  color?: string | null;
-  darkText?: boolean;
-}) {
-  return (
-    <Badge
-      style={
-        color
-          ? {
-              backgroundColor: color,
-              color: darkText ? "#1a1a1a" : "#ffffff",
-            }
-          : undefined
-      }
-      variant={color ? "default" : "secondary"}
-    >
-      {name}
-    </Badge>
-  );
-}
-
 export function KeywordsSection({ keywords, query }: { keywords: KeywordRow[]; query: string }) {
   const visible = keywords.filter((kw) =>
     matchesTextQuery(query, [kw.name, kw.info?.summary, kw.info?.ruleNumber]),
@@ -194,7 +168,7 @@ export function KeywordsSection({ keywords, query }: { keywords: KeywordRow[]; q
         {visible.map((kw) => (
           <GlossaryTermTile id={keywordAnchorSlug(kw.name)} key={kw.name} className="gap-2">
             <div className="flex items-center justify-between gap-3">
-              <KeywordPill name={kw.name} color={kw.color} darkText={kw.darkText} />
+              <KeywordBadge name={kw.name} color={kw.color} darkText={kw.darkText} />
               {kw.info?.ruleNumber && <RuleRef ruleNumber={kw.info.ruleNumber} />}
             </div>
             {kw.info?.summary ? (

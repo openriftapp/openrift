@@ -4,11 +4,9 @@ import { getRouteApi, Link, useLocation, useNavigate } from "@tanstack/react-rou
 import type { ReactNode } from "react";
 import { Suspense, useState } from "react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TextLink } from "@/components/ui/text-link";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin";
 import {
   useCreateDeskPrinting,
@@ -22,6 +20,7 @@ import {
 } from "@/features/admin/lib/printing-desk-base";
 import { CatalogCardSlugSearch } from "@/features/cards/components/catalog-card-slug-search";
 import { CreationPanel } from "@/features/catalog-workspace/components/creation/creation-panel";
+import { PartialCreateAlert } from "@/features/catalog-workspace/components/creation/partial-create-alert";
 import type { ExistingPrinting } from "@/features/catalog-workspace/components/record/existing-printings-section";
 import { ExistingPrintingsSection } from "@/features/catalog-workspace/components/record/existing-printings-section";
 import {
@@ -200,26 +199,19 @@ function DraftEditor({
       }
     >
       {error !== null && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {error}
-            {createdId !== null && (
-              <>
-                {" "}
-                <TextLink
-                  render={
-                    <Link
-                      to="/admin/workspace/printings/$printingId"
-                      params={{ printingId: createdId }}
-                    />
-                  }
-                >
-                  Open the printing
-                </TextLink>
-              </>
-            )}
-          </AlertDescription>
-        </Alert>
+        <PartialCreateAlert
+          linkLabel="Open the printing"
+          link={
+            createdId === null ? null : (
+              <Link
+                to="/admin/workspace/printings/$printingId"
+                params={{ printingId: createdId }}
+              />
+            )
+          }
+        >
+          {error}
+        </PartialCreateAlert>
       )}
       <RecordSection
         title={<StepTitle step={1}>Card</StepTitle>}

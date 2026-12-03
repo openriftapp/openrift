@@ -7,12 +7,12 @@ import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { TextLink } from "@/components/ui/text-link";
 import { InstantCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
+import { BatchReasonList } from "@/features/catalog-workspace/components/batch-dialogs";
 import { ListState } from "@/features/catalog-workspace/components/list-state";
-import { CardThumb } from "@/features/catalog-workspace/components/record/record-thumb";
+import { WorkspaceCardCell } from "@/features/catalog-workspace/components/record/workspace-card-cell";
 import type { BatchReason } from "@/features/catalog-workspace/hooks/use-workspace-batch";
 import {
   readyPreviewQueryOptions,
@@ -48,18 +48,7 @@ function CardCell({ row }: AdminCellSlotProps<ReviewCard>) {
     ) : (
       <Link to="/admin/workspace/cards/$cardSlug" params={{ cardSlug: row.cardSlug }} search />
     );
-  return (
-    <span className="flex items-center gap-2">
-      <CardThumb cardSlug={row.cardSlug} />
-      <TextLink
-        variant="inherit"
-        className="font-medium after:absolute after:inset-0"
-        render={link}
-      >
-        {row.cardName}
-      </TextLink>
-    </span>
-  );
+  return <WorkspaceCardCell cardSlug={row.cardSlug} name={row.cardName} link={link} />;
 }
 
 function PendingCell({ row }: AdminCellSlotProps<ReviewCard>) {
@@ -112,7 +101,7 @@ function ReadyCardCell({ row }: AdminCellSlotProps<ReadyRow>) {
   }
   const link =
     row.cardSlug === null ? (
-      row.reviewKey !== null && (
+      row.reviewKey === null ? null : (
         <Link
           to="/admin/workspace/cards/new/$name"
           params={{ name: row.reviewKey.slice(NEW_CARD_KEY_PREFIX.length) }}
@@ -122,27 +111,7 @@ function ReadyCardCell({ row }: AdminCellSlotProps<ReadyRow>) {
     ) : (
       <Link to="/admin/workspace/cards/$cardSlug" params={{ cardSlug: row.cardSlug }} search />
     );
-  const thumb = <CardThumb cardSlug={row.cardSlug} />;
-  if (!link) {
-    return (
-      <span className="flex items-center gap-2">
-        {thumb}
-        <span className="font-medium">{row.cardName}</span>
-      </span>
-    );
-  }
-  return (
-    <span className="flex items-center gap-2">
-      {thumb}
-      <TextLink
-        variant="inherit"
-        className="font-medium after:absolute after:inset-0"
-        render={link}
-      >
-        {row.cardName}
-      </TextLink>
-    </span>
-  );
+  return <WorkspaceCardCell cardSlug={row.cardSlug} name={row.cardName} link={link} />;
 }
 
 function CreatesCell({ row }: AdminCellSlotProps<ReadyRow>) {
@@ -260,15 +229,7 @@ export function ReadyTable({
                   {result.skipped.length > 0 &&
                     ` ${countNoun(result.skipped.length, "row")} skipped:`}
                 </p>
-                {result.skipped.length > 0 && (
-                  <ul className="text-muted-foreground">
-                    {result.skipped.map((entry) => (
-                      <li key={entry.key}>
-                        {entry.label}: {entry.reason}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {result.skipped.length > 0 && <BatchReasonList entries={result.skipped} />}
               </div>
             )}
           </div>

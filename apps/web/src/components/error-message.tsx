@@ -7,6 +7,7 @@ import { Heading } from "@/components/heading";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CodeBlock } from "@/components/ui/code";
 import { useOnline } from "@/hooks/use-online";
 import { useUserId } from "@/hooks/use-session";
 import { useSignInSearch } from "@/hooks/use-sign-in-search";
@@ -76,9 +77,9 @@ function DevErrorDetails({ error }: { error: string }) {
         {open ? m.error_hide_details() : m.error_show_details()}
       </Button>
       {open && (
-        <pre className="bg-muted text-muted-foreground max-h-60 w-full overflow-auto rounded-md p-3 text-left text-xs break-words whitespace-pre-wrap">
+        <CodeBlock className="text-muted-foreground max-h-60 w-full overflow-auto text-left text-xs break-words whitespace-pre-wrap">
           {error}
-        </pre>
+        </CodeBlock>
       )}
     </div>
   );

@@ -4,55 +4,25 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmActionButton } from "@/components/confirm-action-dialog";
-import { CopyTextButton } from "@/components/copy-text-button";
 import { EmptyState } from "@/components/empty-state";
-import { Heading } from "@/components/heading";
+import { SettingsSection } from "@/components/layout/settings-section";
+import { MintedKeyDialog } from "@/components/minted-key-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Code } from "@/components/ui/code";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   useApiKeys,
   useCreateApiKey,
   useDeleteApiKey,
 } from "@/features/account/hooks/use-api-keys";
-import { InstantCell } from "@/features/admin/components/admin-crud-shared";
+import { InstantCell, TextCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import type { AdminCellSlotProps } from "@/features/admin/components/admin-table";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
-
-function CreatedKeyDialog({ createdKey, onClose }: { createdKey: string; onClose: () => void }) {
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>API key created</DialogTitle>
-          <DialogDescription>
-            This is the only time the key is shown — only a hash is stored. Copy it now.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="bg-muted rounded-md p-3 font-mono text-sm break-all select-all">
-          {createdKey}
-        </div>
-        <DialogFooter>
-          {/* The key must never end up in a QR. */}
-          <CopyTextButton label="Copy key" value={createdKey} />
-          <Button onClick={onClose}>Done</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 function RevokeKeyCell({ row: apiKey }: AdminCellSlotProps<ApiKeyResponse>) {
   const deleteKey = useDeleteApiKey();
@@ -78,17 +48,6 @@ function RevokeKeyCell({ row: apiKey }: AdminCellSlotProps<ApiKeyResponse>) {
 
 function KeyStartCell({ row: apiKey }: AdminCellSlotProps<ApiKeyResponse>) {
   return <span className="font-mono">{apiKey?.start ? `${apiKey.start}…` : "—"}</span>;
-}
-
-function TextCell({
-  row,
-  value,
-  className,
-}: AdminCellSlotProps<ApiKeyResponse> & {
-  value: (row: ApiKeyResponse) => string | number;
-  className?: string;
-}) {
-  return row ? <span className={className}>{value(row)}</span> : null;
 }
 
 export function ApiKeysPage() {
@@ -128,13 +87,12 @@ export function ApiKeysPage() {
         <CardContent className="space-y-4">
           <p className="text-muted-foreground text-sm">
             API keys let scripts call the API without a browser session: send the key as an{" "}
-            <code className="font-mono">x-api-key</code> header and the request runs as your
-            account, with all of its permissions. Keys don&apos;t expire, but each is limited to
-            1000 requests per hour.
+            <Code>x-api-key</Code> header and the request runs as your account, with all of its
+            permissions. Keys don&apos;t expire, but each is limited to 1000 requests per hour.
           </p>
           <div className="flex items-end gap-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="api-key-name">Name</Label>
+            <Field className="w-56">
+              <FieldLabel htmlFor="api-key-name">Name</FieldLabel>
               <Input
                 id="api-key-name"
                 value={name}
@@ -145,9 +103,8 @@ export function ApiKeysPage() {
                   }
                 }}
                 placeholder="e.g. upload-script"
-                className="w-56"
               />
-            </div>
+            </Field>
             <Button
               onClick={() => void handleCreate()}
               disabled={!name.trim()}
@@ -161,8 +118,7 @@ export function ApiKeysPage() {
         </CardContent>
       </Card>
 
-      <section className="space-y-3">
-        <Heading level={2}>Your keys</Heading>
+      <SettingsSection title="Your keys">
         {isPending ? (
           <p className="text-muted-foreground text-sm">Loading…</p>
         ) : !keys || keys.length === 0 ? (
@@ -174,7 +130,7 @@ export function ApiKeysPage() {
         ) : (
           <AdminTable
             columns={[
-              { header: "Name", cell: <TextCell value={(key) => key.name ?? "—"} /> },
+              { header: "Name", cell: <TextCell<ApiKeyResponse> value={(key) => key.name} /> },
               { header: "Key", cell: <KeyStartCell /> },
               {
                 header: "Created",
@@ -190,11 +146,15 @@ export function ApiKeysPage() {
             actions={<RevokeKeyCell />}
           />
         )}
-      </section>
+      </SettingsSection>
 
-      {createdKey && (
-        <CreatedKeyDialog createdKey={createdKey} onClose={() => setCreatedKey(null)} />
-      )}
+      <MintedKeyDialog
+        token={createdKey}
+        onClose={() => setCreatedKey(null)}
+        title="API key created"
+        description="This is the only time the key is shown — only a hash is stored. Copy it now."
+        label="API key"
+      />
     </div>
   );
 }

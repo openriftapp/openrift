@@ -2,7 +2,19 @@ import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 
 import { cn } from "@/lib/utils";
 
-function Progress({ className, children, value, ...props }: ProgressPrimitive.Root.Props) {
+function Progress({
+  className,
+  children,
+  value,
+  trackClassName, // custom: restyle the bar without composing the Base UI root by hand
+  indicatorClassName, // custom: see trackClassName
+  indicatorStyle, // custom: see trackClassName
+  ...props
+}: ProgressPrimitive.Root.Props & {
+  trackClassName?: string; // custom: see above
+  indicatorClassName?: string; // custom: see above
+  indicatorStyle?: React.CSSProperties; // custom: see above
+}) {
   return (
     <ProgressPrimitive.Root
       value={value}
@@ -11,8 +23,9 @@ function Progress({ className, children, value, ...props }: ProgressPrimitive.Ro
       {...props}
     >
       {children}
-      <ProgressTrack>
-        <ProgressIndicator />
+      <ProgressTrack className={trackClassName}>
+        {/* custom: forwards the indicator overrides */}
+        <ProgressIndicator className={indicatorClassName} style={indicatorStyle} />
       </ProgressTrack>
     </ProgressPrimitive.Root>
   );

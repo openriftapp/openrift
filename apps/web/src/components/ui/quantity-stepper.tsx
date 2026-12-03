@@ -14,8 +14,8 @@ import { m } from "@/paraglide/messages.js";
 // add to list, take from a group box) and the trade/loan dialogs. It is a plain
 // controlled stepper: the caller owns the value and the bounds, the stepper only
 // clamps what it hands back. QuantityStepper is the bare minus/value/plus
-// cluster; QuantityStepperField wraps it in the bordered label row the dialogs
-// use.
+// cluster; QuantityStepperField wraps it in the label row the dialogs use,
+// bordered by default or borderless with `variant="plain"`.
 
 interface QuantityStepperProps {
   value: number;
@@ -108,10 +108,20 @@ function QuantityStepper({
  * boxed so it reads as one field.
  * @returns The labeled stepper row.
  */
-function QuantityStepperField({ label, ...props }: QuantityStepperProps & { label: ReactNode }) {
+function QuantityStepperField({
+  label,
+  variant = "boxed",
+  ...props
+}: QuantityStepperProps & { label: ReactNode; variant?: "boxed" | "plain" }) {
+  const boxed = variant === "boxed";
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md border px-3 py-2">
-      <span className="text-sm">{label}</span>
+    <div
+      className={cn(
+        "flex items-center justify-between py-2",
+        boxed ? "gap-3 rounded-md border px-3" : "gap-4",
+      )}
+    >
+      <span className={cn(boxed && "text-sm")}>{label}</span>
       <QuantityStepper {...props} />
     </div>
   );

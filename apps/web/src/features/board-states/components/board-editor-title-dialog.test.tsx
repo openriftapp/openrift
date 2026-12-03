@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { BoardEditorTitleDialog } from "./board-editor-title-dialog";
@@ -23,5 +24,44 @@ describe("BoardEditorTitleDialog", () => {
     rerender(dialog(true));
 
     expect(await screen.findByRole("textbox")).toHaveValue("Who wins the lane?");
+  });
+
+  it("applies the trimmed title on Enter and closes", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const onTitle = vi.fn();
+    render(
+      <BoardEditorTitleDialog
+        title="Who wins the lane?"
+        open
+        onOpenChange={onOpenChange}
+        onTitle={onTitle}
+      />,
+    );
+    const input = await screen.findByRole("textbox");
+    await user.clear(input);
+    await user.type(input, " Who takes Baron? {Enter}");
+
+    expect(onTitle).toHaveBeenCalledWith("Who takes Baron?");
+    expect(onOpenChange.mock.calls.at(-1)?.[0]).toBe(false);
+  });
+
+  it("closes from Cancel without applying the draft", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const onTitle = vi.fn();
+    render(
+      <BoardEditorTitleDialog
+        title="Who wins the lane?"
+        open
+        onOpenChange={onOpenChange}
+        onTitle={onTitle}
+      />,
+    );
+    await user.type(await screen.findByRole("textbox"), " edited");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(onTitle).not.toHaveBeenCalled();
+    expect(onOpenChange.mock.calls.at(-1)?.[0]).toBe(false);
   });
 });

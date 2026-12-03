@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import { usePresentationStore } from "@/features/stage/stores/presentation-store";
@@ -35,8 +35,8 @@ export function StageTileSizeSlider() {
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor="stage-tile-size">{m.stage_board_tile_size()}</Label>
+    <Field>
+      <FieldLabel htmlFor="stage-tile-size">{m.stage_board_tile_size()}</FieldLabel>
       <Slider
         id="stage-tile-size"
         aria-label={m.stage_board_tile_size()}
@@ -46,7 +46,7 @@ export function StageTileSizeSlider() {
         value={[tierTileStep]}
         onValueChange={handleTileStep}
       />
-    </div>
+    </Field>
   );
 }
 

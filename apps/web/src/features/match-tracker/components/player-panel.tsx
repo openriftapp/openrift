@@ -11,7 +11,7 @@ import {
   TargetProgress,
 } from "@/features/match-tracker/components/player-panel-parts";
 import type { MedallionSize, XpSize } from "@/features/match-tracker/lib/match-layout";
-import { TEAM_CHIP, TEAM_PANEL_BORDER, teamLabels } from "@/features/match-tracker/lib/match-teams";
+import { TEAM_PANEL_BORDER, teamLabels } from "@/features/match-tracker/lib/match-teams";
 import type { TeamId } from "@/features/match-tracker/stores/match-tracker-store";
 import {
   SCORE_REASONS,
@@ -303,14 +303,14 @@ function MatchPointFrame() {
 
 function TeamChip({ team }: { team: TeamId }) {
   return (
-    <span
-      className={cn(
-        "text-2xs rounded-full px-2 py-0.5 font-semibold tracking-wide uppercase",
-        TEAM_CHIP[team],
-      )}
+    <Badge
+      size="sm"
+      variant={team === 0 ? "info" : "warning"}
+      // oxlint-disable-next-line shadcn/no-restyle -- eyebrow-style label
+      className="font-semibold tracking-wide uppercase"
     >
       {teamLabels()[team]}
-    </span>
+    </Badge>
   );
 }
 

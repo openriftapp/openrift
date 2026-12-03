@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { SettingsSection } from "@/components/layout/settings-section";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { GroupCutSettingsFields } from "@/features/tournaments/components/group-cut-settings-fields";
 import { SaveError } from "@/features/tournaments/components/save-error";
@@ -97,8 +97,10 @@ export function FormatSection({
             disabled={locked || updateTournament.isPending}
             onChange={(playMode) => changeFormat({ playMode })}
           />
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="t-pairings-enabled">{m.tournaments_settings_pairings_label()}</Label>
+          <Field className="w-auto">
+            <FieldLabel htmlFor="t-pairings-enabled">
+              {m.tournaments_settings_pairings_label()}
+            </FieldLabel>
             <div className="flex h-8 items-center">
               <Switch
                 id="t-pairings-enabled"
@@ -113,7 +115,7 @@ export function FormatSection({
                 }}
               />
             </div>
-          </div>
+          </Field>
           {roundsChoice ? (
             <RoundsField
               value={roundsChoice}

@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card-list";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { AdminInstant } from "@/features/admin/components/admin-instant";
 import { useAuditEvents } from "@/features/admin/hooks/use-admin-audit";
 import type {
@@ -38,10 +38,6 @@ const TARGET_LABELS: Record<HistoryTarget["kind"], string> = {
   sources: "Open sources",
   submissions: "Open the decisions",
 };
-
-function isHistoryFilter(value: string | undefined): value is HistoryFilter {
-  return HISTORY_FILTERS.some((entry) => entry === value);
-}
 
 function actorName(event: AdminAuditEventResponse, userId: string | null): string {
   if (event.actorUserId === userId) {
@@ -125,30 +121,24 @@ export function CardHistorySection({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <ToggleGroup
-          variant="outline"
-          spacing={0}
+        <SegmentedControl
           aria-label="History shown"
-          value={[filter]}
-          onValueChange={([next]) => {
-            if (isHistoryFilter(next)) {
-              setFilter(next);
-            }
-          }}
-        >
-          {HISTORY_FILTERS.map((value) => (
-            <ToggleGroupItem key={value} value={value}>
-              {HISTORY_FILTER_LABELS[value]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          value={filter}
+          onValueChange={setFilter}
+          options={HISTORY_FILTERS.map((value) => ({
+            value,
+            label: HISTORY_FILTER_LABELS[value],
+          }))}
+        />
         <p className="text-muted-foreground text-sm">Times are UTC.</p>
       </div>
 
       {events.isError && (
-        <p className="text-muted-foreground text-sm">
-          The change log could not be loaded. Reading it takes full admin access.
-        </p>
+        <Empty>
+          <EmptyDescription>
+            The change log could not be loaded. Reading it takes full admin access.
+          </EmptyDescription>
+        </Empty>
       )}
 
       {rows.length > 0 && (

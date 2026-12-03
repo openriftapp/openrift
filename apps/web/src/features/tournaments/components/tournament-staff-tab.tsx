@@ -38,10 +38,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SimpleSelect } from "@/components/ui/simple-select";
+import { TextLink } from "@/components/ui/text-link";
 import { PlayerChip } from "@/features/tournaments/components/player-chip";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import { TokenLinkControl } from "@/features/tournaments/components/settings/token-link-control";
@@ -110,13 +111,12 @@ export function TournamentStaffTab({ detail }: { detail: TournamentDetailRespons
             inputs={{ name: detail.host.displayName }}
             markup={{
               link: ({ children }) => (
-                <Link
-                  to="/organizations/$id"
-                  params={{ id: orgId }}
-                  className="font-medium underline"
+                <TextLink
+                  variant="muted"
+                  render={<Link to="/organizations/$id" params={{ id: orgId }} />}
                 >
                   {children}
-                </Link>
+                </TextLink>
               ),
             }}
           />
@@ -372,9 +372,10 @@ function AddStaffDialog({
             <DialogDescription>{m.tournaments_staff_add_description()}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label>{m.tournaments_staff_role_label()}</Label>
+            <Field>
+              <FieldLabel htmlFor="staff-role">{m.tournaments_staff_role_label()}</FieldLabel>
               <SimpleSelect
+                id="staff-role"
                 items={roleItems()}
                 value={role}
                 onChange={(value) => setRole(value as TournamentStaffRole)}
@@ -382,10 +383,10 @@ function AddStaffDialog({
                 placeholder={m.tournaments_staff_role_placeholder()}
                 className="w-full"
               />
-              <p className="text-muted-foreground text-sm">{m.tournaments_staff_role_hint()}</p>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label>{m.tournaments_staff_person_label()}</Label>
+              <FieldDescription>{m.tournaments_staff_role_hint()}</FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="staff-person">{m.tournaments_staff_person_label()}</FieldLabel>
               {isLoading ? (
                 <p className="text-muted-foreground text-sm">{m.common_loading()}</p>
               ) : items.length === 0 ? (
@@ -394,6 +395,7 @@ function AddStaffDialog({
                 </p>
               ) : (
                 <SimpleSelect
+                  id="staff-person"
                   items={items}
                   value={userId}
                   onChange={setUserId}
@@ -402,7 +404,7 @@ function AddStaffDialog({
                   className="w-full"
                 />
               )}
-            </div>
+            </Field>
             <SaveError error={addStaff.error} />
           </div>
           <DialogFooter>

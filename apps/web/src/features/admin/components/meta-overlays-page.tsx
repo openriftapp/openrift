@@ -1,9 +1,11 @@
 import { UploadIcon } from "lucide-react";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/empty-state";
 import { PageTopBarButton } from "@/components/layout/page-top-bar";
 import { Badge } from "@/components/ui/badge";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { MetaIgnoredSourcesDialog } from "@/features/admin/components/meta-ignored-sources-dialog";
 import { MetaOverlayUploadDialog } from "@/features/admin/components/meta-overlay-upload-dialog";
@@ -64,36 +66,42 @@ export function MetaOverlaysPage() {
         }
       />
       {total === 0 ? (
-        <div className="py-10 text-center">
-          <p className="font-medium">Nothing waiting</p>
-          <p className="text-muted-foreground text-sm">
-            Uploads and contributor corrections land here.
-          </p>
-        </div>
+        <EmptyState
+          title="Nothing waiting"
+          description="Uploads and contributor corrections land here."
+        />
       ) : (
         <>
-          <ToggleGroup
-            variant="outline"
+          <SegmentedControl
+            aria-label="Review filter"
             size="sm"
             spacing={2}
             className="flex-wrap"
-            value={[triage ?? ALL]}
-            aria-label="Review filter"
-            onValueChange={([next]) => {
-              setPicked(META_REVIEW_TRIAGE.find((key) => key === next) ?? null);
+            value={triage ?? ALL}
+            onValueChange={(next) => {
+              setPicked(next === ALL ? null : next);
             }}
-          >
-            <ToggleGroupItem value={ALL}>
-              All
-              <Badge variant={triage === null ? "count" : "neutral"}>{total}</Badge>
-            </ToggleGroupItem>
-            {META_REVIEW_TRIAGE.filter((key) => counts[key] > 0).map((key) => (
-              <ToggleGroupItem key={key} value={key}>
-                {META_REVIEW_TRIAGE_LABELS[key]}
-                <Badge variant={triage === key ? "count" : "neutral"}>{counts[key]}</Badge>
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            options={[
+              {
+                value: ALL,
+                label: (
+                  <>
+                    All
+                    <Badge variant={triage === null ? "count" : "neutral"}>{total}</Badge>
+                  </>
+                ),
+              },
+              ...META_REVIEW_TRIAGE.filter((key) => counts[key] > 0).map((key) => ({
+                value: key,
+                label: (
+                  <>
+                    {META_REVIEW_TRIAGE_LABELS[key]}
+                    <Badge variant={triage === key ? "count" : "neutral"}>{counts[key]}</Badge>
+                  </>
+                ),
+              })),
+            ]}
+          />
           {corrections.data?.hasMore === true && (
             <p className="text-muted-foreground text-sm">
               Showing the 200 oldest contributor corrections.
@@ -109,9 +117,7 @@ export function MetaOverlaysPage() {
             .filter((section) => section.groups.length > 0)
             .map((section) => (
               <section key={section.label} aria-label={section.label} className="space-y-3">
-                <h2 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-                  {section.label}
-                </h2>
+                <SectionHeading>{section.label}</SectionHeading>
                 {section.groups.map((group) => (
                   <MetaReviewEventGroup key={group.key} group={group} />
                 ))}

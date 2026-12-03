@@ -10,6 +10,7 @@ import type {
 import { enumLabel, labelMap } from "@openrift/shared/enum-label";
 import { useQuery } from "@tanstack/react-query";
 
+import { SeatSwatch } from "@/features/board-states/components/seat-swatch";
 import { hasTurnState, scoreHolder } from "@/features/board-states/lib/board-rules";
 import { PLAYER_COLOR } from "@/features/board-states/lib/board-style";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -35,17 +36,6 @@ export const TURN_STATE_LABEL: Record<TurnState, () => string> = {
 
 const TEAMMATES: Record<"A" | "B", string> = { A: "A+C", B: "B+D" };
 
-function PlayerChip({ text, player }: { text: string; player: BoardPlayer }) {
-  return (
-    <span
-      className="rounded-sm px-1.5 font-semibold text-white"
-      style={{ backgroundColor: PLAYER_COLOR[player] }}
-    >
-      {text}
-    </span>
-  );
-}
-
 function PlainChip({ text }: { text: string }) {
   return <span className="rounded-sm bg-black/40 px-1.5 text-white/90">{text}</span>;
 }
@@ -57,21 +47,21 @@ export function BoardTurnBar({ turn }: { turn: BoardTurn }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-sm">
       {turn.player && (
-        <PlayerChip
-          text={m.board_states_turn_player({ player: turn.player })}
-          player={turn.player}
-        />
+        <SeatSwatch player={turn.player} shape="chip">
+          {m.board_states_turn_player({ player: turn.player })}
+        </SeatSwatch>
       )}
       {turn.phase && <PlainChip text={PHASE_LABEL[turn.phase]()} />}
       {turn.state && <PlainChip text={TURN_STATE_LABEL[turn.state]()} />}
       {turn.priority && (
-        <PlayerChip
-          text={m.board_states_turn_priority({ player: turn.priority })}
-          player={turn.priority}
-        />
+        <SeatSwatch player={turn.priority} shape="chip">
+          {m.board_states_turn_priority({ player: turn.priority })}
+        </SeatSwatch>
       )}
       {turn.focus && (
-        <PlayerChip text={m.board_states_turn_focus({ player: turn.focus })} player={turn.focus} />
+        <SeatSwatch player={turn.focus} shape="chip">
+          {m.board_states_turn_focus({ player: turn.focus })}
+        </SeatSwatch>
       )}
     </div>
   );
@@ -165,14 +155,11 @@ export function BoardSeatStats({
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
       {scoreShown && (
         <span className="flex items-baseline gap-1">
-          <span
-            className="text-2xs rounded-sm px-1 font-semibold text-white uppercase"
-            style={{ backgroundColor: PLAYER_COLOR[player] }}
-          >
+          <SeatSwatch player={player} shape="chip" className="text-2xs px-1 uppercase">
             {scoring === "teams" && (player === "A" || player === "B")
               ? m.board_states_team({ players: TEAMMATES[player] })
               : m.board_states_stat_score()}
-          </span>
+          </SeatSwatch>
           <span className="text-lg font-semibold tabular-nums">{score}</span>
         </span>
       )}

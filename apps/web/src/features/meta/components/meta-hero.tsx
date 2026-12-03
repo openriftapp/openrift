@@ -1,6 +1,10 @@
 import { imageUrl } from "@openrift/shared/image-url";
+import type { ReactNode } from "react";
 
+import { Card } from "@/components/ui/card";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
+import { useDomainColors } from "@/hooks/use-domain-colors";
+import { deckGlowStyle } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 
 /** The crop is pulled toward the top third, where the character sits on every Riftbound legend. */
@@ -35,5 +39,26 @@ export function MetaHeroArt({
       {fullWidthOnPhone && <div className="bg-card/55 absolute inset-0 sm:hidden" />}
       <div className="from-card absolute inset-0 bg-linear-to-t from-0% to-transparent to-35% sm:hidden" />
     </div>
+  );
+}
+
+export function MetaHeroCard({
+  domains,
+  imageId,
+  alt,
+  children,
+}: {
+  domains: readonly string[];
+  imageId: string | null;
+  alt: string;
+  children: ReactNode;
+}) {
+  const domainColors = useDomainColors();
+  return (
+    <Card className="relative gap-0 py-0">
+      <div aria-hidden className="absolute inset-0" style={deckGlowStyle(domains, domainColors)} />
+      <MetaHeroArt imageId={imageId} alt={alt} fullWidthOnPhone />
+      <div className="relative flex flex-col gap-3 p-4 sm:p-5 sm:pr-[38%]">{children}</div>
+    </Card>
   );
 }

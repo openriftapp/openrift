@@ -23,6 +23,7 @@ import {
 import { DialogForm } from "@/components/ui/dialog-form";
 import { Label } from "@/components/ui/label";
 import { useCards } from "@/features/cards/hooks/use-cards";
+import { DeckViolationList } from "@/features/tournaments/components/deck-violation-list";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   useApplyTournamentDeckCheckZoneFixes,
@@ -110,19 +111,14 @@ export function FindingsBanner({
     <Alert variant="warning">
       <AlertTitle>{m.tournaments_deck_check_findings_title()}</AlertTitle>
       <AlertDescription>
-        <ul className="list-disc pl-5">
+        <DeckViolationList violations={detail.violations}>
           {unmatched.length > 0 ? (
             <li>{m.tournaments_deck_check_unmatched_finding({ count: unmatched.length })}</li>
           ) : null}
           {suggestions.length > 0 ? (
             <li>{m.tournaments_deck_check_mis_zoned_finding({ count: suggestions.length })}</li>
           ) : null}
-          {detail.violations.map((violation) => (
-            <li key={`${violation.zone}:${violation.code}:${violation.cardId ?? ""}`}>
-              {violation.message}
-            </li>
-          ))}
-        </ul>
+        </DeckViolationList>
       </AlertDescription>
       <div className="mt-1 flex flex-wrap gap-2">
         {unmatched.length > 0 ? (

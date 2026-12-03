@@ -20,6 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { StagePresetNameDialog } from "@/features/stage/components/stage-preset-name-dialog";
 import { useUpdateOverlaySettings } from "@/features/stage/hooks/use-overlay";
@@ -75,7 +76,11 @@ export function OverlayPresetsSection({ channel }: { channel: OverlayChannelResp
       )}
 
       {items.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{m.stage_presets_empty()}</p>
+        <Empty>
+          <EmptyHeader>
+            <EmptyDescription>{m.stage_presets_empty()}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <RowList>
           {items.map((preset) => (

@@ -103,7 +103,7 @@ export function TypeSection() {
       </DemoGroup>
       <DemoGroup
         {...GROUPS.links}
-        hint="A link that needs a box is a Button with variant=link, never a TextLink."
+        hint="A link that needs a box is a Button with variant=link, never a TextLink. dotted marks a fact that links on; underlined is a record link in foreground ink."
       >
         <DemoRow label="Variants" className="block space-y-2">
           <p>
@@ -119,6 +119,17 @@ export function TypeSection() {
           </p>
           <p className="font-medium">
             <TextLink variant="inherit" href="#type-links">
+              Jinx, Loose Cannon
+            </TextLink>
+          </p>
+          <p className="text-muted-foreground">
+            2&times;{" "}
+            <TextLink variant="dotted" href="#type-links" className="font-semibold">
+              Origins Booster Display
+            </TextLink>
+          </p>
+          <p>
+            <TextLink variant="underlined" href="#type-links">
               Jinx, Loose Cannon
             </TextLink>
           </p>

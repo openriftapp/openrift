@@ -1,7 +1,7 @@
 import type { TournamentDetailResponse } from "@openrift/shared/types/api/tournament";
 
 import { SettingsSection } from "@/components/layout/settings-section";
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldTitle } from "@/components/ui/field";
 import { TokenLinkControl } from "@/features/tournaments/components/settings/token-link-control";
 import {
   useSetTournamentFollowToken,
@@ -27,13 +27,13 @@ export function FollowAlongSection({
       description={m.tournaments_settings_follow_description()}
       contentClassName="gap-6"
     >
-      <div className="flex flex-col gap-2">
-        <Label>{m.tournaments_settings_report_link_label()}</Label>
-        <p className="text-muted-foreground text-sm">
+      <Field>
+        <FieldTitle>{m.tournaments_settings_report_link_label()}</FieldTitle>
+        <FieldDescription>
           {detail.pairingStyle === "swiss"
             ? m.tournaments_settings_report_link_hint_match()
             : m.tournaments_settings_report_link_hint()}
-        </p>
+        </FieldDescription>
         <TokenLinkControl
           url={detail.reportToken ? tournamentTokenUrl("report", detail.reportToken) : null}
           label={m.tournaments_settings_report_link_label()}
@@ -47,11 +47,11 @@ export function FollowAlongSection({
           defaultQrOpen
           onSet={(enabled) => setReportToken.mutateAsync({ id: detail.id, enabled })}
         />
-      </div>
+      </Field>
 
-      <div className="flex flex-col gap-2">
-        <Label>{m.tournaments_settings_follow_link_label()}</Label>
-        <p className="text-muted-foreground text-sm">{m.tournaments_settings_follow_link_hint()}</p>
+      <Field>
+        <FieldTitle>{m.tournaments_settings_follow_link_label()}</FieldTitle>
+        <FieldDescription>{m.tournaments_settings_follow_link_hint()}</FieldDescription>
         <TokenLinkControl
           url={detail.followToken ? tournamentTokenUrl("report", detail.followToken) : null}
           label={m.tournaments_settings_follow_link_label()}
@@ -65,7 +65,7 @@ export function FollowAlongSection({
           defaultQrOpen
           onSet={(enabled) => setFollowToken.mutateAsync({ id: detail.id, enabled })}
         />
-      </div>
+      </Field>
     </SettingsSection>
   );
 }

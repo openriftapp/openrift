@@ -5,8 +5,12 @@ import { HeartIcon, HeartPlusIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { COUNT_PILL_INTERACTIVE, countPillVariants } from "@/components/ui/count-pill";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { SectionHeading } from "@/components/ui/section-heading";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  PLACE_ROW_CLASS,
+  PlaceCount,
+  PlaceListHeader,
+} from "@/features/cards/components/place-count-list";
 import type { WishEntryFlat } from "@/features/groups/lib/wish-entry";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
@@ -62,25 +66,17 @@ export function WishlistHeart({
         </TooltipContent>
       </Tooltip>
       <PopoverContent side="bottom" align={align} className="w-60 p-0">
-        <div className="px-3 pt-2.5 pb-1">
-          <SectionHeading as="h3">{listLabel}</SectionHeading>
-        </div>
+        <PlaceListHeader title={listLabel} />
         <ul className="px-1 pb-1">
           {entries.map((entry) => (
-            <li
-              key={entry.entryId}
-              className="hover:bg-muted relative flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors"
-            >
+            <li key={entry.entryId} className={cn(PLACE_ROW_CLASS, "relative")}>
               <Link
                 to="/collections/lists/$listId"
                 params={{ listId: entry.listId }}
                 className="absolute inset-0 rounded-md"
                 aria-label={m.cards_wish_open_list({ name: entry.listName })}
               />
-              <span className="truncate">{entry.listName}</span>
-              <span className="text-muted-foreground ml-auto shrink-0 tabular-nums">
-                &times;{entry.quantity}
-              </span>
+              <PlaceCount name={entry.listName} count={entry.quantity} />
               {onRemove && (
                 <Button
                   type="button"

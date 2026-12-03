@@ -15,6 +15,7 @@ import { useState } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Heading } from "@/components/heading";
 import { PageHero } from "@/components/layout/page-hero";
+import { SectionHeader } from "@/components/section-header";
 import { buttonVariants } from "@/components/ui/button";
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardLink } from "@/components/ui/card-link";
@@ -154,13 +155,13 @@ function Section({
 }) {
   return (
     <section id={id} className="flex scroll-mt-[calc(var(--header-height)+0.75rem)] flex-col gap-3">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <SectionHeader layout="inline">
         {accent !== undefined && (
           <span aria-hidden="true" className={cn("h-4 w-1 self-center rounded-full", accent)} />
         )}
         <Heading>{title}</Heading>
         {action}
-      </div>
+      </SectionHeader>
       {children}
     </section>
   );

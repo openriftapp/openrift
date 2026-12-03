@@ -20,6 +20,7 @@ import {
 import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { AdminInstant } from "@/features/admin/components/admin-instant";
+import { MetaProviderBadge } from "@/features/admin/components/meta-overview-shared";
 import {
   DismissSourceKey,
   OverlayCardLines,
@@ -34,7 +35,6 @@ import {
   useRejectMetaOverlay,
 } from "@/features/admin/hooks/use-admin-meta-overlays";
 import { acceptClaimMask } from "@/features/admin/lib/meta-review-queue";
-import { sourceProviderDisplay } from "@/features/admin/lib/meta-source-review";
 import { metaSubmissionReasonLabels } from "@/features/admin/lib/meta-submission-admin-copy";
 import {
   metaSubmissionReasonSentences,
@@ -182,7 +182,6 @@ export function MetaReviewPlayerRow({ overlay }: { overlay: MetaOverlayQueueRow 
   const name = overlay.playerName ?? "Standings entry";
   const state = overlay.match?.state ?? "unscored";
   const mints = state === "none" || state === "candidates";
-  const provider = sourceProviderDisplay(overlay.provider ?? "usersubmission");
   const unmatched =
     overlay.unresolvedNames.length === 0
       ? ""
@@ -248,9 +247,7 @@ export function MetaReviewPlayerRow({ overlay }: { overlay: MetaOverlayQueueRow 
             }}
           >
             <span className="truncate font-medium">{name}</span>
-            {overlay.provider === null && (
-              <Badge variant={provider.variant}>{provider.label}</Badge>
-            )}
+            {overlay.provider === null && <MetaProviderBadge provider="usersubmission" />}
           </ExpandToggle>
         </TableCell>
         <TableCell className="whitespace-normal">

@@ -228,6 +228,35 @@ describe("CandidateSpreadsheet keyboard accept", () => {
   });
 });
 
+describe("CandidateSpreadsheet agreed-fields fold", () => {
+  it("opens and closes the folded fields from the keyboard", async () => {
+    const user = userEvent.setup();
+    const foldedField: FieldDef = { key: "flavorText", label: "Flavor", collapsible: true };
+    render(
+      <CandidateSpreadsheet
+        fields={[foldedField]}
+        activeRow={{ flavorText: "Boom" }}
+        candidateRows={[
+          {
+            id: "cand-1",
+            provider: "gallery",
+            checkedAt: null,
+            flavorText: "Boom",
+          } as unknown as CandidatePrintingResponse,
+        ]}
+      />,
+    );
+
+    const toggle = screen.getByRole("button", { name: /1 field everyone agrees on/u });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    toggle.focus();
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByRole("button", { name: "Hide" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Flavor")).toBeInTheDocument();
+  });
+});
+
 describe("CandidateSpreadsheet reverse array order", () => {
   const tagsField: FieldDef = { key: "tags", label: "Tags", array: true };
 

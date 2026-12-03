@@ -14,6 +14,8 @@ const textLinkVariants = cva("underline-offset-4 hover:underline", {
       default: "text-primary",
       muted: "text-muted-foreground underline hover:text-foreground",
       inherit: "",
+      dotted: "hover:text-foreground underline decoration-dotted underline-offset-2",
+      underlined: "text-foreground underline",
     },
   },
   defaultVariants: {

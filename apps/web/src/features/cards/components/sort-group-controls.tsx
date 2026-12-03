@@ -3,14 +3,13 @@ import { ArrowDownNarrowWideIcon, ArrowUpDownIcon, ArrowUpNarrowWideIcon } from 
 import type { ReactNode } from "react";
 import { useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Pressable } from "@/components/ui/pressable";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { LabelledRow } from "@/features/cards/components/labelled-row";
+import { ToggleBadge } from "@/features/cards/components/toggle-badge";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -97,15 +96,13 @@ function BadgeRow<TValue extends string>({
         {options.map((option) => {
           const isSelected = option.value === value;
           return (
-            <Badge
+            <ToggleBadge
               key={option.value}
-              variant={isSelected ? "default" : "outline"}
-              render={
-                <Pressable aria-pressed={isSelected} onClick={() => onChange(option.value)} />
-              }
+              pressed={isSelected}
+              onClick={() => onChange(option.value)}
             >
               {option.label}
-            </Badge>
+            </ToggleBadge>
           );
         })}
       </div>

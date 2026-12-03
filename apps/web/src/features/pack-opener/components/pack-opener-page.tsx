@@ -16,9 +16,10 @@ import { useId, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
 import { PageHero } from "@/components/layout/page-hero";
+import { SettingsRow } from "@/components/layout/settings-row";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
 import { TextLink } from "@/components/ui/text-link";
@@ -180,10 +181,9 @@ function SwitchRow({
 }) {
   const id = useId();
   return (
-    <div className="flex min-h-11 items-center justify-between gap-3">
-      <Label htmlFor={id}>{label}</Label>
+    <SettingsRow label={label} htmlFor={id}>
       <Switch id={id} checked={checked} onCheckedChange={onChange} />
-    </div>
+    </SettingsRow>
   );
 }
 
@@ -198,17 +198,18 @@ function SetPickerField({
   value: string;
   onChange: (slug: string) => void;
 }) {
+  const id = useId();
   return (
-    <div className={cn("space-y-1", className)}>
-      <Label>{m.packs_field_set()}</Label>
+    <Field className={className}>
+      <FieldLabel htmlFor={id}>{m.packs_field_set()}</FieldLabel>
       <SimpleSelect
+        id={id}
         items={sets.map((s) => ({ value: s.slug, label: s.name }))}
         value={value}
         onChange={onChange}
-        label={m.packs_field_set()}
         className="w-full"
       />
-    </div>
+    </Field>
   );
 }
 
@@ -222,20 +223,21 @@ function LanguageField({
   onChange: (value: string) => void;
 }) {
   const languages = useOpenableBoosters(setSlug).map((booster) => booster.language);
+  const id = useId();
   const effectiveValue = languages.includes(value)
     ? value
     : (languages[0] ?? WellKnown.language.EN);
   return (
-    <div className="space-y-1">
-      <Label>{m.packs_field_language()}</Label>
+    <Field>
+      <FieldLabel htmlFor={id}>{m.packs_field_language()}</FieldLabel>
       <SimpleSelect
+        id={id}
         items={languages.map((code) => ({ value: code, label: code }))}
         value={effectiveValue}
         onChange={onChange}
-        label={m.packs_field_language()}
         className="w-full"
       />
-    </div>
+    </Field>
   );
 }
 
@@ -261,6 +263,7 @@ function CountField({
   onCustomChange: (value: number) => void;
 }) {
   const options = countOptions(packsPerBox);
+  const id = useId();
   const { inputProps } = useNumericDraft({
     display: String(custom),
     onCommit: (text) => {
@@ -272,14 +275,14 @@ function CountField({
     },
   });
   return (
-    <div className="space-y-1">
-      <Label>{m.packs_field_packs()}</Label>
+    <Field>
+      <FieldLabel htmlFor={id}>{m.packs_field_packs()}</FieldLabel>
       <div className="flex gap-2">
         <SimpleSelect
+          id={id}
           items={options}
           value={choice}
           onChange={onChoiceChange}
-          label={m.packs_field_packs()}
           className="flex-1"
         />
         {choice === "custom" && (
@@ -294,7 +297,7 @@ function CountField({
           />
         )}
       </div>
-    </div>
+    </Field>
   );
 }
 

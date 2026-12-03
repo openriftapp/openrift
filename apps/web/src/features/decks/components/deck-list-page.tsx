@@ -16,19 +16,9 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cardLinkVariants } from "@/components/ui/card-link";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { DialogForm } from "@/components/ui/dialog-form";
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Pressable } from "@/components/ui/pressable";
-import { SimpleSelect } from "@/components/ui/simple-select";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { SelectModeActions } from "@/features/cards/components/select-mode-actions";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { usePreferredPrinting } from "@/features/cards/hooks/use-preferred-printing";
@@ -77,94 +67,13 @@ import { cn, PAGE_WIDTH, PAGE_PADDING_NO_TOP } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 import { ClaimLocalDecksPrompt } from "./claim-local-decks-prompt";
+import { DeckCreateDialog } from "./deck-create-dialog";
 import { DeckListRow } from "./deck-list-row";
 import { DeckListToolbar } from "./deck-list-toolbar";
 import { DeckSelectionBar } from "./deck-selection-bar";
 import { DeckTile, FannedPreview } from "./deck-tile";
 import { DeckVariantsPanel } from "./deck-variants-panel";
-import { LocalDeckSaveBanner, LocalDeckSaveNote } from "./local-save-hint";
-
-function CreateDeckDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const navigate = useNavigate();
-  const userId = useUserId();
-  const createDeck = useCreateDeck();
-  const { formats } = useDeckFormatList();
-  const [name, setName] = useState<string>(m.decks_list_new_deck_default_name());
-  const [format, setFormat] = useState<string>(formats[0]?.slug ?? "");
-
-  const handleCreate = () => {
-    if (!userId) {
-      const localId = createLocalDeck(format, name);
-      void navigate({ to: "/decks/$deckId", params: { deckId: localId } });
-      onOpenChange(false);
-      return;
-    }
-    createDeck.mutate(
-      { name, format },
-      {
-        onSuccess: (data) => {
-          const deck = data as DeckResponse;
-          void navigate({ to: "/decks/$deckId", params: { deckId: deck.id } });
-          onOpenChange(false);
-        },
-      },
-    );
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogForm onSubmit={handleCreate}>
-          <DialogHeader>
-            <DialogTitle>{m.decks_list_new_deck_title()}</DialogTitle>
-          </DialogHeader>
-          <div className="flex flex-col gap-4 py-2">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="deck-name">{m.common_name()}</Label>
-              <Input
-                id="deck-name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                // oxlint-disable-next-line jsx-a11y/no-autofocus -- dialog input should auto-focus for quick interaction
-                autoFocus
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="deck-format">{m.decks_list_format_label()}</Label>
-              <SimpleSelect
-                id="deck-format"
-                items={formats.map((entry) => ({ value: entry.slug, label: entry.label }))}
-                value={format}
-                onChange={setFormat}
-                className="w-full"
-              />
-            </div>
-            <Link
-              to="/help/$slug"
-              params={{ slug: "deck-building" }}
-              className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
-            >
-              <CircleHelpIcon className="size-3.5" />
-              {m.decks_list_new_to_deck_building()}
-            </Link>
-            {!userId && <LocalDeckSaveNote />}
-          </div>
-          <DialogFooter>
-            <Button type="submit" disabled={!name.trim()} pending={createDeck.isPending}>
-              {m.common_create()}
-            </Button>
-          </DialogFooter>
-        </DialogForm>
-      </DialogContent>
-    </Dialog>
-  );
-}
+import { LocalDeckSaveBanner } from "./local-save-hint";
 
 function useEnrichedItems(items: DeckListItemResponse[]): DeckListItemWithNames[] {
   const { getPreferredPrinting } = usePreferredPrinting();
@@ -177,18 +86,6 @@ function useEnrichedItems(items: DeckListItemResponse[]): DeckListItemWithNames[
       : undefined;
     return enrichItem(item, deckListEnrichment(legendCard, championCard));
   });
-}
-
-function GroupHeader({ label, count }: { label: string; count: number }) {
-  if (label === "") {
-    return null;
-  }
-  return (
-    <div className="text-muted-foreground mb-2 flex items-center gap-2 text-sm font-medium">
-      <span>{label}</span>
-      <span className="text-xs tabular-nums">({count})</span>
-    </div>
-  );
 }
 
 export function DeckListPage() {
@@ -540,7 +437,11 @@ export function DeckListPage() {
               <div className="flex flex-col gap-8 pt-3">
                 {renderedGroups.map(({ group, entries }) => (
                   <div key={group.key}>
-                    <GroupHeader label={group.label} count={group.items.length} />
+                    {group.label !== "" && (
+                      <SectionHeading count={group.items.length} className="mb-2">
+                        {group.label}
+                      </SectionHeading>
+                    )}
                     <div className={containerClass}>
                       {density === "grid"
                         ? withVariantPanels(entries).map((entry) => renderGridEntry(entry))
@@ -556,7 +457,7 @@ export function DeckListPage() {
         {selectMode && (
           <DeckSelectionBar items={selectedItems} folders={folderList} onClear={clearSelection} />
         )}
-        <CreateDeckDialog open={createOpen} onOpenChange={setCreateOpen} />
+        <DeckCreateDialog open={createOpen} onOpenChange={setCreateOpen} />
         <ClaimLocalDecksPrompt />
       </div>
     </DeckSelectionStoreContext>

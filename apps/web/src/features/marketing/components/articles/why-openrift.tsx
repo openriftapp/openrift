@@ -10,7 +10,9 @@ import {
 } from "lucide-react";
 
 import { Heading } from "@/components/heading";
+import { externalLinkMarkup, PROSE_MARKUP } from "@/components/message-markup";
 import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { ArticleFeatureCard } from "@/features/marketing/components/article-cards";
 import { SOCIAL_LINKS } from "@/lib/social-links";
@@ -60,11 +62,7 @@ export default function WhyOpenRiftArticle() {
               <ParaglideMessage
                 message={m.help_why_openrift_open_source}
                 markup={{
-                  link: ({ children }) => (
-                    <TextLink href={SOCIAL_LINKS.githubRepo} target="_blank" rel="noreferrer">
-                      {children}
-                    </TextLink>
-                  ),
+                  link: externalLinkMarkup(SOCIAL_LINKS.githubRepo),
                 }}
               />
             }
@@ -186,7 +184,7 @@ export default function WhyOpenRiftArticle() {
             </span>{" "}
             <ParaglideMessage
               message={m.help_why_openrift_unique_discord}
-              markup={{ code: ({ children }) => <span className="font-mono">{children}</span> }}
+              markup={{ code: PROSE_MARKUP.code }}
             />
           </li>
           <li>
@@ -290,9 +288,5 @@ export default function WhyOpenRiftArticle() {
 }
 
 function TechLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <TextLink href={href} target="_blank" rel="noreferrer">
-      {children}
-    </TextLink>
-  );
+  return <TextLink render={<ExternalAnchor href={href} />}>{children}</TextLink>;
 }

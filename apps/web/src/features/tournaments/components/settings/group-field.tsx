@@ -4,12 +4,14 @@ import { m } from "@/paraglide/messages.js";
 
 /** `value` is `"none"` or a group id; a linked group the viewer is not in shows as `linkedGroupName`. */
 export function GroupField({
+  id,
   value,
   linkedGroupName,
   disabled = false,
   className,
   onChange,
 }: {
+  id?: string;
   value: string;
   linkedGroupName?: string | null;
   disabled?: boolean;
@@ -27,6 +29,7 @@ export function GroupField({
 
   return (
     <SimpleSelect
+      id={id}
       items={groupItems}
       value={value}
       disabled={disabled}

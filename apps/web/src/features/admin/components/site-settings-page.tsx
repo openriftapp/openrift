@@ -9,9 +9,8 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { SimpleSelect } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
-import { DraftTextInput } from "@/features/admin/components/admin-crud-shared";
+import { DraftSelect, DraftTextInput } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type {
@@ -148,13 +147,7 @@ function ValueInput({ draft, setDraft }: AdminDraftSlotProps<SettingDraft>) {
       />
     );
   }
-  return (
-    <Input
-      value={draft.value}
-      onChange={(event) => setDraft((prev) => ({ ...prev, value: event.target.value }))}
-      className="h-8 font-mono"
-    />
-  );
+  return <DraftTextInput draft={draft} setDraft={setDraft} field="value" className="font-mono" />;
 }
 
 const SCOPE_ITEMS = [
@@ -162,21 +155,15 @@ const SCOPE_ITEMS = [
   { value: "api", label: "api" },
 ] as const;
 
-function ScopeSelect({ draft, setDraft }: AdminDraftSlotProps<SettingDraft>) {
-  if (!draft || !setDraft) {
-    return null;
-  }
-  return (
-    <SimpleSelect
-      items={SCOPE_ITEMS}
-      value={draft.scope}
-      onChange={(scope) => setDraft((prev) => ({ ...prev, scope }))}
-      label="Scope"
-      size="sm"
-      className="w-24"
-    />
-  );
-}
+const SCOPE_SELECT = (
+  <DraftSelect<SettingDraft>
+    field="scope"
+    items={SCOPE_ITEMS}
+    label="Scope"
+    size="sm"
+    className="w-24"
+  />
+);
 
 const columns: AdminColumnDef<SiteSettingResponse, SettingDraft>[] = [
   {
@@ -205,8 +192,8 @@ const columns: AdminColumnDef<SiteSettingResponse, SettingDraft>[] = [
     align: "center",
     width: "w-28",
     cell: <ScopeCell />,
-    editCell: <ScopeSelect />,
-    addCell: <ScopeSelect />,
+    editCell: SCOPE_SELECT,
+    addCell: SCOPE_SELECT,
   },
 ];
 

@@ -13,10 +13,12 @@ import {
 } from "lucide-react";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
+import { SectionHeader } from "@/components/section-header";
 import { DateLeaf } from "@/components/ui/date-leaf";
 import { Empty, EmptyContent, EmptyDescription } from "@/components/ui/empty";
 import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { IconChip } from "@/components/ui/icon-chip";
+import type { IconChipTone } from "@/components/ui/icon-chip";
 import { RowList, RowListItem, RowListLink } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { StatTileTone } from "@/components/ui/stat-tile";
@@ -232,17 +234,10 @@ function ShopNextUp({ slug, data }: { slug: string; data: FriendGroupDetailRespo
   }
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
+      <SectionHeader align="baseline">
         <SectionHeading>{m.groups_overview_next_at_shops()}</SectionHeading>
-        {feed.shops.length > 0 ? (
-          <TextLink
-            className="shrink-0 text-xs font-medium"
-            render={<Link to="/groups/$slug/shops" params={{ slug }} />}
-          >
-            {m.groups_overview_show_all()}
-          </TextLink>
-        ) : null}
-      </div>
+        {feed.shops.length > 0 ? <ShowAllLink to="/groups/$slug/shops" slug={slug} /> : null}
+      </SectionHeader>
       {upcoming.length > 0 ? (
         <RowList>
           {upcoming.slice(0, 3).map((event) => (
@@ -292,15 +287,25 @@ type SharedRow = {
   sub: string;
 } & ({ target: "list"; listId: string } | { target: "collection"; collectionId: string });
 
-function RailRowBody({ row }: { row: SharedRow }) {
+function RailRowBody({
+  icon,
+  tone,
+  name,
+  sub,
+}: {
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  tone?: IconChipTone;
+  name: string;
+  sub: string;
+}) {
   return (
     <>
       <span className="flex w-11 shrink-0 justify-center">
-        <IconChip icon={row.icon} size="sm" shape="round" />
+        <IconChip icon={icon} tone={tone} size="sm" shape="round" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium">{row.name}</span>
-        <span className="text-muted-foreground truncate text-xs">{row.sub}</span>
+        <span className="truncate text-sm font-medium">{name}</span>
+        <span className="text-muted-foreground truncate text-xs">{sub}</span>
       </span>
     </>
   );
@@ -334,17 +339,10 @@ function NewestShared({ slug, data }: { slug: string; data: FriendGroupDetailRes
   }
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
+      <SectionHeader align="baseline">
         <SectionHeading>{m.groups_overview_newest_shared()}</SectionHeading>
-        {all.length > rows.length ? (
-          <TextLink
-            className="shrink-0 text-xs font-medium"
-            render={<Link to="/groups/$slug/shared" params={{ slug }} />}
-          >
-            {m.groups_overview_show_all()}
-          </TextLink>
-        ) : null}
-      </div>
+        {all.length > rows.length ? <ShowAllLink to="/groups/$slug/shared" slug={slug} /> : null}
+      </SectionHeader>
       <RowList>
         {rows.map((row) => (
           <RowListItem key={row.key}>
@@ -355,7 +353,7 @@ function NewestShared({ slug, data }: { slug: string; data: FriendGroupDetailRes
                   <Link to="/groups/$slug/lists/$listId" params={{ slug, listId: row.listId }} />
                 }
               >
-                <RailRowBody row={row} />
+                <RailRowBody icon={row.icon} name={row.name} sub={row.sub} />
               </RowListLink>
             ) : (
               <RowListLink
@@ -366,7 +364,7 @@ function NewestShared({ slug, data }: { slug: string; data: FriendGroupDetailRes
                   />
                 }
               >
-                <RailRowBody row={row} />
+                <RailRowBody icon={row.icon} name={row.name} sub={row.sub} />
               </RowListLink>
             )}
           </RowListItem>
@@ -384,31 +382,23 @@ function TournamentNudge({ slug, data }: { slug: string; data: FriendGroupDetail
   const admin = isGroupAdminRole(data.viewerRole);
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
+      <SectionHeader align="baseline">
         <SectionHeading>{m.groups_overview_next_up()}</SectionHeading>
         {tournaments.items.length > 0 ? (
-          <TextLink
-            className="shrink-0 text-xs font-medium"
-            render={<Link to="/groups/$slug/events" params={{ slug }} />}
-          >
-            {m.groups_overview_show_all()}
-          </TextLink>
+          <ShowAllLink to="/groups/$slug/events" slug={slug} />
         ) : null}
-      </div>
+      </SectionHeader>
       {current.length > 0 ? (
         <RowList>
           {current.map((tournament) => (
             <RowListItem key={tournament.id}>
               <RowListLink render={<Link to="/tournaments/$id" params={{ id: tournament.id }} />}>
-                <span className="flex w-11 shrink-0 justify-center">
-                  <IconChip icon={TrophyIcon} tone="violet" size="sm" shape="round" />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm font-medium">{tournament.name}</span>
-                  <span className="text-muted-foreground truncate text-xs">
-                    {formatDayTimeLocal(tournament.startsAt)}
-                  </span>
-                </span>
+                <RailRowBody
+                  icon={TrophyIcon}
+                  tone="violet"
+                  name={tournament.name}
+                  sub={formatDayTimeLocal(tournament.startsAt)}
+                />
               </RowListLink>
             </RowListItem>
           ))}
@@ -434,5 +424,19 @@ function TournamentNudge({ slug, data }: { slug: string; data: FriendGroupDetail
         />
       )}
     </section>
+  );
+}
+
+function ShowAllLink({
+  to,
+  slug,
+}: {
+  to: "/groups/$slug/shops" | "/groups/$slug/shared" | "/groups/$slug/events";
+  slug: string;
+}) {
+  return (
+    <TextLink className="shrink-0 text-xs font-medium" render={<Link to={to} params={{ slug }} />}>
+      {m.groups_overview_show_all()}
+    </TextLink>
   );
 }

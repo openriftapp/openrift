@@ -1,4 +1,5 @@
 import { BookOpenIcon } from "lucide-react";
+import { useId } from "react";
 
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,6 +12,7 @@ import {
 import { m } from "@/paraglide/messages.js";
 
 export function ShareableCollectionsPanel({ slug }: { slug: string }) {
+  const idPrefix = useId();
   const { data } = useFriendGroupShareableCollections(slug);
   const share = useShareCollectionWithFriendGroup();
   const unshare = useUnshareCollectionFromFriendGroup();
@@ -35,9 +37,11 @@ export function ShareableCollectionsPanel({ slug }: { slug: string }) {
       <RowList>
         {data.items.map((row) => {
           const isShared = row.sharedAt !== null;
+          const nameId = `${idPrefix}-${row.collectionId}`;
           return (
             <RowListItem key={row.collectionId}>
               <Checkbox
+                aria-labelledby={nameId}
                 checked={isShared}
                 onCheckedChange={(checked) => {
                   if (checked) {
@@ -50,7 +54,9 @@ export function ShareableCollectionsPanel({ slug }: { slug: string }) {
               />
               <div className="flex items-center gap-2">
                 <BookOpenIcon className="size-4" />
-                <span className="font-medium">{row.collectionName}</span>
+                <span id={nameId} className="font-medium">
+                  {row.collectionName}
+                </span>
               </div>
             </RowListItem>
           );

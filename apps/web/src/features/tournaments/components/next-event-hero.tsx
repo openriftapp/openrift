@@ -11,10 +11,11 @@ import { Eyebrow, Heading } from "@/components/heading";
 import { Badge } from "@/components/ui/badge";
 import { CardLink } from "@/components/ui/card-link";
 import { DateLeaf } from "@/components/ui/date-leaf";
+import { MetaItem } from "@/components/ui/meta-item";
 import { HeroAvatarCluster } from "@/features/tournaments/components/hero-avatar-cluster";
 import { ParticipantFacepile } from "@/features/tournaments/components/participant-facepile";
+import { TournamentStateBadge } from "@/features/tournaments/components/tournament-state-badge";
 import {
-  effectiveStateLabels,
   viewerRoleLabels,
   formatStartsIn,
   primaryViewerRole,
@@ -87,20 +88,16 @@ export function NextEventHero({ tournament, showContext = false }: NextEventHero
               {tournament.name}
             </Heading>
             <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm">
-              <span className="flex items-center gap-1.5">
-                <CalendarIcon className="size-4 shrink-0" />
-                {formatDayTimeLocal(tournament.startsAt)}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <LayersIcon className="size-4 shrink-0" />
+              <MetaItem icon={CalendarIcon}>{formatDayTimeLocal(tournament.startsAt)}</MetaItem>
+              <MetaItem icon={LayersIcon}>
                 {enumLabel(formatLabels, tournament.deckFormat)}
-              </span>
+              </MetaItem>
             </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {live ? (
-            <Badge variant="subtle">{effectiveStateLabels().in_progress}</Badge>
+            <TournamentStateBadge state="in_progress" />
           ) : startsIn ? (
             <Badge variant="subtle">{startsIn}</Badge>
           ) : null}

@@ -1,10 +1,11 @@
 import { LayoutGridIcon, ListIcon, RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { IconToggleGroup } from "@/components/ui/icon-toggle-group";
+import { IndicatorDot } from "@/components/ui/indicator-dot";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ColumnControls } from "@/features/cards/components/column-controls";
 import { DetailPaneToggle, MobileOptionsDrawer } from "@/features/cards/components/options-bar";
@@ -150,34 +151,23 @@ export function DeckOverviewViewControls({
   // Shared by both clusters: it's the one view control that stays on the row
   // on phones, since it changes what the cards look like, not how they sort.
   const displayModeToggle = (
-    <ToggleGroup
-      variant="control"
-      spacing={0}
-      value={[displayMode]}
-      onValueChange={([next]) => {
-        if (next === "grid" || next === "list") {
-          setDisplayMode(next);
-        }
-      }}
+    <IconToggleGroup
       aria-label={m.decks_overview_display_mode()}
-    >
-      <Tooltip>
-        <TooltipTrigger
-          render={<ToggleGroupItem value="grid" aria-label={m.decks_overview_view_grid()} />}
-        >
-          <LayoutGridIcon className="size-4" />
-        </TooltipTrigger>
-        <TooltipContent>{m.decks_overview_view_grid()}</TooltipContent>
-      </Tooltip>
-      <Tooltip>
-        <TooltipTrigger
-          render={<ToggleGroupItem value="list" aria-label={m.decks_overview_view_list()} />}
-        >
-          <ListIcon className="size-4" />
-        </TooltipTrigger>
-        <TooltipContent>{m.decks_overview_view_list()}</TooltipContent>
-      </Tooltip>
-    </ToggleGroup>
+      value={displayMode}
+      onValueChange={setDisplayMode}
+      options={[
+        {
+          value: "grid",
+          icon: LayoutGridIcon,
+          label: m.decks_overview_view_grid(),
+        },
+        {
+          value: "list",
+          icon: ListIcon,
+          label: m.decks_overview_view_list(),
+        },
+      ]}
+    />
   );
 
   // `modified` drives the dot on the popover trigger: ownership, the stats
@@ -326,9 +316,7 @@ export function DeckOverviewViewControls({
           }
         >
           <SlidersHorizontalIcon className="size-4" />
-          {optionsModified && (
-            <span className="bg-primary ring-background absolute top-0.5 right-0.5 size-2 rounded-full ring-2" />
-          )}
+          {optionsModified && <IndicatorDot placement="corner" />}
         </TooltipTrigger>
         <TooltipContent>{m.decks_overview_display_options()}</TooltipContent>
       </Tooltip>

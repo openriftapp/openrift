@@ -217,10 +217,11 @@ export function useDeckDetail(deckId: string): { data: DeckDetailResponse } {
   };
 }
 
-export function useCreateDeck() {
+export function useCreateDeck(meta?: MutationMeta) {
   const userId = useUserId();
   const queryClient = useQueryClient();
   return useMutation({
+    meta,
     mutationFn: async (body: {
       id?: string;
       name: string;
@@ -445,10 +446,11 @@ const createDeckVariantFn = createServerFn({ method: "POST" })
   );
 
 /** The variant copies the source's cards and joins its folders, so both stores refetch. */
-export function useCreateDeckVariant() {
+export function useCreateDeckVariant(meta?: MutationMeta) {
   const userId = useRequiredUserId();
   const queryClient = useQueryClient();
   return useMutation({
+    meta,
     mutationFn: async (input: { deckId: string; name?: string }): Promise<DeckResponse> => {
       const created = await createDeckVariantFn({ data: input });
       // Awaited: the caller navigates to the variant, whose route reads it from the store.

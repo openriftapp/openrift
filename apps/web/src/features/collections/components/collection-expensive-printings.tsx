@@ -1,16 +1,46 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { ShowMoreButton } from "@/components/show-more-button";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
-import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { RowList, RowListItem, RowListLink } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
+import { ImageHoverPreview } from "@/features/cards/components/printing-hover-preview";
 import type { PricedCard } from "@/features/collections/hooks/use-collection-stats";
 import { m } from "@/paraglide/messages.js";
 
 const COLLAPSED_EXPENSIVE_PRINTINGS = 2;
+
+function PreviewThumb({
+  thumbnail,
+  fullImage,
+  landscape,
+}: {
+  thumbnail: string;
+  fullImage?: string;
+  landscape: boolean;
+}) {
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <span
+      ref={anchorRef}
+      onPointerEnter={(event) => setHovered(event.pointerType === "mouse")}
+      onPointerLeave={() => setHovered(false)}
+    >
+      <CardArtThumb src={thumbnail} landscape={landscape} className="h-20" />
+      {hovered && (
+        <ImageHoverPreview
+          thumbnailUrl={thumbnail}
+          fullUrl={fullImage ?? null}
+          landscape={landscape}
+          anchorRef={anchorRef}
+        />
+      )}
+    </span>
+  );
+}
 
 export function MostExpensivePrintings({
   printings,
@@ -45,27 +75,11 @@ export function MostExpensivePrintings({
                 {index + 1}
               </span>
               {printing.thumbnail && (
-                <HoverCard>
-                  {/* Base UI's default trigger is an anchor, which can't nest
-                      inside the row's own link. */}
-                  <HoverCardTrigger render={<span />}>
-                    <CardArtThumb
-                      src={printing.thumbnail}
-                      landscape={printing.landscape}
-                      className="h-20"
-                    />
-                  </HoverCardTrigger>
-                  {printing.fullImage && (
-                    <HoverCardContent side="right" className="w-auto p-1">
-                      <ImgWithFallback
-                        src={printing.fullImage}
-                        alt=""
-                        className="h-80 w-auto rounded-md"
-                        fallback={null}
-                      />
-                    </HoverCardContent>
-                  )}
-                </HoverCard>
+                <PreviewThumb
+                  thumbnail={printing.thumbnail}
+                  fullImage={printing.fullImage}
+                  landscape={printing.landscape}
+                />
               )}
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{printing.name}</span>
               <span className="shrink-0 text-sm tabular-nums">{formatPrice(printing.price)}</span>

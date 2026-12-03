@@ -1,48 +1,42 @@
 import { enumLabel } from "@openrift/shared/enum-label";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { SegmentedBar } from "@/components/ui/segmented-bar";
 import { useDomainColors } from "@/hooks/use-domain-colors";
 import { useEnumOrders } from "@/hooks/use-enums";
 import { getDomainColor } from "@/lib/domain";
+import { cn } from "@/lib/utils";
 
 export function DeckDomainBar({
   distribution,
+  interactive = true,
+  className,
 }: {
-  distribution: { domain: string; count: number }[];
+  distribution: readonly { domain: string; count: number }[];
+  interactive?: boolean;
+  className?: string;
 }) {
   const { orders, labels } = useEnumOrders();
   const domainColors = useDomainColors();
 
-  const total = distribution.reduce((sum, entry) => sum + entry.count, 0);
-  if (total === 0) {
-    return null;
-  }
-
   const orderIndex = new Map(orders.domains.map((domain, index) => [domain, index]));
-  const segments = distribution.toSorted(
-    (first, second) => (orderIndex.get(first.domain) ?? 99) - (orderIndex.get(second.domain) ?? 99),
-  );
+  const segments = distribution
+    .toSorted(
+      (first, second) =>
+        (orderIndex.get(first.domain) ?? 99) - (orderIndex.get(second.domain) ?? 99),
+    )
+    .map((entry) => ({
+      key: entry.domain,
+      value: entry.count,
+      color: getDomainColor(entry.domain, domainColors),
+      label: interactive ? `${enumLabel(labels.domains, entry.domain)}: ${entry.count}` : undefined,
+    }));
 
   return (
-    <div className="flex h-1.5 w-full overflow-hidden rounded-full">
-      {segments.map((segment) => {
-        const percent = ((segment.count / total) * 100).toFixed(1);
-        const segmentLabel = `${enumLabel(labels.domains, segment.domain)}: ${segment.count}`;
-        return (
-          <Tooltip key={segment.domain}>
-            {/* Base UI's default trigger is a button; these were unlabelled tab stops, several per deck. */}
-            <TooltipTrigger
-              render={<span role="img" aria-label={segmentLabel} />}
-              className="h-full"
-              style={{
-                flexBasis: `${percent}%`,
-                backgroundColor: getDomainColor(segment.domain, domainColors),
-              }}
-            />
-            <TooltipContent side="bottom">{segmentLabel}</TooltipContent>
-          </Tooltip>
-        );
-      })}
-    </div>
+    <SegmentedBar
+      segments={segments}
+      tooltips={interactive}
+      aria-hidden={interactive ? undefined : true}
+      className={cn("h-1.5", className)}
+    />
   );
 }

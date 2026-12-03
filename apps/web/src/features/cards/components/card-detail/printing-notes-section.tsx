@@ -1,10 +1,10 @@
 import type { Printing } from "@openrift/shared/types/catalog";
-import { Link } from "@tanstack/react-router";
 
-import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { BulletItem, BulletList } from "@/features/cards/components/bullet-list";
 import { PrintingCitationList } from "@/features/cards/components/card-detail/printing-citations";
-import { BREADCRUMB_SEP } from "@/lib/breadcrumb";
+import { MarkerBadges } from "@/features/cards/components/marker-badges";
+import { ChannelLink } from "@/features/cards/components/printing-channel-cell";
 import { m } from "@/paraglide/messages.js";
 
 export function PrintingNotesSection({ printing }: { printing: Printing }) {
@@ -22,52 +22,17 @@ export function PrintingNotesSection({ printing }: { printing: Printing }) {
         <section className="space-y-2 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <SectionHeading as="h3">{m.card_detail_notes_promo()}</SectionHeading>
-            {hasMarkers && (
-              <div className="flex flex-wrap justify-end gap-1">
-                {printing.markers.map((marker) => (
-                  <Badge
-                    key={marker.id}
-                    variant="secondary"
-                    title={marker.description ?? undefined}
-                  >
-                    {marker.label}
-                  </Badge>
-                ))}
-              </div>
-            )}
+            {hasMarkers && <MarkerBadges markers={printing.markers} className="justify-end" />}
           </div>
 
           {hasChannels && (
-            <ul className="space-y-1">
+            <BulletList>
               {printing.distributionChannels.map((link, index) => (
-                <li key={`${link.channel.id}-${index}`} className="flex gap-2">
-                  <span aria-hidden className="text-muted-foreground/60 select-none">
-                    &bull;
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <Link
-                      to="/promos/$language"
-                      params={{ language: printing.language }}
-                      hash={`lang-${printing.language}-ch-${link.channel.id}`}
-                      className="hover:text-foreground block"
-                    >
-                      {link.ancestorLabels.length > 0 && (
-                        <span className="text-muted-foreground">
-                          {link.ancestorLabels.join(BREADCRUMB_SEP)}
-                          {BREADCRUMB_SEP}
-                        </span>
-                      )}
-                      <span className="font-semibold underline decoration-dotted underline-offset-2">
-                        {link.channel.label}
-                      </span>
-                    </Link>
-                    {link.distributionNote && (
-                      <p className="text-muted-foreground italic">{link.distributionNote}</p>
-                    )}
-                  </div>
-                </li>
+                <BulletItem key={`${link.channel.id}-${index}`}>
+                  <ChannelLink link={link} language={printing.language} />
+                </BulletItem>
               ))}
-            </ul>
+            </BulletList>
           )}
         </section>
       )}

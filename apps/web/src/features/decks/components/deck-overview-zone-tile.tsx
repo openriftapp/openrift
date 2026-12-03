@@ -14,6 +14,7 @@ import { GroupedThumbs } from "@/features/decks/components/deck-grouped-thumbs";
 import {
   DeckZoneHeader,
   ZONE_ADD_STRIP_CLASS,
+  ZoneEmptyStrip,
   ZoneIssuesPopover,
 } from "@/features/decks/components/deck-zone-header";
 import { ZoneThumb } from "@/features/decks/components/deck-zone-thumbs";
@@ -196,9 +197,7 @@ export function ZoneTile({
       <span>{emptyHint}</span>
     </Button>
   ) : (
-    <div className={cn(ZONE_ADD_STRIP_CLASS, "text-muted-foreground border border-dashed text-sm")}>
-      {readOnly ? zoneEmptyReadOnlyLabel(zone) : emptyHint}
-    </div>
+    <ZoneEmptyStrip>{readOnly ? zoneEmptyReadOnlyLabel(zone) : emptyHint}</ZoneEmptyStrip>
   );
   const addStrip =
     canAdd && !isEmpty && expected !== undefined && quantity < expected ? (

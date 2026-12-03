@@ -16,12 +16,17 @@ import { use, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
-import { Heading } from "@/components/heading";
+import {
+  SectionHeader,
+  SectionHeaderActions,
+  SectionHeaderTitle,
+} from "@/components/section-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -508,8 +513,8 @@ export function DeckPlanEditor({
 
       <p className="text-muted-foreground max-w-prose">{m.decks_plan_intro()}</p>
 
-      <section className="space-y-2">
-        <Label htmlFor="plan-strategy">{m.decks_plan_general_strategy()}</Label>
+      <Field>
+        <FieldLabel htmlFor="plan-strategy">{m.decks_plan_general_strategy()}</FieldLabel>
         <Textarea
           id="plan-strategy"
           value={draft.generalStrategy}
@@ -520,26 +525,32 @@ export function DeckPlanEditor({
           rows={4}
           maxLength={8000}
         />
-      </section>
+      </Field>
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <Heading level={3}>{m.decks_plan_mulligan_priority()}</Heading>
-          <Label className="flex items-center gap-2 text-sm font-normal">
-            <Switch
-              checked={draft.mulliganSplit}
-              onCheckedChange={(checked) =>
-                setDraft((current) => ({ ...current, mulliganSplit: checked === true }))
-              }
-            />
-            {m.decks_plan_mulligan_split_label()}
-          </Label>
-        </div>
+        <SectionHeader align="center">
+          <SectionHeaderTitle level={3}>{m.decks_plan_mulligan_priority()}</SectionHeaderTitle>
+          <SectionHeaderActions>
+            <Field orientation="horizontal" className="w-auto">
+              <Switch
+                id="plan-mulligan-split"
+                checked={draft.mulliganSplit}
+                onCheckedChange={(checked) =>
+                  setDraft((current) => ({ ...current, mulliganSplit: checked === true }))
+                }
+              />
+              <FieldLabel htmlFor="plan-mulligan-split">
+                {m.decks_plan_mulligan_split_label()}
+              </FieldLabel>
+            </Field>
+          </SectionHeaderActions>
+        </SectionHeader>
         {draft.mulliganSplit ? (
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <span className="text-muted-foreground text-sm">{m.decks_plan_going_first()}</span>
+            <Field>
+              <FieldLabel htmlFor="plan-mulligan-first">{m.decks_plan_going_first()}</FieldLabel>
               <Textarea
+                id="plan-mulligan-first"
                 value={draft.mulliganFirst}
                 onChange={(event) =>
                   setDraft((current) => ({ ...current, mulliganFirst: event.target.value }))
@@ -547,10 +558,11 @@ export function DeckPlanEditor({
                 rows={3}
                 maxLength={4000}
               />
-            </div>
-            <div className="space-y-1.5">
-              <span className="text-muted-foreground text-sm">{m.decks_plan_going_second()}</span>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="plan-mulligan-second">{m.decks_plan_going_second()}</FieldLabel>
               <Textarea
+                id="plan-mulligan-second"
                 value={draft.mulliganSecond}
                 onChange={(event) =>
                   setDraft((current) => ({ ...current, mulliganSecond: event.target.value }))
@@ -558,7 +570,7 @@ export function DeckPlanEditor({
                 rows={3}
                 maxLength={4000}
               />
-            </div>
+            </Field>
           </div>
         ) : (
           <Textarea
@@ -574,18 +586,23 @@ export function DeckPlanEditor({
       </section>
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <Heading level={3}>{m.decks_plan_battlefields()}</Heading>
-          <Label className="flex items-center gap-2 text-sm font-normal">
-            <Switch
-              checked={draft.battlefieldCustom}
-              onCheckedChange={(checked) =>
-                setDraft((current) => ({ ...current, battlefieldCustom: checked === true }))
-              }
-            />
-            {m.decks_plan_custom_plan()}
-          </Label>
-        </div>
+        <SectionHeader align="center">
+          <SectionHeaderTitle level={3}>{m.decks_plan_battlefields()}</SectionHeaderTitle>
+          <SectionHeaderActions>
+            <Field orientation="horizontal" className="w-auto">
+              <Switch
+                id="plan-battlefield-custom"
+                checked={draft.battlefieldCustom}
+                onCheckedChange={(checked) =>
+                  setDraft((current) => ({ ...current, battlefieldCustom: checked === true }))
+                }
+              />
+              <FieldLabel htmlFor="plan-battlefield-custom">
+                {m.decks_plan_custom_plan()}
+              </FieldLabel>
+            </Field>
+          </SectionHeaderActions>
+        </SectionHeader>
         {draft.battlefieldCustom ? (
           <Textarea
             value={draft.battlefieldNote}
@@ -624,13 +641,13 @@ export function DeckPlanEditor({
       </section>
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <Heading level={3}>
+        <SectionHeader align="center">
+          <SectionHeaderTitle level={3}>
             {m.decks_plan_matchups()}
             {completeMatchups > 0 ? (
               <span className="text-muted-foreground ml-1 font-normal">({completeMatchups})</span>
             ) : null}
-          </Heading>
+          </SectionHeaderTitle>
           <Button
             variant="outline"
             size="sm"
@@ -644,9 +661,13 @@ export function DeckPlanEditor({
             <PlusIcon className="size-4" />
             {m.decks_plan_add_matchup()}
           </Button>
-        </div>
+        </SectionHeader>
         {draft.matchups.length === 0 ? (
-          <p className="text-muted-foreground">{m.decks_plan_no_matchups()}</p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyDescription>{m.decks_plan_no_matchups()}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <div className="space-y-3">
             {draft.matchups.map((matchup, index) => (

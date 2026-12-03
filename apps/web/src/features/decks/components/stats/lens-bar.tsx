@@ -1,5 +1,5 @@
 import { Pressable } from "@/components/ui/pressable";
-import { ChartHeading } from "@/features/decks/components/stats/chart-heading";
+import { ChartFootnote, ChartHeading } from "@/features/decks/components/stats/chart-heading";
 import type { LensRow, LensSeries } from "@/features/decks/lib/deck-stat-lenses";
 import { cn } from "@/lib/utils";
 
@@ -130,7 +130,7 @@ export function LensBar({
           );
         })}
       </div>
-      {footnote && <p className="text-muted-foreground text-2xs mt-1">{footnote}</p>}
+      {footnote && <ChartFootnote>{footnote}</ChartFootnote>}
     </div>
   );
 }

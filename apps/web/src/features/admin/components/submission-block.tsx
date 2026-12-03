@@ -23,6 +23,7 @@ import { AdminInstant } from "@/features/admin/components/admin-instant";
 import { AttentionChangeList } from "@/features/admin/components/attention-change-list";
 import { MoveSubmissionDialog } from "@/features/admin/components/move-submission-dialog";
 import { RejectSubmissionDialog } from "@/features/admin/components/reject-submission-dialog";
+import { ReviewBlock } from "@/features/admin/components/review-block";
 import { SendNoteDialog } from "@/features/admin/components/send-note-dialog";
 import { useLinkCandidatePrintings } from "@/features/admin/hooks/use-admin-card-mutations";
 import type { SettleScope } from "@/features/admin/hooks/use-catalog-review";
@@ -42,7 +43,6 @@ import {
 import { useValueLabels } from "@/features/catalog-workspace/hooks/use-value-labels";
 import { adminPrintingLabel } from "@/features/catalog-workspace/lib/variant-facts";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
-import { cn } from "@/lib/utils";
 
 interface SettledRow {
   key: string;
@@ -79,7 +79,7 @@ function summaryRows(
 
 function SettledCard({ settled }: { settled: SettledResult }) {
   return (
-    <div className="border-success overflow-hidden rounded-md border">
+    <ReviewBlock tone="success">
       <div className="space-y-3 p-3">
         <p className="flex items-center gap-2 font-medium">
           <CheckIcon className="text-success size-4" />
@@ -95,7 +95,7 @@ function SettledCard({ settled }: { settled: SettledResult }) {
           ))}
         </ul>
       </div>
-    </div>
+    </ReviewBlock>
   );
 }
 
@@ -123,7 +123,7 @@ function BlockHeader({
   onMove: () => void;
 }) {
   return (
-    <div className="bg-muted flex flex-wrap items-center gap-2 px-3 py-1.5 text-sm">
+    <>
       <Badge variant={submission.kind === "correction" ? "warning" : "info"}>{kindLabel}</Badge>
       <span className="font-medium">{who}</span>
       {total > 1 && (
@@ -153,7 +153,7 @@ function BlockHeader({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </div>
+    </>
   );
 }
 
@@ -278,19 +278,20 @@ export function SubmissionBlock({
 
   return (
     <>
-      <div
-        className={cn("overflow-hidden rounded-md border", hotkeyEnabled && "border-primary/50")}
+      <ReviewBlock
+        tone={hotkeyEnabled ? "active" : "default"}
+        header={
+          <BlockHeader
+            submission={submission}
+            kindLabel={kindLabel}
+            total={total}
+            who={who}
+            queueItem={queueItem}
+            onSendNote={() => setReplying(true)}
+            onMove={() => setMoving(true)}
+          />
+        }
       >
-        <BlockHeader
-          submission={submission}
-          kindLabel={kindLabel}
-          total={total}
-          who={who}
-          queueItem={queueItem}
-          onSendNote={() => setReplying(true)}
-          onMove={() => setMoving(true)}
-        />
-
         <div className="space-y-3 p-3">
           {submission.note && (
             <Callout className="text-sm">
@@ -341,14 +342,14 @@ export function SubmissionBlock({
             >
               {acceptLabel(ticked.size, total)}
               {hotkeyEnabled && (
-                <Kbd className="bg-background/20 pointer-events-none ml-1.5 leading-none text-inherit opacity-60">
+                <Kbd variant="inherit" className="ml-1.5">
                   Ctrl ↵
                 </Kbd>
               )}
             </Button>
           </div>
         </div>
-      </div>
+      </ReviewBlock>
 
       <RejectSubmissionDialog
         candidateCardId={rejecting ? submission.candidateCardId : null}

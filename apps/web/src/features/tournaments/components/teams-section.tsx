@@ -1,6 +1,6 @@
 import type { TournamentParticipantResponse } from "@openrift/shared/types/api/tournament";
 import { TriangleAlertIcon, UsersIcon } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 
 import { Alert, AlertTitle } from "@/components/ui/alert";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CardRow } from "@/components/ui/card-list";
 import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { PlayerChip } from "@/features/tournaments/components/player-chip";
@@ -164,10 +165,12 @@ function TeamMemberPicker({
     value: player.id,
     label: participantName(player.displayName),
   }));
+  const id = useId();
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-muted-foreground text-sm">{label}</span>
+    <Field className="w-auto">
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <SimpleSelect
+        id={id}
         items={items}
         value={value}
         onChange={onChange}
@@ -175,6 +178,6 @@ function TeamMemberPicker({
         placeholder={m.tournaments_teams_pick_player()}
         className="w-48"
       />
-    </div>
+    </Field>
   );
 }

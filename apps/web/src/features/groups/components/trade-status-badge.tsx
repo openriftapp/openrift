@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { IconChip } from "@/components/ui/icon-chip";
 import { tradeStatusLabel } from "@/features/groups/lib/trade-derivation";
 import { agreedSeenState } from "@/features/groups/lib/trade-seen";
 import { memberName } from "@/lib/member-name";
@@ -18,17 +19,15 @@ import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 export function TradeDirectionIcon({ incoming }: { incoming: boolean }) {
-  const Icon = incoming ? ArrowDownLeftIcon : ArrowUpRightIcon;
+  const label = incoming ? m.trades_comes_to_you() : m.trades_goes_to_them();
   return (
-    <span
-      className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-full",
-        incoming ? "bg-success-soft text-success" : "bg-warning-soft text-warning",
-      )}
-      title={incoming ? m.trades_comes_to_you() : m.trades_goes_to_them()}
-      aria-label={incoming ? m.trades_comes_to_you() : m.trades_goes_to_them()}
-    >
-      <Icon className="size-4" />
+    <span role="img" title={label} aria-label={label} className="shrink-0">
+      <IconChip
+        icon={incoming ? ArrowDownLeftIcon : ArrowUpRightIcon}
+        tone={incoming ? "success" : "warning"}
+        size="sm"
+        shape="round"
+      />
     </span>
   );
 }

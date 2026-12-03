@@ -7,6 +7,7 @@ import { SettingsSection } from "@/components/layout/settings-section";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { BrandGlyph } from "@/components/ui/brand-glyph";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { authClient } from "@/features/account/lib/auth-client";
 import { m } from "@/paraglide/messages.js";
@@ -76,7 +77,7 @@ export function ConnectedAccountsSection() {
   return (
     <SettingsSection title={m.profile_connected_title()}>
       {loading ? (
-        <p className="text-muted-foreground text-sm">{m.common_loading()}</p>
+        <Skeleton className="h-10 w-full" />
       ) : (
         <>
           {error && (

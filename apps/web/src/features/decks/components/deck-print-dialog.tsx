@@ -6,6 +6,7 @@ import { Suspense, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
+import { SettingsRow } from "@/components/layout/settings-row";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -17,9 +18,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
 import { CardPlaceholderImage } from "@/features/cards/components/card-placeholder-image";
@@ -299,8 +300,8 @@ function ProxyPrintPanel({
   return (
     <DialogForm onSubmit={() => void handleGenerate()}>
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="proxy-render-mode">{m.decks_dialog_print_render_mode()}</Label>
+        <Field>
+          <FieldLabel htmlFor="proxy-render-mode">{m.decks_dialog_print_render_mode()}</FieldLabel>
           <SimpleSelect
             id="proxy-render-mode"
             items={Object.entries(renderModeLabels()).map(([value, label]) => ({
@@ -311,10 +312,10 @@ function ProxyPrintPanel({
             onChange={setRenderMode}
             className="w-full"
           />
-        </div>
+        </Field>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="proxy-page-size">{m.decks_dialog_print_page_size()}</Label>
+        <Field>
+          <FieldLabel htmlFor="proxy-page-size">{m.decks_dialog_print_page_size()}</FieldLabel>
           <SimpleSelect
             id="proxy-page-size"
             items={Object.entries(pageSizeLabels()).map(([value, label]) => ({
@@ -325,17 +326,15 @@ function ProxyPrintPanel({
             onChange={setPageSize}
             className="w-full"
           />
-        </div>
+        </Field>
 
-        <div className="flex items-center justify-between">
-          <Label htmlFor="proxy-cut-lines">{m.decks_dialog_print_cut_lines()}</Label>
+        <SettingsRow label={m.decks_dialog_print_cut_lines()} htmlFor="proxy-cut-lines">
           <Switch id="proxy-cut-lines" checked={cutLines} onCheckedChange={setCutLines} />
-        </div>
+        </SettingsRow>
 
-        <div className="flex items-center justify-between">
-          <Label htmlFor="proxy-watermark">{m.decks_dialog_print_watermark()}</Label>
+        <SettingsRow label={m.decks_dialog_print_watermark()} htmlFor="proxy-watermark">
           <Switch id="proxy-watermark" checked={watermark} onCheckedChange={setWatermark} />
-        </div>
+        </SettingsRow>
 
         {previewUrl && (
           <div className="flex justify-center">
@@ -457,70 +456,76 @@ function RegistrationPrintPanel({
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
-        <div className="col-span-2 flex flex-col gap-1.5">
-          <Label htmlFor="reg-deck-name">{m.decks_dialog_print_reg_deck_name()}</Label>
+        <Field className="col-span-2">
+          <FieldLabel htmlFor="reg-deck-name">{m.decks_dialog_print_reg_deck_name()}</FieldLabel>
           <Input
             id="reg-deck-name"
             value={regDeckName}
             onChange={(event) => setRegDeckName(event.target.value)}
             placeholder={m.decks_dialog_print_reg_deck_name_placeholder()}
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="reg-first-name">{m.decks_dialog_print_reg_first_name()}</Label>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="reg-first-name">{m.decks_dialog_print_reg_first_name()}</FieldLabel>
           <Input
             id="reg-first-name"
             value={firstName}
             onChange={(event) => setFirstName(event.target.value)}
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="reg-last-name">{m.decks_dialog_print_reg_last_name()}</Label>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="reg-last-name">{m.decks_dialog_print_reg_last_name()}</FieldLabel>
           <Input
             id="reg-last-name"
             value={lastName}
             onChange={(event) => setLastName(event.target.value)}
           />
-        </div>
-        <div className="col-span-2 flex flex-col gap-1.5">
-          <Label htmlFor="reg-riot-id">Riot ID</Label>
+        </Field>
+        <Field className="col-span-2">
+          <FieldLabel htmlFor="reg-riot-id">Riot ID</FieldLabel>
           <Input
             id="reg-riot-id"
             value={riotId}
             onChange={(event) => setRiotId(event.target.value)}
             placeholder="Name#TAG"
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="reg-event-date">{m.decks_dialog_print_reg_event_date()}</Label>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="reg-event-date">{m.decks_dialog_print_reg_event_date()}</FieldLabel>
           <DatePicker id="reg-event-date" value={eventDate || null} onValueChange={setEventDate} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="reg-event-name">{m.decks_dialog_print_reg_event_name()}</Label>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="reg-event-name">{m.decks_dialog_print_reg_event_name()}</FieldLabel>
           <Input
             id="reg-event-name"
             value={eventName}
             onChange={(event) => setEventName(event.target.value)}
           />
-        </div>
-        <div className="col-span-2 flex flex-col gap-1.5">
-          <Label htmlFor="reg-event-location">{m.decks_dialog_print_reg_event_location()}</Label>
+        </Field>
+        <Field className="col-span-2">
+          <FieldLabel htmlFor="reg-event-location">
+            {m.decks_dialog_print_reg_event_location()}
+          </FieldLabel>
           <Input
             id="reg-event-location"
             value={eventLocation}
             onChange={(event) => setEventLocation(event.target.value)}
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="reg-deck-designer">{m.decks_dialog_print_reg_deck_designer()}</Label>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="reg-deck-designer">
+            {m.decks_dialog_print_reg_deck_designer()}
+          </FieldLabel>
           <Input
             id="reg-deck-designer"
             value={deckDesigner}
             onChange={(event) => setDeckDesigner(event.target.value)}
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="registration-page-size">{m.decks_dialog_print_page_size()}</Label>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="registration-page-size">
+            {m.decks_dialog_print_page_size()}
+          </FieldLabel>
           <SimpleSelect
             id="registration-page-size"
             items={Object.entries(pageSizeLabels()).map(([value, label]) => ({
@@ -531,7 +536,7 @@ function RegistrationPrintPanel({
             onChange={setPageSize}
             className="w-full"
           />
-        </div>
+        </Field>
       </div>
 
       <Button
@@ -603,16 +608,16 @@ export function DeckSheetPrintPanel({
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">{m.decks_dialog_print_sheet_description()}</p>
       {qrAvailable && (
-        <div className="flex items-center gap-2">
+        <Field orientation="horizontal">
           <Checkbox
             id="deck-sheet-include-qr"
             checked={qr}
             onCheckedChange={(checked) => setQr(checked === true)}
           />
-          <label htmlFor="deck-sheet-include-qr" className="cursor-pointer text-sm">
+          <FieldLabel htmlFor="deck-sheet-include-qr">
             {m.decks_dialog_print_sheet_qr_label()}
-          </label>
-        </div>
+          </FieldLabel>
+        </Field>
       )}
       <Button className="self-start" onClick={() => void handleDownload()} pending={downloading}>
         <PrinterIcon className="size-4" />

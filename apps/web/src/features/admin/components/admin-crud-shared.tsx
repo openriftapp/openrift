@@ -1,5 +1,11 @@
+import { hasFieldValue } from "@openrift/shared/catalog-field-compare";
+import { marketplaceLabel } from "@openrift/shared/marketplace";
+
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { SimpleSelect } from "@/components/ui/simple-select";
+import type { SimpleSelectItem } from "@/components/ui/simple-select";
 import { AdminInstant } from "@/features/admin/components/admin-instant";
 import type {
   AdminCellSlotProps,
@@ -10,6 +16,15 @@ import { EMPTY_VALUE_TEXT } from "@/features/admin/lib/field-value-text";
 import { contrastText } from "@/lib/color";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
+
+export function MarketplaceCell<TRow extends { marketplace: string }>({
+  row,
+}: AdminCellSlotProps<TRow>) {
+  if (!row) {
+    return null;
+  }
+  return <Badge variant="outline">{marketplaceLabel(row.marketplace)}</Badge>;
+}
 
 export function SlugCell<TRow extends { slug: string }>({ row }: AdminCellSlotProps<TRow>) {
   if (!row) {
@@ -83,6 +98,33 @@ export function ColorPreviewCell<TRow extends { label: string; color: string | n
     >
       {row.label}
     </Badge>
+  );
+}
+
+export function TextCell<TRow>({
+  row,
+  value,
+  className,
+  truncate,
+}: AdminCellSlotProps<TRow> & {
+  value?: (row: TRow) => string | number | null | undefined;
+  className?: string;
+  truncate?: boolean;
+}) {
+  if (!row || !value) {
+    return null;
+  }
+  const text = value(row);
+  if (!hasFieldValue(text)) {
+    return <span className="text-muted-foreground">{EMPTY_VALUE_TEXT}</span>;
+  }
+  return (
+    <span
+      className={cn(truncate && "block truncate", className)}
+      title={truncate ? String(text) : undefined}
+    >
+      {text}
+    </span>
   );
 }
 
@@ -167,6 +209,62 @@ export function DraftTextInput<TDraft>({
       inputMode={inputMode}
       aria-label={ariaLabel}
       className={cn("h-8", className)}
+    />
+  );
+}
+
+export function DraftSelect<TDraft>({
+  draft,
+  setDraft,
+  field,
+  items,
+  label,
+  placeholder,
+  size,
+  className,
+}: AdminDraftSlotProps<TDraft> & {
+  field: StringField<TDraft>;
+  items: readonly SimpleSelectItem[];
+  label: string;
+  placeholder?: string;
+  size?: "sm" | "default";
+  className?: string;
+}) {
+  if (!draft || !setDraft) {
+    return null;
+  }
+  const value = String(draft[field]);
+  return (
+    <SimpleSelect
+      items={items}
+      value={value === "" ? null : value}
+      onChange={(next) => setDraft((prev) => ({ ...prev, [field]: next }))}
+      label={label}
+      placeholder={placeholder}
+      size={size}
+      className={className}
+    />
+  );
+}
+
+type BooleanField<TDraft> = {
+  [K in keyof TDraft]: TDraft[K] extends boolean ? K : never;
+}[keyof TDraft];
+
+export function DraftCheckbox<TDraft>({
+  draft,
+  setDraft,
+  field,
+  "aria-label": ariaLabel,
+}: AdminDraftSlotProps<TDraft> & { field: BooleanField<TDraft>; "aria-label"?: string }) {
+  if (!draft || !setDraft) {
+    return null;
+  }
+  return (
+    <Checkbox
+      checked={Boolean(draft[field])}
+      onCheckedChange={(checked) => setDraft((prev) => ({ ...prev, [field]: checked }))}
+      aria-label={ariaLabel}
     />
   );
 }

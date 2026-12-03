@@ -5,7 +5,7 @@ import { Bar, BarChart, Cell, LabelList, XAxis } from "recharts";
 
 import type { ChartConfig } from "@/components/ui/chart";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { ChartHeading } from "@/features/decks/components/stats/chart-heading";
+import { ChartFootnote, ChartHeading } from "@/features/decks/components/stats/chart-heading";
 import {
   CrispBar,
   CrispBarActive,
@@ -388,7 +388,7 @@ export function EnergyChart({
         focusValue={focusValue}
         hitData={hitData}
       />
-      {footnote && <p className="text-muted-foreground text-2xs mt-1">{footnote}</p>}
+      {footnote && <ChartFootnote>{footnote}</ChartFootnote>}
     </div>
   );
 }

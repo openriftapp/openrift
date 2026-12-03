@@ -3,11 +3,11 @@ import type { MetaLegendFinish } from "@openrift/shared/types/api/meta";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-import { RankBand } from "@/components/ui/rank-band";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { TextLink } from "@/components/ui/text-link";
+import { MetaRankBand } from "@/features/meta/components/meta-rank-band";
 import { MetaTierBadge } from "@/features/meta/components/meta-tier-badge";
-import { formatRank, formatStandingsRecord } from "@/features/meta/lib/meta-format";
+import { formatStandingsRecord } from "@/features/meta/lib/meta-format";
 import type { MetaSubmitSearch } from "@/features/meta/lib/meta-submit-link";
 import { m } from "@/paraglide/messages.js";
 
@@ -15,17 +15,6 @@ type FinishRowData = Pick<
   MetaLegendFinish,
   "rank" | "rankIsTier" | "wins" | "losses" | "draws" | "shareToken" | "listStatus" | "event"
 >;
-
-function Rank({ finish }: { finish: FinishRowData }) {
-  return (
-    <RankBand
-      rank={finish.rank}
-      text={formatRank(finish.rank, finish.rankIsTier)}
-      filled={false}
-      className="w-16 shrink-0"
-    />
-  );
-}
 
 function ListLink({
   finish,
@@ -91,7 +80,7 @@ export function FinishTableRow({
   return (
     <TableRow>
       <TableCell className="w-20">
-        <Rank finish={finish} />
+        <MetaRankBand rank={finish.rank} rankIsTier={finish.rankIsTier} />
       </TableCell>
       <TableCell>
         <TextLink
@@ -129,7 +118,7 @@ export function FinishPhoneRow({
   return (
     <li>
       <div className="flex items-start gap-2.5 sm:hidden">
-        <Rank finish={finish} />
+        <MetaRankBand rank={finish.rank} rankIsTier={finish.rankIsTier} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <TextLink
             variant="inherit"

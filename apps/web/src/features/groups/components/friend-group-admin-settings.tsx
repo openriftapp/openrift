@@ -4,11 +4,9 @@ import { KeyIcon, TriangleAlertIcon } from "lucide-react";
 
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { FieldDescription } from "@/components/ui/field";
 import { GroupBannerPanel } from "@/features/groups/components/group-banner-panel";
+import { GroupDetailsFields } from "@/features/groups/components/group-details-fields";
 import { InviteLinkPanel } from "@/features/groups/components/invite-link-panel";
 import {
   useEnableFriendGroupCode,
@@ -66,43 +64,27 @@ export function AdminSettings({ data, slug }: { data: FriendGroupDetailResponse;
         title={m.groups_admin_settings_title()}
         description={m.groups_admin_settings_description()}
       >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="fg-edit-name">{m.common_name()}</Label>
-          <Input
-            id="fg-edit-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={60}
-          />
-          {nameError ? <FieldError className="text-xs">{nameError}</FieldError> : null}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="fg-edit-slug">{m.groups_admin_slug_label()}</Label>
-          <Input
-            id="fg-edit-slug"
-            value={newSlug}
-            onChange={(e) => setNewSlug(e.target.value.toLowerCase())}
-            maxLength={30}
-          />
-          {slugError ? <FieldError className="text-xs">{slugError}</FieldError> : null}
-          {slugChanged && !slugError ? (
-            <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
-              <TriangleAlertIcon className="text-warning size-3.5 shrink-0" />
-              {m.groups_admin_slug_warning()}
-            </span>
-          ) : null}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="fg-edit-desc">{m.groups_admin_description_label()}</Label>
-          <Textarea
-            id="fg-edit-desc"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            maxLength={500}
-            rows={3}
-          />
-          <span className="text-muted-foreground text-xs">{m.groups_markdown_hint()}</span>
-        </div>
+        <GroupDetailsFields
+          idPrefix="fg-edit"
+          name={name}
+          onNameChange={setName}
+          nameError={nameError}
+          slug={newSlug}
+          onSlugChange={setNewSlug}
+          slugLabel={m.groups_admin_slug_label()}
+          slugError={slugError}
+          slugHint={
+            slugChanged ? (
+              <FieldDescription className="flex items-center gap-1.5">
+                <TriangleAlertIcon className="text-warning size-3.5 shrink-0" />
+                {m.groups_admin_slug_warning()}
+              </FieldDescription>
+            ) : null
+          }
+          description={description}
+          onDescriptionChange={setDescription}
+          descriptionLabel={m.groups_admin_description_label()}
+        />
         <div className="flex justify-end">
           <Button
             onClick={() => void handleSave()}

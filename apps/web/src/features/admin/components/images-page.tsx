@@ -4,7 +4,6 @@ import { JOB_KIND } from "@openrift/shared/job-run-kinds";
 import { pluralize } from "@openrift/shared/strings";
 import type { RehostImageResponse } from "@openrift/shared/types/api/admin";
 import { Link } from "@tanstack/react-router";
-import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
@@ -15,10 +14,14 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextLink } from "@/components/ui/text-link";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
-import { JobRunStatusLine } from "@/features/admin/components/job-run-status-line";
+import {
+  ErrorsList,
+  JobRunStatusLine,
+  JobRunStatusMessage,
+} from "@/features/admin/components/job-run-status-line";
 import { useLatestJobRun } from "@/features/admin/hooks/use-latest-job-run";
 import {
   useBrokenImages,
@@ -42,7 +45,6 @@ const ALL_LANGUAGES = "__all";
 
 const BYTE_UNITS = ["B", "KB", "MB", "GB"] as const;
 const BYTES_PER_UNIT = 1024;
-const MAX_DISPLAYED_ERRORS = 5;
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) {
@@ -71,20 +73,10 @@ function MutationStatus({
     const verb = label === "rehost" ? "Rehosted" : "Regenerated";
     return (
       <div>
-        <p className="text-muted-foreground flex items-center gap-1 text-sm">
-          <CheckIcon className="text-success size-4 shrink-0" />
+        <JobRunStatusMessage status="succeeded">
           {verb} {count} / {total} images
-        </p>
-        {errors.length > 0 && (
-          <ul className="text-muted-foreground mt-1 ml-5 list-disc">
-            {errors.slice(0, MAX_DISPLAYED_ERRORS).map((err) => (
-              <li key={err}>{err}</li>
-            ))}
-            {errors.length > MAX_DISPLAYED_ERRORS && (
-              <li>...and {errors.length - MAX_DISPLAYED_ERRORS} more</li>
-            )}
-          </ul>
-        )}
+        </JobRunStatusMessage>
+        <ErrorsList errors={errors} />
       </div>
     );
   }
@@ -133,29 +125,10 @@ function SimpleMutationResult<T>({
 }) {
   if (mutation.isSuccess && mutation.data) {
     return (
-      <p className="text-muted-foreground flex items-center gap-1 text-sm">
-        <CheckIcon className="text-success size-4 shrink-0" />
-        {renderSuccess(mutation.data)}
-      </p>
+      <JobRunStatusMessage status="succeeded">{renderSuccess(mutation.data)}</JobRunStatusMessage>
     );
   }
   return null;
-}
-
-function ErrorsList({ errors }: { errors: string[] }) {
-  if (errors.length === 0) {
-    return null;
-  }
-  return (
-    <ul className="text-muted-foreground mt-1 ml-5 list-disc">
-      {errors.slice(0, MAX_DISPLAYED_ERRORS).map((err) => (
-        <li key={err}>{err}</li>
-      ))}
-      {errors.length > MAX_DISPLAYED_ERRORS && (
-        <li>...and {errors.length - MAX_DISPLAYED_ERRORS} more</li>
-      )}
-    </ul>
-  );
 }
 
 function ManageSection() {
@@ -291,12 +264,11 @@ function ManageSection() {
 
       {migrateMutation.isSuccess && migrateMutation.data && (
         <div>
-          <p className="text-muted-foreground flex items-center gap-1 text-sm">
-            <CheckIcon className="text-success size-4 shrink-0" />
+          <JobRunStatusMessage status="succeeded">
             Scanned {migrateMutation.data.scanned} files: {migrateMutation.data.moved} moved,{" "}
             {migrateMutation.data.skipped} skipped
             {migrateMutation.data.failed > 0 && `, ${migrateMutation.data.failed} failed`}
-          </p>
+          </JobRunStatusMessage>
           <ErrorsList errors={migrateMutation.data.errors} />
         </div>
       )}
@@ -344,32 +316,34 @@ function MissingImagesSection() {
         </>
       }
     >
-      <ToggleGroup
-        variant="outline"
-        size="sm"
-        className="flex-wrap"
-        value={[language ?? ALL_LANGUAGES]}
+      <SegmentedControl
         aria-label="Filter by language"
-        onValueChange={([next]) =>
-          setLanguage(next === undefined || next === ALL_LANGUAGES ? null : next)
-        }
-      >
-        <ToggleGroupItem value={ALL_LANGUAGES}>All {cards.length}</ToggleGroupItem>
-        {summaries.map((summary) => (
-          <ToggleGroupItem key={summary.language} value={summary.language}>
-            <LanguageChip code={summary.language} /> {summary.cards}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        size="sm"
+        spacing={2}
+        className="flex-wrap"
+        value={language ?? ALL_LANGUAGES}
+        onValueChange={(next) => setLanguage(next === ALL_LANGUAGES ? null : next)}
+        options={[
+          { value: ALL_LANGUAGES, label: `All ${cards.length}` },
+          ...summaries.map((summary) => ({
+            value: summary.language,
+            label: (
+              <>
+                <LanguageChip code={summary.language} /> {summary.cards}
+              </>
+            ),
+          })),
+        ]}
+      />
       <RowList className="text-sm">
         {shown.map((card) => (
           <RowListItem key={card.cardId} className="flex-wrap gap-1.5">
-            <TextLink
+            <CardSlugLink
+              cardSlug={card.slug}
+              prefix={card.slug}
+              name={card.name}
               variant="muted"
-              render={<Link to="/admin/cards/$cardSlug" params={{ cardSlug: card.slug }} />}
-            >
-              <span className="text-muted-foreground/60">{card.slug}</span> {card.name}
-            </TextLink>
+            />
             {card.byLanguage.map((entry) => (
               <span key={entry.language} className="inline-flex items-center gap-1 text-xs">
                 <LanguageChip code={entry.language} />
@@ -410,79 +384,92 @@ function BySetList<T extends { imageId: string }>({
   );
 }
 
-function BrokenImagesSection() {
-  const [enabled, setEnabled] = useState(false);
-  const { data, isLoading } = useBrokenImages(enabled);
-  const refetchMutation = useRefetchImages();
+function CardSlugLink({
+  cardSlug,
+  prefix,
+  name,
+  variant = "inherit",
+}: {
+  cardSlug: string;
+  prefix: string;
+  name: string;
+  variant?: "inherit" | "muted";
+}) {
+  return (
+    <TextLink variant={variant} render={<Link to="/admin/cards/$cardSlug" params={{ cardSlug }} />}>
+      <span className="text-muted-foreground/60">{prefix}</span> {name}
+    </TextLink>
+  );
+}
 
+interface ScannedImage {
+  imageId: string;
+  setSlug: string;
+  cardSlug: string;
+  printingShortCode: string;
+  cardName: string;
+}
+
+function OnDemandScanSection<T extends ScannedImage>({
+  title,
+  idleText,
+  scanningText,
+  emptyText,
+  enabled,
+  onEnable,
+  isLoading,
+  entries,
+  description,
+  action,
+  children,
+  renderDetail,
+}: {
+  title: string;
+  idleText: string;
+  scanningText: string;
+  emptyText: string;
+  enabled: boolean;
+  onEnable: () => void;
+  isLoading: boolean;
+  entries: readonly T[] | undefined;
+  description: ReactNode;
+  action?: ReactNode;
+  children?: ReactNode;
+  renderDetail: (entry: T) => ReactNode;
+}) {
   if (!enabled) {
     return (
       <SettingsSection
-        title="Broken Images"
-        description="Scan disk for rehosted images with missing files."
+        title={title}
+        description={idleText}
         action={
-          <Button variant="outline" onClick={() => setEnabled(true)}>
+          <Button variant="outline" onClick={onEnable}>
             Check
           </Button>
         }
       />
     );
   }
-
   if (isLoading) {
-    return <SettingsSection title="Broken Images" description="Scanning disk for missing files…" />;
+    return <SettingsSection title={title} description={scanningText} />;
   }
-
-  if (!data || data.broken.length === 0) {
-    return <SettingsSection title="Broken Images" description="No broken images found." />;
+  if (!entries || entries.length === 0) {
+    return <SettingsSection title={title} description={emptyText} />;
   }
-
-  const bySet = Map.groupBy(data.broken, (entry) => entry.setSlug);
-
-  const imageIds = data.broken.map((entry) => entry.imageId);
-
+  const bySet = Map.groupBy(entries, (entry) => entry.setSlug);
   return (
-    <SettingsSection
-      title="Broken Images"
-      description={
-        <>
-          {data.broken.length} of {data.total} rehosted{" "}
-          {pluralize(data.broken.length, "image is", "images are")} missing files on disk.
-        </>
-      }
-      action={
-        <ConfirmActionButton
-          title={`Re-fetch ${data.broken.length} broken ${pluralize(data.broken.length, "image")}?`}
-          description="Downloads each original again and rebuilds its files. The images stay live while this runs; uploads have no original and are reported as failed."
-          confirmLabel="Re-fetch all"
-          onConfirm={() => refetchMutation.mutateAsync(imageIds)}
-          trigger={<Button variant="outline" />}
-        >
-          Re-fetch all
-        </ConfirmActionButton>
-      }
-    >
-      {refetchMutation.isSuccess && refetchMutation.data && (
-        <div>
-          <p className="text-muted-foreground flex items-center gap-1 text-sm">
-            <CheckIcon className="text-success size-4 shrink-0" />
-            Re-fetched {refetchMutation.data.refetched} / {refetchMutation.data.total} images
-          </p>
-          <ErrorsList errors={refetchMutation.data.errors} />
-        </div>
-      )}
+    <SettingsSection title={title} description={description} action={action}>
+      {children}
       <BySetList
         groups={[...bySet.entries()]}
         renderEntry={(entry) => (
           <>
-            <TextLink
-              variant="inherit"
-              render={<Link to="/admin/cards/$cardSlug" params={{ cardSlug: entry.cardSlug }} />}
-            >
-              <span className="text-muted-foreground/60">{entry.printingShortCode}</span>{" "}
-              {entry.cardName}
-            </TextLink>
-            <span className="text-muted-foreground truncate">{entry.rehostedUrl}</span>
+            <CardSlugLink
+              cardSlug={entry.cardSlug}
+              prefix={entry.printingShortCode}
+              name={entry.cardName}
+            />
+            {renderDetail(entry)}
           </>
         )}
       />
@@ -490,70 +477,83 @@ function BrokenImagesSection() {
   );
 }
 
+function BrokenImagesSection() {
+  const [enabled, setEnabled] = useState(false);
+  const { data, isLoading } = useBrokenImages(enabled);
+  const refetchMutation = useRefetchImages();
+  const broken = data?.broken ?? [];
+
+  return (
+    <OnDemandScanSection
+      title="Broken Images"
+      idleText="Scan disk for rehosted images with missing files."
+      scanningText="Scanning disk for missing files…"
+      emptyText="No broken images found."
+      enabled={enabled}
+      onEnable={() => setEnabled(true)}
+      isLoading={isLoading}
+      entries={data?.broken}
+      description={
+        <>
+          {broken.length} of {data?.total} rehosted{" "}
+          {pluralize(broken.length, "image is", "images are")} missing files on disk.
+        </>
+      }
+      action={
+        <ConfirmActionButton
+          title={`Re-fetch ${broken.length} broken ${pluralize(broken.length, "image")}?`}
+          description="Downloads each original again and rebuilds its files. The images stay live while this runs; uploads have no original and are reported as failed."
+          confirmLabel="Re-fetch all"
+          onConfirm={() => refetchMutation.mutateAsync(broken.map((entry) => entry.imageId))}
+          trigger={<Button variant="outline" />}
+        >
+          Re-fetch all
+        </ConfirmActionButton>
+      }
+      renderDetail={(entry) => (
+        <span className="text-muted-foreground truncate">{entry.rehostedUrl}</span>
+      )}
+    >
+      {refetchMutation.isSuccess && refetchMutation.data && (
+        <div>
+          <JobRunStatusMessage status="succeeded">
+            Re-fetched {refetchMutation.data.refetched} / {refetchMutation.data.total} images
+          </JobRunStatusMessage>
+          <ErrorsList errors={refetchMutation.data.errors} />
+        </div>
+      )}
+    </OnDemandScanSection>
+  );
+}
+
 function LowResImagesSection() {
   const [enabled, setEnabled] = useState(false);
   const { data, isLoading } = useLowResImages(enabled);
-
-  if (!enabled) {
-    return (
-      <SettingsSection
-        title="Low-Resolution Images"
-        description="Scan rehosted images for any whose source short edge is under 400px."
-        action={
-          <Button variant="outline" onClick={() => setEnabled(true)}>
-            Check
-          </Button>
-        }
-      />
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <SettingsSection title="Low-Resolution Images" description="Scanning image dimensions…" />
-    );
-  }
-
-  if (!data || data.lowRes.length === 0) {
-    return (
-      <SettingsSection
-        title="Low-Resolution Images"
-        description="No low-resolution images found."
-      />
-    );
-  }
-
-  const bySet = Map.groupBy(data.lowRes, (entry) => entry.setSlug);
+  const lowRes = data?.lowRes ?? [];
 
   return (
-    <SettingsSection
+    <OnDemandScanSection
       title="Low-Resolution Images"
+      idleText="Scan rehosted images for any whose source short edge is under 400px."
+      scanningText="Scanning image dimensions…"
+      emptyText="No low-resolution images found."
+      enabled={enabled}
+      onEnable={() => setEnabled(true)}
+      isLoading={isLoading}
+      entries={data?.lowRes}
       description={
         <>
-          {data.lowRes.length} of {data.total} rehosted{" "}
-          {pluralize(data.lowRes.length, "image has", "images have")} a full-resolution width under
+          {lowRes.length} of {data?.total} rehosted{" "}
+          {pluralize(lowRes.length, "image has", "images have")} a full-resolution width under
           600px.
         </>
       }
-    >
-      <BySetList
-        groups={[...bySet.entries()]}
-        renderEntry={(entry) => (
-          <>
-            <TextLink
-              variant="inherit"
-              render={<Link to="/admin/cards/$cardSlug" params={{ cardSlug: entry.cardSlug }} />}
-            >
-              <span className="text-muted-foreground/60">{entry.printingShortCode}</span>{" "}
-              {entry.cardName}
-            </TextLink>
-            <span className="text-muted-foreground">
-              {entry.width}×{entry.height}
-            </span>
-          </>
-        )}
-      />
-    </SettingsSection>
+      renderDetail={(entry) => (
+        <span className="text-muted-foreground">
+          {entry.width}×{entry.height}
+        </span>
+      )}
+    />
   );
 }
 

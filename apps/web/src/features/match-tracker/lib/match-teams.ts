@@ -17,8 +17,3 @@ export const TEAM_PANEL_BORDER: Record<0 | 1, string> = {
   0: "border-info/70",
   1: "border-warning/70",
 };
-
-export const TEAM_CHIP: Record<0 | 1, string> = {
-  0: "bg-info-soft text-info",
-  1: "bg-warning-soft text-warning",
-};

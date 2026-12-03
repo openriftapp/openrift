@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { PageTopBarButton, PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
 import { buttonVariants } from "@/components/ui/button";
-import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
+import { DefinitionItem, DefinitionList } from "@/components/ui/definition-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
@@ -137,12 +137,9 @@ export function AdminSourcesPage() {
           <SectionHeading>What the switches do</SectionHeading>
           <DefinitionList className="grid-cols-[9rem_minmax(0,1fr)]">
             {SWITCH_HELP.map((entry) => (
-              <div key={entry.term} className="contents">
-                <DefinitionTerm className="text-foreground">{entry.term}</DefinitionTerm>
-                <DefinitionDetail className="text-muted-foreground">
-                  {entry.description}
-                </DefinitionDetail>
-              </div>
+              <DefinitionItem key={entry.term} label={entry.term}>
+                {entry.description}
+              </DefinitionItem>
             ))}
           </DefinitionList>
         </div>

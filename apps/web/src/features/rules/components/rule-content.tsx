@@ -2,11 +2,11 @@ import { isRuleLanguage } from "@openrift/shared/rules";
 import type { HastNode } from "@openrift/shared/rules-markdown";
 import type { RuleLanguage } from "@openrift/shared/types/api/rules";
 import { Link } from "@tanstack/react-router";
-import { useId, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
+import { Disclosure } from "@/components/disclosure";
 import { Callout } from "@/components/ui/callout";
-import { ExpandToggle } from "@/components/ui/expand-toggle";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { diffRuleMarkdown, diffRuleSide } from "@/features/rules/lib/rules-markdown-diff";
 import { cn } from "@/lib/utils";
@@ -114,11 +114,7 @@ function RuleMarkdownAnchor({ href, children }: { href?: string; children?: Reac
       </TextLink>
     );
   }
-  return (
-    <TextLink href={href} target="_blank" rel="noreferrer">
-      {children}
-    </TextLink>
-  );
+  return <TextLink render={<ExternalAnchor href={href} />}>{children}</TextLink>;
 }
 
 function RuleMarkdownSpan({
@@ -147,24 +143,12 @@ function RuleMarkdownSpan({
 }
 
 export function VersionComments({ html }: { html: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const contentId = useId();
   return (
-    <div className="mb-4">
-      <ExpandToggle
-        expanded={expanded}
-        aria-controls={contentId}
-        onClick={() => setExpanded((open) => !open)}
-        className="text-muted-foreground hover:text-foreground text-sm"
-      >
-        {m.rules_version_note()}
-      </ExpandToggle>
-      {expanded && (
-        <Callout id={contentId} className="mt-2">
-          <div className="rule-comments" dangerouslySetInnerHTML={{ __html: html }} />
-        </Callout>
-      )}
-    </div>
+    <Disclosure variant="plain" title={m.rules_version_note()} className="mb-4">
+      <Callout>
+        <div className="rule-comments" dangerouslySetInnerHTML={{ __html: html }} />
+      </Callout>
+    </Disclosure>
   );
 }
 

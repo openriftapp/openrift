@@ -4,25 +4,20 @@ import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { TopBarBreadcrumbBar } from "@/components/layout/top-bar-breadcrumb";
 import { MetaArchivedDecks } from "@/features/meta/components/meta-archived-decks";
 import { MetaLegendFinishes } from "@/features/meta/components/meta-legend-finishes";
 import { MetaLegendHero } from "@/features/meta/components/meta-legend-hero";
-import { MetaScopeBar } from "@/features/meta/components/meta-scope-bar";
+import { MetaScopedPage } from "@/features/meta/components/meta-scoped-page";
 import { useMetaLegend } from "@/features/meta/hooks/use-meta";
 import { useMetaEras } from "@/features/meta/hooks/use-meta-eras";
 import { DECK_GRID_LIMIT } from "@/features/meta/lib/meta-deck-grid";
 import { metaScopedCountries } from "@/features/meta/lib/meta-legend-page";
 import { metaDecksQueryOptions, metaLegendQueryOptions } from "@/features/meta/lib/meta-queries";
-import type { MetaScope } from "@/features/meta/lib/meta-scope";
 import {
-  CLEARED_SCOPE,
   isScopeRestricting,
   metaScopeQueryFromScope,
-  nextScopeSearch,
   scopeKey,
 } from "@/features/meta/lib/meta-scope";
-import { cn, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 const routeApi = getRouteApi("/_app/meta_/legends_/$slug");
@@ -99,57 +94,44 @@ export function MetaLegendPage() {
   const query = metaScopeQueryFromScope(search, eras);
   const { data } = useMetaLegend(slug, query);
 
-  const setScope = (patch: Partial<MetaScope>) => {
-    void navigate({ search: (prev) => nextScopeSearch(prev, patch), replace: true });
-  };
-  const clearScope = () => setScope(CLEARED_SCOPE);
-
   const narrowed = isScopeRestricting(search, eras);
   const champion = data.legend.character ?? data.legend.epithet;
   // Each section prefixes this: two siblings sharing one key leave the first one's DOM behind.
   const sectionKey = scopeKey(search);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <TopBarBreadcrumbBar
-        segments={[
-          { label: m.meta_breadcrumb_archive(), link: <Link to="/meta" /> },
-          { label: m.meta_legends_title(), link: <Link to="/meta/legends" /> },
-        ]}
-        title={champion}
+    <MetaScopedPage
+      segments={[
+        { label: m.meta_breadcrumb_archive(), link: <Link to="/meta" /> },
+        { label: m.meta_legends_title(), link: <Link to="/meta/legends" /> },
+      ]}
+      title={champion}
+      writeSearch={(update) => void navigate({ search: update, replace: true })}
+      scopeBar={{
+        scope: search,
+        eras,
+        countries: metaScopedCountries([...data.best, ...data.finishes], search),
+      }}
+      hero={<MetaLegendHero legend={data.legend} counts={data.counts} />}
+    >
+      <LegendRecord
+        key={`finishes:${sectionKey}`}
+        slug={slug}
+        query={query}
+        best={data.best}
+        first={data.finishes}
+        total={data.total}
+        narrowed={narrowed}
       />
 
-      <div className={cn(PAGE_WIDTH.capped, "px-safe flex flex-col gap-8 pt-3 pb-10")}>
-        <div className="flex flex-col gap-5">
-          <MetaScopeBar
-            scope={search}
-            setScope={setScope}
-            clearScope={clearScope}
-            eras={eras}
-            countries={metaScopedCountries([...data.best, ...data.finishes], search)}
-          />
-          <MetaLegendHero legend={data.legend} counts={data.counts} />
-        </div>
-
-        <LegendRecord
-          key={`finishes:${sectionKey}`}
-          slug={slug}
+      {(data.counts.decklists > 0 || narrowed) && (
+        <LegendDecks
+          key={`decks:${sectionKey}`}
+          legendCardId={data.legend.cardId}
           query={query}
-          best={data.best}
-          first={data.finishes}
-          total={data.total}
-          narrowed={narrowed}
+          total={data.counts.decklists}
         />
-
-        {(data.counts.decklists > 0 || narrowed) && (
-          <LegendDecks
-            key={`decks:${sectionKey}`}
-            legendCardId={data.legend.cardId}
-            query={query}
-            total={data.counts.decklists}
-          />
-        )}
-      </div>
-    </div>
+      )}
+    </MetaScopedPage>
   );
 }

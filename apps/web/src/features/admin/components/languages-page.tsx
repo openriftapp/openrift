@@ -7,6 +7,7 @@ import {
   ColorCell,
   ColorInput,
   DraftTextInput,
+  TextCell,
 } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
@@ -27,20 +28,6 @@ interface LanguageDraft {
   color: string;
 }
 
-function CodeCell({ row }: AdminCellSlotProps<LanguageResponse>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="font-mono text-sm">{row.code}</span>;
-}
-
-function NameCell({ row }: AdminCellSlotProps<LanguageResponse>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="text-sm">{row.name}</span>;
-}
-
 function PreviewCell({ row }: AdminCellSlotProps<LanguageResponse>) {
   if (!row) {
     return null;
@@ -58,7 +45,7 @@ const columns: AdminColumnDef<LanguageResponse, LanguageDraft>[] = [
   {
     header: "Code",
     sortValue: (lang) => lang.code,
-    cell: <CodeCell />,
+    cell: <TextCell<LanguageResponse> value={(lang) => lang.code} className="font-mono text-sm" />,
     addCell: (
       <DraftTextInput<LanguageDraft>
         field="code"
@@ -71,7 +58,7 @@ const columns: AdminColumnDef<LanguageResponse, LanguageDraft>[] = [
   {
     header: "Name",
     sortValue: (lang) => lang.name,
-    cell: <NameCell />,
+    cell: <TextCell<LanguageResponse> value={(lang) => lang.name} className="text-sm" />,
     editCell: <DraftTextInput<LanguageDraft> field="name" placeholder="English" />,
     addCell: <DraftTextInput<LanguageDraft> field="name" placeholder="English" />,
   },

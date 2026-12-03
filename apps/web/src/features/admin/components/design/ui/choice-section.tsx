@@ -12,6 +12,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { IconToggleOption } from "@/components/ui/icon-toggle-group";
 import { IconToggleGroup } from "@/components/ui/icon-toggle-group";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import type { SegmentedControlOption } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -78,11 +80,25 @@ const VIEW_OPTIONS: readonly IconToggleOption<ViewMode>[] = [
   { value: "copies", icon: SquareStackIcon, label: "Copies", title: "One tile per owned copy" },
 ];
 
+type DeskMode = "mine" | "all" | "unassigned";
+
+const DESK_OPTIONS: readonly SegmentedControlOption<DeskMode>[] = [
+  { value: "mine", label: "Mine" },
+  { value: "all", label: "All" },
+  { value: "unassigned", label: "Unassigned" },
+];
+
+const SEGMENTED_VIEW_OPTIONS: readonly SegmentedControlOption<DisplayMode>[] = [
+  { value: "grid", label: "Grid", icon: LayoutGridIcon },
+  { value: "list", label: "List", icon: ListIcon },
+];
+
 const GROUPS = {
   states: { id: "choice-states", title: "Checkbox, radio & switch" },
   toggle: { id: "choice-toggle", title: "Toggle" },
   group: { id: "choice-group", title: "Toggle group" },
   iconGroup: { id: "choice-icon-group", title: "Icon toggle group" },
+  segmented: { id: "choice-segmented", title: "Segmented control" },
 } as const;
 
 export const CHOICE_GROUPS: readonly DesignGroup[] = Object.values(GROUPS);
@@ -91,6 +107,7 @@ export function ChoiceSection() {
   const [view, setView] = useState("grid");
   const [display, setDisplay] = useState<DisplayMode>("grid");
   const [tileView, setTileView] = useState<ViewMode>("cards");
+  const [desk, setDesk] = useState<DeskMode>("mine");
 
   return (
     <DemoSection
@@ -214,7 +231,7 @@ export function ChoiceSection() {
 
         <DemoGroup
           {...GROUPS.iconGroup}
-          hint="A single-choice row of view modes on the control surface; one option is always on. The default shows icons only, so every option needs a title or aria label. compact adds the labels at the small size."
+          hint="A single-choice row of view modes on the control surface; one option is always on. The default shows icons only, with each label as a tooltip and accessible name. compact adds the labels at the small size."
         >
           <DemoGrid>
             <Demo name="default" hint="Icons only.">
@@ -241,6 +258,61 @@ export function ChoiceSection() {
                 value={tileView}
                 onValueChange={setTileView}
                 compact
+              />
+            </Demo>
+            <Demo
+              name='variant="outline"'
+              hint="The outline fill, for a toggle among outline controls."
+            >
+              <IconToggleGroup
+                aria-label="Display mode, outline"
+                options={DISPLAY_OPTIONS}
+                value={display}
+                onValueChange={setDisplay}
+                variant="outline"
+              />
+            </Demo>
+          </DemoGrid>
+        </DemoGroup>
+
+        <DemoGroup
+          {...GROUPS.segmented}
+          hint="The single-choice toggle group with text labels. One option is always on; clicking it again keeps it. Defaults to outline; control matches the card-browser toolbar."
+        >
+          <DemoGrid>
+            <Demo name="default" hint="Text labels, outline.">
+              <SegmentedControl
+                aria-label="Printings"
+                options={DESK_OPTIONS}
+                value={desk}
+                onValueChange={setDesk}
+              />
+            </Demo>
+            <Demo name='size="sm"' hint="Dense admin toolbars.">
+              <SegmentedControl
+                aria-label="Printings, small"
+                options={DESK_OPTIONS}
+                value={desk}
+                onValueChange={setDesk}
+                size="sm"
+              />
+            </Demo>
+            <Demo name='variant="control" + icons' hint="Leading icons beside the labels.">
+              <SegmentedControl
+                aria-label="Display mode, labelled"
+                options={SEGMENTED_VIEW_OPTIONS}
+                value={display}
+                onValueChange={setDisplay}
+                variant="control"
+              />
+            </Demo>
+            <Demo name="disabled" hint="Every segment inert.">
+              <SegmentedControl
+                aria-label="Printings, disabled"
+                options={DESK_OPTIONS}
+                value={desk}
+                onValueChange={setDesk}
+                disabled
               />
             </Demo>
           </DemoGrid>

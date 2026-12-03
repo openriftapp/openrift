@@ -13,7 +13,8 @@ import { Pressable } from "@/components/ui/pressable";
 import { usePreferredPrinting } from "@/features/cards/hooks/use-preferred-printing";
 import { CARD_BORDER_RADIUS } from "@/features/cards/lib/card-grid-constants";
 import type { HoverHandler } from "@/features/cards/lib/card-row-interactions";
-import { DeckStatsPanel, DomainBar } from "@/features/decks/components/deck-stats-panel";
+import { DeckDomainBar } from "@/features/decks/components/deck-domain-bar";
+import { DeckStatsPanel } from "@/features/decks/components/deck-stats-panel";
 import { DeckZoneSection } from "@/features/decks/components/deck-zone-section";
 import { useDeckCards, useDeckViolations } from "@/features/decks/hooks/use-deck-builder";
 import { useDeckStats } from "@/features/decks/hooks/use-deck-stats";
@@ -135,10 +136,8 @@ function PanelIdentityHeader({
       </div>
       {/* No tooltips: the header itself is a button, so the segments stay
           decoration. */}
-      <DomainBar
-        data={stats.domainDistribution}
-        total={stats.mainDeckCards}
-        colors={domainColors}
+      <DeckDomainBar
+        distribution={stats.domainDistribution}
         interactive={false}
         className="relative h-0.5"
       />

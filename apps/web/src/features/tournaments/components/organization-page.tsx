@@ -22,8 +22,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { OrgDeckCheckKeysSection } from "@/features/tournaments/components/deck-check-keys-section";
@@ -188,8 +188,8 @@ export function OrganizationPage({ id }: { id: string }) {
               <DialogDescription>{m.tournaments_org_add_member_description()}</DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="org-member">{m.tournaments_org_email_label()}</Label>
+              <Field>
+                <FieldLabel htmlFor="org-member">{m.tournaments_org_email_label()}</FieldLabel>
                 <Input
                   id="org-member"
                   type="email"
@@ -197,10 +197,11 @@ export function OrganizationPage({ id }: { id: string }) {
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="member@example.com"
                 />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>{m.tournaments_org_role_label()}</Label>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="org-member-role">{m.tournaments_org_role_label()}</FieldLabel>
                 <SimpleSelect
+                  id="org-member-role"
                   items={roleItems}
                   value={role}
                   onChange={(value) => setRole(value as OrganizationRole)}
@@ -208,7 +209,7 @@ export function OrganizationPage({ id }: { id: string }) {
                   placeholder={m.tournaments_org_choose_role()}
                   className="w-full"
                 />
-              </div>
+              </Field>
               <SaveError error={addMember.error} />
             </div>
             <DialogFooter>

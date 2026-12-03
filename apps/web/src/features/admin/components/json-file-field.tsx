@@ -1,7 +1,8 @@
-import { FileJsonIcon, XIcon } from "lucide-react";
+import { FileJsonIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Dropzone } from "@/components/ui/dropzone";
+import { JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
 import type { JsonFileInput } from "@/features/admin/hooks/use-json-file-input";
 
 export function JsonFileField<T>({
@@ -33,12 +34,7 @@ export function JsonFileField<T>({
       {summary && input.value !== null && input.fileName !== null && (
         <p className="text-muted-foreground text-sm">{summary(input.value, input.fileName)}</p>
       )}
-      {input.error && (
-        <p className="text-muted-foreground flex items-center gap-1 text-sm">
-          <XIcon className="text-destructive size-4 shrink-0" />
-          {input.error}
-        </p>
-      )}
+      {input.error && <JobRunStatusMessage status="failed">{input.error}</JobRunStatusMessage>}
     </div>
   );
 }

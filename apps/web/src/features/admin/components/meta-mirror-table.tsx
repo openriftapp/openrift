@@ -11,9 +11,11 @@ import { useShallow } from "zustand/react/shallow";
 import { ConfirmActionButton, ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { SelectAllCheckbox, selectColumn } from "@/features/admin/components/admin-row-select";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
+import { MetaResultsBadge } from "@/features/admin/components/meta-overview-shared";
 import {
   useBulkPublishMirror,
   useBulkRejectMirror,
@@ -29,7 +31,6 @@ import {
   catalogTriageDisplay,
 } from "@/features/admin/lib/meta-catalog-display";
 import type { MetaMirrorRow } from "@/features/admin/lib/meta-mirror-rows";
-import { RESULTS_DISPLAY } from "@/features/admin/lib/meta-mirror-view";
 import { selectionSummary } from "@/features/admin/lib/selection-summary";
 import { selectedRowKeys, mirrorSelectionStore } from "@/features/admin/stores/row-selection-store";
 import { formatCount } from "@/lib/format";
@@ -55,9 +56,7 @@ function EventCell({ row }: AdminCellSlotProps<MetaMirrorRow>) {
       <TextLink
         variant="inherit"
         className="font-medium"
-        href={row.sourceUrl}
-        target="_blank"
-        rel="noreferrer"
+        render={<ExternalAnchor href={row.sourceUrl} />}
       >
         {row.name}
       </TextLink>
@@ -125,17 +124,11 @@ function ResultsCell({ row }: AdminCellSlotProps<MetaMirrorRow>) {
   if (!row || row.results === null) {
     return null;
   }
-  const results = RESULTS_DISPLAY[row.results];
   const detail = [
     ...row.resultsDetail,
     ...(row.nextCheckAt === null ? [] : [`next check ${formatDayTime(row.nextCheckAt)}`]),
   ].join(", ");
-  return (
-    <div className="flex flex-col items-start gap-1">
-      <Badge variant={results.variant}>{results.label}</Badge>
-      {detail !== "" && <span className="text-muted-foreground text-xs">{detail}</span>}
-    </div>
-  );
+  return <MetaResultsBadge results={row.results} detail={detail} />;
 }
 
 export function mirrorColumns(scope: string | null): AdminColumnDef<MetaMirrorRow>[] {

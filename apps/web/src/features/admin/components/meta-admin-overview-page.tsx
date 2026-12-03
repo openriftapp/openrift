@@ -4,9 +4,12 @@ import type { MetaOverlayQueueRow } from "@openrift/shared/types/api/meta";
 import { getRouteApi, Link } from "@tanstack/react-router";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardLink } from "@/components/ui/card-link";
+import { TextLink } from "@/components/ui/text-link";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import type { AdminCellSlotProps } from "@/features/admin/components/admin-table";
 import { AdminTable } from "@/features/admin/components/admin-table";
+import { JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
 import { ArchiveJobsCard } from "@/features/admin/components/meta-archive-jobs-card";
 import { HealthCard } from "@/features/admin/components/meta-health-card";
 import type { SourcedAlert } from "@/features/admin/components/meta-health-card";
@@ -100,14 +103,19 @@ function SourceNameCell({ row }: SourceCellProps) {
       {row.status !== undefined && (
         <MetaToneDot tone={sourceTone(row.alertIds, row.status.runs, row.source)} />
       )}
-      <Link
-        from="/admin/meta"
-        to="/admin/meta"
-        search={(prev) => ({ ...prev, detail: row.source })}
-        className="font-medium hover:underline"
+      <TextLink
+        variant="inherit"
+        className="font-medium"
+        render={
+          <Link
+            from="/admin/meta"
+            to="/admin/meta"
+            search={(prev) => ({ ...prev, detail: row.source })}
+          />
+        }
       >
         {META_SOURCE_LABELS[row.source]}
-      </Link>
+      </TextLink>
     </span>
   );
 }
@@ -117,7 +125,7 @@ function RefreshCell({ row }: SourceCellProps) {
     return null;
   }
   if (row.status === undefined) {
-    return <span className="text-muted-foreground">Loading…</span>;
+    return <JobRunStatusMessage status="running">Loading…</JobRunStatusMessage>;
   }
   const { runs, schedules } = row.status;
   return (
@@ -240,11 +248,12 @@ function DecisionCard({
   target: MetaSearch;
 }) {
   return (
-    <Link
-      from="/admin/meta"
-      to="/admin/meta"
-      search={(prev) => ({ ...prev, ...target })}
-      className="hover:bg-muted/50 focus-visible:ring-ring block rounded-md border px-4 py-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+    <CardLink
+      size="sm"
+      className="gap-0 px-4"
+      render={
+        <Link from="/admin/meta" to="/admin/meta" search={(prev) => ({ ...prev, ...target })} />
+      }
     >
       <div className="text-muted-foreground text-sm">{title}</div>
       <div
@@ -256,7 +265,7 @@ function DecisionCard({
         {count}
       </div>
       <div className="text-muted-foreground text-xs">{caption}</div>
-    </Link>
+    </CardLink>
   );
 }
 

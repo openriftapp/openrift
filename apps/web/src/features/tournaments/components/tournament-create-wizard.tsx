@@ -10,7 +10,7 @@ import { SettingsGroup } from "@/components/layout/settings-group";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { TopBarBreadcrumbBar } from "@/components/layout/top-bar-breadcrumb";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { useFriendGroups } from "@/features/groups/hooks/use-friend-groups";
 import type { GroupCutSettings } from "@/features/tournaments/components/group-cut-settings-fields";
 import { GroupCutSettingsFields } from "@/features/tournaments/components/group-cut-settings-fields";
@@ -186,14 +186,14 @@ export function TournamentCreateWizard({ defaultGroupId }: { defaultGroupId?: st
             description={m.tournaments_new_host_description()}
             contentClassName="grid gap-x-6 gap-y-3 sm:grid-cols-2"
           >
-            <div className="flex flex-col gap-1.5">
-              <Label>{m.tournaments_lib_viewer_role_host()}</Label>
-              <HostField value={hostValue} onChange={setHostValue} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label>{m.tournaments_new_group_label()}</Label>
-              <GroupField value={groupId} onChange={setGroupId} />
-            </div>
+            <Field>
+              <FieldLabel htmlFor="t-host">{m.tournaments_lib_viewer_role_host()}</FieldLabel>
+              <HostField id="t-host" value={hostValue} onChange={setHostValue} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="t-group">{m.tournaments_new_group_label()}</FieldLabel>
+              <GroupField id="t-group" value={groupId} onChange={setGroupId} />
+            </Field>
             {groupId === "none" ? null : (
               <div className="sm:col-span-2">
                 <SwitchField

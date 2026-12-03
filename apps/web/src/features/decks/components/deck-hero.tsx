@@ -15,6 +15,7 @@ import {
 import { ArtBandBackdrop } from "@/components/art-band-backdrop";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DefinitionItem, DefinitionList } from "@/components/ui/definition-list";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Pressable } from "@/components/ui/pressable";
@@ -22,11 +23,10 @@ import { textLinkVariants } from "@/components/ui/text-link";
 import { DomainIcon } from "@/features/cards/components/domain-icon";
 import { CARD_BORDER_RADIUS } from "@/features/cards/lib/card-grid-constants";
 import type { CardOpenTarget } from "@/features/cards/lib/card-row-interactions";
+import { DeckDomainBar } from "@/features/decks/components/deck-domain-bar";
 import { DeckFormatBadge } from "@/features/decks/components/deck-format-badge";
-import { DomainBar } from "@/features/decks/components/deck-stats-panel";
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
-import { useDomainColors } from "@/hooks/use-domain-colors";
 import { useSignInSearch } from "@/hooks/use-sign-in-search";
 import { formatterForMarketplace } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -45,7 +45,6 @@ interface DeckHeroProps {
   /** position is percent from top; null keeps default framing, absent derives from legend. */
   cover?: { thumbnail: string; position: number | null };
   domainDistribution: { domain: string; count: number }[];
-  domainTotal: number;
   ownershipData?: DeckOwnershipData;
   hideValue?: boolean;
   marketplace: Marketplace;
@@ -160,7 +159,6 @@ export function DeckHero({
   getThumbnail,
   cover,
   domainDistribution,
-  domainTotal,
   ownershipData,
   hideValue,
   marketplace,
@@ -175,7 +173,6 @@ export function DeckHero({
   actions,
   footer,
 }: DeckHeroProps) {
-  const domainColors = useDomainColors();
   const signIn = useSignInSearch();
   const fmtPrice = formatterForMarketplace(marketplace);
   const legendDomains = legend?.domains ?? [];
@@ -444,8 +441,8 @@ export function DeckHero({
                           type="button"
                           variant="outline"
                           size="xs"
-                          onClick={onViewMissing}
                           className={chipButtonClass()}
+                          onClick={onViewMissing}
                         >
                           <span className="tabular-nums">{fmtPrice(ownershipData.deckValue)}</span>
                           <span className="text-muted-foreground">
@@ -481,48 +478,40 @@ export function DeckHero({
                             align="start"
                             className="w-auto min-w-44 p-2"
                           >
-                            <dl className="flex flex-col gap-1 text-xs">
+                            <DefinitionList className="gap-x-6 gap-y-1 text-xs">
                               {hasValueSplit && (
                                 <>
-                                  <div className="flex justify-between gap-6">
-                                    <dt className="text-muted-foreground">
-                                      {m.decks_overview_main_deck()}
-                                    </dt>
-                                    <dd className="tabular-nums">
-                                      {fmtPrice(ownershipData.mainValue ?? 0)}
-                                    </dd>
-                                  </div>
-                                  <div className="flex justify-between gap-6">
-                                    <dt className="text-muted-foreground">
-                                      {m.decks_overview_sideboard()}
-                                    </dt>
-                                    <dd className="tabular-nums">
-                                      {fmtPrice(ownershipData.sideboardValue ?? 0)}
-                                    </dd>
-                                  </div>
+                                  <DefinitionItem
+                                    label={m.decks_overview_main_deck()}
+                                    className="text-right tabular-nums"
+                                  >
+                                    {fmtPrice(ownershipData.mainValue ?? 0)}
+                                  </DefinitionItem>
+                                  <DefinitionItem
+                                    label={m.decks_overview_sideboard()}
+                                    className="text-right tabular-nums"
+                                  >
+                                    {fmtPrice(ownershipData.sideboardValue ?? 0)}
+                                  </DefinitionItem>
                                 </>
                               )}
                               {asDisplayedDiffers && (
-                                <div className="flex justify-between gap-6">
-                                  <dt className="text-muted-foreground">
-                                    {m.decks_overview_hero_as_shown()}
-                                  </dt>
-                                  <dd className="tabular-nums">
-                                    {fmtPrice(ownershipData.asDisplayedValue ?? 0)}
-                                  </dd>
-                                </div>
+                                <DefinitionItem
+                                  label={m.decks_overview_hero_as_shown()}
+                                  className="text-right tabular-nums"
+                                >
+                                  {fmtPrice(ownershipData.asDisplayedValue ?? 0)}
+                                </DefinitionItem>
                               )}
                               {hasMissingValue && (
-                                <div className="flex justify-between gap-6">
-                                  <dt className="text-muted-foreground">
-                                    {m.decks_overview_hero_to_complete()}
-                                  </dt>
-                                  <dd className="tabular-nums">
-                                    {fmtPrice(ownershipData.missingValue ?? 0)}
-                                  </dd>
-                                </div>
+                                <DefinitionItem
+                                  label={m.decks_overview_hero_to_complete()}
+                                  className="text-right tabular-nums"
+                                >
+                                  {fmtPrice(ownershipData.missingValue ?? 0)}
+                                </DefinitionItem>
                               )}
-                            </dl>
+                            </DefinitionList>
                           </PopoverContent>
                         </Popover>
                       ) : (
@@ -597,12 +586,7 @@ export function DeckHero({
       {footer && <div className="relative px-4 pb-4 sm:px-5 sm:pb-5">{footer}</div>}
 
       {domainDistribution.length > 0 && (
-        <DomainBar
-          data={domainDistribution}
-          total={domainTotal}
-          colors={domainColors}
-          className="relative h-1"
-        />
+        <DeckDomainBar distribution={domainDistribution} className="relative h-1" />
       )}
     </Card>
   );

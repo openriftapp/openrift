@@ -37,7 +37,11 @@ import { DeckCardGroupHeader } from "@/features/decks/components/deck-card-group
 import { DeckCardPageLink } from "@/features/decks/components/deck-card-page-link";
 import { DeckOwnershipSummary } from "@/features/decks/components/deck-ownership-summary";
 import { EnergyGlyph, PowerPips } from "@/features/decks/components/deck-stat-glyphs";
-import { DeckZoneHeader, ZoneIssuesPopover } from "@/features/decks/components/deck-zone-header";
+import {
+  DeckZoneHeader,
+  ZoneEmptyStrip,
+  ZoneIssuesPopover,
+} from "@/features/decks/components/deck-zone-header";
 import { toOwnershipPrinting } from "@/features/decks/hooks/use-deck-ownership";
 import { useDeckZoneDrop } from "@/features/decks/hooks/use-deck-zone-drop";
 import type { BattlefieldPlanTag } from "@/features/decks/lib/battlefield-plan-tags";
@@ -420,11 +424,7 @@ function ZoneAddRow({
   const { zoneLabels } = useZoneOrder();
   const hint = zoneEmptyHint(zone, format);
   if (isEmpty && zone === WellKnown.deckZone.RUNES) {
-    return (
-      <div className="text-muted-foreground rounded-md border border-dashed px-2 py-1.5 text-center text-xs">
-        {hint}
-      </div>
-    );
+    return <ZoneEmptyStrip>{hint}</ZoneEmptyStrip>;
   }
   return (
     <Button

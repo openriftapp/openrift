@@ -15,8 +15,12 @@ import { PageDescription } from "@/components/layout/page-top-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
-import { SimpleSelect } from "@/components/ui/simple-select";
-import { DraftTextInput, SlugCell } from "@/features/admin/components/admin-crud-shared";
+import {
+  DraftSelect,
+  DraftTextInput,
+  SlugCell,
+  TextCell,
+} from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type {
@@ -47,20 +51,6 @@ interface SetDraft {
   name: string;
   printedTotal: string;
   setType: "main" | "supplemental";
-}
-
-function NameCell({ row }: AdminCellSlotProps<AdminSetResponse>) {
-  if (!row) {
-    return null;
-  }
-  return row.name;
-}
-
-function PrintedTotalCell({ row }: AdminCellSlotProps<AdminSetResponse>) {
-  if (!row) {
-    return null;
-  }
-  return row.printedTotal;
 }
 
 function ReleasesCell({ row }: AdminCellSlotProps<AdminSetResponse>) {
@@ -99,30 +89,20 @@ function SetTypeCell({ row }: AdminCellSlotProps<AdminSetResponse>) {
   );
 }
 
-function CardsCell({ row }: AdminCellSlotProps<AdminSetResponse>) {
-  if (!row) {
+function SetCountCell({
+  row,
+  count,
+}: AdminCellSlotProps<AdminSetResponse> & { count?: (row: AdminSetResponse) => number }) {
+  if (!row || !count) {
     return null;
   }
-  if (row.cardCount === 0) {
+  const value = count(row);
+  if (value === 0) {
     return <CountBadge count={0} />;
   }
   return (
     <Link to="/admin/cards" search={{ set: row.slug }} className="hover:opacity-70">
-      <CountBadge count={row.cardCount} />
-    </Link>
-  );
-}
-
-function PrintingsCell({ row }: AdminCellSlotProps<AdminSetResponse>) {
-  if (!row) {
-    return null;
-  }
-  if (row.printingCount === 0) {
-    return <CountBadge count={0} />;
-  }
-  return (
-    <Link to="/admin/cards" search={{ set: row.slug }} className="hover:opacity-70">
-      <CountBadge count={row.printingCount} />
+      <CountBadge count={value} />
     </Link>
   );
 }
@@ -132,21 +112,15 @@ const SET_TYPE_ITEMS = [
   { value: "supplemental", label: "supplemental" },
 ] as const;
 
-function SetTypeSelect({ draft, setDraft }: AdminDraftSlotProps<SetDraft>) {
-  if (!draft || !setDraft) {
-    return null;
-  }
-  return (
-    <SimpleSelect
-      items={SET_TYPE_ITEMS}
-      value={draft.setType}
-      onChange={(setType) => setDraft((prev) => ({ ...prev, setType }))}
-      label="Set type"
-      size="sm"
-      className="w-32"
-    />
-  );
-}
+const SET_TYPE_SELECT = (
+  <DraftSelect<SetDraft>
+    field="setType"
+    items={SET_TYPE_ITEMS}
+    label="Set type"
+    size="sm"
+    className="w-32"
+  />
+);
 
 function DeleteSetDescription({ name }: { name: string }) {
   return (
@@ -167,7 +141,7 @@ const columns: AdminColumnDef<AdminSetResponse, SetDraft>[] = [
   {
     header: "Name",
     wrap: true,
-    cell: <NameCell />,
+    cell: <TextCell<AdminSetResponse> value={(row) => row.name} />,
     editCell: <DraftTextInput<SetDraft> field="name" placeholder="Name" />,
     addCell: <DraftTextInput<SetDraft> field="name" placeholder="Name" />,
   },
@@ -175,7 +149,7 @@ const columns: AdminColumnDef<AdminSetResponse, SetDraft>[] = [
     header: "Printed Total",
     width: "w-28",
     align: "right",
-    cell: <PrintedTotalCell />,
+    cell: <TextCell<AdminSetResponse> value={(row) => row.printedTotal} className="tabular-nums" />,
     editCell: (
       <DraftTextInput<SetDraft>
         field="printedTotal"
@@ -203,22 +177,22 @@ const columns: AdminColumnDef<AdminSetResponse, SetDraft>[] = [
     header: "Type",
     width: "w-32",
     cell: <SetTypeCell />,
-    editCell: <SetTypeSelect />,
-    addCell: <SetTypeSelect />,
+    editCell: SET_TYPE_SELECT,
+    addCell: SET_TYPE_SELECT,
   },
   {
     header: "Cards",
     width: "w-20",
     align: "right",
     headerTitle: "Cards in this set",
-    cell: <CardsCell />,
+    cell: <SetCountCell count={(row) => row.cardCount} />,
   },
   {
     header: "Printings",
     width: "w-20",
     align: "right",
     headerTitle: "Printings in this set",
-    cell: <PrintingsCell />,
+    cell: <SetCountCell count={(row) => row.printingCount} />,
   },
 ];
 

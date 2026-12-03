@@ -20,7 +20,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -188,6 +194,16 @@ function LegendCheck({
   );
 }
 
+function AlertList({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="list-outside list-disc pl-4">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
 function ListReadback({
   parsed,
   prefill,
@@ -218,13 +234,9 @@ function ListReadback({
         <Alert variant="info">
           <AlertTitle>{m.meta_submit_reinterpreted_title()}</AlertTitle>
           <AlertDescription>
-            <ul className="list-outside list-disc pl-4">
-              {parsed.reinterpreted.map((row) => (
-                <li key={row.source}>
-                  {row.source} → {row.matched}
-                </li>
-              ))}
-            </ul>
+            <AlertList
+              items={parsed.reinterpreted.map((row) => `${row.source} → ${row.matched}`)}
+            />
           </AlertDescription>
         </Alert>
       )}
@@ -234,11 +246,7 @@ function ListReadback({
           <TriangleAlertIcon />
           <AlertTitle>{m.meta_submit_unmatched({ count: parsed.unmatched.length })}</AlertTitle>
           <AlertDescription>
-            <ul className="list-outside list-disc pl-4">
-              {parsed.unmatched.map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </ul>
+            <AlertList items={parsed.unmatched} />
             <p>{m.meta_submit_unmatched_hint()}</p>
           </AlertDescription>
         </Alert>
@@ -249,11 +257,7 @@ function ListReadback({
           <TriangleAlertIcon />
           <AlertTitle>{m.meta_submit_skipped_title()}</AlertTitle>
           <AlertDescription>
-            <ul className="list-outside list-disc pl-4">
-              {parsed.warnings.map((warning) => (
-                <li key={warning}>{warning}</li>
-              ))}
-            </ul>
+            <AlertList items={parsed.warnings} />
           </AlertDescription>
         </Alert>
       )}
@@ -285,11 +289,7 @@ function SubmissionSent({
           <TriangleAlertIcon />
           <AlertTitle>{m.meta_submit_unresolved({ count: unresolved.length })}</AlertTitle>
           <AlertDescription>
-            <ul className="list-outside list-disc pl-4">
-              {unresolved.map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </ul>
+            <AlertList items={unresolved} />
             <p>{m.meta_submit_unresolved_hint()}</p>
           </AlertDescription>
         </Alert>
@@ -665,20 +665,19 @@ export function MetaSubmitPage({
                           className="w-24"
                           onChange={(event) => set("rank", event.target.value)}
                         />
-                        <div className="flex items-start gap-2">
+                        <Field orientation="horizontal">
                           <Checkbox
                             id="meta-submit-rank-is-tier"
                             checked={draft.rankIsTier}
                             onCheckedChange={(checked) => set("rankIsTier", checked === true)}
-                            className="mt-0.5"
                           />
-                          <label htmlFor="meta-submit-rank-is-tier" className="cursor-pointer">
-                            <span className="block">{m.meta_submit_rank_is_tier()}</span>
-                            <span className="text-muted-foreground block text-sm">
-                              {m.meta_submit_rank_is_tier_hint()}
-                            </span>
-                          </label>
-                        </div>
+                          <FieldContent>
+                            <FieldLabel htmlFor="meta-submit-rank-is-tier">
+                              {m.meta_submit_rank_is_tier()}
+                            </FieldLabel>
+                            <FieldDescription>{m.meta_submit_rank_is_tier_hint()}</FieldDescription>
+                          </FieldContent>
+                        </Field>
                       </Field>
                       <Field>
                         <FieldLabel htmlFor="meta-submit-wins">

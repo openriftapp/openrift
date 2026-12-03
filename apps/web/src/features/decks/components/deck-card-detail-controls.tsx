@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { PrintingVariantLine } from "@/features/cards/components/printing-row";
 import { printingCollectionSearch } from "@/features/cards/lib/printing-search-link";
 import { useCollectionsList } from "@/features/collections/hooks/use-collections";
@@ -78,25 +78,21 @@ export function DeckCardDetailHeader({
             </span>
           )}
           {zones && onZoneChange && (
-            <ToggleGroup
+            <SegmentedControl
               variant="control"
-              spacing={0}
-              value={[zone]}
-              onValueChange={([next]) => {
-                const picked = zones.find((entry) => entry.zone === next);
-                if (picked) {
-                  onZoneChange(picked.zone);
-                }
-              }}
               aria-label={m.decks_workbench_detail_zone_toggle()}
-            >
-              {zones.map((entry) => (
-                <ToggleGroupItem key={entry.zone} value={entry.zone}>
-                  {enumLabel(zoneLabels, entry.zone)}
-                  <span className="tabular-nums opacity-70">· {entry.count}</span>
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+              value={zone}
+              onValueChange={onZoneChange}
+              options={zones.map((entry) => ({
+                value: entry.zone,
+                label: (
+                  <>
+                    {enumLabel(zoneLabels, entry.zone)}
+                    <span className="tabular-nums opacity-70">· {entry.count}</span>
+                  </>
+                ),
+              }))}
+            />
           )}
           {missing > 0 && (
             <span className="text-warning ml-auto text-sm tabular-nums">

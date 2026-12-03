@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import type { CopyMarker } from "@/features/collections/lib/copy-indicators";
 import { copyMarkers } from "@/features/collections/lib/copy-indicators";
 import {
@@ -235,33 +236,32 @@ function CopyPickerBody({
         {copies.map((copy) => {
           const checkboxId = `trade-copy-${copy.id}`;
           return (
-            <li key={copy.id} className="flex items-center gap-3 px-1 py-1">
-              <Checkbox
-                id={checkboxId}
-                checked={selectedIds.has(copy.id)}
-                disabled={pending || locked}
-                onCheckedChange={(checked) => {
-                  setSelectedIds((prev) => {
-                    const next = new Set(prev);
-                    if (checked === false) {
-                      next.delete(copy.id);
-                    } else {
-                      next.add(copy.id);
-                    }
-                    return next;
-                  });
-                }}
-              />
-              <label
-                htmlFor={checkboxId}
-                className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-1.5"
-              >
-                <span className="max-w-48 truncate text-sm font-medium">{copy.collectionName}</span>
-                <CopyOptionSummary copy={copy} />
-                {copy.requested ? (
-                  <Badge variant="outline">{m.trades_copy_requested()}</Badge>
-                ) : null}
-              </label>
+            <li key={copy.id} className="px-1 py-1">
+              <Field orientation="horizontal">
+                <Checkbox
+                  id={checkboxId}
+                  checked={selectedIds.has(copy.id)}
+                  disabled={pending || locked}
+                  onCheckedChange={(checked) => {
+                    setSelectedIds((prev) => {
+                      const next = new Set(prev);
+                      if (checked === false) {
+                        next.delete(copy.id);
+                      } else {
+                        next.add(copy.id);
+                      }
+                      return next;
+                    });
+                  }}
+                />
+                <FieldLabel htmlFor={checkboxId} className="min-w-0 flex-wrap gap-1.5">
+                  <span className="max-w-48 truncate">{copy.collectionName}</span>
+                  <CopyOptionSummary copy={copy} />
+                  {copy.requested ? (
+                    <Badge variant="outline">{m.trades_copy_requested()}</Badge>
+                  ) : null}
+                </FieldLabel>
+              </Field>
             </li>
           );
         })}

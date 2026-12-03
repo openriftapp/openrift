@@ -25,6 +25,7 @@ import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Pressable } from "@/components/ui/pressable";
 import { ScrollToTopButton } from "@/components/ui/scroll-to-top-button";
+import { MoveUpDownButtons, SortableGrip } from "@/components/ui/sortable-grip";
 import { TextLink } from "@/components/ui/text-link";
 import {
   DemoGroup,
@@ -83,6 +84,7 @@ const GROUPS = {
   topBar: { id: "actions-top-bar", title: "Top-bar buttons" },
   pressable: { id: "actions-pressable", title: "Pressable & disclosure" },
   chipActions: { id: "actions-chip-actions", title: "Chip actions" },
+  reorder: { id: "actions-reorder", title: "Reorder handles" },
 } as const;
 
 export const ACTIONS_GROUPS: readonly DesignGroup[] = Object.values(GROUPS);
@@ -91,6 +93,8 @@ export function ActionsSection() {
   const [expanded, setExpanded] = useState(true);
   const [iconOnlyExpanded, setIconOnlyExpanded] = useState(false);
   const [tags, setTags] = useState(["Aggro", "Budget", "Favorite"]);
+  const [order, setOrder] = useState(["Tournament decks", "Brews", "Archive"]);
+  const [, setDemoGripNode] = useState<HTMLElement | null>(null);
 
   return (
     <DemoSection
@@ -269,7 +273,44 @@ export function ActionsSection() {
             </Swatch>
           </SwatchRow>
         </DemoGroup>
+
+        <DemoGroup
+          {...GROUPS.reorder}
+          hint="SortableGrip takes the setActivatorNodeRef and listeners destructured from the row's dnd-kit hook; it is hidden from assistive tech, so MoveUpDownButtons carries keyboard reordering."
+        >
+          <DemoRow label="Sortable row" className="block">
+            <ol className="flex max-w-sm flex-col gap-1">
+              {order.map((name, index) => (
+                <li key={name} className="flex items-center gap-2">
+                  <SortableGrip
+                    setActivatorNodeRef={setDemoGripNode}
+                    listeners={undefined}
+                    title={`Drag to reorder ${name}`}
+                  />
+                  <span className="min-w-0 flex-1 truncate">{name}</span>
+                  <MoveUpDownButtons
+                    upLabel={`Move ${name} up`}
+                    downLabel={`Move ${name} down`}
+                    upDisabled={index === 0}
+                    downDisabled={index === order.length - 1}
+                    onMoveUp={() => setOrder((prev) => moveItem(prev, index, -1))}
+                    onMoveDown={() => setOrder((prev) => moveItem(prev, index, 1))}
+                  />
+                </li>
+              ))}
+            </ol>
+          </DemoRow>
+        </DemoGroup>
       </SurfaceProbe>
     </DemoSection>
   );
+}
+
+function moveItem(items: readonly string[], index: number, delta: -1 | 1): string[] {
+  const next = [...items];
+  const [item] = next.splice(index, 1);
+  if (item !== undefined) {
+    next.splice(index + delta, 0, item);
+  }
+  return next;
 }

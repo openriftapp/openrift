@@ -10,6 +10,7 @@ import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
 import { SearchInput } from "@/components/search-input";
+import { TextFieldDialog } from "@/components/text-field-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,7 +23,6 @@ import {
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { Input } from "@/components/ui/input";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import type { StatStripItem } from "@/components/ui/stat-strip";
@@ -361,34 +361,19 @@ export function TournamentParticipantsTab({
         ))
       )}
 
-      <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && setRenameTarget(null)}>
-        <DialogContent>
-          <DialogForm onSubmit={() => void handleRename()}>
-            <DialogHeader>
-              <DialogTitle>{m.tournaments_roster_rename_title()}</DialogTitle>
-            </DialogHeader>
-            <Input
-              value={renameTarget?.name ?? ""}
-              maxLength={120}
-              onChange={(event) =>
-                setRenameTarget((prev) => (prev ? { ...prev, name: event.target.value } : prev))
-              }
-              aria-label={m.tournaments_roster_rename_aria()}
-            />
-            <SaveError error={updateParticipant.error} />
-            <DialogFooter>
-              <DialogCancel />
-              <Button
-                type="submit"
-                disabled={!renameTarget?.name.trim()}
-                pending={updateParticipant.isPending}
-              >
-                {m.common_save()}
-              </Button>
-            </DialogFooter>
-          </DialogForm>
-        </DialogContent>
-      </Dialog>
+      <TextFieldDialog
+        open={renameTarget !== null}
+        onOpenChange={(open) => !open && setRenameTarget(null)}
+        title={m.tournaments_roster_rename_title()}
+        label={m.tournaments_roster_rename_aria()}
+        value={renameTarget?.name ?? ""}
+        onValueChange={(name) => setRenameTarget((prev) => (prev ? { ...prev, name } : prev))}
+        inputProps={{ maxLength: 120 }}
+        error={<SaveError error={updateParticipant.error} />}
+        submitLabel={m.common_save()}
+        pending={updateParticipant.isPending}
+        onSubmit={() => void handleRename()}
+      />
 
       <Dialog open={regionTarget !== null} onOpenChange={(open) => !open && setRegionTarget(null)}>
         <DialogContent>
@@ -416,50 +401,29 @@ export function TournamentParticipantsTab({
         </DialogContent>
       </Dialog>
 
-      <Dialog
+      <TextFieldDialog
         open={fixedTableTarget !== null}
         onOpenChange={(open) => !open && setFixedTableTarget(null)}
-      >
-        <DialogContent>
-          <DialogForm onSubmit={() => void handleSetFixedTable()}>
-            <DialogHeader>
-              <DialogTitle>
-                {m.tournaments_roster_fixed_table_title({ name: fixedTableTarget?.name ?? "" })}
-              </DialogTitle>
-              <DialogDescription>
-                {m.tournaments_roster_fixed_table_description()}
-              </DialogDescription>
-            </DialogHeader>
-            <Input
-              type="number"
-              min={1}
-              max={999}
-              inputMode="numeric"
-              value={fixedTableTarget?.fixedTable ?? ""}
-              onChange={(event) =>
-                setFixedTableTarget((prev) =>
-                  prev ? { ...prev, fixedTable: event.target.value } : prev,
-                )
-              }
-              placeholder={m.tournaments_roster_fixed_table_placeholder()}
-              aria-label={m.tournaments_roster_fixed_table_aria()}
-            />
-            <SaveError error={updateParticipant.error} />
-            <DialogFooter>
-              <DialogCancel />
-              <Button
-                type="submit"
-                disabled={
-                  parseIntegerInput(fixedTableTarget?.fixedTable ?? "", 1, 999) === undefined
-                }
-                pending={updateParticipant.isPending}
-              >
-                {m.common_save()}
-              </Button>
-            </DialogFooter>
-          </DialogForm>
-        </DialogContent>
-      </Dialog>
+        title={m.tournaments_roster_fixed_table_title({ name: fixedTableTarget?.name ?? "" })}
+        description={m.tournaments_roster_fixed_table_description()}
+        label={m.tournaments_roster_fixed_table_aria()}
+        value={fixedTableTarget?.fixedTable ?? ""}
+        onValueChange={(fixedTable) =>
+          setFixedTableTarget((prev) => (prev ? { ...prev, fixedTable } : prev))
+        }
+        inputProps={{
+          type: "number",
+          min: 1,
+          max: 999,
+          inputMode: "numeric",
+          placeholder: m.tournaments_roster_fixed_table_placeholder(),
+        }}
+        error={<SaveError error={updateParticipant.error} />}
+        submitLabel={m.common_save()}
+        canSubmit={parseIntegerInput(fixedTableTarget?.fixedTable ?? "", 1, 999) !== undefined}
+        pending={updateParticipant.isPending}
+        onSubmit={() => void handleSetFixedTable()}
+      />
 
       <LegendSearchDialog
         target={legendTarget}
@@ -526,30 +490,20 @@ export function AddParticipantButton({ id }: { id: string }) {
         <UserPlusIcon className="size-4" />
         {m.tournaments_roster_add_player()}
       </PageTopBarPrimaryButton>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogForm onSubmit={() => void submit()}>
-            <DialogHeader>
-              <DialogTitle>{m.tournaments_roster_add_player()}</DialogTitle>
-              <DialogDescription>{m.tournaments_roster_add_player_description()}</DialogDescription>
-            </DialogHeader>
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={120}
-              placeholder={m.tournaments_roster_player_name()}
-              aria-label={m.tournaments_roster_player_name()}
-            />
-            <SaveError error={addParticipant.error} />
-            <DialogFooter>
-              <DialogCancel />
-              <Button type="submit" disabled={!name.trim()} pending={addParticipant.isPending}>
-                {m.tournaments_roster_add()}
-              </Button>
-            </DialogFooter>
-          </DialogForm>
-        </DialogContent>
-      </Dialog>
+      <TextFieldDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={m.tournaments_roster_add_player()}
+        description={m.tournaments_roster_add_player_description()}
+        label={m.tournaments_roster_player_name()}
+        value={name}
+        onValueChange={setName}
+        inputProps={{ maxLength: 120, placeholder: m.tournaments_roster_player_name() }}
+        error={<SaveError error={addParticipant.error} />}
+        submitLabel={m.tournaments_roster_add()}
+        pending={addParticipant.isPending}
+        onSubmit={() => void submit()}
+      />
     </>
   );
 }

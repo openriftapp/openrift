@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { FilterCountDrawer } from "@/components/filter-count-drawer";
 import { FilterChip } from "@/components/ui/filter-chip";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -106,27 +107,14 @@ function GroupByToggle({
   onChange: (value: CompletionGroupBy) => void;
   className?: string;
 }) {
-  const choices = groupByOptions();
   return (
-    <ToggleGroup
-      variant="outline"
-      spacing={0}
-      value={[value]}
-      onValueChange={([next]) => {
-        const option = choices.find((entry) => entry.value === next);
-        if (option) {
-          onChange(option.value);
-        }
-      }}
+    <SegmentedControl
       aria-label={m.collections_stats_group_by_label()}
+      options={groupByOptions().map((option) => ({ ...option, className: "flex-1 sm:flex-none" }))}
+      value={value}
+      onValueChange={onChange}
       className={className}
-    >
-      {choices.map((option) => (
-        <ToggleGroupItem key={option.value} value={option.value} className="flex-1 sm:flex-none">
-          {option.label}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    />
   );
 }
 

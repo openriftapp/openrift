@@ -101,7 +101,7 @@ describe("ScanPrintingPicker", () => {
 
     expect(document.querySelector("[data-slot=drawer-popup]") !== null).toBe(mobile);
     const rows = screen
-      .getAllByRole("button")
+      .getAllByRole("option")
       .filter((row) => row.textContent?.includes(foil.shortCode));
     await userEvent.click(rows.at(-1)!);
     expect(onPick).toHaveBeenCalledWith(foil);

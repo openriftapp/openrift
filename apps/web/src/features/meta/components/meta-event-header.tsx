@@ -12,14 +12,14 @@ import { ExternalLinkIcon } from "lucide-react";
 import { Fragment } from "react";
 
 import { ArtBandBackdrop } from "@/components/art-band-backdrop";
-import { Eyebrow, Heading } from "@/components/heading";
+import { ChampionBlock } from "@/components/deck-identity/champion-block";
+import { Heading } from "@/components/heading";
 import { Card } from "@/components/ui/card";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { DateLeaf } from "@/components/ui/date-leaf";
-import { ImgWithFallback } from "@/components/ui/img-with-fallback";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { StatFigure } from "@/components/ui/stat-figure";
 import { TextLink } from "@/components/ui/text-link";
-import { CARD_BORDER_RADIUS } from "@/features/cards/lib/card-grid-constants";
 import { MetaContributors } from "@/features/meta/components/meta-contributors";
 import { MetaEventStatusBadge } from "@/features/meta/components/meta-event-status-badge";
 import { MetaIdentity } from "@/features/meta/components/meta-identity";
@@ -51,9 +51,7 @@ function EventSources({ sources }: { sources: MetaEventDetail["sources"] }) {
           ) : (
             <TextLink
               className="inline-flex items-center gap-1 font-medium"
-              href={source.sourceUrl}
-              target="_blank"
-              rel="noreferrer"
+              render={<ExternalAnchor href={source.sourceUrl} />}
             >
               {source.label}
               <ExternalLinkIcon className="size-3.5" />
@@ -76,21 +74,19 @@ function ChampionPlate({
   slug: string;
   hasRun: boolean;
 }) {
-  const record = formatStandingsRecord(player.wins, player.losses, player.draws);
-
   return (
-    <div className="flex w-full shrink-0 items-center gap-4 sm:w-auto">
-      <div className="flex w-full flex-col gap-2 sm:w-64">
-        <Eyebrow variant="gold" as="span">
-          {m.meta_event_header_champion()}
-        </Eyebrow>
-        <p className="font-heading font-semibold">
-          <MetaPlayerName
-            name={player.playerName}
-            playerKey={player.playerKey}
-            eventSlug={hasRun ? slug : undefined}
-          />
-        </p>
+    <ChampionBlock
+      className="w-full shrink-0 sm:w-auto"
+      textClassName="w-full sm:w-64"
+      label={m.meta_event_header_champion()}
+      name={
+        <MetaPlayerName
+          name={player.playerName}
+          playerKey={player.playerKey}
+          eventSlug={hasRun ? slug : undefined}
+        />
+      }
+      legend={
         <MetaIdentity
           legend={player.legend}
           slug={player.legend?.slug}
@@ -99,28 +95,11 @@ function ChampionPlate({
           layout="stacked"
           className="text-sm"
         />
-        {player.champion !== null && (
-          <p className="text-muted-foreground text-xs">{player.champion.name}</p>
-        )}
-        {record !== null && (
-          <p className="font-heading text-border-accent text-2xl leading-none font-bold tabular-nums">
-            {record}
-          </p>
-        )}
-      </div>
-      {artId !== null && (
-        <ImgWithFallback
-          src={imageUrl(artId, "240w")}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          draggable={false}
-          fallback={null}
-          style={{ borderRadius: CARD_BORDER_RADIUS }}
-          className="aspect-card hidden h-32 shrink-0 rotate-6 object-cover shadow-md sm:block"
-        />
-      )}
-    </div>
+      }
+      detail={player.champion?.name}
+      record={formatStandingsRecord(player.wins, player.losses, player.draws)}
+      art={artId === null ? null : { src: imageUrl(artId, "240w") }}
+    />
   );
 }
 

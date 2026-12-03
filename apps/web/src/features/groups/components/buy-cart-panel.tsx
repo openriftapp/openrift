@@ -6,11 +6,20 @@ import { CheckIcon, PuzzleIcon, ShoppingCartIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Heading } from "@/components/heading";
 import { MarketplaceLink } from "@/components/marketplace-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldTitle,
+} from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { TextLink } from "@/components/ui/text-link";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
@@ -106,7 +115,7 @@ function CartRow({
   const printing = tradePrinting(item, printingsByCardId, printingsById);
   const name = printing === undefined ? "" : printingDisplayName(printing);
   return (
-    <li className="flex items-center gap-3 border-b py-2 last:border-b-0">
+    <RowListItem>
       <CardArtThumb
         imageId={frontImageId(printing)}
         alt=""
@@ -136,7 +145,7 @@ function CartRow({
       >
         <XIcon />
       </Button>
-    </li>
+    </RowListItem>
   );
 }
 
@@ -307,7 +316,9 @@ export function BuyCartPanel({
     >
       <div className="flex items-center gap-2">
         <ShoppingCartIcon className="size-5" />
-        <h2 className="font-heading flex-1 text-lg font-medium">{m.trades_buy_cart_title()}</h2>
+        <Heading level={2} className="flex-1">
+          {m.trades_buy_cart_title()}
+        </Heading>
         <span className="text-muted-foreground text-sm">{m.common_cards({ count })}</span>
       </div>
 
@@ -348,7 +359,7 @@ export function BuyCartPanel({
       ) : (
         <>
           <div className="flex flex-col gap-2">
-            <ul className="flex flex-col">
+            <RowList>
               {cartPurchaseItems(items).map((item) => (
                 <CartRow
                   key={item.key}
@@ -366,7 +377,7 @@ export function BuyCartPanel({
                   onPrintingChange={(printingId) => setPrinting(userId, item.key, printingId)}
                 />
               ))}
-            </ul>
+            </RowList>
             <div className="flex items-baseline justify-between gap-3">
               <span>{m.trades_buy_estimate_label()}</span>
               <span className="font-medium tabular-nums">{formatPrice(total)}</span>
@@ -384,20 +395,15 @@ export function BuyCartPanel({
             aria-label={m.trades_buy_market_label()}
           >
             {BUY_CART_MARKETPLACES.map((entry) => (
-              // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the radio control is nested inside the label
-              <label
-                key={entry}
-                className={cn(
-                  "flex cursor-pointer items-center gap-3 rounded-lg border p-3",
-                  marketplace === entry && "border-primary bg-primary/5",
-                )}
-              >
-                <RadioGroupItem value={entry} />
-                <span className="flex min-w-0 flex-col">
-                  <span className="font-medium">{marketplaceName(entry)}</span>
-                  <span className="text-muted-foreground text-sm">{marketplaceHow(entry)}</span>
-                </span>
-              </label>
+              <FieldLabel key={entry} htmlFor={`buy-cart-market-${entry}`}>
+                <Field orientation="horizontal">
+                  <RadioGroupItem value={entry} id={`buy-cart-market-${entry}`} />
+                  <FieldContent>
+                    <FieldTitle>{marketplaceName(entry)}</FieldTitle>
+                    <FieldDescription>{marketplaceHow(entry)}</FieldDescription>
+                  </FieldContent>
+                </Field>
+              </FieldLabel>
             ))}
           </RadioGroup>
 

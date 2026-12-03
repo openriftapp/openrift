@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { PageTopBar, PageTopBarSticky, PageTopBarTitle } from "@/components/layout/page-top-bar";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { useSendScanReport } from "@/features/scan/hooks/use-scan-report";
 import type { ScanJournalEntry } from "@/features/scan/lib/scan-journal";
@@ -73,8 +73,8 @@ export function ScanReportPage() {
         {reference === null ? (
           <div className={cn("flex flex-col gap-4", FORM_COLUMN)}>
             <p className="text-muted-foreground">{summarize(journal)}</p>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="scan-report-note">{m.scan_report_note_label()}</Label>
+            <Field>
+              <FieldLabel htmlFor="scan-report-note">{m.scan_report_note_label()}</FieldLabel>
               <Textarea
                 id="scan-report-note"
                 value={note}
@@ -83,7 +83,7 @@ export function ScanReportPage() {
                 placeholder={m.scan_report_note_placeholder()}
                 onChange={(event) => setNote(event.target.value)}
               />
-            </div>
+            </Field>
             <div>
               <Button
                 pending={sendReport.isPending}

@@ -3,6 +3,8 @@ import { formatDayTimeLocal } from "@openrift/shared/format-date";
 import { useNavigate } from "@tanstack/react-router";
 
 import { Card } from "@/components/ui/card";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DeckCheckInfoCardSkeleton } from "@/features/tournaments/components/deck-check-skeletons";
 import { PlayerDeckSourceForm } from "@/features/tournaments/components/player-deck-source-form";
@@ -33,7 +35,13 @@ export function PlayerSubmitDeckSection({ token }: { token: string }) {
     );
   }
   if (isError || !data) {
-    return <p className="text-muted-foreground">{m.tournaments_submit_link_invalid()}</p>;
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyDescription>{m.tournaments_submit_link_invalid()}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
   }
 
   // Local time zone is safe only because this route is `data-only`.
@@ -64,7 +72,7 @@ export function PlayerSubmitDeckSection({ token }: { token: string }) {
   return (
     <div className="flex flex-col gap-4">
       <Card className="gap-1 p-4">
-        <h2 className="font-medium">{m.tournaments_submit_heading()}</h2>
+        <SectionHeading>{m.tournaments_submit_heading()}</SectionHeading>
         <p className="text-muted-foreground text-sm">
           {m.tournaments_submit_format({ format: enumLabel(formatLabels, data.format) })}
         </p>
@@ -81,7 +89,11 @@ export function PlayerSubmitDeckSection({ token }: { token: string }) {
       </Card>
 
       {blockedMessage ? (
-        <p className="text-muted-foreground">{blockedMessage}</p>
+        <Empty>
+          <EmptyHeader>
+            <EmptyDescription>{blockedMessage}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : data.submissionsOpen ? (
         <>
           {data.linkedEntry ? (
@@ -105,7 +117,11 @@ export function PlayerSubmitDeckSection({ token }: { token: string }) {
           />
         </>
       ) : (
-        <p className="text-muted-foreground">{m.tournaments_submit_closed()}</p>
+        <Empty>
+          <EmptyHeader>
+            <EmptyDescription>{m.tournaments_submit_closed()}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
     </div>
   );

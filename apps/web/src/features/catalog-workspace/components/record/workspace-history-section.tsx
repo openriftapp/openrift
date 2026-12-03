@@ -1,6 +1,11 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { RowList } from "@/components/ui/row-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HistoryRow } from "@/features/admin/components/card-history-section";
-import { RecordSection } from "@/features/catalog-workspace/components/record/record-pane";
+import {
+  RecordEmpty,
+  RecordSection,
+} from "@/features/catalog-workspace/components/record/record-pane";
 import type {
   WorkspaceHistoryEvent,
   WorkspaceHistoryTarget,
@@ -46,16 +51,20 @@ function WorkspaceHistoryList({
     return <Skeleton className="h-16 w-full" />;
   }
   if (isError) {
-    return <p className="text-muted-foreground text-sm">The change log could not be loaded.</p>;
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>The change log could not be loaded.</AlertDescription>
+      </Alert>
+    );
   }
   if (events.length === 0) {
-    return <p className="text-muted-foreground text-sm">Nothing has happened here yet.</p>;
+    return <RecordEmpty>Nothing has happened here yet.</RecordEmpty>;
   }
   return (
-    <ul className="divide-y">
+    <RowList variant="divided">
       {events.map((event) => (
         <HistoryRow key={event.id} event={event} userId={userId} context={{}} />
       ))}
-    </ul>
+    </RowList>
   );
 }

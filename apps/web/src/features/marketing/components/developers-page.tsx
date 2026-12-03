@@ -7,9 +7,9 @@ import { TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Heading } from "@/components/heading";
-import { PROSE_MARKUP, linkMarkup } from "@/components/message-markup";
+import { externalLinkMarkup, linkMarkup, PROSE_MARKUP } from "@/components/message-markup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Code } from "@/components/ui/code";
+import { Code, CodeBlock } from "@/components/ui/code";
 import {
   Table,
   TableBody,
@@ -18,7 +18,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TextLink } from "@/components/ui/text-link";
 import { cardDetailQueryOptions } from "@/features/cards/lib/card-detail-queries";
 import { DevelopersHero } from "@/features/marketing/components/developers-hero";
 import type { DevelopersShowcaseCard } from "@/features/marketing/components/developers-hero";
@@ -51,18 +50,6 @@ function endpoints(): { path: string; description: string }[] {
     path,
     description: ENDPOINT_DESCRIPTIONS[path](),
   }));
-}
-
-function ExternalLink({ href, children }: { href: string; children?: ReactNode }) {
-  return (
-    <TextLink href={href} target="_blank" rel="noreferrer">
-      {children}
-    </TextLink>
-  );
-}
-
-function CodeBlock({ children }: { children: string }) {
-  return <pre className="bg-muted mt-3 overflow-x-auto rounded-md p-3 text-sm">{children}</pre>;
 }
 
 function Section({ heading, children }: { heading: string; children: ReactNode }) {
@@ -118,9 +105,7 @@ export function DevelopersPage() {
             <ParaglideMessage
               message={m.developers_intro}
               markup={{
-                link: ({ children }) => (
-                  <ExternalLink href={SOCIAL_LINKS.githubRepo}>{children}</ExternalLink>
-                ),
+                link: externalLinkMarkup(SOCIAL_LINKS.githubRepo),
               }}
             />
           }
@@ -128,7 +113,7 @@ export function DevelopersPage() {
 
         <Section heading={m.developers_quickstart_heading()}>
           <Paragraph>{m.developers_quickstart_p()}</Paragraph>
-          <CodeBlock>{`curl -A "${userAgent}" -o catalog.json ${origin}/api/v1/catalog`}</CodeBlock>
+          <CodeBlock className="mt-3 text-sm">{`curl -A "${userAgent}" -o catalog.json ${origin}/api/v1/catalog`}</CodeBlock>
           <Paragraph>
             <ParaglideMessage message={m.developers_identify_p} markup={PROSE_MARKUP} />
           </Paragraph>
@@ -165,9 +150,7 @@ export function DevelopersPage() {
             <ParaglideMessage
               message={m.developers_identify_cors_p}
               markup={{
-                link: ({ children }) => (
-                  <ExternalLink href={SOCIAL_LINKS.discordInvite}>{children}</ExternalLink>
-                ),
+                link: externalLinkMarkup(SOCIAL_LINKS.discordInvite),
               }}
             />
           </Paragraph>
@@ -201,7 +184,7 @@ export function DevelopersPage() {
               markup={{ ...PROSE_MARKUP, link: linkMarkup("/help/search-syntax") }}
             />
           </Paragraph>
-          <CodeBlock>{`curl -A "${userAgent}" "${origin}/api/v1/search?q=t%3Aunit%20d%3Afury%20e%3C%3D3&limit=20"`}</CodeBlock>
+          <CodeBlock className="mt-3 text-sm">{`curl -A "${userAgent}" "${origin}/api/v1/search?q=t%3Aunit%20d%3Afury%20e%3C%3D3&limit=20"`}</CodeBlock>
           <Paragraph>
             <ParaglideMessage message={m.developers_search_details_p} markup={PROSE_MARKUP} />
           </Paragraph>
@@ -230,7 +213,7 @@ export function DevelopersPage() {
           <Paragraph>
             <ParaglideMessage message={m.developers_account_example_p} markup={PROSE_MARKUP} />
           </Paragraph>
-          <CodeBlock>
+          <CodeBlock className="mt-3 text-sm">
             {[
               `curl -A "${userAgent}" "${origin}/api/v1/search?q=OGN-202&unique=prints"`,
               "",
@@ -252,7 +235,7 @@ export function DevelopersPage() {
           <Paragraph>
             <ParaglideMessage message={m.developers_caching_p} markup={PROSE_MARKUP} />
           </Paragraph>
-          <CodeBlock>
+          <CodeBlock className="mt-3 text-sm">
             {[
               `$ curl -si -A "${userAgent}" ${origin}/api/v1/sets`,
               "HTTP/2 200",
@@ -295,12 +278,8 @@ export function DevelopersPage() {
             <ParaglideMessage
               message={m.developers_contact_p}
               markup={{
-                link: ({ children }) => (
-                  <ExternalLink href={SOCIAL_LINKS.githubIssues}>{children}</ExternalLink>
-                ),
-                link2: ({ children }) => (
-                  <ExternalLink href={SOCIAL_LINKS.discordInvite}>{children}</ExternalLink>
-                ),
+                link: externalLinkMarkup(SOCIAL_LINKS.githubIssues),
+                link2: externalLinkMarkup(SOCIAL_LINKS.discordInvite),
               }}
             />
           </Paragraph>

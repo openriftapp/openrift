@@ -1,6 +1,5 @@
 import { PROFILE_BIO_MAX_LENGTH, validateProfileBio } from "@openrift/shared/profile-bio";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod/v4";
 
@@ -10,6 +9,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { AccountForm, AccountFormSubmit } from "@/features/account/components/account-form";
+import { FieldSavedNote } from "@/features/account/components/field-saved-note";
 import { useAccountForm } from "@/features/account/hooks/use-account-form";
 import { useFieldDraft } from "@/features/account/hooks/use-field-draft";
 import { useUpdateUserField } from "@/features/account/hooks/use-update-user-field";
@@ -140,12 +140,7 @@ function BioForm({ defaultBio }: { defaultBio: string }) {
             </AccountFormSubmit>
           </div>
           {error !== undefined && <FieldError>{error}</FieldError>}
-          {success && (
-            <FieldDescription className="flex items-center gap-1.5">
-              <CheckIcon className="text-success size-3.5" />
-              {m.profile_public_bio_updated()}
-            </FieldDescription>
-          )}
+          {success && <FieldSavedNote>{m.profile_public_bio_updated()}</FieldSavedNote>}
         </Field>
       </FieldGroup>
     </AccountForm>

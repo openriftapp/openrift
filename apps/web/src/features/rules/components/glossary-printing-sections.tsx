@@ -2,7 +2,6 @@ import { ParaglideMessage } from "@inlang/paraglide-js-react";
 import { matchesTextQuery } from "@openrift/shared/search-fold";
 import { Link } from "@tanstack/react-router";
 
-import { RowList } from "@/components/ui/row-list";
 import { TextLink } from "@/components/ui/text-link";
 import { RarityIcon } from "@/features/cards/components/rarity-icon";
 import {
@@ -13,7 +12,7 @@ import {
 } from "@/features/rules/lib/glossary-content";
 import { m } from "@/paraglide/messages.js";
 
-import { GlossarySectionHeading, GlossaryTermRow, GlossaryTermTile } from "./glossary-shared";
+import { GlossarySectionHeading, GlossaryTermList, GlossaryTermTile } from "./glossary-shared";
 
 export function RaritiesSection({
   rarities,
@@ -49,16 +48,11 @@ export function RaritiesSection({
 }
 
 export function BoosterPacksSection({ query }: { query: string }) {
-  const visible = packSlots().filter((slot) =>
-    matchesTextQuery(query, [slot.label, slot.description]),
-  );
-  if (visible.length === 0) {
-    return null;
-  }
   return (
-    <section>
-      <GlossarySectionHeading id="booster-packs" title={m.glossary_section_booster_packs()} />
-      <p className="text-muted-foreground mt-2">
+    <GlossaryTermList
+      id="booster-packs"
+      title={m.glossary_section_booster_packs()}
+      intro={
         <ParaglideMessage
           message={m.glossary_booster_intro}
           markup={{
@@ -67,16 +61,12 @@ export function BoosterPacksSection({ query }: { query: string }) {
             ),
           }}
         />
-      </p>
-      <RowList className="mt-4">
-        {visible.map((slot) => (
-          <GlossaryTermRow key={slot.key} term={slot.label}>
-            <p className="text-muted-foreground flex-1">{slot.description}</p>
-          </GlossaryTermRow>
-        ))}
-      </RowList>
-      <p className="text-muted-foreground mt-3">{m.glossary_booster_rates_note()}</p>
-    </section>
+      }
+      terms={packSlots()
+        .filter((slot) => matchesTextQuery(query, [slot.label, slot.description]))
+        .map((slot) => ({ key: slot.key, term: slot.label, description: slot.description }))}
+      after={<p className="text-muted-foreground mt-3">{m.glossary_booster_rates_note()}</p>}
+    />
   );
 }
 
@@ -87,27 +77,25 @@ export function ArtVariantsSection({
   artVariants: { slug: string; label: string }[];
   query: string;
 }) {
-  const visible = artVariants.filter((variant) => {
-    const description = artVariantDescription(variant.slug.toLowerCase());
-    return matchesTextQuery(query, [variant.label, variant.slug, description]);
-  });
-  if (visible.length === 0) {
-    return null;
-  }
   return (
-    <section>
-      <GlossarySectionHeading id="art-variants" title={m.glossary_section_art_variants()} />
-      <p className="text-muted-foreground mt-2">{m.glossary_art_variants_intro()}</p>
-      <RowList className="mt-4">
-        {visible.map((variant) => (
-          <GlossaryTermRow key={variant.slug} term={variant.label}>
-            <p className="text-muted-foreground flex-1">
-              {artVariantDescription(variant.slug.toLowerCase()) ?? ""}
-            </p>
-          </GlossaryTermRow>
-        ))}
-      </RowList>
-    </section>
+    <GlossaryTermList
+      id="art-variants"
+      title={m.glossary_section_art_variants()}
+      intro={m.glossary_art_variants_intro()}
+      terms={artVariants
+        .filter((variant) =>
+          matchesTextQuery(query, [
+            variant.label,
+            variant.slug,
+            artVariantDescription(variant.slug.toLowerCase()),
+          ]),
+        )
+        .map((variant) => ({
+          key: variant.slug,
+          term: variant.label,
+          description: artVariantDescription(variant.slug.toLowerCase()) ?? "",
+        }))}
+    />
   );
 }
 
@@ -118,27 +106,25 @@ export function FinishesSection({
   finishes: { slug: string; label: string }[];
   query: string;
 }) {
-  const visible = finishes.filter((finish) => {
-    const description = finishDescription(finish.slug.toLowerCase());
-    return matchesTextQuery(query, [finish.label, finish.slug, description]);
-  });
-  if (visible.length === 0) {
-    return null;
-  }
   return (
-    <section>
-      <GlossarySectionHeading id="finishes" title={m.glossary_section_finishes()} />
-      <p className="text-muted-foreground mt-2">{m.glossary_finishes_intro()}</p>
-      <RowList className="mt-4">
-        {visible.map((finish) => (
-          <GlossaryTermRow key={finish.slug} term={finish.label}>
-            <p className="text-muted-foreground flex-1">
-              {finishDescription(finish.slug.toLowerCase()) ?? ""}
-            </p>
-          </GlossaryTermRow>
-        ))}
-      </RowList>
-    </section>
+    <GlossaryTermList
+      id="finishes"
+      title={m.glossary_section_finishes()}
+      intro={m.glossary_finishes_intro()}
+      terms={finishes
+        .filter((finish) =>
+          matchesTextQuery(query, [
+            finish.label,
+            finish.slug,
+            finishDescription(finish.slug.toLowerCase()),
+          ]),
+        )
+        .map((finish) => ({
+          key: finish.slug,
+          term: finish.label,
+          description: finishDescription(finish.slug.toLowerCase()) ?? "",
+        }))}
+    />
   );
 }
 
@@ -149,52 +135,35 @@ export function MarkersSection({
   markers: { slug: string; label: string; description: string | null }[];
   query: string;
 }) {
-  const visible = markers.filter((marker) =>
-    matchesTextQuery(query, [marker.label, marker.slug, marker.description ?? undefined]),
-  );
-  if (visible.length === 0) {
-    return null;
-  }
   return (
-    <section>
-      <GlossarySectionHeading id="markers" title={m.glossary_section_markers()} />
-      <p className="text-muted-foreground mt-2">{m.glossary_markers_intro()}</p>
-      <RowList className="mt-4">
-        {visible.map((marker) => (
-          <GlossaryTermRow key={marker.slug} term={marker.label}>
-            <p className="text-muted-foreground flex-1">
-              {marker.description ?? (
-                <span className="italic">{m.glossary_marker_no_description()}</span>
-              )}
-            </p>
-          </GlossaryTermRow>
-        ))}
-      </RowList>
-    </section>
+    <GlossaryTermList
+      id="markers"
+      title={m.glossary_section_markers()}
+      intro={m.glossary_markers_intro()}
+      terms={markers
+        .filter((marker) =>
+          matchesTextQuery(query, [marker.label, marker.slug, marker.description ?? undefined]),
+        )
+        .map((marker) => ({
+          key: marker.slug,
+          term: marker.label,
+          description: marker.description ?? (
+            <span className="italic">{m.glossary_marker_no_description()}</span>
+          ),
+        }))}
+    />
   );
 }
 
 export function PrintingDetailsSection({ query }: { query: string }) {
-  const visible = printingDetails().filter((item) =>
-    matchesTextQuery(query, [item.label, item.description]),
-  );
-  if (visible.length === 0) {
-    return null;
-  }
   return (
-    <section>
-      <GlossarySectionHeading
-        id="artist-and-signature"
-        title={m.glossary_section_artist_signature()}
-      />
-      <p className="text-muted-foreground mt-2">{m.glossary_printing_details_intro()}</p>
-      <RowList className="mt-4">
-        {visible.map((item) => (
-          <GlossaryTermRow key={item.key} term={item.label}>
-            <p className="text-muted-foreground flex-1">{item.description}</p>
-          </GlossaryTermRow>
-        ))}
-      </RowList>
-    </section>
+    <GlossaryTermList
+      id="artist-and-signature"
+      title={m.glossary_section_artist_signature()}
+      intro={m.glossary_printing_details_intro()}
+      terms={printingDetails()
+        .filter((item) => matchesTextQuery(query, [item.label, item.description]))
+        .map((item) => ({ key: item.key, term: item.label, description: item.description }))}
+    />
   );
 }

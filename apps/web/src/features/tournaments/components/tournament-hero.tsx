@@ -13,12 +13,13 @@ import {
 
 import { Eyebrow, Heading } from "@/components/heading";
 import { Badge } from "@/components/ui/badge";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { MetaItem } from "@/components/ui/meta-item";
 import { TextLink } from "@/components/ui/text-link";
 import { HeroAvatarCluster } from "@/features/tournaments/components/hero-avatar-cluster";
+import { TournamentStateBadge } from "@/features/tournaments/components/tournament-state-badge";
 import {
   deckSubmissionLabels,
-  effectiveStateLabels,
   tournamentKindLabel,
 } from "@/features/tournaments/lib/tournament-display";
 import { HERO_WASH } from "@/lib/accent-wash";
@@ -68,9 +69,7 @@ export function TournamentHero({ detail }: { detail: TournamentDetailResponse })
                 <MetaItem icon={ExternalLinkIcon} truncate className="text-muted-foreground">
                   <TextLink
                     variant="inherit"
-                    href={uvsgamesEventUrl(detail.uvsgamesEventId)}
-                    target="_blank"
-                    rel="noreferrer"
+                    render={<ExternalAnchor href={uvsgamesEventUrl(detail.uvsgamesEventId)} />}
                   >
                     {m.tournaments_hero_uvsgames()}
                   </TextLink>
@@ -93,7 +92,7 @@ export function TournamentHero({ detail }: { detail: TournamentDetailResponse })
                   {m.tournaments_round_band_round({ number: detail.currentRound })}
                 </Badge>
               ) : null}
-              <Badge variant="secondary">{effectiveStateLabels()[state]}</Badge>
+              <TournamentStateBadge state={state} />
               <Badge variant="outline">{deckSubmissionLabels()[detail.deckSubmission]}</Badge>
               <Badge variant="outline">
                 {detail.selfRegistration

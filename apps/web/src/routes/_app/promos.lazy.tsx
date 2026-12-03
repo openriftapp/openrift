@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 
-import { Heading } from "@/components/heading";
-import { PAGE_PADDING } from "@/lib/utils";
+import { EmptyState } from "@/components/empty-state";
+import { PageHero } from "@/components/layout/page-hero";
 import { m } from "@/paraglide/messages.js";
 
 export const Route = createLazyFileRoute("/_app/promos")({
@@ -14,9 +14,9 @@ export const Route = createLazyFileRoute("/_app/promos")({
  */
 function PromosEmpty() {
   return (
-    <div className={PAGE_PADDING}>
-      <Heading level={1}>{m.promos_title()}</Heading>
-      <p className="text-muted-foreground mt-2 text-sm">{m.promos_empty()}</p>
-    </div>
+    <>
+      <PageHero title={m.promos_title()} />
+      <EmptyState title={m.promos_empty()} />
+    </>
   );
 }

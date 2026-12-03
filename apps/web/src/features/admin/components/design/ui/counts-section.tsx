@@ -68,6 +68,35 @@ export function CountsSection() {
               bulkIncrementLabel="+3"
             />
           </Demo>
+          <Demo
+            name="incrementVariant + incrementIcon"
+            hint="Per-button fills and a custom add icon. buttonProps keeps focus in a search field (tabIndex -1, mousedown prevented)."
+          >
+            <InlineCountStepper
+              size="xs"
+              incrementVariant="default"
+              incrementIcon={<LayersIcon className="size-3" />}
+              count={count}
+              countClassName="text-2xs"
+              decrementLabel="Remove a copy"
+              incrementLabel="Add to deck"
+              onDecrement={() => setCount(count - 1)}
+              onIncrement={() => setCount(count + 1)}
+              decrementDisabled={count === 0}
+              buttonProps={{ tabIndex: -1, onMouseDown: (event) => event.preventDefault() }}
+            />
+          </Demo>
+          <Demo name='size="default" variant="outline"' hint="Full-size buttons on a touch row.">
+            <InlineCountStepper
+              size="default"
+              variant="outline"
+              count={count}
+              decrementLabel="Remove a copy"
+              incrementLabel="Add a copy"
+              onDecrement={count > 0 ? () => setCount(count - 1) : undefined}
+              onIncrement={() => setCount(count + 1)}
+            />
+          </Demo>
         </DemoGrid>
       </DemoGroup>
 

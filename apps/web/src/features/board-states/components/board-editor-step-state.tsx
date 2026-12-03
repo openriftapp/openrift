@@ -8,10 +8,11 @@ import { enumLabel } from "@openrift/shared/enum-label";
 import { clamp } from "@openrift/shared/math";
 import { WellKnown } from "@openrift/shared/well-known";
 import { HourglassIcon, TrophyIcon } from "lucide-react";
+import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
@@ -36,10 +37,12 @@ function OptionSelect<T extends string>({
   onChange: (value: T | undefined) => void;
 }) {
   const items = [{ value: UNSET, label: m.board_states_editor_unset() }, ...options];
+  const id = useId();
   return (
-    <Label className="flex items-center justify-between gap-3">
-      {label}
+    <Field orientation="horizontal">
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <SimpleSelect
+        id={id}
         items={items}
         value={value ?? UNSET}
         onChange={(next) => {
@@ -48,7 +51,7 @@ function OptionSelect<T extends string>({
         }}
         className="w-44"
       />
-    </Label>
+    </Field>
   );
 }
 
@@ -224,6 +227,7 @@ export function BattlefieldStateFields({
     (store) => store.document.steps[store.activeStep]?.battlefields[index],
   );
   const setBattlefieldState = useBoardEditorStore((store) => store.setBattlefieldState);
+  const contestedId = useId();
   if (!state) {
     return null;
   }
@@ -236,10 +240,14 @@ export function BattlefieldStateFields({
         options={playerOptions(players)}
         onChange={(controller) => set({ controller: controller ?? null })}
       />
-      <Label className="flex items-center justify-between gap-3">
-        {m.board_states_battlefield_contested()}
-        <Switch checked={state.contested} onCheckedChange={(contested) => set({ contested })} />
-      </Label>
+      <Field orientation="horizontal">
+        <FieldLabel htmlFor={contestedId}>{m.board_states_battlefield_contested()}</FieldLabel>
+        <Switch
+          id={contestedId}
+          checked={state.contested}
+          onCheckedChange={(contested) => set({ contested })}
+        />
+      </Field>
       <OptionSelect
         label={m.board_states_editor_encounter()}
         value={state.encounter ?? undefined}
@@ -249,9 +257,10 @@ export function BattlefieldStateFields({
         }))}
         onChange={(encounter) => set({ encounter: encounter ?? null })}
       />
-      <div className="flex items-center justify-between gap-3">
-        <Label>{m.board_states_editor_scored_by()}</Label>
+      <Field orientation="horizontal">
+        <FieldTitle>{m.board_states_editor_scored_by()}</FieldTitle>
         <ToggleGroup
+          aria-label={m.board_states_editor_scored_by()}
           size="sm"
           variant="outline"
           spacing={0}
@@ -267,7 +276,7 @@ export function BattlefieldStateFields({
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-      </div>
+      </Field>
     </div>
   );
 }

@@ -8,7 +8,9 @@ import { useState } from "react";
 import { Heading } from "@/components/heading";
 import { LanguageChip } from "@/components/language-chip";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { RarityIcon } from "@/features/cards/components/rarity-icon";
 import { useRegisterRecordActions } from "@/features/catalog-workspace/hooks/use-register-record-actions";
@@ -37,6 +39,16 @@ export function RecordPane({
 export function RecordNotice({ children }: { children: ReactNode }) {
   useRegisterRecordActions({});
   return <p className="text-muted-foreground p-4">{children}</p>;
+}
+
+export function RecordEmpty({ children }: { children: ReactNode }) {
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyDescription>{children}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
 }
 
 export function RecordHeader({
@@ -139,7 +151,11 @@ export function CompareSourcesToggle({
 }
 
 export function RecordBanner({ children }: { children: ReactNode }) {
-  return <div className="bg-muted rounded-lg px-3 py-2 text-sm">{children}</div>;
+  return (
+    <Callout variant="inset" className="py-2 text-sm">
+      {children}
+    </Callout>
+  );
 }
 
 export function RecordSection({

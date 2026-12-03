@@ -3,25 +3,22 @@ import {
   isAcceptCardField,
   REQUIRED_CARD_FIELD_KEYS,
 } from "@openrift/shared/contracts/admin/card-mutations";
-import { USER_SUBMISSION_PROVIDER } from "@openrift/shared/contracts/card-submissions";
 import type {
   AdminCardResponse,
   CandidateCardResponse,
   CandidatePrintingResponse,
   ProviderSettingResponse,
 } from "@openrift/shared/types/api/admin";
-import {
-  ArrowRightIcon,
-  BanIcon,
-  CheckCheckIcon,
-  CopyCheckIcon,
-  MessageSquareIcon,
-} from "lucide-react";
+import { CheckCheckIcon } from "lucide-react";
 import { useState } from "react";
 
-import { Heading } from "@/components/heading";
+import {
+  SectionHeader,
+  SectionHeaderActions,
+  SectionHeaderTitle,
+} from "@/components/section-header";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { CandidateCardMenuItems } from "@/features/admin/components/candidate-card-menu-items";
 import type {
   CandidateCardFieldKey,
   FieldDef,
@@ -72,55 +69,26 @@ function CardSourceColumnActions({
   if (!row) {
     return null;
   }
-  const cardRow = row as CandidateCardResponse;
-  // A submission's external_id is minted per submission and never re-uploaded.
-  const isUserSubmission = cardRow.provider === USER_SUBMISSION_PROVIDER;
   return (
-    <>
-      <DropdownMenuItem
-        onClick={() => {
-          for (const field of candidateCardFields) {
-            // The grid also carries read-only provider columns the accept endpoint does not take.
-            if (!isAcceptCardField(field.key)) {
-              continue;
-            }
-            const val = candidateFieldValue(row, field.key);
-            if (val !== null && val !== undefined && val !== "") {
-              onAcceptField({ cardId, field: field.key, value: val, source: "provider" });
-            }
+    <CandidateCardMenuItems
+      row={row as CandidateCardResponse}
+      isAdmin={isAdmin}
+      onAcceptAll={() => {
+        for (const field of candidateCardFields) {
+          // The grid also carries read-only provider columns the accept endpoint does not take.
+          if (!isAcceptCardField(field.key)) {
+            continue;
           }
-        }}
-      >
-        <CopyCheckIcon className="mr-2" />
-        Accept all fields
-      </DropdownMenuItem>
-      {isAdmin && isUserSubmission && (
-        <DropdownMenuItem onClick={() => onResolveSubmission(cardRow.id, "reply")}>
-          <MessageSquareIcon className="mr-2" />
-          Reply to contributor
-        </DropdownMenuItem>
-      )}
-      {isAdmin && isUserSubmission && (
-        <DropdownMenuItem onClick={() => onMoveSubmission(cardRow.id)}>
-          <ArrowRightIcon className="mr-2" />
-          Move to another card…
-        </DropdownMenuItem>
-      )}
-      {isAdmin && (
-        <DropdownMenuItem
-          onClick={() => {
-            if (isUserSubmission) {
-              onResolveSubmission(cardRow.id, "reject");
-              return;
-            }
-            onIgnoreSource({ provider: cardRow.provider, externalId: row.externalId });
-          }}
-        >
-          <BanIcon className="mr-2" />
-          {isUserSubmission ? "Reject submission" : "Ignore permanently"}
-        </DropdownMenuItem>
-      )}
-    </>
+          const val = candidateFieldValue(row, field.key);
+          if (val !== null && val !== undefined && val !== "") {
+            onAcceptField({ cardId, field: field.key, value: val, source: "provider" });
+          }
+        }
+      }}
+      onIgnoreSource={onIgnoreSource}
+      onResolveSubmission={onResolveSubmission}
+      onMoveSubmission={onMoveSubmission}
+    />
   );
 }
 
@@ -185,21 +153,22 @@ export function CardFieldsSection({
 
   return (
     <section className="space-y-2">
-      <div className="flex items-center gap-2">
-        {!hideHeading && <Heading level={2}>Card fields</Heading>}
+      <SectionHeader align="center">
+        {!hideHeading && <SectionHeaderTitle>Card fields</SectionHeaderTitle>}
         {isAdmin && uncheckedCount > 0 && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="ml-auto"
-            disabled={isCheckingAllSources}
-            onClick={onCheckAllSources}
-          >
-            <CheckCheckIcon className="mr-1" />
-            Check {uncheckedCount} unchecked
-          </Button>
+          <SectionHeaderActions className="ml-auto">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isCheckingAllSources}
+              onClick={onCheckAllSources}
+            >
+              <CheckCheckIcon />
+              Check {uncheckedCount} unchecked
+            </Button>
+          </SectionHeaderActions>
         )}
-      </div>
+      </SectionHeader>
       <CandidateSpreadsheet
         fields={candidateCardFields}
         requiredKeys={REQUIRED_CARD_FIELD_KEYS}

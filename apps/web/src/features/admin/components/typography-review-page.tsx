@@ -1,60 +1,35 @@
 import type { TypographyTarget } from "@openrift/shared/contracts/admin/typography-review";
 import { pluralize } from "@openrift/shared/strings";
 import { CheckIcon } from "lucide-react";
-import type { ReactNode } from "react";
 
+import { DiffPaneFrame } from "@/components/diff-pane-frame";
+import { EmptyState } from "@/components/empty-state";
 import { PageDescription } from "@/components/layout/page-top-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
+import { DiffText } from "@/features/admin/components/candidate-cell-display";
 import {
   useAcceptTypographyFix,
   useTypographyReview,
 } from "@/features/admin/hooks/use-typography-review";
-import type { DiffSegment } from "@/lib/text-diff";
 import { textDiff } from "@/lib/text-diff";
-
-function renderDiffSide(segments: DiffSegment[], side: "current" | "proposed"): ReactNode[] {
-  return segments.flatMap((seg, idx) => {
-    if (seg.type === "equal") {
-      return <span key={idx}>{seg.text}</span>;
-    }
-    if (seg.type === "removed" && side === "current") {
-      return (
-        <span key={idx} className="bg-destructive/30 rounded-xs">
-          {seg.text}
-        </span>
-      );
-    }
-    if (seg.type === "added" && side === "proposed") {
-      return (
-        <span key={idx} className="bg-chart-2/30 rounded-xs">
-          {seg.text}
-        </span>
-      );
-    }
-    return [];
-  });
-}
 
 function DiffComparison({ current, proposed }: { current: string; proposed: string }) {
   const segments = textDiff(current, proposed, { granularity: "char" });
   return (
     <div className="grid grid-cols-2 gap-3 text-sm">
-      <div className="space-y-1">
-        <span className="text-muted-foreground font-medium">Current</span>
-        <pre className="bg-destructive/10 rounded-md p-2 font-mono whitespace-pre-wrap">
-          {renderDiffSide(segments, "current")}
+      <DiffPaneFrame title="Current" tone="old" accent="warning">
+        <pre className="font-mono whitespace-pre-wrap">
+          <DiffText segments={segments} side="current" />
         </pre>
-      </div>
-      <div className="space-y-1">
-        <span className="text-muted-foreground font-medium">Proposed</span>
-        <pre className="bg-chart-2/10 rounded-md p-2 font-mono whitespace-pre-wrap">
-          {renderDiffSide(segments, "proposed")}
+      </DiffPaneFrame>
+      <DiffPaneFrame title="Proposed" tone="new" accent="warning">
+        <pre className="font-mono whitespace-pre-wrap">
+          <DiffText segments={segments} side="proposed" />
         </pre>
-      </div>
+      </DiffPaneFrame>
     </div>
   );
 }
@@ -80,11 +55,7 @@ export function TypographyReviewPage() {
     return (
       <>
         {topBar}
-        <Empty>
-          <EmptyHeader>
-            <EmptyDescription>All text fields have correct typography.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState title="Nothing to fix" description="All text fields have correct typography." />
       </>
     );
   }

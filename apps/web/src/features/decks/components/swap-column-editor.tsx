@@ -1,5 +1,11 @@
 import { clamp } from "@openrift/shared/math";
 
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { HoverHandler } from "@/features/cards/lib/card-row-interactions";
 import { CardChip, CardPicker } from "@/features/decks/components/deck-card-picker";
@@ -15,7 +21,6 @@ interface SwapCandidate {
 
 const DEFAULT_MAX_QUANTITY = 99;
 
-/** An input can't style part of its own value, so the "1/3" field composes a styled container around a bare input plus suffix. */
 function SwapQuantityField({
   value,
   max,
@@ -29,19 +34,21 @@ function SwapQuantityField({
 }) {
   const { inputProps } = useNumericDraft({ display: String(value), onCommit: onChange });
   return (
-    <div className="border-input dark:bg-input/30 focus-within:border-ring focus-within:ring-ring/50 flex h-(--control-h) w-14 shrink-0 items-center justify-center rounded-lg border bg-transparent px-1 py-1 text-base transition-colors focus-within:ring-2 md:text-sm">
-      <input
+    <InputGroup className="w-14 shrink-0">
+      <InputGroupInput
         type="number"
         min={1}
         max={max}
-        className="no-spinner w-5 min-w-0 bg-transparent text-right tabular-nums outline-none"
+        className="no-spinner min-w-0 px-1 text-right tabular-nums"
         aria-label={m.decks_editor_quantity()}
         {...inputProps}
       />
       {available === undefined ? null : (
-        <span className="text-muted-foreground shrink-0 tabular-nums">/{available}</span>
+        <InputGroupAddon align="inline-end" className="pl-0">
+          <InputGroupText className="tabular-nums">/{available}</InputGroupText>
+        </InputGroupAddon>
       )}
-    </div>
+    </InputGroup>
   );
 }
 

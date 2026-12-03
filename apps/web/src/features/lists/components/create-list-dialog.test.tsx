@@ -178,3 +178,34 @@ describe("CreateListDialog trade preferences", () => {
     expect(createMutate).not.toHaveBeenCalled();
   });
 });
+
+describe("CreateListDialog kind picker", () => {
+  beforeEach(() => {
+    currentGroups = [];
+    createMutate.mockClear();
+  });
+
+  it("exposes the kinds as radios and creates the picked one", async () => {
+    const user = userEvent.setup();
+    render(<Harness intent="organize" />);
+
+    const cards = screen.getByRole("radio", { name: /^Cards/u });
+    const printings = screen.getByRole("radio", { name: /^Printings/u });
+    expect(screen.getByRole("radiogroup", { name: "List type" })).toBeInTheDocument();
+    expect(cards).toBeChecked();
+    expect(printings).not.toBeChecked();
+
+    await user.click(screen.getByText("Printings"));
+    expect(printings).toBeChecked();
+    expect(cards).not.toBeChecked();
+
+    await user.type(screen.getByPlaceholderText("List name"), "Binder");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() =>
+      expect(createMutate).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: "printing" }),
+        expect.anything(),
+      ),
+    );
+  });
+});

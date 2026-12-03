@@ -1,23 +1,25 @@
 import { Undo2Icon } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { AdminInstant } from "@/features/admin/components/admin-instant";
+import { JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
+import { MetaProviderBadge } from "@/features/admin/components/meta-overview-shared";
 import type { IgnoredMetaSourcePlayer } from "@/features/admin/hooks/use-admin-meta-overlays";
 import {
   useAdminMetaIgnoredSources,
   useUnignoreMetaSourcePlayer,
 } from "@/features/admin/hooks/use-admin-meta-overlays";
-import { sourceProviderDisplay } from "@/features/admin/lib/meta-source-review";
 
 export function MetaIgnoredSourcesDialog({ onClose }: { onClose: () => void }) {
   const { data, isPending } = useAdminMetaIgnoredSources();
@@ -34,9 +36,11 @@ export function MetaIgnoredSourcesDialog({ onClose }: { onClose: () => void }) {
         </DialogHeader>
 
         <div className="max-h-[60vh] overflow-y-auto">
-          {isPending && <p className="text-muted-foreground text-sm">Loading…</p>}
+          {isPending && <JobRunStatusMessage status="running">Loading…</JobRunStatusMessage>}
           {data?.players.length === 0 && (
-            <p className="text-muted-foreground">No player is ignored.</p>
+            <Empty>
+              <EmptyDescription>No player is ignored.</EmptyDescription>
+            </Empty>
           )}
           {data !== undefined && data.players.length > 0 && (
             <RowList>
@@ -46,7 +50,7 @@ export function MetaIgnoredSourcesDialog({ onClose }: { onClose: () => void }) {
                   className="justify-between"
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <Badge variant="outline">{sourceProviderDisplay(row.provider).label}</Badge>
+                    <MetaProviderBadge provider={row.provider} />
                     <span className="truncate font-mono text-sm">
                       {row.eventExternalId} / {row.externalId}
                     </span>
@@ -77,9 +81,7 @@ export function MetaIgnoredSourcesDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
-            Close
-          </Button>
+          <DialogCancel>Close</DialogCancel>
         </DialogFooter>
       </DialogContent>
     </Dialog>

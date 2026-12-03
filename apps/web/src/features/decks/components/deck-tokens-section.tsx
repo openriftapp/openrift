@@ -4,19 +4,21 @@ import type { LabelMap } from "@openrift/shared/enum-label";
 import { imageUrl } from "@openrift/shared/image-url";
 import { sideKey } from "@openrift/shared/printing-side";
 import { WellKnown } from "@openrift/shared/well-known";
-import { ImageOffIcon } from "lucide-react";
-import { useState } from "react";
 
 import { ExpandToggle } from "@/components/ui/expand-toggle";
+import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { InfoHint } from "@/components/ui/info-hint";
 import { CardMiniRow } from "@/features/cards/components/card-mini-row";
-import { AFTER_BORDER } from "@/features/cards/components/card-thumbnail";
 import { CARD_BORDER_RADIUS } from "@/features/cards/lib/card-grid-constants";
 import type { HoverHandler } from "@/features/cards/lib/card-row-interactions";
 import { rowActivateProps } from "@/features/cards/lib/card-row-interactions";
 import { distinctPrintingCode } from "@/features/cards/lib/printing-search-link";
 import { DECK_LIST_SECTION_CLASS } from "@/features/decks/components/deck-overview-list";
 import { DeckZoneHeader } from "@/features/decks/components/deck-zone-header";
+import {
+  DeckThumbFallback,
+  THUMB_BORDER_OVER_IMAGE,
+} from "@/features/decks/components/deck-zone-thumbs";
 import { useDeckItems } from "@/features/decks/hooks/use-deck-items";
 import type { DeckTokenEntry } from "@/features/decks/hooks/use-deck-tokens";
 import { useDeckTokens } from "@/features/decks/hooks/use-deck-tokens";
@@ -60,8 +62,6 @@ function TokenThumb({
   onHoverCard?: HoverHandler;
 }) {
   const thumbnail = tokenImageUrl(entry, "400w");
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const showFallback = !thumbnail || thumbnail === failedUrl;
   const isLandscape = entry.card.types.includes(WellKnown.cardType.BATTLEFIELD);
   // Tokens have no zone, so a null selected zone with a matching printing means this thumb.
   const isSelected = useSelectionStore(
@@ -83,27 +83,18 @@ function TokenThumb({
       }}
       className={cn(
         "relative shrink-0 cursor-pointer",
-        !showFallback && AFTER_BORDER,
+        THUMB_BORDER_OVER_IMAGE,
         isLandscape ? LANDSCAPE_THUMB_CLASS : PORTRAIT_THUMB_CLASS,
         isSelected && "ring-primary ring-offset-background ring-2 ring-offset-2",
       )}
     >
-      {showFallback ? (
-        <div className="border-muted-foreground/25 bg-muted/30 flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-[inherit] border border-dashed p-2 text-center">
-          <ImageOffIcon aria-hidden="true" className="text-muted-foreground/70 size-5 shrink-0" />
-          <span className="text-muted-foreground line-clamp-3 text-xs">
-            {legendDisplayName(entry.card)}
-          </span>
-        </div>
-      ) : (
-        <img
-          src={thumbnail}
-          alt={legendDisplayName(entry.card)}
-          className="h-full w-full rounded-[inherit] object-cover shadow-sm"
-          draggable={false}
-          onError={() => setFailedUrl(thumbnail)}
-        />
-      )}
+      <ImgWithFallback
+        src={thumbnail}
+        alt={legendDisplayName(entry.card)}
+        className="h-full w-full rounded-[inherit] object-cover shadow-sm"
+        draggable={false}
+        fallback={<DeckThumbFallback name={legendDisplayName(entry.card)} />}
+      />
     </div>
   );
 }

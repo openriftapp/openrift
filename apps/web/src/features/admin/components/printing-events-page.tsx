@@ -15,8 +15,9 @@ import {
 } from "@/components/layout/page-top-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { StatStrip } from "@/components/ui/stat-strip";
 import { TextLink } from "@/components/ui/text-link";
-import { CountCell, InstantCell } from "@/features/admin/components/admin-crud-shared";
+import { CountCell, InstantCell, TextCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import type { AdminCellSlotProps } from "@/features/admin/components/admin-table";
 import { AdminTable } from "@/features/admin/components/admin-table";
@@ -98,14 +99,17 @@ export function PrintingEventsPage() {
         Pending events flush every 15 minutes. After 5 failed retries an event stops being retried.
       </PageDescription>
 
-      <div className="text-muted-foreground flex gap-4 text-sm">
-        <span>
-          <strong className="text-foreground">{pending.length}</strong> pending
-        </span>
-        <span>
-          <strong className="text-foreground">{failed.length}</strong> failed
-        </span>
-      </div>
+      <StatStrip
+        items={[
+          { key: "pending", value: pending.length, label: "pending" },
+          {
+            key: "failed",
+            value: failed.length,
+            label: "failed",
+            tone: failed.length > 0 ? "destructive" : "neutral",
+          },
+        ]}
+      />
 
       {latestRun && (
         <JobRunStatusLine
@@ -120,7 +124,16 @@ export function PrintingEventsPage() {
         columns={[
           { header: "Status", width: "w-24", cell: <StatusCell /> },
           { header: "Card", cell: <CardCell /> },
-          { header: "Set", width: "w-28", cell: <SetCell /> },
+          {
+            header: "Set",
+            width: "w-28",
+            cell: (
+              <TextCell<PrintingEventView>
+                value={(event) => event.setName}
+                className="text-muted-foreground text-sm"
+              />
+            ),
+          },
           {
             header: "Retries",
             width: "w-20",
@@ -178,13 +191,6 @@ function CardCell({ row: event }: AdminCellSlotProps<PrintingEventView>) {
       )}
     </>
   );
-}
-
-function SetCell({ row: event }: AdminCellSlotProps<PrintingEventView>) {
-  if (!event) {
-    return null;
-  }
-  return <span className="text-muted-foreground text-sm">{event.setName ?? EMPTY_VALUE_TEXT}</span>;
 }
 
 function RetryAction({

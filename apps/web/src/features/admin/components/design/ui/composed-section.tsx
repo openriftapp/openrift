@@ -9,6 +9,11 @@ import { Disclosure } from "@/components/disclosure";
 import { DangerZone } from "@/components/layout/danger-zone";
 import { LinkGoneState } from "@/components/link-gone-state";
 import { NudgeCallout } from "@/components/nudge-callout";
+import {
+  SectionHeader,
+  SectionHeaderActions,
+  SectionHeaderTitle,
+} from "@/components/section-header";
 import { Button } from "@/components/ui/button";
 import { DateTimeField } from "@/components/ui/date-time-field";
 import { InfoHint } from "@/components/ui/info-hint";
@@ -23,6 +28,8 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@/components/ui/responsive-dialog";
+import { Switch } from "@/components/ui/switch";
+import { TextLink } from "@/components/ui/text-link";
 import {
   DemoGroup,
   DemoRow,
@@ -35,6 +42,7 @@ const GROUPS = {
   confirm: { id: "composed-confirm", title: "Confirm & responsive dialogs" },
   states: { id: "composed-states", title: "Nudges, gone links & danger zones" },
   inputs: { id: "composed-inputs", title: "Option rows, date-time & copy" },
+  sectionHeader: { id: "composed-section-header", title: "Section header" },
 } as const;
 
 export const COMPOSED_GROUPS: readonly DesignGroup[] = Object.values(GROUPS);
@@ -165,11 +173,42 @@ export function ComposedSection() {
           <Disclosure title="Show older entries" variant="plain">
             Older changelog entries live here.
           </Disclosure>
+          <Disclosure title="Exact matches" variant="plain" count={12}>
+            Lines that matched one printing exactly.
+          </Disclosure>
         </DemoRow>
         <DemoRow label="Disclosure heading" hint="A collapsible page section.">
           <Disclosure variant="heading" icon={CheckIcon} title="Traded before" count={4}>
             Past trade partners live here.
           </Disclosure>
+        </DemoRow>
+      </DemoGroup>
+
+      <DemoGroup
+        {...GROUPS.sectionHeader}
+        hint="split pins the actions opposite the title; inline sets a link beside it and wraps. align defaults to start for split and baseline for inline."
+      >
+        <DemoRow label='layout="split" align="center"' className="block">
+          <SectionHeader align="center" className="max-w-xl">
+            <SectionHeaderTitle level={3}>Main deck</SectionHeaderTitle>
+            <SectionHeaderActions>
+              <Switch aria-label="Show prices" defaultChecked />
+            </SectionHeaderActions>
+          </SectionHeader>
+        </DemoRow>
+        <DemoRow label='layout="split" align="baseline"' className="block">
+          <SectionHeader align="baseline" className="max-w-xl">
+            <SectionHeaderTitle level={3}>Recent trades</SectionHeaderTitle>
+            <TextLink href="#composed-section-header">Show all</TextLink>
+          </SectionHeader>
+        </DemoRow>
+        <DemoRow label='layout="inline"' className="block">
+          <SectionHeader layout="inline">
+            <SectionHeaderTitle level={3}>Top legends</SectionHeaderTitle>
+            <TextLink variant="muted" href="#composed-section-header">
+              All legends
+            </TextLink>
+          </SectionHeader>
         </DemoRow>
       </DemoGroup>
 

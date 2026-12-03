@@ -4,10 +4,15 @@ import type {
 } from "@openrift/shared/types/api/card-trade";
 import { Link } from "@tanstack/react-router";
 
-import { COUNT_PILL_INTERACTIVE, CountPill, countPillVariants } from "@/components/ui/count-pill";
+import {
+  COUNT_PILL_INTERACTIVE,
+  CountPill,
+  CountWithTotal,
+  countPillVariants,
+} from "@/components/ui/count-pill";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { UserAvatar } from "@/components/user-avatar";
+import { MemberChip } from "@/features/groups/components/member-chip";
 import { groupTradesByCounterparty } from "@/features/groups/lib/trade-derivation";
 import type { LiveTradeStatusDescriptor } from "@/features/groups/lib/trade-status-labels";
 import {
@@ -77,17 +82,11 @@ function TradeChipFace({
   detail: TradeChipDetail;
 }) {
   const Icon = status.icon;
-  const showTotal = totalCount !== undefined && totalCount !== count;
   return (
     <>
       <Icon className="size-3" aria-hidden />
       {(detail === "label" || detail === "word") && <span>{status.label}</span>}
-      {count !== undefined && (
-        <>
-          <span>{count}</span>
-          {showTotal && <span className="opacity-60">({totalCount})</span>}
-        </>
-      )}
+      {count !== undefined && <CountWithTotal count={count} totalCount={totalCount} />}
     </>
   );
 }
@@ -169,13 +168,13 @@ function TradeChip({
                   onClick={(event) => event.stopPropagation()}
                   className="hover:bg-muted flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors"
                 >
-                  <UserAvatar
+                  <MemberChip
                     image={person.image}
                     name={person.avatarName}
                     gravatarHash={person.gravatarHash}
-                    size="sm"
+                    label={person.name}
+                    className="flex-1"
                   />
-                  <span className="min-w-0 flex-1 truncate">{person.name}</span>
                   <span className="text-muted-foreground shrink-0 tabular-nums">
                     &times;{person.quantity}
                   </span>

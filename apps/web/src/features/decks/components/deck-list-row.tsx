@@ -285,15 +285,13 @@ export function DeckListRow({
       {chipLabels && group && (
         <div className="pointer-events-none relative z-10 order-last flex basis-full flex-wrap gap-1 pb-0.5 pl-19">
           {group.members.map((member) => (
-            <Link
+            <Badge
               key={member.id}
-              to="/decks/$deckId"
-              params={{ deckId: member.id }}
-              title={member.name}
-              className={cn(
-                "bg-foreground/6 hover:bg-foreground/10 pointer-events-auto inline-flex max-w-48 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs",
-                member.isPrimary && "bg-primary/15 text-primary hover:bg-primary/20",
-              )}
+              variant={member.isPrimary ? "subtle" : "secondary"}
+              className="pointer-events-auto max-w-48"
+              render={
+                <Link to="/decks/$deckId" params={{ deckId: member.id }} title={member.name} />
+              }
             >
               {member.isPrimary && (
                 <StarIcon
@@ -302,7 +300,7 @@ export function DeckListRow({
                 />
               )}
               <span className="truncate">{chipLabels.get(member.id) ?? member.name}</span>
-            </Link>
+            </Badge>
           ))}
         </div>
       )}

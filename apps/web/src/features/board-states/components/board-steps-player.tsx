@@ -4,15 +4,18 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Suspense, useState } from "react";
 
+import { SectionHeader } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
+import { SectionHeading } from "@/components/ui/section-heading";
 import type { RulesPins } from "@/features/board-states/components/board-caption-text";
 import { BoardCaptionText } from "@/features/board-states/components/board-caption-text";
 import { cardImageId } from "@/features/board-states/components/board-card-parts";
 import { BoardView } from "@/features/board-states/components/board-view";
+import { SeatSwatch } from "@/features/board-states/components/seat-swatch";
 import { CHAIN_TYPE_LABEL, chainEntryLabel } from "@/features/board-states/lib/board-labels";
 import { longestChain } from "@/features/board-states/lib/board-rules";
-import { CARD_CORNER_STYLE, PLAYER_COLOR } from "@/features/board-states/lib/board-style";
+import { CARD_CORNER_STYLE } from "@/features/board-states/lib/board-style";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { useCardHoverPreview } from "@/features/rules/components/rule-card-preview";
 import { useKnownRules } from "@/features/rules/hooks/use-known-rules";
@@ -173,10 +176,10 @@ function ChainList({
       onPointerOver={cardPreview.handlePointerOver}
       onPointerOut={cardPreview.handlePointerOut}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-sm font-medium">{m.board_states_chain()}</h2>
+      <SectionHeader align="baseline">
+        <SectionHeading as="h2">{m.board_states_chain()}</SectionHeading>
         <span className="text-muted-foreground text-xs">{m.board_states_chain_order_top()}</span>
-      </div>
+      </SectionHeader>
       <ol
         className="flex flex-col gap-1.5"
         style={{ minHeight: `${rows * CHAIN_ROW_REM + (rows - 1) * CHAIN_GAP_REM}rem` }}
@@ -208,12 +211,9 @@ function ChainList({
                     {CHAIN_TYPE_LABEL[entry.type]()} · #{position + 1}
                   </span>
                 </span>
-                <span
-                  className="flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-                  style={{ backgroundColor: PLAYER_COLOR[entry.owner] }}
-                >
+                <SeatSwatch player={entry.owner} shape="disc">
                   {entry.owner}
-                </span>
+                </SeatSwatch>
               </li>
             ))
         )}

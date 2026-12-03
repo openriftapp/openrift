@@ -2,10 +2,13 @@ import { legendDisplayName } from "@openrift/shared/card-name";
 import { priceTotal } from "@openrift/shared/card-price";
 import { matchesCardQuery } from "@openrift/shared/card-search";
 import { Link } from "@tanstack/react-router";
-import { ChevronDownIcon, ChevronRightIcon, ClockIcon, EyeOffIcon } from "lucide-react";
+import { ChevronRightIcon, ClockIcon, EyeOffIcon } from "lucide-react";
 import { useState } from "react";
 
+import { Heading } from "@/components/heading";
 import { SearchInput } from "@/components/search-input";
+import { SectionHeader } from "@/components/section-header";
+import { ShowMoreButton } from "@/components/show-more-button";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -13,7 +16,7 @@ import { CardList } from "@/components/ui/card-list";
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { UserAvatar } from "@/components/user-avatar";
 import { UserAvatarStack } from "@/components/user-avatar-stack";
 import { CardArtThumbStack } from "@/features/cards/components/card-art-thumb-stack";
@@ -45,11 +48,7 @@ import type { WantedCard } from "@/features/groups/lib/wanted-cards";
 import { wantedMatchesPrinting } from "@/features/groups/lib/wanted-cards";
 import { useBuyCartStore } from "@/features/groups/stores/buy-cart-store";
 import type { TradeFinderView } from "@/features/groups/stores/trade-finder-store";
-import {
-  isPicked,
-  TRADE_FINDER_VIEWS,
-  useTradeFinderStore,
-} from "@/features/groups/stores/trade-finder-store";
+import { isPicked, useTradeFinderStore } from "@/features/groups/stores/trade-finder-store";
 import { useRequiredUserId } from "@/hooks/use-session";
 import { formatterForMarketplace } from "@/lib/format";
 import { memberName } from "@/lib/member-name";
@@ -196,14 +195,14 @@ function CardPane({ title, hint, cards, empty, showWho, wide }: PaneProps) {
       )}
     >
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b pb-3">
-        <h3 className="font-medium">
+        <Heading level={3}>
           {title}
           <span className="text-muted-foreground/60 ml-1.5 tabular-nums">{cards.length}</span>
-        </h3>
+        </Heading>
         <span className="text-muted-foreground ml-auto text-sm">{hint ?? valueText}</span>
       </header>
       {cards.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{empty}</p>
+        <EmptyNote text={empty} />
       ) : (
         <div className="@container">
           <div className={PANE_GRID}>
@@ -218,10 +217,9 @@ function CardPane({ title, hint, cards, empty, showWho, wide }: PaneProps) {
         </div>
       )}
       {cards.length > shown.length ? (
-        <Button variant="ghost" className="self-center" onClick={() => setShowAll(true)}>
+        <ShowMoreButton onClick={() => setShowAll(true)}>
           {m.trades_finder_show_all({ count: cards.length })}
-          <ChevronDownIcon />
-        </Button>
+        </ShowMoreButton>
       ) : null}
     </section>
   );
@@ -447,30 +445,25 @@ export function TradeFinder({
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+      <SectionHeader layout="inline" align="center" className="gap-y-3">
         <SectionHeading>{m.trades_section_find()}</SectionHeading>
-        <ToggleGroup
-          variant="outline"
+        <SegmentedControl<TradeFinderView>
           aria-label={m.trades_finder_view_label()}
-          value={[view]}
-          onValueChange={(value) => {
-            const [next] = value;
-            if (TRADE_FINDER_VIEWS.includes(next as TradeFinderView)) {
-              setView(next as TradeFinderView);
-            }
-          }}
+          options={[
+            { value: "person", label: m.trades_finder_by_person() },
+            { value: "card", label: m.trades_finder_by_card() },
+          ]}
+          value={view}
+          onValueChange={setView}
           className="max-sm:w-full max-sm:*:flex-1"
-        >
-          <ToggleGroupItem value="person">{m.trades_finder_by_person()}</ToggleGroupItem>
-          <ToggleGroupItem value="card">{m.trades_finder_by_card()}</ToggleGroupItem>
-        </ToggleGroup>
+        />
         <SearchInput
           value={query}
           onValueChange={setQuery}
           placeholder={m.trades_market_search_placeholder()}
           className="w-full sm:w-64"
         />
-      </div>
+      </SectionHeader>
 
       {nothingAtAll ? (
         <EmptyNote text={searching ? m.trades_market_no_match() : m.trades_finder_empty()} />

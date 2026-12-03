@@ -8,6 +8,7 @@ import {
   StripActionButton,
   StripIconButton,
 } from "@/features/cards/components/card-strip";
+import { bulkShiftLabels } from "@/features/decks/lib/bulk-shift-labels";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -58,9 +59,14 @@ export function DeckAddStrip({
     );
   }
 
-  const showBulkAdd =
-    shiftHeld && (!addLabel || addIcon) && remainingCount !== undefined && remainingCount > 1;
-  const showBulkRemove = shiftHeld && deckQuantity > 1;
+  const bulk = bulkShiftLabels({
+    shiftHeld,
+    deckQuantity,
+    remainingCount,
+    maxReached,
+    addLabel,
+    addIcon,
+  });
 
   const ownedPill = (
     <CountPill
@@ -94,7 +100,7 @@ export function DeckAddStrip({
     <Tooltip>
       <TooltipTrigger
         render={
-          showBulkRemove ? (
+          bulk.remove ? (
             <StripActionButton
               variant="destructive"
               aria-label={m.decks_editor_remove_from_deck()}
@@ -109,7 +115,7 @@ export function DeckAddStrip({
           )
         }
       >
-        {showBulkRemove ? `-${deckQuantity}` : <MinusIcon />}
+        {bulk.remove ?? <MinusIcon />}
       </TooltipTrigger>
       <TooltipContent>{m.decks_editor_shift_remove_all()}</TooltipContent>
     </Tooltip>
@@ -119,7 +125,7 @@ export function DeckAddStrip({
     <Tooltip>
       <TooltipTrigger
         render={
-          !maxReached && (addLabel || showBulkAdd) ? (
+          !maxReached && (addLabel || bulk.add) ? (
             <StripActionButton
               aria-label={addAriaLabel ?? m.decks_editor_add_to_deck()}
               onClick={(event) => onQuickAdd(printing, event)}
@@ -134,16 +140,15 @@ export function DeckAddStrip({
           )
         }
       >
-        {showBulkAdd && !maxReached ? (
-          `+${remainingCount}`
-        ) : !maxReached && addLabel ? (
-          <>
-            {addIcon && <PlusIcon aria-hidden />}
-            {addLabel}
-          </>
-        ) : (
-          <PlusIcon />
-        )}
+        {bulk.add ||
+          (!maxReached && addLabel ? (
+            <>
+              {addIcon && <PlusIcon aria-hidden />}
+              {addLabel}
+            </>
+          ) : (
+            <PlusIcon />
+          ))}
       </TooltipTrigger>
       {!maxReached && (
         <TooltipContent>{warnLimit ?? addTooltip ?? m.decks_editor_shift_add_max()}</TooltipContent>

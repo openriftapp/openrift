@@ -1,15 +1,14 @@
 import { labelMap, enumLabel } from "@openrift/shared/enum-label";
 import { formatDay } from "@openrift/shared/format-date";
-import { PencilIcon, PlusIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
-import { Heading } from "@/components/heading";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card-list";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { ErrataEditor } from "@/features/admin/components/errata-editor";
+import { InlineListSection, RowEditActions } from "@/features/admin/components/inline-list-section";
 import { useErrataAnnouncements } from "@/features/admin/hooks/use-admin-card-queries";
 import type { AdminCardErrata, ErrataDraft } from "@/features/admin/lib/errata-draft";
 import {
@@ -55,7 +54,7 @@ function ErrataRow({
           {errata.sourceUrl === null ? (
             errata.source
           ) : (
-            <TextLink variant="muted" href={errata.sourceUrl} target="_blank" rel="noreferrer">
+            <TextLink variant="muted" render={<ExternalAnchor href={errata.sourceUrl} />}>
               {errata.source}
             </TextLink>
           )}
@@ -69,22 +68,7 @@ function ErrataRow({
           {errata.announcementId === null && <> &middot; unannounced</>}
         </p>
       </div>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Edit the ${languageLabel} errata`}
-        onClick={onEdit}
-      >
-        <PencilIcon />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Remove the ${languageLabel} errata`}
-        onClick={onRemove}
-      >
-        <XIcon />
-      </Button>
+      <RowEditActions subject={`${languageLabel} errata`} onEdit={onEdit} onRemove={onRemove} />
     </li>
   );
 }
@@ -137,75 +121,70 @@ export function CardErrataSection({
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <Heading level={2}>Errata</Heading>
-
-      {errata.length === 0 && editing === null && (
-        <p className="text-muted-foreground text-sm">
-          Nothing on this card has been corrected after printing.
-        </p>
-      )}
-
-      {errata.length > 0 && editing === null && (
-        <CardList>
-          {errata.map((entry) => (
-            <ErrataRow
-              key={entry.language}
-              errata={entry}
-              languageLabel={labelFor(entry.language)}
-              onEdit={() => {
-                setDraft(errataDraftFrom(entry));
-                setEditing("existing");
-              }}
-              onRemove={() => setRemoving(entry.language)}
-            />
-          ))}
-        </CardList>
-      )}
-
-      {editing === null ? (
-        nextLanguage !== null && (
-          <Button
-            variant="outline"
-            onClick={() => {
+    <InlineListSection
+      title="Errata"
+      isEmpty={errata.length === 0 && editing === null}
+      emptyText="Nothing on this card has been corrected after printing."
+      list={
+        editing === null && (
+          <CardList>
+            {errata.map((entry) => (
+              <ErrataRow
+                key={entry.language}
+                errata={entry}
+                languageLabel={labelFor(entry.language)}
+                onEdit={() => {
+                  setDraft(errataDraftFrom(entry));
+                  setEditing("existing");
+                }}
+                onRemove={() => setRemoving(entry.language)}
+              />
+            ))}
+          </CardList>
+        )
+      }
+      editor={
+        editing === null ? null : (
+          <ErrataEditor
+            draft={draft}
+            announcements={announcements.data ?? []}
+            languages={
+              editing === "new"
+                ? freeLanguages
+                : [{ code: draft.language, name: labelFor(draft.language) }]
+            }
+            isPending={upsertErrata.isPending}
+            submitLabel={editing === "new" ? "Add" : "Save"}
+            onChange={(next) => setDraft((current) => ({ ...current, ...next }))}
+            onSubmit={() => void saveDraft()}
+            onCancel={() => setEditing(null)}
+          />
+        )
+      }
+      addLabel="Add errata"
+      onAdd={
+        nextLanguage === null
+          ? undefined
+          : () => {
               setDraft({ ...EMPTY_ERRATA_DRAFT, language: nextLanguage });
               setEditing("new");
-            }}
-          >
-            <PlusIcon />
-            Add errata
-          </Button>
-        )
-      ) : (
-        <ErrataEditor
-          draft={draft}
-          announcements={announcements.data ?? []}
-          languages={
-            editing === "new"
-              ? freeLanguages
-              : [{ code: draft.language, name: labelFor(draft.language) }]
-          }
-          isPending={upsertErrata.isPending}
-          submitLabel={editing === "new" ? "Add" : "Save"}
-          onChange={(next) => setDraft((current) => ({ ...current, ...next }))}
-          onSubmit={() => void saveDraft()}
-          onCancel={() => setEditing(null)}
+            }
+      }
+      removeDialog={
+        <ConfirmActionDialog
+          open={removing !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setRemoving(null);
+            }
+          }}
+          title={`Remove the ${labelFor(removing ?? "")} errata?`}
+          description="Printings in this language fall back to the text printed on them."
+          confirmLabel="Remove errata"
+          isPending={deleteErrata.isPending}
+          onConfirm={() => void confirmRemove()}
         />
-      )}
-
-      <ConfirmActionDialog
-        open={removing !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setRemoving(null);
-          }
-        }}
-        title={`Remove the ${labelFor(removing ?? "")} errata?`}
-        description="Printings in this language fall back to the text printed on them."
-        confirmLabel="Remove errata"
-        isPending={deleteErrata.isPending}
-        onConfirm={() => void confirmRemove()}
-      />
-    </section>
+      }
+    />
   );
 }

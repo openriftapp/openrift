@@ -10,6 +10,7 @@ import {
 import { Heading } from "@/components/heading";
 import { PROSE_MARKUP } from "@/components/message-markup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { ArticleFeatureCard, StepRow } from "@/features/marketing/components/article-cards";
 import { marketplaceNames } from "@/features/marketing/lib/marketplace-copy";
@@ -46,9 +47,7 @@ export default function DiscordBotArticle() {
         <p className="mt-3">
           <TextLink
             className="font-medium"
-            href={SOCIAL_LINKS.discordBotInvite}
-            target="_blank"
-            rel="noreferrer"
+            render={<ExternalAnchor href={SOCIAL_LINKS.discordBotInvite} />}
           >
             {m.help_discord_bot_invite_link()}
           </TextLink>

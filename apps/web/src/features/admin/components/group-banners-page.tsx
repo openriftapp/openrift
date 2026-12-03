@@ -5,9 +5,10 @@ import { Trash2Icon } from "lucide-react";
 
 import { PageDescription } from "@/components/layout/page-top-bar";
 import { Button } from "@/components/ui/button";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { TextLink } from "@/components/ui/text-link";
-import { InstantCell } from "@/features/admin/components/admin-crud-shared";
+import { CountCell, InstantCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
@@ -18,7 +19,7 @@ function BannerCell({ row }: AdminCellSlotProps<AdminGroupBanner>) {
     return null;
   }
   return (
-    <a href={row.bannerUrl} target="_blank" rel="noreferrer">
+    <ExternalAnchor href={row.bannerUrl}>
       <ImgWithFallback
         src={row.bannerUrl}
         alt={`Banner of ${row.groupName}`}
@@ -27,7 +28,7 @@ function BannerCell({ row }: AdminCellSlotProps<AdminGroupBanner>) {
         style={{ objectPosition: `50% ${row.bannerPosition}%` }}
         fallback={<span className="bg-muted block h-12 w-40 rounded-md border" />}
       />
-    </a>
+    </ExternalAnchor>
   );
 }
 
@@ -37,19 +38,12 @@ function GroupCell({ row }: AdminCellSlotProps<AdminGroupBanner>) {
   }
   return (
     <TextLink
-      className="underline"
+      variant="underlined"
       render={<Link to="/groups/$slug" params={{ slug: row.groupSlug }} />}
     >
       {row.groupName}
     </TextLink>
   );
-}
-
-function MembersCell({ row }: AdminCellSlotProps<AdminGroupBanner>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="text-muted-foreground">{row.memberCount}</span>;
 }
 
 function UploaderCell({ row }: AdminCellSlotProps<AdminGroupBanner>) {
@@ -83,7 +77,12 @@ function RemoveAction({ row }: AdminCellSlotProps<AdminGroupBanner>) {
 const columns: AdminColumnDef<AdminGroupBanner>[] = [
   { header: "Banner", width: "w-44", cell: <BannerCell /> },
   { header: "Group", sortValue: (b) => b.groupName, cell: <GroupCell /> },
-  { header: "Members", width: "w-24", sortValue: (b) => b.memberCount, cell: <MembersCell /> },
+  {
+    header: "Members",
+    width: "w-24",
+    sortValue: (b) => b.memberCount,
+    cell: <CountCell<AdminGroupBanner> count={(row) => row.memberCount} />,
+  },
   {
     header: "Uploaded By",
     width: "w-56",

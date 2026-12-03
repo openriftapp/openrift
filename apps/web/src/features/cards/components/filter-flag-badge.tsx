@@ -1,8 +1,7 @@
 import { MinusIcon } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Pressable } from "@/components/ui/pressable";
+import { ToggleBadge } from "@/features/cards/components/toggle-badge";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -45,16 +44,14 @@ export function FlagBadge({
     );
   }
   return (
-    <Badge
-      variant={state === true ? "default" : "outline"}
-      className={cn(
-        "gap-1",
-        isExcluded && "border-destructive/40 text-destructive",
-        isZero && !isActive && "opacity-40",
-      )}
-      render={<Pressable aria-pressed={state === true} onClick={onClick} />}
+    <ToggleBadge
+      pressed={state === true}
+      excluded={isExcluded}
+      faded={isZero}
+      className="gap-1"
+      onClick={onClick}
     >
       {content}
-    </Badge>
+    </ToggleBadge>
   );
 }

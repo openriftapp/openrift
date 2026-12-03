@@ -1,17 +1,6 @@
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogCancel,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { TextFieldDialog } from "@/components/text-field-dialog";
 import { m } from "@/paraglide/messages.js";
 
 export const MAX_PRESET_NAME_LENGTH = 60;
@@ -27,57 +16,46 @@ interface StagePresetNameDialogProps {
   onConfirm: (name: string) => void;
 }
 
-export function StagePresetNameDialog({ open, onOpenChange, ...form }: StagePresetNameDialogProps) {
-  // The form remounts on each open, so it starts from `initialName`.
-  const [session, setSession] = useState({ open, id: 0 });
-  if (session.open !== open) {
-    setSession({ open, id: open ? session.id + 1 : session.id });
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <StagePresetNameForm key={session.id} {...form} />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function StagePresetNameForm({
+export function StagePresetNameDialog({
+  open,
+  onOpenChange,
   title,
   description,
   confirmLabel,
   initialName = "",
   pending,
   onConfirm,
-}: Omit<StagePresetNameDialogProps, "open" | "onOpenChange">) {
+}: StagePresetNameDialogProps) {
   const [name, setName] = useState(initialName);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) {
+      setName(initialName);
+    }
+  }
   const trimmed = name.trim();
 
   return (
-    <>
-      <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
-
-      <Field>
-        <FieldLabel htmlFor="stage-preset-name">{m.common_name()}</FieldLabel>
-        <Input
-          id="stage-preset-name"
-          value={name}
-          maxLength={MAX_PRESET_NAME_LENGTH}
-          placeholder={m.stage_preset_name_placeholder()}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </Field>
-
-      <DialogFooter>
-        <DialogCancel />
-        <Button onClick={() => onConfirm(trimmed)} disabled={trimmed === "" || pending}>
-          {confirmLabel}
-        </Button>
-      </DialogFooter>
-    </>
+    <TextFieldDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      description={description}
+      label={m.common_name()}
+      value={name}
+      onValueChange={setName}
+      inputProps={{
+        maxLength: MAX_PRESET_NAME_LENGTH,
+        placeholder: m.stage_preset_name_placeholder(),
+      }}
+      submitLabel={confirmLabel}
+      pending={pending}
+      onSubmit={() => {
+        if (trimmed !== "") {
+          onConfirm(trimmed);
+        }
+      }}
+    />
   );
 }

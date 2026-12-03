@@ -2,6 +2,7 @@ import { enumLabel } from "@openrift/shared/enum-label";
 import { useState } from "react";
 
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   Table,
   TableBody,
@@ -10,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PowerDomainIcon } from "@/features/decks/components/deck-stat-glyphs";
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import { formatChancePct } from "@/features/decks/lib/deck-draw-odds";
@@ -32,18 +32,17 @@ export function DeckRuneOddsPanel({ cards }: { cards: DeckBuilderCard[] }) {
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <SectionHeading size="sm">{m.decks_odds_rune_title()}</SectionHeading>
-        <ToggleGroup
-          variant="outline"
-          spacing={0}
+        <SegmentedControl
           size="sm"
-          value={[goingSecond ? "second" : "first"]}
-          onValueChange={([next]) => setGoingSecond(next === "second")}
           aria-label={m.decks_odds_play_order()}
           className="ml-auto"
-        >
-          <ToggleGroupItem value="first">{m.decks_odds_going_first()}</ToggleGroupItem>
-          <ToggleGroupItem value="second">{m.decks_odds_going_second()}</ToggleGroupItem>
-        </ToggleGroup>
+          value={goingSecond ? "second" : "first"}
+          onValueChange={(next) => setGoingSecond(next === "second")}
+          options={[
+            { value: "first", label: m.decks_odds_going_first() },
+            { value: "second", label: m.decks_odds_going_second() },
+          ]}
+        />
       </div>
       <div className="max-h-96 overflow-y-auto">
         <Table interactive={false}>

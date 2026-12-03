@@ -2,11 +2,12 @@ import type { StageGround } from "@openrift/shared/contracts/stage-presets";
 import { CARD_SCALE } from "@openrift/shared/overlay-scale";
 import type { ReactNode } from "react";
 
+import { SettingsRow } from "@/components/layout/settings-row";
+import { Field, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Kbd } from "@/components/ui/kbd";
-import { Label } from "@/components/ui/label";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { StagePresetSettings } from "@/features/stage/components/stage-preset-settings";
 import { StageTileSizeSlider } from "@/features/stage/components/stage-shell";
 import { plateFieldOptions } from "@/features/stage/lib/plate-fields";
@@ -27,13 +28,10 @@ function StageToggleRow({
   onToggle: () => void;
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <Label htmlFor={id} className="flex-1">
-        {label}
-      </Label>
+    <SettingsRow label={label} htmlFor={id}>
       {hotkey && <Kbd>{hotkey}</Kbd>}
       <Switch id={id} checked={checked} onCheckedChange={onToggle} />
-    </div>
+    </SettingsRow>
   );
 }
 
@@ -56,8 +54,6 @@ function PlateFieldSettings() {
   );
 }
 
-const GROUND_VALUES: StageGround[] = ["black", "green", "magenta"];
-
 function grounds(): { value: StageGround; label: string }[] {
   return [
     { value: "black", label: m.stage_ground_black() },
@@ -66,35 +62,21 @@ function grounds(): { value: StageGround; label: string }[] {
   ];
 }
 
-function isGround(value: unknown): value is StageGround {
-  return GROUND_VALUES.some((option) => option === value);
-}
-
 function GroundSettings() {
   const ground = usePresentationStore((state) => state.ground);
   const setGround = usePresentationStore((state) => state.setGround);
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label>{m.stage_ground_label()}</Label>
-      <ToggleGroup
+    <Field>
+      <FieldTitle>{m.stage_ground_label()}</FieldTitle>
+      <SegmentedControl
         aria-label={m.stage_ground_label()}
-        variant="outline"
-        value={[ground]}
-        onValueChange={([next]) => {
-          if (isGround(next)) {
-            setGround(next);
-          }
-        }}
+        options={grounds()}
+        value={ground}
+        onValueChange={setGround}
         className="grid w-full grid-cols-3"
-      >
-        {grounds().map((option) => (
-          <ToggleGroupItem key={option.value} value={option.value}>
-            {option.label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-    </div>
+      />
+    </Field>
   );
 }
 
@@ -242,9 +224,9 @@ export function StageSettings({
         />
       )}
       {cardOnStage && (
-        <div className="flex flex-col gap-2">
+        <Field>
           <div className="flex items-center justify-between">
-            <Label htmlFor="stage-card-size">{m.stage_card_size()}</Label>
+            <FieldLabel htmlFor="stage-card-size">{m.stage_card_size()}</FieldLabel>
             <span className="text-muted-foreground font-mono text-sm tabular-nums">
               {Math.round(cardScale * 100)}%
             </span>
@@ -258,7 +240,7 @@ export function StageSettings({
             value={[Math.round(cardScale * 100)]}
             onValueChange={handleScale}
           />
-        </div>
+        </Field>
       )}
       <StageToggleRow
         id="stage-show-text"

@@ -2,6 +2,7 @@ import { WellKnown } from "@openrift/shared/well-known";
 import { Suspense, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useAdminCardDetail } from "@/features/admin/hooks/use-admin-card-queries";
@@ -61,7 +62,9 @@ export function CandidateSideSearch({
       {isPending ? (
         <Spinner />
       ) : rows.length === 0 ? (
-        <p className="text-muted-foreground text-sm">No unlinked {language} rows on this card.</p>
+        <Empty>
+          <EmptyDescription>No unlinked {language} rows on this card.</EmptyDescription>
+        </Empty>
       ) : (
         rows.map((row) => (
           <Button

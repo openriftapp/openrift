@@ -3,9 +3,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
-import { FieldError } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { DeckFormDialog, DeckFormFooter } from "@/features/decks/components/deck-form-dialog";
 import type { DeckFormControls } from "@/features/decks/components/deck-form-dialog";
 import { useUpdateDeckMeta } from "@/features/decks/hooks/use-decks";
@@ -46,8 +45,8 @@ function DeckRenameForm({
       <DialogHeader>
         <DialogTitle>{m.decks_dialog_rename_title()}</DialogTitle>
       </DialogHeader>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="deck-rename-name">{m.common_name()}</Label>
+      <Field>
+        <FieldLabel htmlFor="deck-rename-name">{m.common_name()}</FieldLabel>
         <Input
           id="deck-rename-name"
           value={draft}
@@ -56,7 +55,7 @@ function DeckRenameForm({
           // oxlint-disable-next-line jsx-a11y/no-autofocus -- intentional: dialog input should grab focus
           autoFocus
         />
-      </div>
+      </Field>
       {updateMeta.isError && (
         <FieldError>{errorText(updateMeta.error, m.decks_dialog_details_save_failed())}</FieldError>
       )}

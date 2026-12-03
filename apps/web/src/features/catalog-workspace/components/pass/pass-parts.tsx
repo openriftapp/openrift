@@ -6,6 +6,7 @@ import type { MouseEvent, ReactNode } from "react";
 
 import { PageTopBarBack } from "@/components/layout/page-top-bar";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,6 +21,8 @@ import { useWorkspaceRole } from "@/features/catalog-workspace/hooks/use-workspa
 import { OWNER_LABELS } from "@/features/catalog-workspace/lib/owner-items";
 import { stopNavigation } from "@/features/catalog-workspace/lib/review-stops";
 import { valueParts } from "@/features/catalog-workspace/lib/value-diff";
+import { useWorkspaceRecordPaneStore } from "@/features/catalog-workspace/stores/workspace-record-pane-store";
+import { cn } from "@/lib/utils";
 
 export function SourceUse({
   value,
@@ -131,6 +134,36 @@ export function ContributionActions({
   );
 }
 
+export function ContributorPanel({
+  name,
+  verb,
+  note,
+  value,
+  className,
+  children,
+}: {
+  name: string;
+  verb: string;
+  note: string | null;
+  value?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <Callout variant="inset" tone="violet" className={cn("flex flex-col gap-1.5", className)}>
+      <p>
+        <span className="font-medium">{name}</span>
+        <span className="text-muted-foreground"> {verb}</span>
+      </p>
+      {value !== undefined && <div className="min-w-0 break-words">{value}</div>}
+      {note !== null && note.trim() !== "" && (
+        <p className="text-muted-foreground text-sm break-words">&ldquo;{note}&rdquo;</p>
+      )}
+      {children}
+    </Callout>
+  );
+}
+
 export function ContributionBlock({
   name,
   note,
@@ -153,15 +186,13 @@ export function ContributionBlock({
   onMove?: () => void;
 }) {
   return (
-    <div className="bg-violet-soft col-span-full flex flex-col gap-1.5 rounded-md px-3 py-2 sm:col-span-2 sm:col-start-2">
-      <p>
-        <span className="font-medium">{name}</span>
-        <span className="text-muted-foreground"> proposes</span>
-      </p>
-      <div className="min-w-0 break-words">{value}</div>
-      {note !== null && note.trim() !== "" && (
-        <p className="text-muted-foreground text-sm break-words">&ldquo;{note}&rdquo;</p>
-      )}
+    <ContributorPanel
+      name={name}
+      verb="proposes"
+      note={note}
+      value={value}
+      className="col-span-full sm:col-span-2 sm:col-start-2"
+    >
       {otherChanges > 0 && (
         <p className="text-muted-foreground text-sm">
           Use closes the proposal. Its {otherChanges} other {pluralize(otherChanges, "change")}{" "}
@@ -175,7 +206,7 @@ export function ContributionBlock({
         onReject={onReject}
         onMove={onMove}
       />
-    </div>
+    </ContributorPanel>
   );
 }
 
@@ -195,24 +226,19 @@ export function SettledContributionBlock({
   onMove?: () => void;
 }) {
   return (
-    <div className="bg-violet-soft mb-2 flex flex-col gap-1.5 rounded-md px-3 py-2">
-      <p>
-        <span className="font-medium">{name}</span>
-        <span className="text-muted-foreground">
-          {" "}
-          sent a contribution with nothing left to apply
-        </span>
-      </p>
-      {note !== null && note.trim() !== "" && (
-        <p className="text-muted-foreground text-sm break-words">&ldquo;{note}&rdquo;</p>
-      )}
+    <ContributorPanel
+      name={name}
+      verb="sent a contribution with nothing left to apply"
+      note={note}
+      className="mb-2"
+    >
       <ContributionActions
         pending={pending}
         onMarkApplied={onMarkApplied}
         onReject={onReject}
         onMove={onMove}
       />
-    </div>
+    </ContributorPanel>
   );
 }
 
@@ -269,6 +295,20 @@ function BackToTable({ owner: recordOwner }: { owner: WorkspaceOwner }) {
   );
 }
 
+export function PassFrame({ children }: { children: ReactNode }) {
+  const setPane = useWorkspaceRecordPaneStore((state) => state.setPane);
+  return (
+    <section
+      ref={setPane}
+      tabIndex={-1}
+      aria-label="Card pass"
+      className="flex flex-col gap-4 pt-3 outline-none"
+    >
+      {children}
+    </section>
+  );
+}
+
 export function PassTopBar({
   position,
   inReview = true,
@@ -321,19 +361,5 @@ export function PassNotice({
       <PassTopBar position={navigation.position} inReview={navigation.inReview} />
       {children}
     </>
-  );
-}
-
-export function ContributorNote({ name, note }: { name: string; note: string | null }) {
-  return (
-    <div className="bg-violet-soft col-span-full flex flex-col gap-1.5 rounded-md px-3 py-2 sm:col-span-2 sm:col-start-2">
-      <p>
-        <span className="font-medium">{name}</span>
-        <span className="text-muted-foreground"> sent this card</span>
-      </p>
-      {note !== null && note.trim() !== "" && (
-        <p className="text-muted-foreground text-sm break-words">&ldquo;{note}&rdquo;</p>
-      )}
-    </div>
   );
 }

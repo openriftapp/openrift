@@ -1,7 +1,7 @@
 import type { JobScheduleView } from "@openrift/shared/contracts/admin/job-schedules";
 import { formatDayTime, formatRelativeTime } from "@openrift/shared/format-date";
 import { Link } from "@tanstack/react-router";
-import { CalendarPlusIcon, CircleXIcon, HistoryIcon, PlayIcon } from "lucide-react";
+import { CalendarPlusIcon, HistoryIcon, PlayIcon } from "lucide-react";
 import { useState } from "react";
 
 import { PageDescription, PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
@@ -9,7 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { AdminInstant } from "@/features/admin/components/admin-instant";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
+import { JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
 import { JobStatusBadge } from "@/features/admin/components/job-status-badge";
 import {
   useDisableJobSchedule,
@@ -60,15 +62,12 @@ function LastRunLine({ lastRun }: { lastRun: NonNullable<JobScheduleView["lastRu
       <div className="text-muted-foreground flex flex-wrap items-center gap-2">
         <JobStatusBadge status={lastRun.status} />
         <span>
-          Last run {formatRelativeTime(lastRun.startedAt)}
+          Last run <AdminInstant at={lastRun.startedAt} relative />
           {lastRun.durationMs !== null && ` · ${formatDuration(lastRun.durationMs)}`}
         </span>
       </div>
       {lastRun.status === "failed" && lastRun.errorMessage !== null && (
-        <p className="text-muted-foreground flex items-center gap-1.5">
-          <CircleXIcon className="text-destructive size-4 shrink-0" />
-          {lastRun.errorMessage}
-        </p>
+        <JobRunStatusMessage status="failed">{lastRun.errorMessage}</JobRunStatusMessage>
       )}
     </div>
   );

@@ -4,12 +4,32 @@ import { useEffect } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { TextLink } from "@/components/ui/text-link";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useUserId } from "@/hooks/use-session";
 import { useSignInSearch } from "@/hooks/use-sign-in-search";
 import { trackSignupCta, trackSignupPromptView } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
+
+export function SignInLink({
+  children,
+  variant = "muted",
+}: {
+  children?: ReactNode;
+  variant?: "muted" | "default";
+}) {
+  const signIn = useSignInSearch();
+  return (
+    <TextLink
+      variant={variant}
+      className="font-medium"
+      render={<Link rel="nofollow" {...signIn} />}
+    >
+      {children}
+    </TextLink>
+  );
+}
 
 /**
  * Sign-in / create-account pair that sends the visitor back to the page they

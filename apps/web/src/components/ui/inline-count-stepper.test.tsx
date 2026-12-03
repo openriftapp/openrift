@@ -148,4 +148,56 @@ describe("InlineCountStepper", () => {
     expect(increment).not.toHaveClass("hover:bg-muted");
     expect(increment).not.toHaveClass("dark:hover:bg-muted/50");
   });
+  it("ignores the bulk label on a button disabled through its flag", () => {
+    render(
+      <InlineCountStepper
+        count={0}
+        decrementLabel="Remove a copy"
+        incrementLabel="Add a copy"
+        onDecrement={vi.fn()}
+        decrementDisabled
+        bulk
+        bulkDecrementLabel="-0"
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Remove a copy" })).not.toHaveTextContent("-0");
+  });
+
+  it("disables one button through its own flag while its handler is set", () => {
+    render(
+      <InlineCountStepper
+        count={4}
+        decrementLabel="Remove a copy"
+        incrementLabel="Add a copy"
+        onDecrement={vi.fn()}
+        onIncrement={vi.fn()}
+        incrementDisabled
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Add a copy" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Remove a copy" })).toBeEnabled();
+  });
+
+  it("passes tabIndex and onMouseDown to both buttons and shows a custom increment icon", () => {
+    const onMouseDown = vi.fn();
+    render(
+      <InlineCountStepper
+        count={1}
+        decrementLabel="Remove a copy"
+        incrementLabel="Add to deck"
+        onDecrement={vi.fn()}
+        onIncrement={vi.fn()}
+        incrementIcon={<span>deck</span>}
+        buttonProps={{ tabIndex: -1, onMouseDown }}
+      />,
+    );
+    const increment = screen.getByRole("button", { name: "Add to deck" });
+    const decrement = screen.getByRole("button", { name: "Remove a copy" });
+    expect(increment).toHaveTextContent("deck");
+    expect(increment).toHaveAttribute("tabindex", "-1");
+    expect(decrement).toHaveAttribute("tabindex", "-1");
+    fireEvent.mouseDown(increment);
+    fireEvent.mouseDown(decrement);
+    expect(onMouseDown).toHaveBeenCalledTimes(2);
+  });
 });

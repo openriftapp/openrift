@@ -13,7 +13,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
-import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { QuantityStepperField } from "@/components/ui/quantity-stepper";
 import type { SimpleSelectItem } from "@/components/ui/simple-select";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import type { MatchCopyDetail } from "@/features/groups/lib/trade-derivation";
@@ -70,36 +71,35 @@ function CopyChoices({
         const checked = selectedIds.has(copy.copyId);
         const label = matchCopyConditionLabel(copy, labels);
         return (
-          <li key={copy.copyId} className="flex items-center gap-3 px-1 py-1">
-            <Checkbox
-              id={checkboxId}
-              checked={checked}
-              disabled={disabled || (!checked && max > 1 && selectedIds.size >= max)}
-              onCheckedChange={(next) => {
-                if (next === false) {
-                  const rest = new Set(selectedIds);
-                  rest.delete(copy.copyId);
-                  onChange(rest);
-                } else {
-                  onChange(new Set(max === 1 ? [copy.copyId] : [...selectedIds, copy.copyId]));
-                }
-              }}
-            />
-            <label
-              htmlFor={checkboxId}
-              className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-1.5"
-            >
-              {label === null ? (
-                <span className="text-muted-foreground text-sm">{m.trades_no_details()}</span>
-              ) : (
-                <Badge variant="secondary">{label}</Badge>
-              )}
-              {copy.notesPublic === null ? null : (
-                <span className="text-muted-foreground min-w-0 truncate text-sm">
-                  “{copy.notesPublic}”
-                </span>
-              )}
-            </label>
+          <li key={copy.copyId} className="px-1 py-1">
+            <Field orientation="horizontal">
+              <Checkbox
+                id={checkboxId}
+                checked={checked}
+                disabled={disabled || (!checked && max > 1 && selectedIds.size >= max)}
+                onCheckedChange={(next) => {
+                  if (next === false) {
+                    const rest = new Set(selectedIds);
+                    rest.delete(copy.copyId);
+                    onChange(rest);
+                  } else {
+                    onChange(new Set(max === 1 ? [copy.copyId] : [...selectedIds, copy.copyId]));
+                  }
+                }}
+              />
+              <FieldLabel htmlFor={checkboxId} className="min-w-0 flex-wrap gap-1.5">
+                {label === null ? (
+                  <span className="text-muted-foreground text-sm">{m.trades_no_details()}</span>
+                ) : (
+                  <Badge variant="secondary">{label}</Badge>
+                )}
+                {copy.notesPublic === null ? null : (
+                  <span className="text-muted-foreground min-w-0 truncate text-sm">
+                    “{copy.notesPublic}”
+                  </span>
+                )}
+              </FieldLabel>
+            </Field>
           </li>
         );
       })}
@@ -216,15 +216,14 @@ export function RequestTradeDialog({
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between gap-4 py-2">
-                <span>{m.trades_how_many()}</span>
-                <QuantityStepper
-                  value={liveQuantity}
-                  onValueChange={setQuantity}
-                  max={Math.max(1, maxQuantity)}
-                  editable
-                />
-              </div>
+              <QuantityStepperField
+                variant="plain"
+                label={m.trades_how_many()}
+                value={liveQuantity}
+                onValueChange={setQuantity}
+                max={Math.max(1, maxQuantity)}
+                editable
+              />
               <p className="text-muted-foreground text-sm">
                 {mode === "offer"
                   ? m.trades_offer_counts({ want: demandQuantity, have: availableCount })

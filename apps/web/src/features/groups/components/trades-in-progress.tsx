@@ -1,10 +1,10 @@
 import type { CardTradeResponse } from "@openrift/shared/types/api/card-trade";
 import { Link } from "@tanstack/react-router";
-import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
+import { ShowMoreButton } from "@/components/show-more-button";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { UserAvatar } from "@/components/user-avatar";
@@ -197,11 +197,10 @@ export function TradesInProgress({
           />
         ))}
         {hiddenWaiting > 0 ? (
-          <li className="flex justify-center p-1">
-            <Button variant="ghost" onClick={() => setShowAllWaiting(true)}>
+          <li className="p-1">
+            <ShowMoreButton className="mt-0" onClick={() => setShowAllWaiting(true)}>
               {m.trades_waiting_show_more({ count: hiddenWaiting })}
-              <ChevronDownIcon />
-            </Button>
+            </ShowMoreButton>
           </li>
         ) : null}
       </CardList>

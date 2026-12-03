@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon, DownloadIcon, PlusIcon, Share2Icon } from "lucide-react";
 import { useId, useState } from "react";
 
+import { EmptyState } from "@/components/empty-state";
 import { LanguageChip } from "@/components/language-chip";
 import {
   PageDescription,
@@ -17,13 +18,8 @@ import { SearchInput } from "@/components/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card-list";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminCardThumb } from "@/features/admin/components/admin-card-thumb";
 import { AdminFilterSelect } from "@/features/admin/components/admin-filters";
@@ -31,7 +27,7 @@ import { AdminInstant } from "@/features/admin/components/admin-instant";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { RowSelectCheckbox } from "@/features/admin/components/admin-row-select";
 import { PrintingDeskCardSearchDialog } from "@/features/admin/components/printing-desk-card-search";
-import { DeskSegmented, DeskStatusBadge } from "@/features/admin/components/printing-desk-shared";
+import { DeskStatusBadge } from "@/features/admin/components/printing-desk-shared";
 import { useIsAdmin } from "@/features/admin/hooks/use-admin";
 import { useDistributionChannels } from "@/features/admin/hooks/use-distribution-channels";
 import { useMarkers } from "@/features/admin/hooks/use-markers";
@@ -153,10 +149,10 @@ export function PrintingDeskPage() {
           className="min-w-48 flex-1 sm:max-w-72"
         />
 
-        <DeskSegmented
-          ariaLabel="Which printings to show"
+        <SegmentedControl
+          aria-label="Which printings to show"
           value={mode}
-          onChange={setModeOverride}
+          onValueChange={setModeOverride}
           options={MODE_OPTIONS}
         />
 
@@ -213,19 +209,16 @@ export function PrintingDeskPage() {
 
       {isPending && !data ? (
         <Skeleton className="h-64 w-full" />
+      ) : rows.length === 0 && data?.printings.length === 0 ? (
+        <EmptyState
+          title="Nothing here yet"
+          description="Start with “New printing” and pick the card the promo belongs to."
+        />
       ) : rows.length === 0 ? (
         <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <PlusIcon />
-            </EmptyMedia>
-            <EmptyTitle>Nothing here yet</EmptyTitle>
-            <EmptyDescription>
-              {data?.printings.length === 0
-                ? "Start with “New printing” and pick the card the promo belongs to."
-                : "No printing matches the filter. Widen it to see the rest."}
-            </EmptyDescription>
-          </EmptyHeader>
+          <EmptyDescription>
+            No printing matches the filter. Widen it to see the rest.
+          </EmptyDescription>
         </Empty>
       ) : (
         <CardList>

@@ -1,5 +1,5 @@
 import { DatePicker } from "@/components/ui/date-picker";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
 
@@ -52,10 +52,10 @@ export function AdminFilterSwitch({
   children: string;
 }) {
   return (
-    <div className="flex items-center gap-2">
+    <Field orientation="horizontal" className="w-auto">
       <Switch id={id} checked={checked} onCheckedChange={onChange} />
-      <Label htmlFor={id}>{children}</Label>
-    </div>
+      <FieldLabel htmlFor={id}>{children}</FieldLabel>
+    </Field>
   );
 }
 

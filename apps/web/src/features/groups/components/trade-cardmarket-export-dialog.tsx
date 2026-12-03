@@ -3,6 +3,7 @@ import { clamp } from "@openrift/shared/math";
 import type { CardTradeResponse } from "@openrift/shared/types/api/card-trade";
 
 import { CopyTextButton } from "@/components/copy-text-button";
+import { Heading } from "@/components/heading";
 import { MarketplacePasteLink } from "@/components/marketplace-paste-link";
 import {
   Dialog,
@@ -35,7 +36,7 @@ function DirectionBlock({ heading, text }: { heading: string; text: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-medium">{heading}</h3>
+        <Heading level={3}>{heading}</Heading>
         <CopyTextButton label={m.common_copy()} getText={() => text} size="sm" />
       </div>
       <Textarea

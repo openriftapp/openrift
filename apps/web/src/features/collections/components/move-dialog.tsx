@@ -1,9 +1,9 @@
 import type { CollectionResponse } from "@openrift/shared/types/api/collection";
-import { InboxIcon, BookOpenIcon } from "lucide-react";
 import { useState } from "react";
 
 import { PickerDialog } from "@/components/picker-dialog";
 import { QuantityStepperField } from "@/components/ui/quantity-stepper";
+import { CollectionIcon } from "@/features/collections/components/collection-icon";
 import { m } from "@/paraglide/messages.js";
 
 interface MoveDialogProps {
@@ -56,11 +56,7 @@ export function MoveDialog({
         value: col.id,
         label: col.name,
         keywords: [col.name],
-        icon: col.isInbox ? (
-          <InboxIcon className="size-4 shrink-0" />
-        ) : (
-          <BookOpenIcon className="size-4 shrink-0" />
-        ),
+        icon: <CollectionIcon isInbox={col.isInbox} />,
       }))}
       searchPlaceholder={m.collections_dialog_move_filter_placeholder()}
       noMatchesText={m.collections_dialog_move_no_matches()}

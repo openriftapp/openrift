@@ -1,7 +1,7 @@
 import { EyeIcon, PencilIcon } from "lucide-react";
 
 import { PageTopBarButton, PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { WorkbenchMode } from "@/features/decks/lib/deck-editor-search";
 import { m } from "@/paraglide/messages.js";
 
@@ -27,25 +27,15 @@ export function WorkbenchModeControl({
     );
   }
   return (
-    <ToggleGroup
+    <SegmentedControl
       variant="control"
-      spacing={0}
-      value={[mode]}
-      onValueChange={([next]) => {
-        if (next === "build" || next === "deck") {
-          onModeChange(next);
-        }
-      }}
       aria-label={m.decks_workbench_mode_label()}
-    >
-      <ToggleGroupItem value="build" className="gap-1.5 px-3">
-        <PencilIcon className="size-4" />
-        {m.decks_workbench_mode_build()}
-      </ToggleGroupItem>
-      <ToggleGroupItem value="deck" className="gap-1.5 px-3">
-        <EyeIcon className="size-4" />
-        {m.decks_workbench_mode_deck()}
-      </ToggleGroupItem>
-    </ToggleGroup>
+      value={mode}
+      onValueChange={onModeChange}
+      options={[
+        { value: "build", icon: PencilIcon, label: m.decks_workbench_mode_build() },
+        { value: "deck", icon: EyeIcon, label: m.decks_workbench_mode_deck() },
+      ]}
+    />
   );
 }

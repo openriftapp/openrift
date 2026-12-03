@@ -1,14 +1,14 @@
 import type { ListIntent } from "@openrift/shared/types/api/list";
 import type { PublicUserBundleCollectionResponse } from "@openrift/shared/types/api/user-share";
 import { Link, getRouteApi } from "@tanstack/react-router";
-import { BookOpenIcon, ChevronRightIcon, HandshakeIcon, HeartIcon, UsersIcon } from "lucide-react";
+import { BookOpenIcon, HandshakeIcon, HeartIcon } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 
 import { EmptyState } from "@/components/empty-state";
-import { Badge } from "@/components/ui/badge";
 import { CardLink } from "@/components/ui/card-link";
 import type { IconChipTone } from "@/components/ui/icon-chip";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { ProfileTileTitle, ViaGroupBadge } from "@/features/groups/components/profile-tile-parts";
 import { UserProfileHeader } from "@/features/groups/components/user-profile-header";
 import { UserProfileListTile } from "@/features/groups/components/user-profile-list-tile";
 import { UserProfileOverlap } from "@/features/groups/components/user-profile-overlap";
@@ -117,27 +117,15 @@ function BundleCollectionRow({ collection }: { collection: PublicUserBundleColle
         />
       }
     >
-      <div className="flex items-start gap-2">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="font-medium break-words">{collection.name}</span>
-          {collection.description ? (
-            <p className="text-muted-foreground line-clamp-2 text-sm">{collection.description}</p>
-          ) : null}
-        </div>
-        <ChevronRightIcon className="text-muted-foreground/40 mt-0.5 size-4 shrink-0" />
-      </div>
+      <ProfileTileTitle>
+        <span className="font-medium break-words">{collection.name}</span>
+        {collection.description ? (
+          <p className="text-muted-foreground line-clamp-2 text-sm">{collection.description}</p>
+        ) : null}
+      </ProfileTileTitle>
       <div className="flex flex-wrap gap-1.5">
         {collection.viaGroups.map((group) => (
-          <Badge
-            size="sm"
-            key={group.id}
-            variant="outline"
-            className="max-w-[10rem] gap-1"
-            title={m.user_profile_shared_with({ group: group.name })}
-          >
-            <UsersIcon className="size-3 shrink-0" />
-            <span className="truncate">{group.name}</span>
-          </Badge>
+          <ViaGroupBadge key={group.id} name={group.name} />
         ))}
       </div>
       <div className="mt-auto flex justify-end pt-2">

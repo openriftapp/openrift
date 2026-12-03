@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DialogForm } from "@/components/ui/dialog-form";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useCreateTierList } from "@/features/stage/hooks/use-tier-lists";
@@ -29,6 +30,9 @@ export function CreateTierListDialog({ open, onOpenChange }: CreateTierListDialo
   const trimmedTitle = title.trim();
 
   const handleCreate = () => {
+    if (trimmedTitle === "") {
+      return;
+    }
     createTierList.mutate(
       { title: trimmedTitle },
       {
@@ -45,28 +49,30 @@ export function CreateTierListDialog({ open, onOpenChange }: CreateTierListDialo
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{m.tier_lists_new()}</DialogTitle>
-          <DialogDescription>{m.tier_lists_create_description()}</DialogDescription>
-        </DialogHeader>
+        <DialogForm onSubmit={handleCreate}>
+          <DialogHeader>
+            <DialogTitle>{m.tier_lists_new()}</DialogTitle>
+            <DialogDescription>{m.tier_lists_create_description()}</DialogDescription>
+          </DialogHeader>
 
-        <Field>
-          <FieldLabel htmlFor="new-tier-list-title">{m.tier_lists_field_title()}</FieldLabel>
-          <Input
-            id="new-tier-list-title"
-            value={title}
-            maxLength={120}
-            placeholder={m.tier_lists_field_title_placeholder()}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </Field>
+          <Field>
+            <FieldLabel htmlFor="new-tier-list-title">{m.tier_lists_field_title()}</FieldLabel>
+            <Input
+              id="new-tier-list-title"
+              value={title}
+              maxLength={120}
+              placeholder={m.tier_lists_field_title_placeholder()}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          </Field>
 
-        <DialogFooter>
-          <DialogCancel />
-          <Button onClick={handleCreate} disabled={trimmedTitle === "" || createTierList.isPending}>
-            {m.common_create()}
-          </Button>
-        </DialogFooter>
+          <DialogFooter>
+            <DialogCancel />
+            <Button type="submit" disabled={trimmedTitle === ""} pending={createTierList.isPending}>
+              {m.common_create()}
+            </Button>
+          </DialogFooter>
+        </DialogForm>
       </DialogContent>
     </Dialog>
   );

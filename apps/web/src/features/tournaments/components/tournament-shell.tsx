@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
 import { PageTopBar, PageTopBarSticky, PageTopBarTitle } from "@/components/layout/page-top-bar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TournamentStateBadge } from "@/features/tournaments/components/tournament-state-badge";
 import { useTournamentReport } from "@/features/tournaments/hooks/use-tournament-run";
-import { effectiveStateLabels } from "@/features/tournaments/lib/tournament-display";
 import { cn, PAGE_PADDING_NO_TOP, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -52,13 +52,10 @@ export function TournamentReportFrame({
       <PageTopBarSticky width="capped">
         <PageTopBar>
           <PageTopBarTitle>{data.tournamentName}</PageTopBarTitle>
-          <Badge variant="secondary" className="shrink-0">
-            {
-              effectiveStateLabels()[
-                effectiveTournamentState(data.startsAt, data.endsAt, data.status)
-              ]
-            }
-          </Badge>
+          <TournamentStateBadge
+            state={effectiveTournamentState(data.startsAt, data.endsAt, data.status)}
+            className="shrink-0"
+          />
           {live ? (
             <Badge variant="success" className="shrink-0" title={m.tournaments_report_live_title()}>
               <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-current" />

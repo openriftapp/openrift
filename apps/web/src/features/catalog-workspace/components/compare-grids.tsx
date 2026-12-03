@@ -14,6 +14,7 @@ import type {
 } from "@openrift/shared/types/api/admin";
 import { Suspense } from "react";
 
+import { Heading } from "@/components/heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import type {
   CandidateCardFieldKey,
@@ -47,6 +48,7 @@ import { getProviderLabel } from "@/features/admin/lib/candidate-rows";
 import { PRINTING_FIELD_LABELS } from "@/features/admin/lib/catalog-field-labels";
 import { printingImageDisplayUrl } from "@/features/admin/lib/printing-image-display-url";
 import { activeImageSourceUrl, imagesOnSide } from "@/features/admin/lib/printing-side-images";
+import { RecordEmpty } from "@/features/catalog-workspace/components/record/record-pane";
 import { usePrintingFieldAccept } from "@/features/catalog-workspace/hooks/use-suggestion-writes";
 import { useValueLabels } from "@/features/catalog-workspace/hooks/use-value-labels";
 import { useWorkspaceUndo } from "@/features/catalog-workspace/hooks/use-workspace-undo";
@@ -158,7 +160,7 @@ function PrintingSources({
   const groups = printingCompareGroups(details, printingId, hiddenProviders);
 
   if (groups.every((group) => group.candidates.length === 0)) {
-    return <p className="text-muted-foreground py-4">No source lists this printing.</p>;
+    return <RecordEmpty>No source lists this printing.</RecordEmpty>;
   }
 
   const spreadsheet = (group: PrintingCompareGroup) => (
@@ -181,11 +183,11 @@ function PrintingSources({
     <div className="space-y-4">
       {groups.map((group) => (
         <section key={group.face.faceId} className="space-y-2">
-          <h3 className="font-medium">
+          <Heading level={3} as="h4">
             {group.face.side === 2 ? "Back" : "Front"} · {formatPrintingCode(group.face.publicCode)}
-          </h3>
+          </Heading>
           {group.candidates.length === 0 ? (
-            <p className="text-muted-foreground">No source lists this face.</p>
+            <RecordEmpty>No source lists this face.</RecordEmpty>
           ) : (
             spreadsheet(group)
           )}
@@ -226,7 +228,7 @@ function FaceSources({
   const candidates = faceCompareCandidates(detail, faceId, hiddenProviders);
 
   if (face === undefined || candidates.length === 0) {
-    return <p className="text-muted-foreground py-4">No source lists this face.</p>;
+    return <RecordEmpty>No source lists this face.</RecordEmpty>;
   }
   return (
     <SourceSpreadsheet

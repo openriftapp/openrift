@@ -1,11 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { useState } from "react";
 import type { CSSProperties } from "react";
 
-import { PAGE_HERO_EYEBROW_CLASS, PageHero } from "@/components/layout/page-hero";
 import { PageToc, PageTocMobileTrigger, PageTocProvider } from "@/components/layout/page-toc";
-import { PAGE_TOP_BAR_GEOMETRY } from "@/components/layout/page-top-bar";
 import { SearchInput } from "@/components/search-input";
 import { publicSetListQueryOptions } from "@/features/cards/lib/public-sets-queries";
 import {
@@ -24,15 +21,13 @@ import {
   KeywordsSection,
   SymbolsSection,
 } from "@/features/rules/components/glossary-vocabulary-sections";
-import { KindTabs } from "@/features/rules/components/rules-toolbar";
+import { RulesHero } from "@/features/rules/components/rules-toolbar";
+import { StickyToolbar, useStickyToolbar } from "@/features/rules/components/sticky-toolbar";
 import { KEYWORD_INFO } from "@/features/rules/lib/glossary";
 import type { KeywordRow, SetEntry } from "@/features/rules/lib/glossary-content";
 import { useMarkerList } from "@/hooks/use-enums";
-import { useIsStuck } from "@/hooks/use-is-stuck";
-import { useMeasuredHeight } from "@/hooks/use-measured-height";
 import { useSearchUrlSync } from "@/hooks/use-search-url-sync";
 import { initQueryOptions } from "@/lib/init-queries";
-import { STICKY_SURFACE } from "@/lib/sticky-surface";
 import { cn, PAGE_PADDING_NO_TOP, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -71,9 +66,7 @@ export function GlossaryPage() {
       });
     },
   });
-  const [toolbarEl, setToolbarEl] = useState<HTMLDivElement | null>(null);
-  const isToolbarStuck = useIsStuck(toolbarEl);
-  const toolbarHeight = useMeasuredHeight(toolbarEl);
+  const toolbar = useStickyToolbar();
 
   const keywordRows = buildKeywordRows(init.keywords ?? {});
 
@@ -92,30 +85,9 @@ export function GlossaryPage() {
 
   return (
     <PageTocProvider>
-      <PageHero
-        eyebrow={
-          <>
-            <div className="mb-2">
-              <KindTabs kind="glossary" />
-            </div>
-            <span className={cn(PAGE_HERO_EYEBROW_CLASS, "max-md:hidden")}>
-              {m.rules_hero_eyebrow()}
-            </span>
-          </>
-        }
-        title={m.glossary_title()}
-        lead={m.glossary_intro()}
-        compactOnPhone
-      />
+      <RulesHero kind="glossary" />
       <div className={cn(PAGE_WIDTH.capped, "pt-3", PAGE_PADDING_NO_TOP)}>
-        <div
-          ref={setToolbarEl}
-          className={cn(
-            PAGE_TOP_BAR_GEOMETRY,
-            isToolbarStuck && STICKY_SURFACE,
-            "px-safe mx-safe-neg z-20 mb-4 flex items-center gap-2",
-          )}
-        >
+        <StickyToolbar toolbar={toolbar} className="mb-4">
           <PageTocMobileTrigger
             items={glossaryTocItems()}
             className="sm:w-auto sm:gap-1.5 sm:px-2.5"
@@ -128,14 +100,14 @@ export function GlossaryPage() {
             aria-label={m.glossary_search_placeholder()}
             className="min-w-0 flex-1"
           />
-        </div>
+        </StickyToolbar>
 
         <div
           className="flex gap-6"
           style={
-            toolbarHeight > 0
+            toolbar.height > 0
               ? ({
-                  "--sticky-top": `calc(var(--header-height) + ${toolbarHeight}px + 1rem)`,
+                  "--sticky-top": `calc(var(--header-height) + ${toolbar.height}px + 1rem)`,
                 } as CSSProperties)
               : undefined
           }

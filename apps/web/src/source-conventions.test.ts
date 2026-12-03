@@ -716,8 +716,6 @@ describe("admin display", () => {
         admin("components/upload-preview-tables.tsx"),
         admin("components/meta-review-event-group.tsx"),
         admin("components/meta-review-player-row.tsx"),
-        admin("components/meta-archive-jobs-card.tsx"),
-        admin("components/unmatched-products-panel.tsx"),
         admin("components/candidate-spreadsheet.tsx"),
         admin("components/design/ui/data-section.tsx"),
       ]),
@@ -926,6 +924,55 @@ describe("shared components and tournaments", () => {
       offenders(WEB_FILES, /\b(?:Loader2Icon|LoaderIcon|LoaderCircleIcon)\b/u, [
         web("components/ui/spinner.tsx"),
         web("components/ui/sonner.tsx"),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("opens new-tab links through ExternalAnchor", () => {
+    expect(
+      offenders(WEB_FILES, /target="_blank"/u, [
+        web("components/ui/external-anchor.tsx"),
+        web("features/catalog-workspace/components/record/record-pane.tsx"),
+        web("features/admin/components/printing-page.tsx"),
+        web("features/contribute/components/contribute-form.tsx"),
+        web("features/catalog-workspace/components/face-images-section.tsx"),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("shows inline form errors through FieldError", () => {
+    expect(
+      offenders(WEB_FILES, /<p[^>]*className="text-destructive/u, [
+        web("features/admin/components/printing-page.tsx"),
+        web("features/catalog-workspace/components/face-images-section.tsx"),
+        web("features/catalog-workspace/components/add-face-picker.tsx"),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("labels form controls through Field, not a raw label", () => {
+    expect(
+      offenders(
+        WEB_FILES.filter((file) => !relative(file).startsWith(web("components/ui/"))),
+        /<label[\s>]/u,
+        [
+          web("features/admin/components/printing-page.tsx"),
+          web("features/admin/components/attention-change-list.tsx"),
+          web("features/collections/components/take-wishlist-followup-dialog.tsx"),
+          web("features/decks/components/deck-odds-group-picker.tsx"),
+          web("features/decks/components/deck-compare-page.tsx"),
+          web("features/decks/components/claim-local-decks-prompt.tsx"),
+          web("features/groups/components/lend-card-dialog.tsx"),
+        ],
+      ),
+    ).toEqual([]);
+  });
+
+  it("lays out dialog footers through DialogFooter", () => {
+    expect(
+      offenders(WEB_FILES, /flex justify-end gap-2 pt-2/u, [
+        web("features/collections/components/take-wishlist-followup-dialog.tsx"),
+        web("features/lists/components/move-entry-dialog.tsx"),
       ]),
     ).toEqual([]);
   });

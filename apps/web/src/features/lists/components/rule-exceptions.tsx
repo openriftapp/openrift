@@ -5,6 +5,7 @@ import { XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
+import { FilterChip } from "@/components/ui/filter-chip";
 import { CatalogPrintingVariantLine } from "@/features/cards/components/printing-row";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { printingDisplayName } from "@/features/cards/lib/card-meta";
@@ -24,17 +25,20 @@ function ExclusionChip({
   onRemove: () => void;
 }) {
   return (
-    <span className="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-md py-0.5 pr-0.5 pl-2 text-sm">
-      {label}
-      {detail && <span className="text-xs">{detail}</span>}
-      <ChipRemoveButton
-        aria-label={m.lists_rule_stop_excluding({ label })}
-        className="hover:bg-background/60 ml-0 p-0.5"
-        onClick={onRemove}
-      >
-        <XIcon className="size-3.5" aria-hidden />
-      </ChipRemoveButton>
-    </span>
+    <FilterChip
+      label={
+        detail ? (
+          <>
+            {label} {detail}
+          </>
+        ) : (
+          label
+        )
+      }
+      onRemove={onRemove}
+      removeLabel={m.lists_rule_stop_excluding({ label })}
+      wrap
+    />
   );
 }
 

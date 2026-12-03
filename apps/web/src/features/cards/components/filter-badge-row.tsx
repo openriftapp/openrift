@@ -6,6 +6,7 @@ import { CardIcon } from "@/components/card-icon";
 import { Badge } from "@/components/ui/badge";
 import { Pressable } from "@/components/ui/pressable";
 import { LabelledRow } from "@/features/cards/components/labelled-row";
+import { ToggleBadge } from "@/features/cards/components/toggle-badge";
 import { collapseFilterOptions } from "@/features/cards/lib/collapse-filter-options";
 import type { SignedFilterBinding } from "@/lib/filter-sign";
 import { cn } from "@/lib/utils";
@@ -151,24 +152,19 @@ function FilterBadgeGrid({
         const count = counts?.get(option);
         const isZero = counts !== undefined && (count ?? 0) === 0;
         return (
-          <Badge
+          <ToggleBadge
             key={option}
-            variant={!icon && isSelected ? "default" : "outline"}
+            pressed={isSelected === true}
+            filled={!icon && isSelected === true}
+            excluded={!icon && isExcluded === true}
+            struck={!icon && isExcluded === true}
+            faded={isZero && !isExcluded}
             className={cn(
               icon && "pr-0",
-              !icon && isExcluded && "border-destructive/40 text-destructive line-through",
-              isSecondary && !isSelected && !isExcluded && "opacity-65",
-              isZero && !isSelected && !isExcluded && "opacity-40",
+              isSecondary && !isZero && !isSelected && !isExcluded && "opacity-65",
             )}
-            render={
-              <Pressable
-                aria-pressed={isSelected === true}
-                onClick={() =>
-                  signed
-                    ? signed.onSignedToggle(option, signed.sign ?? "include")
-                    : onToggle?.(option)
-                }
-              />
+            onClick={() =>
+              signed ? signed.onSignedToggle(option, signed.sign ?? "include") : onToggle?.(option)
             }
           >
             {icon && <CardIcon src={icon} />}
@@ -183,7 +179,7 @@ function FilterBadgeGrid({
               {count !== undefined && <span className="ml-1 tabular-nums opacity-60">{count}</span>}
               {isExcluded && <span className="sr-only"> {m.cards_filter_excluded_state()}</span>}
             </span>
-          </Badge>
+          </ToggleBadge>
         );
       })}
       {trailing}

@@ -33,6 +33,7 @@ import { UnmatchedCardCell } from "@/features/tournaments/components/deck-check-
 import { DeckCheckStatsSummary } from "@/features/tournaments/components/deck-check-entry-header";
 import { DeckCheckCardZonesSkeleton } from "@/features/tournaments/components/deck-check-skeletons";
 import { DeckCheckStateBadge } from "@/features/tournaments/components/deck-check-state-badge";
+import { DeckViolationList } from "@/features/tournaments/components/deck-violation-list";
 import { PlayerDeckSourceForm } from "@/features/tournaments/components/player-deck-source-form";
 import type { DeckSourceInput } from "@/features/tournaments/components/player-deck-source-form";
 import { TournamentSectionFrame } from "@/features/tournaments/components/tournament-detail-frame";
@@ -174,13 +175,7 @@ function PlayerDeckBody({ data }: { data: PlayerDeckCheckEntryDetailResponse }) 
         <Alert variant="warning">
           <TriangleAlertIcon />
           <AlertDescription>
-            <ul className="flex list-disc flex-col gap-1 pl-5">
-              {data.violations.map((violation) => (
-                <li key={`${violation.zone}:${violation.code}:${violation.cardId ?? ""}`}>
-                  {violation.message}
-                </li>
-              ))}
-            </ul>
+            <DeckViolationList violations={data.violations} />
           </AlertDescription>
         </Alert>
       ) : null}

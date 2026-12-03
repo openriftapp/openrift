@@ -1,16 +1,16 @@
-import { marketplaceLabel } from "@openrift/shared/marketplace";
 import { pluralize } from "@openrift/shared/strings";
 import type { IgnoredProductResponse } from "@openrift/shared/types/api/admin";
 import { Undo2Icon } from "lucide-react";
 
+import { LanguageChip } from "@/components/language-chip";
 import { PageDescription } from "@/components/layout/page-top-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { TextLink } from "@/components/ui/text-link";
-import { InstantCell } from "@/features/admin/components/admin-crud-shared";
+import { InstantCell, MarketplaceCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
+import { ProductLink } from "@/features/admin/components/price-mappings-utils";
 import {
   useIgnoredProducts,
   useUnignoreProduct,
@@ -28,13 +28,6 @@ function LevelCell({ row }: AdminCellSlotProps<IgnoredProductResponse>) {
   );
 }
 
-function MarketplaceCell({ row }: AdminCellSlotProps<IgnoredProductResponse>) {
-  if (!row) {
-    return null;
-  }
-  return <Badge variant="outline">{marketplaceLabel(row.marketplace)}</Badge>;
-}
-
 function ProductNameCell({ row }: AdminCellSlotProps<IgnoredProductResponse>) {
   if (!row) {
     return null;
@@ -50,16 +43,12 @@ function ExternalIdCell({ row }: AdminCellSlotProps<IgnoredProductResponse>) {
   if (!row) {
     return null;
   }
-  const config = SOURCE_CONFIGS[row.marketplace];
   return (
-    <TextLink
-      className="font-mono underline"
-      href={config.productUrl(row.externalId)}
-      target="_blank"
-      rel="noreferrer"
-    >
-      #{row.externalId}
-    </TextLink>
+    <span className="font-mono">
+      <ProductLink config={SOURCE_CONFIGS[row.marketplace]} externalId={row.externalId}>
+        #{row.externalId}
+      </ProductLink>
+    </span>
   );
 }
 
@@ -78,8 +67,8 @@ function LanguageCell({ row }: AdminCellSlotProps<IgnoredProductResponse>) {
   if (!row) {
     return null;
   }
-  return row.level === "variant" ? (
-    <span className="text-muted-foreground font-mono text-xs">{row.language}</span>
+  return row.level === "variant" && row.language ? (
+    <LanguageChip code={row.language} />
   ) : (
     <span className="text-muted-foreground">—</span>
   );
@@ -129,7 +118,7 @@ const columns: AdminColumnDef<IgnoredProductResponse>[] = [
     header: "Marketplace",
     width: "w-28",
     sortValue: (p) => p.marketplace,
-    cell: <MarketplaceCell />,
+    cell: <MarketplaceCell<IgnoredProductResponse> />,
   },
   {
     header: "Product Name",

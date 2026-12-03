@@ -8,7 +8,9 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { Heading } from "@/components/heading";
-import { Label } from "@/components/ui/label";
+import { PageDescription } from "@/components/layout/page-top-bar";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { StatStrip } from "@/components/ui/stat-strip";
 import { TextLink } from "@/components/ui/text-link";
@@ -31,31 +33,31 @@ export function BoosterPoolsPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageTopBar title="Booster Pools" />
-      <p className="text-muted-foreground">
+      <PageDescription>
         Read-only. Boosters, slots and rates live in shared code. Fix a wrong pool by fixing the
         printing&apos;s marker, channel or product.
-      </p>
+      </PageDescription>
       <div className="flex flex-wrap items-end gap-4">
-        <div className="min-w-64 space-y-1">
-          <Label>Booster</Label>
+        <Field className="w-auto min-w-64">
+          <FieldLabel htmlFor="booster-pool-booster">Booster</FieldLabel>
           <SimpleSelect
+            id="booster-pool-booster"
             items={BOOSTER_SLUGS.map((value) => ({ value, label: value }))}
             value={slug}
             onChange={setSlug}
             label="Booster"
-            className="w-full"
           />
-        </div>
-        <div className="min-w-32 space-y-1">
-          <Label>Language</Label>
+        </Field>
+        <Field className="w-auto min-w-32">
+          <FieldLabel htmlFor="booster-pool-language">Language</FieldLabel>
           <SimpleSelect
+            id="booster-pool-language"
             items={languages.map((value) => ({ value, label: value }))}
             value={shownLanguage}
             onChange={setLanguage}
             label="Language"
-            className="w-full"
           />
-        </div>
+        </Field>
         <div className="flex h-(--control-h) items-center">
           <TextLink render={<Link to="/products/$slug" params={{ slug }} />}>
             Public product page
@@ -87,7 +89,11 @@ function BoosterAuditView({
   );
   const current = audit?.languages.find((entry) => entry.booster.language === language);
   if (!audit || !current) {
-    return <p className="text-muted-foreground">No printings of this set in {language}.</p>;
+    return (
+      <Empty>
+        <EmptyDescription>No printings of this set in {language}.</EmptyDescription>
+      </Empty>
+    );
   }
   const { booster } = current;
   return (

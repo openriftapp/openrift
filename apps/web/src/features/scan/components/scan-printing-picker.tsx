@@ -1,8 +1,9 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
 import { sideKey } from "@openrift/shared/printing-side";
 import type { Printing } from "@openrift/shared/types/catalog";
+import { useState } from "react";
 
-import { Pressable } from "@/components/ui/pressable";
+import { PickerList, PickerRow } from "@/components/ui/picker-list";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -14,7 +15,6 @@ import { PrintingRowContent } from "@/features/cards/components/printing-row";
 import { printingDisplayName } from "@/features/cards/lib/card-meta";
 import type { PickerRequest } from "@/features/scan/lib/scan-resolve";
 import { useScanPrefsStore } from "@/features/scan/stores/scan-prefs-store";
-import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 interface ScanPrintingPickerProps {
@@ -23,6 +23,52 @@ interface ScanPrintingPickerProps {
   onDismiss: () => void;
   title?: string;
   description?: string;
+}
+
+function PrintingPickList({
+  items,
+  candidates,
+  currentId,
+  onPick,
+}: {
+  items: Printing[];
+  candidates: Printing[];
+  currentId?: string;
+  onPick: (printing: Printing) => void;
+}) {
+  const current = items.find((candidate) => candidate.printingId === currentId);
+  const [highlightedId, setHighlightedId] = useState(current ? sideKey(current) : "");
+
+  return (
+    <PickerList highlightedId={highlightedId} onHighlightChange={setHighlightedId}>
+      {items.map((candidate) => {
+        const isCurrent = candidate.printingId === currentId;
+        return (
+          <PickerRow
+            key={sideKey(candidate)}
+            value={sideKey(candidate)}
+            selected={isCurrent}
+            aria-current={isCurrent || undefined}
+            onSelect={() => onPick(candidate)}
+          >
+            <PrintingRowContent
+              printing={candidate}
+              // Full candidate set, not the tab's: the variant label needs every sibling.
+              siblings={candidates}
+              name={printingDisplayName(candidate)}
+              right={
+                isCurrent ? (
+                  <span className="text-muted-foreground shrink-0 text-xs">
+                    {m.scan_picker_current()}
+                  </span>
+                ) : null
+              }
+            />
+          </PickerRow>
+        );
+      })}
+    </PickerList>
+  );
 }
 
 export function ScanPrintingPicker({
@@ -50,36 +96,12 @@ export function ScanPrintingPicker({
   const defaultLanguage = statedLanguage ?? (languages.includes("EN") ? "EN" : languages[0]);
 
   const renderList = (items: Printing[]) => (
-    <div className="flex min-h-0 flex-col gap-1 overflow-y-auto">
-      {items.map((candidate) => {
-        const isCurrent = candidate.printingId === request?.currentId;
-        return (
-          <Pressable
-            key={sideKey(candidate)}
-            aria-current={isCurrent ? "true" : undefined}
-            className={cn(
-              "hover:bg-muted flex w-full items-center rounded-md px-2 py-1.5",
-              isCurrent && "bg-muted",
-            )}
-            onClick={() => onPick(candidate)}
-          >
-            <PrintingRowContent
-              printing={candidate}
-              // Full candidate set, not the tab's: the variant label needs every sibling.
-              siblings={candidates}
-              name={printingDisplayName(candidate)}
-              right={
-                isCurrent ? (
-                  <span className="text-muted-foreground shrink-0 text-xs">
-                    {m.scan_picker_current()}
-                  </span>
-                ) : null
-              }
-            />
-          </Pressable>
-        );
-      })}
-    </div>
+    <PrintingPickList
+      items={items}
+      candidates={candidates}
+      currentId={request?.currentId}
+      onPick={onPick}
+    />
   );
 
   const body =

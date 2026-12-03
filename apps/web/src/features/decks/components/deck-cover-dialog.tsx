@@ -4,9 +4,8 @@ import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { FieldError } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldTitle } from "@/components/ui/field";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
-import { Label } from "@/components/ui/label";
 import { Pressable } from "@/components/ui/pressable";
 import { Slider } from "@/components/ui/slider";
 import { usePreferredPrinting } from "@/features/cards/hooks/use-preferred-printing";
@@ -210,12 +209,10 @@ function DeckCoverForm({
         )}
 
         {draftCardId !== null && (
-          <div className="flex flex-col gap-2">
+          <Field>
             <div className="flex items-center justify-between gap-2">
-              <Label>{m.decks_dialog_cover_focus_label()}</Label>
-              <span className="text-muted-foreground text-sm">
-                {m.decks_dialog_cover_focus_hint()}
-              </span>
+              <FieldTitle>{m.decks_dialog_cover_focus_label()}</FieldTitle>
+              <FieldDescription>{m.decks_dialog_cover_focus_hint()}</FieldDescription>
             </div>
             <Slider
               aria-label={m.decks_dialog_cover_focus_label()}
@@ -229,7 +226,7 @@ function DeckCoverForm({
                 }
               }}
             />
-          </div>
+          </Field>
         )}
 
         <div className="flex max-h-64 flex-wrap gap-2 overflow-y-auto p-1">

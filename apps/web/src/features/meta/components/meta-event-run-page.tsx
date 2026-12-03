@@ -6,13 +6,13 @@ import { ChevronRightIcon } from "lucide-react";
 import { Eyebrow, Heading } from "@/components/heading";
 import { TopBarBreadcrumbBar } from "@/components/layout/top-bar-breadcrumb";
 import { PROSE_MARKUP } from "@/components/message-markup";
+import { SectionHeader } from "@/components/section-header";
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { RowList } from "@/components/ui/row-list";
 import { StatFigure } from "@/components/ui/stat-figure";
 import { TextLink } from "@/components/ui/text-link";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
-import { MetaHeroArt } from "@/features/meta/components/meta-hero";
+import { MetaHeroCard } from "@/features/meta/components/meta-hero";
 import { MetaIdentity } from "@/features/meta/components/meta-identity";
 import { MetaPlayerName } from "@/features/meta/components/meta-player-name";
 import { MetaResultChip } from "@/features/meta/components/meta-result-chip";
@@ -24,10 +24,8 @@ import {
   formatStandingsRecord,
 } from "@/features/meta/lib/meta-format";
 import { metaRunRecord } from "@/features/meta/lib/meta-player-run";
-import { useDomainColors } from "@/hooks/use-domain-colors";
 import { FINAL_GLOW } from "@/lib/accent-wash";
 import { bracketRoundLabel, bracketRoundShortLabel } from "@/lib/bracket-round-label";
-import { deckGlowStyle } from "@/lib/domain";
 import { formatCount } from "@/lib/format";
 import { heroStatRowClass } from "@/lib/hero-stat-row";
 import { cn, PAGE_WIDTH } from "@/lib/utils";
@@ -240,10 +238,10 @@ function RunSection({
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <SectionHeader layout="inline">
         <Heading>{title}</Heading>
         <p className="text-muted-foreground text-sm">{sectionSubtitle(rounds, bestOf)}</p>
-      </div>
+      </SectionHeader>
 
       <div className="text-sm">
         <div className={cn(grid, "-mx-2 hidden h-10 border-b px-2 font-medium sm:grid")}>
@@ -285,7 +283,6 @@ function RunSection({
 export function MetaEventRunPage() {
   const { slug, key } = routeApi.useParams();
   const { data } = useMetaRun(slug, key);
-  const domainColors = useDomainColors();
 
   const { player, rounds } = data;
   const players = new Map(data.opponents.map((row) => [row.id, row]));
@@ -313,78 +310,71 @@ export function MetaEventRunPage() {
       />
 
       <div className={cn(PAGE_WIDTH.capped, "px-safe flex flex-col gap-8 pt-3 pb-10")}>
-        <Card className="relative gap-0 py-0">
-          <div
-            aria-hidden
-            className="absolute inset-0"
-            style={deckGlowStyle(player.legend?.domains ?? [], domainColors)}
-          />
-          <MetaHeroArt
-            imageId={player.legend?.imageId ?? null}
-            alt={champion ?? ""}
-            fullWidthOnPhone
-          />
-
-          <div className="relative flex flex-col gap-3 p-4 sm:p-5 sm:pr-[38%]">
-            <div className="flex flex-col gap-1">
-              <Eyebrow variant="gold" as="p">
-                {player.rank === 1 ? m.meta_run_title_win() : m.meta_run_title()}
-              </Eyebrow>
-              <h2 className="font-heading text-2xl font-bold">{player.playerName}</h2>
-              <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
-                <MetaIdentity
-                  legend={player.legend}
-                  slug={player.legend?.slug}
-                  archiveSlug={player.legend?.archiveSlug}
-                  domains={player.legend?.domains}
-                  className="text-foreground"
-                />
-                {player.champion !== null && (
-                  <>
-                    <span aria-hidden className="text-muted-foreground/60">
-                      ·
-                    </span>
-                    <span>{player.champion.name}</span>
-                  </>
-                )}
-              </p>
-            </div>
-
-            <div className={heroStatRowClass(record === null ? 2 : 3)}>
-              <StatFigure
-                value={formatRank(player.rank, player.rankIsTier)}
-                label={m.meta_run_of_players({ count: fieldSize })}
-                valueClassName="text-border-accent"
+        <MetaHeroCard
+          domains={player.legend?.domains ?? []}
+          imageId={player.legend?.imageId ?? null}
+          alt={champion ?? ""}
+        >
+          <div className="flex flex-col gap-1">
+            <Eyebrow variant="gold" as="p">
+              {player.rank === 1 ? m.meta_run_title_win() : m.meta_run_title()}
+            </Eyebrow>
+            <Heading level={1} as="h2">
+              {player.playerName}
+            </Heading>
+            <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+              <MetaIdentity
+                legend={player.legend}
+                slug={player.legend?.slug}
+                archiveSlug={player.legend?.archiveSlug}
+                domains={player.legend?.domains}
+                className="text-foreground"
               />
-              {record !== null && <StatFigure value={record} label={m.meta_run_final_record()} />}
-              <StatFigure value={formatCount(roundsPlayed)} label={m.meta_run_rounds_played()} />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {player.shareToken !== null && (
-                <Link
-                  to="/meta/decks/$token"
-                  params={{ token: player.shareToken }}
-                  className={buttonVariants({ variant: "outline" })}
-                >
-                  {player.listStatus === "partial"
-                    ? m.meta_list_status_partial()
-                    : m.meta_standings_decklist()}
-                </Link>
+              {player.champion !== null && (
+                <>
+                  <span aria-hidden className="text-muted-foreground/60">
+                    ·
+                  </span>
+                  <span>{player.champion.name}</span>
+                </>
               )}
-              {player.playerKey !== null && (
-                <Link
-                  to="/meta/players/$key"
-                  params={{ key: player.playerKey }}
-                  className={buttonVariants({ variant: "ghost" })}
-                >
-                  {m.meta_event_run_every_finish({ player: player.playerName })}
-                  <ChevronRightIcon />
-                </Link>
-              )}
-            </div>
+            </p>
           </div>
-        </Card>
+
+          <div className={heroStatRowClass(record === null ? 2 : 3)}>
+            <StatFigure
+              value={formatRank(player.rank, player.rankIsTier)}
+              label={m.meta_run_of_players({ count: fieldSize })}
+              valueClassName="text-border-accent"
+            />
+            {record !== null && <StatFigure value={record} label={m.meta_run_final_record()} />}
+            <StatFigure value={formatCount(roundsPlayed)} label={m.meta_run_rounds_played()} />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {player.shareToken !== null && (
+              <Link
+                to="/meta/decks/$token"
+                params={{ token: player.shareToken }}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                {player.listStatus === "partial"
+                  ? m.meta_list_status_partial()
+                  : m.meta_standings_decklist()}
+              </Link>
+            )}
+            {player.playerKey !== null && (
+              <Link
+                to="/meta/players/$key"
+                params={{ key: player.playerKey }}
+                className={buttonVariants({ variant: "ghost" })}
+              >
+                {m.meta_event_run_every_finish({ player: player.playerName })}
+                <ChevronRightIcon />
+              </Link>
+            )}
+          </div>
+        </MetaHeroCard>
 
         <RunSection
           title={m.meta_run_swiss()}

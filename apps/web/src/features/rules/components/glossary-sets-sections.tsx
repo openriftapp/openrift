@@ -4,13 +4,12 @@ import { formatReleasePeriod, isReleasedAnywhere } from "@openrift/shared/set-re
 import { Link } from "@tanstack/react-router";
 
 import { Badge } from "@/components/ui/badge";
-import { RowList } from "@/components/ui/row-list";
 import { TextLink } from "@/components/ui/text-link";
 import type { SetEntry } from "@/features/rules/lib/glossary-content";
 import { numberingPatterns } from "@/features/rules/lib/glossary-content";
 import { m } from "@/paraglide/messages.js";
 
-import { GlossarySectionHeading, GlossaryTermRow, GlossaryTermTile } from "./glossary-shared";
+import { GlossarySectionHeading, GlossaryTermList, GlossaryTermTile } from "./glossary-shared";
 
 export function SetsSection({ sets, query }: { sets: SetEntry[]; query: string }) {
   const visible = sets.filter((setEntry) =>
@@ -66,30 +65,22 @@ export function SetsSection({ sets, query }: { sets: SetEntry[]; query: string }
 }
 
 export function NumberingSection({ query }: { query: string }) {
-  const visible = numberingPatterns().filter((item) =>
-    matchesTextQuery(query, [item.pattern, item.summary]),
-  );
-  if (visible.length === 0) {
-    return null;
-  }
   return (
-    <section>
-      <GlossarySectionHeading id="numbering" title={m.glossary_section_numbering()} />
-      <p className="text-muted-foreground mt-2">{m.glossary_numbering_intro()}</p>
-      <RowList className="mt-4">
-        {visible.map((item) => (
-          <GlossaryTermRow
-            key={item.pattern}
-            term={
-              <code className="bg-muted shrink-0 rounded-md px-2 py-0.5 font-mono">
-                {item.pattern}
-              </code>
-            }
-          >
-            <p className="text-muted-foreground flex-1">{item.summary}</p>
-          </GlossaryTermRow>
-        ))}
-      </RowList>
-    </section>
+    <GlossaryTermList
+      id="numbering"
+      title={m.glossary_section_numbering()}
+      intro={m.glossary_numbering_intro()}
+      terms={numberingPatterns()
+        .filter((item) => matchesTextQuery(query, [item.pattern, item.summary]))
+        .map((item) => ({
+          key: item.pattern,
+          term: (
+            <code className="bg-muted shrink-0 rounded-md px-2 py-0.5 font-mono">
+              {item.pattern}
+            </code>
+          ),
+          description: item.summary,
+        }))}
+    />
   );
 }

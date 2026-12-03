@@ -13,6 +13,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { TextLink } from "@/components/ui/text-link";
 import { CardText, CardTextTokens } from "@/features/cards/components/card-text";
@@ -154,7 +155,7 @@ function ErrataComparison({
         <span>
           {m.card_detail_errata_source()}{" "}
           {errata.sourceUrl ? (
-            <TextLink variant="muted" href={errata.sourceUrl} target="_blank" rel="noreferrer">
+            <TextLink variant="muted" render={<ExternalAnchor href={errata.sourceUrl} />}>
               {errata.source}
             </TextLink>
           ) : (

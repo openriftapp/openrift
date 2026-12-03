@@ -22,3 +22,7 @@ export function ChartHeading({
     </div>
   );
 }
+
+export function ChartFootnote({ children }: { children: ReactNode }) {
+  return <p className="text-muted-foreground text-2xs mt-1">{children}</p>;
+}

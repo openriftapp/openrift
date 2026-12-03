@@ -18,9 +18,9 @@ import { CoverBand } from "@/components/cover-band";
 import { Heading } from "@/components/heading";
 import { SettingsGroup } from "@/components/layout/settings-group";
 import { SettingsSection } from "@/components/layout/settings-section";
-import { ActionBand } from "@/components/ui/action-band";
+import { ActionBand, ActionBandCta } from "@/components/ui/action-band";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import {
   Card,
@@ -32,7 +32,12 @@ import {
 } from "@/components/ui/card";
 import { CardLink } from "@/components/ui/card-link";
 import { CardList, CardRow } from "@/components/ui/card-list";
-import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
+import {
+  DefinitionDetail,
+  DefinitionItem,
+  DefinitionList,
+  DefinitionTerm,
+} from "@/components/ui/definition-list";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RowList, RowListItem, RowListLink } from "@/components/ui/row-list";
@@ -46,7 +51,6 @@ import {
   DemoSection,
 } from "@/features/admin/components/design/demo-primitives";
 import type { DesignGroup } from "@/features/admin/components/design/design-sections";
-import { cn } from "@/lib/utils";
 
 const GROUPS = {
   card: { id: "surfaces-card", title: "Card" },
@@ -254,6 +258,20 @@ export function SurfacesSection() {
             <DefinitionDetail>Sixmorevodka</DefinitionDetail>
           </DefinitionList>
         </DemoRow>
+        <DemoRow
+          label="DefinitionItem"
+          hint="One term and its detail; className styles the detail."
+          className="block"
+        >
+          <DefinitionList className="max-w-md">
+            <DefinitionItem label="Uptime" className="font-mono">
+              4d 7h 12m
+            </DefinitionItem>
+            <DefinitionItem label="Printing" className="truncate">
+              OGN-042 · Jinx, Loose Cannon · Foil
+            </DefinitionItem>
+          </DefinitionList>
+        </DemoRow>
       </DemoGroup>
 
       <DemoGroup {...GROUPS.stat}>
@@ -352,12 +370,7 @@ export function SurfacesSection() {
               label="Trades"
               value={3}
               sub="trades need your action"
-              action={
-                <span className={cn(buttonVariants(), "group-hover/action-band:bg-primary/90")}>
-                  View trades
-                  <ChevronRightIcon className="size-4 transition-transform group-hover/action-band:translate-x-0.5" />
-                </span>
-              }
+              action={<ActionBandCta accent>View trades</ActionBandCta>}
             />
             <ActionBand
               render={<Link to="/admin/design/components" hash="surfaces-action-band" />}
@@ -366,12 +379,7 @@ export function SurfacesSection() {
               label="Trades"
               value="Nothing waiting on you"
               valueClassName="font-sans truncate text-base font-medium"
-              action={
-                <span className={cn(buttonVariants({ variant: "ghost" }))}>
-                  View trades
-                  <ChevronRightIcon className="size-4 transition-transform group-hover/action-band:translate-x-0.5" />
-                </span>
-              }
+              action={<ActionBandCta>View trades</ActionBandCta>}
             />
             <ActionBand
               icon={UserPlusIcon}

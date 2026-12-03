@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { DndContext } from "@dnd-kit/core";
 import type { Card, CardBan } from "@openrift/shared/types/catalog";
 import { render, screen } from "@testing-library/react";
@@ -62,6 +63,15 @@ describe("ZoneThumb", () => {
     renderThumb();
     expect(screen.queryByText("Banned")).toBeNull();
     expect(screen.queryByText(m.cards_thumb_ban_upcoming())).toBeNull();
+  });
+
+  it("shows the name card when the art failed before its error listener attached", () => {
+    const complete = vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    renderThumb();
+    complete.mockRestore();
+
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getByText("Stacked Deck")).toBeDefined();
   });
 });
 

@@ -3,10 +3,11 @@ import { WellKnown } from "@openrift/shared/well-known";
 import { LinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { BrandGlyph } from "@/components/ui/brand-glyph";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { MarkerBadges } from "@/features/cards/components/marker-badges";
 import { sourceBrand } from "@/features/cards/lib/source-brand";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
@@ -37,10 +38,8 @@ function CitationGlyph({ citation }: { citation: PrintingCitation }) {
     <Tooltip>
       <TooltipTrigger
         render={
-          <a
+          <ExternalAnchor
             href={citation.sourceUrl}
-            target="_blank"
-            rel="noreferrer"
             aria-label={citation.label}
             className="hover:text-foreground"
             // The row behind this opens the card detail. A click or Enter on a
@@ -97,20 +96,7 @@ export function PrintingNotesCell({
           <span className="hidden truncate @[10rem]:inline">{comment}</span>
         </span>
       )}
-      {shownMarkers.length > 0 && (
-        <span className="flex min-w-0 shrink items-center gap-1">
-          {shownMarkers.map((marker) => (
-            <Badge
-              key={marker.id}
-              variant="secondary"
-              title={marker.description ?? marker.label}
-              className="min-w-0 shrink"
-            >
-              <span className="truncate">{marker.label}</span>
-            </Badge>
-          ))}
-        </span>
-      )}
+      {shownMarkers.length > 0 && <MarkerBadges markers={shownMarkers} truncate />}
       {citations.length > 0 && (
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           {citations.map((citation) => (

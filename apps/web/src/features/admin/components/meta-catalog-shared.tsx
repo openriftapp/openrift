@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import type { MetaMirrorRow } from "@/features/admin/lib/meta-mirror-rows";
 import { useDeckFormatList } from "@/hooks/use-enums";
@@ -44,8 +44,8 @@ export function MetaMirrorFormatDialog({
               : `The source calls it "${row.unmappedFormat}", which maps to none of our formats.`}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-2">
-          <Label htmlFor="meta-mirror-publish-format">Format</Label>
+        <Field>
+          <FieldLabel htmlFor="meta-mirror-publish-format">Format</FieldLabel>
           <SimpleSelect
             id="meta-mirror-publish-format"
             items={formats.map((entry) => ({ value: entry.slug, label: entry.label }))}
@@ -55,7 +55,7 @@ export function MetaMirrorFormatDialog({
             placeholder="Pick a format"
             className="w-full"
           />
-        </div>
+        </Field>
         <DialogFooter>
           <DialogCancel />
           <Button disabled={format === ""} pending={pending} onClick={() => onConfirm(format)}>

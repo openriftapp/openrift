@@ -5,7 +5,7 @@ import { Heading } from "@/components/heading";
 import type { PageTocItem } from "@/components/layout/page-toc";
 import { Card } from "@/components/ui/card";
 import { OrnamentRule } from "@/components/ui/ornament";
-import { RowListItem } from "@/components/ui/row-list";
+import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import type { Section } from "@/features/rules/lib/glossary-content";
@@ -66,6 +66,36 @@ export function GlossaryTermRow({ term, children }: { term: ReactNode; children:
       <span className="flex items-center gap-2 font-medium sm:w-36 sm:shrink-0">{term}</span>
       {children}
     </RowListItem>
+  );
+}
+
+export function GlossaryTermList({
+  id,
+  title,
+  intro,
+  terms,
+  after,
+}: Section & {
+  intro: ReactNode;
+  terms: { key: string; term: ReactNode; description: ReactNode }[];
+  after?: ReactNode;
+}) {
+  if (terms.length === 0) {
+    return null;
+  }
+  return (
+    <section>
+      <GlossarySectionHeading id={id} title={title} />
+      <p className="text-muted-foreground mt-2">{intro}</p>
+      <RowList className="mt-4">
+        {terms.map((entry) => (
+          <GlossaryTermRow key={entry.key} term={entry.term}>
+            <p className="text-muted-foreground flex-1">{entry.description}</p>
+          </GlossaryTermRow>
+        ))}
+      </RowList>
+      {after}
+    </section>
   );
 }
 

@@ -11,22 +11,26 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { TextLink } from "@/components/ui/text-link";
 import { Textarea } from "@/components/ui/textarea";
 import {
   CountCell,
+  DescriptionCell,
   DescriptionInput,
   DraftTextInput,
   InstantCell,
   SlugCell,
+  TextCell,
 } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { SetPicker } from "@/features/admin/components/set-picker";
@@ -82,18 +86,6 @@ function NameCell({ row }: AdminCellSlotProps<ProductSummary>) {
   );
 }
 
-function DescriptionCell({ row }: AdminCellSlotProps<ProductSummary>) {
-  return <span className="text-muted-foreground line-clamp-1 max-w-64">{row?.description}</span>;
-}
-
-function SetCell({ row }: AdminCellSlotProps<ProductSummary>) {
-  return <span className="text-muted-foreground">{row?.set?.name}</span>;
-}
-
-function CardTotalCell({ row }: AdminCellSlotProps<ProductSummary>) {
-  return <span>{row?.cardTotal}</span>;
-}
-
 function SetInput({ draft, setDraft }: AdminDraftSlotProps<ProductDraft>) {
   if (!draft || !setDraft) {
     return null;
@@ -122,13 +114,25 @@ const productColumns: AdminColumnDef<ProductSummary, ProductDraft>[] = [
       <DraftTextInput<ProductDraft> field="slug" letterCase="lower" className="w-56 font-mono" />
     ),
   },
-  { header: "Set", sortValue: (p) => p.set?.name ?? "", cell: <SetCell />, editCell: <SetInput /> },
+  {
+    header: "Set",
+    sortValue: (p) => p.set?.name ?? "",
+    cell: (
+      <TextCell<ProductSummary> value={(row) => row.set?.name} className="text-muted-foreground" />
+    ),
+    editCell: <SetInput />,
+  },
   {
     header: "Description",
-    cell: <DescriptionCell />,
+    cell: <DescriptionCell<ProductSummary> />,
     editCell: <DescriptionInput<ProductDraft> placeholder="Optional markdown description" />,
   },
-  { header: "Cards", align: "right", sortValue: (p) => p.cardTotal, cell: <CardTotalCell /> },
+  {
+    header: "Cards",
+    align: "right",
+    sortValue: (p) => p.cardTotal,
+    cell: <CountCell<ProductSummary> count={(row) => row.cardTotal} />,
+  },
   {
     header: "Unique",
     align: "right",
@@ -143,9 +147,11 @@ const productColumns: AdminColumnDef<ProductSummary, ProductDraft>[] = [
 ];
 
 function ListPicker({
+  id,
   value,
   onChange,
 }: {
+  id?: string;
   value: string;
   onChange: (listId: string, listName: string) => void;
 }) {
@@ -156,28 +162,34 @@ function ListPicker({
 
   if (printingLists.length === 0) {
     return (
-      <p className="text-muted-foreground text-sm">
-        You have no printing lists yet. Build the product in an organize list with printing
-        granularity first, then snapshot it here.
-      </p>
+      <Empty>
+        <EmptyDescription>
+          You have no printing lists yet. Build the product in an organize list with printing
+          granularity first, then snapshot it here.
+        </EmptyDescription>
+      </Empty>
     );
   }
   return (
-    <ComboboxPicker
-      trigger="input"
-      options={printingLists.map((list) => ({
-        value: list.id,
-        label: `${list.name} (${list.entryCount} entries)`,
-      }))}
-      value={value === "" ? null : value}
-      onChange={(listId) => {
-        const list = printingLists.find((entry) => entry.id === listId);
-        onChange(list?.id ?? "", list?.name ?? "");
-      }}
-      aria-label="Source list"
-      placeholder="Pick one of your printing lists"
-      emptyText="No matching lists"
-    />
+    <>
+      <FieldLabel htmlFor={id}>Source list</FieldLabel>
+      <ComboboxPicker
+        id={id}
+        trigger="input"
+        options={printingLists.map((list) => ({
+          value: list.id,
+          label: `${list.name} (${list.entryCount} entries)`,
+        }))}
+        value={value === "" ? null : value}
+        onChange={(listId) => {
+          const list = printingLists.find((entry) => entry.id === listId);
+          onChange(list?.id ?? "", list?.name ?? "");
+        }}
+        aria-label="Source list"
+        placeholder="Pick one of your printing lists"
+        emptyText="No matching lists"
+      />
+    </>
   );
 }
 
@@ -234,10 +246,10 @@ function CreateProductDialog({
           <DialogHeader>
             <DialogTitle>Create product from list</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label>Source list</Label>
+          <FieldGroup className="gap-4">
+            <Field>
               <ListPicker
+                id="product-list"
                 value={draft.listId}
                 onChange={(listId, listName) =>
                   setDraft((prev) => ({
@@ -248,22 +260,22 @@ function CreateProductDialog({
                   }))
                 }
               />
-              <p className="text-muted-foreground text-xs">
+              <FieldDescription>
                 The list&apos;s cards and quantities become the product&apos;s contents. The product
                 is a snapshot: later list edits don&apos;t apply until you re-sync.
-              </p>
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="product-name">Name</Label>
+              </FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="product-name">Name</FieldLabel>
               <Input
                 id="product-name"
                 value={draft.name}
                 onChange={(e) => setDraft((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder="Origins Starter Set"
               />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="product-slug">Slug</Label>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="product-slug">Slug</FieldLabel>
               <Input
                 id="product-slug"
                 value={draft.slug}
@@ -273,20 +285,21 @@ function CreateProductDialog({
                 placeholder="origins-starter-set"
                 className="font-mono"
               />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label>Set</Label>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="product-set">Set</FieldLabel>
               <SetPicker
+                id="product-set"
                 value={draft.setId}
                 onChange={(setId) => setDraft((prev) => ({ ...prev, setId }))}
                 noneLabel="No set"
               />
-              <p className="text-muted-foreground text-xs">
+              <FieldDescription>
                 The wave the product released with. The public products page groups by it.
-              </p>
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="product-description">Description</Label>
+              </FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="product-description">Description</FieldLabel>
               <Textarea
                 id="product-description"
                 value={draft.description}
@@ -294,17 +307,15 @@ function CreateProductDialog({
                 placeholder="Optional markdown blurb shown on the product page."
                 rows={3}
               />
-            </div>
+            </Field>
             {error && (
               <Alert variant="destructive">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
-          </div>
+          </FieldGroup>
           <DialogFooter>
-            <Button variant="outline" onClick={() => handleOpenChange(false)}>
-              Cancel
-            </Button>
+            <DialogCancel />
             <Button type="submit" pending={createProduct.isPending}>
               Create product
             </Button>
@@ -381,9 +392,7 @@ function ResyncDialog({
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => handleOpenChange(false)}>
-              Cancel
-            </Button>
+            <DialogCancel />
             <Button type="submit" pending={resyncProduct.isPending}>
               Replace contents
             </Button>

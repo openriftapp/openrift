@@ -11,7 +11,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { FieldError } from "@/components/ui/field";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
+import { ImagePlaceholder } from "@/features/admin/components/image-placeholder";
 import { CardTextInput } from "@/features/contribute/components/card-text-input";
 import type { CardTextVariant } from "@/features/contribute/components/card-text-input";
 
@@ -49,11 +51,7 @@ export function CardTextExpandDialog({
     setOpen(false);
   }
 
-  const noImage = (
-    <div className="text-muted-foreground border-input flex h-40 items-center justify-center rounded-md border border-dashed px-3 text-center">
-      No image available for this printing.
-    </div>
-  );
+  const noImage = <ImagePlaceholder>No image available for this printing.</ImagePlaceholder>;
 
   return (
     <>
@@ -101,9 +99,7 @@ export function CardTextExpandDialog({
               />
             </div>
             {rejected && requiredError && (
-              <p role="alert" className="text-destructive text-xs">
-                {requiredError}
-              </p>
+              <FieldError className="text-xs">{requiredError}</FieldError>
             )}
             <DialogFooter>
               <Button

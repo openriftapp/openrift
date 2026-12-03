@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 
 import { MultiSelectCombobox } from "@/components/multi-select-combobox";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
 import { useCards } from "@/features/cards/hooks/use-cards";
@@ -169,7 +170,7 @@ function RuleBlock({
   const netOwned = useRuleEditorStore((state) => state.rules[index]?.netOwned ?? false);
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-3">
+    <Card size="sm" className="px-3">
       <div className="flex items-center justify-between">
         <div className="flex items-baseline gap-2">
           <span className="text-sm font-medium">{title}</span>
@@ -195,7 +196,7 @@ function RuleBlock({
         wording={wording}
         collectionOptions={collectionOptions}
       />
-    </div>
+    </Card>
   );
 }
 

@@ -4,8 +4,7 @@ import { LayoutGridIcon, ListIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { SearchInput } from "@/components/search-input";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { IconToggleGroup } from "@/components/ui/icon-toggle-group";
 import { MobileOptionsDrawer } from "@/features/cards/components/options-bar";
 import type { SortGroupOption } from "@/features/cards/components/sort-group-controls";
 import { SortGroupControls } from "@/features/cards/components/sort-group-controls";
@@ -50,36 +49,25 @@ function DensityToggle({ className }: { className?: string }) {
   const density = useDeckListPrefsStore((state) => state.density);
   const setDensity = useDeckListPrefsStore((state) => state.setDensity);
   return (
-    // Default size, not sm: everything else in this row is h-8.
-    <ToggleGroup
+    <IconToggleGroup
       className={className}
       variant="outline"
-      spacing={0}
-      value={[density]}
-      onValueChange={([next]) => {
-        if (next === "grid" || next === "list") {
-          setDensity(next);
-        }
-      }}
       aria-label={m.decks_list_density_aria()}
-    >
-      <Tooltip>
-        <TooltipTrigger
-          render={<ToggleGroupItem value="grid" aria-label={m.decks_list_grid_view()} />}
-        >
-          <LayoutGridIcon className="size-4" />
-        </TooltipTrigger>
-        <TooltipContent>{m.decks_list_grid_view()}</TooltipContent>
-      </Tooltip>
-      <Tooltip>
-        <TooltipTrigger
-          render={<ToggleGroupItem value="list" aria-label={m.decks_list_list_view()} />}
-        >
-          <ListIcon className="size-4" />
-        </TooltipTrigger>
-        <TooltipContent>{m.decks_list_list_view()}</TooltipContent>
-      </Tooltip>
-    </ToggleGroup>
+      value={density}
+      onValueChange={setDensity}
+      options={[
+        {
+          value: "grid",
+          icon: LayoutGridIcon,
+          label: m.decks_list_grid_view(),
+        },
+        {
+          value: "list",
+          icon: ListIcon,
+          label: m.decks_list_list_view(),
+        },
+      ]}
+    />
   );
 }
 

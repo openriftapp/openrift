@@ -12,6 +12,7 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ExternalAnchor } from "@/components/ui/external-anchor";
+import { IndicatorDot } from "@/components/ui/indicator-dot";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useHelpMenuFlags } from "@/hooks/use-help-menu-flags";
 import type { LockedFeatureKey } from "@/lib/nav-items";
@@ -19,13 +20,7 @@ import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 export function UnreadDot({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      data-testid="whats-new-unread-dot"
-      className={cn("bg-primary size-2 shrink-0 rounded-full", className)}
-    />
-  );
+  return <IndicatorDot data-testid="whats-new-unread-dot" className={className} />;
 }
 
 const POPOVER_ROW_CLASS = "hover:bg-muted flex items-center gap-3 rounded-md px-2 py-2 text-sm";

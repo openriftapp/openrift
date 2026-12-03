@@ -3,6 +3,7 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import { useId } from "react";
 
 import { MarketplaceIcon } from "@/components/marketplace-icon";
+import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Pressable } from "@/components/ui/pressable";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -57,29 +58,26 @@ export function ListValueLabel({ kind, entries }: ListValueLabelProps) {
         <SectionHeading as="h3" id={titleId}>
           {m.lists_value_by_marketplace()}
         </SectionHeading>
-        <dl className="grid grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-1.5 text-sm">
+        <DefinitionList className="grid-cols-[auto_auto] gap-y-1.5">
           {rows.map((row) => (
             <div key={row.marketplace} className="contents">
-              <dt
-                className={cn(
-                  "flex items-center gap-2",
-                  row.marketplace !== favorite.marketplace && "text-muted-foreground",
-                )}
+              <DefinitionTerm
+                icon={<MarketplaceIcon marketplace={row.marketplace} />}
+                className={cn(row.marketplace === favorite.marketplace && "text-foreground")}
               >
-                <MarketplaceIcon marketplace={row.marketplace} />
                 {MARKETPLACE_META[row.marketplace].label}
-              </dt>
-              <dd className="text-right tabular-nums">
+              </DefinitionTerm>
+              <DefinitionDetail className="text-right tabular-nums">
                 {row.value}
                 {row.unpriced > 0 && (
                   <span className="text-muted-foreground/60 ml-1 text-xs">
                     {m.common_unpriced({ count: row.unpriced })}
                   </span>
                 )}
-              </dd>
+              </DefinitionDetail>
             </div>
           ))}
-        </dl>
+        </DefinitionList>
       </PopoverContent>
     </Popover>
   );

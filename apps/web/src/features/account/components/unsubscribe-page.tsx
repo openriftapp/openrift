@@ -3,6 +3,7 @@ import { Link, getRouteApi } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 
+import { LinkGoneState } from "@/components/link-gone-state";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -53,12 +54,16 @@ export function UnsubscribePage() {
 
   if (!preview.valid) {
     return (
-      <Shell title={m.unsubscribe_invalid_title()}>
-        <p className="text-muted-foreground text-sm">{m.unsubscribe_invalid_body()}</p>
-        <Link to="/" className={buttonVariants()}>
-          {m.unsubscribe_go_home()}
-        </Link>
-      </Shell>
+      <LinkGoneState
+        width="capped"
+        title={m.unsubscribe_invalid_title()}
+        description={m.unsubscribe_invalid_body()}
+        action={
+          <Link to="/" className={buttonVariants()}>
+            {m.unsubscribe_go_home()}
+          </Link>
+        }
+      />
     );
   }
 

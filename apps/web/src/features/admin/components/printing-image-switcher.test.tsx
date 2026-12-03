@@ -127,6 +127,16 @@ describe("PrintingImageSwitcher writes", () => {
   });
 });
 
+describe("PrintingImageSwitcher URL inputs", () => {
+  it("names the button that closes the image URL input", () => {
+    renderSwitcher();
+    fireEvent.click(screen.getByRole("button", { name: /Add from URL/u }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel adding from URL" }));
+
+    expect(screen.queryByPlaceholderText("Image URL…")).toBeNull();
+  });
+});
+
 describe("PrintingImageSwitcher file edits", () => {
   it("holds rotate, trim, contrast and straighten while any of them is saving", () => {
     state.editingImageIds = ["img-1"];

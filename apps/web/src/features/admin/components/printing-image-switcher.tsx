@@ -23,11 +23,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Input } from "@/components/ui/input";
 import { Pressable } from "@/components/ui/pressable";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SimpleSelect } from "@/components/ui/simple-select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { sortByProviderOrder } from "@/features/admin/components/card-detail-shared";
 import { ImagePreview } from "@/features/admin/components/image-preview";
 import { RehostStatusBadge } from "@/features/admin/components/rehost-status-badge";
@@ -65,6 +66,44 @@ function imageLabel(img: AdminPrintingImageResponse): string {
 }
 
 const UPLOAD = { limit: "upload" } as const;
+
+function UrlAddRow({
+  label,
+  submitLabel,
+  cancelLabel,
+  value,
+  onValueChange,
+  pending,
+  onSubmit,
+  onCancel,
+}: {
+  label: string;
+  submitLabel: string;
+  cancelLabel: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  pending: boolean;
+  onSubmit: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div className="flex gap-1">
+      <Input
+        aria-label={label}
+        placeholder={`${label}…`}
+        value={value}
+        onChange={(e) => onValueChange(e.target.value)}
+        className="flex-1"
+      />
+      <Button variant="outline" disabled={!value.trim()} pending={pending} onClick={onSubmit}>
+        {submitLabel}
+      </Button>
+      <Button variant="ghost" aria-label={cancelLabel} onClick={onCancel}>
+        <XIcon className="size-3" />
+      </Button>
+    </div>
+  );
+}
 
 export function PrintingImageSwitcher({
   printingId,
@@ -352,42 +391,38 @@ export function PrintingImageSwitcher({
             <Badge variant="outline">Straightened</Badge>
           )}
           {effectiveImage?.originalUrl && (
-            <a
+            <ExternalAnchor
               href={effectiveImage.originalUrl}
-              target="_blank"
-              rel="noreferrer"
               className="text-muted-foreground hover:text-foreground truncate text-xs"
               title={effectiveImage.originalUrl}
             >
               {hostnameFromUrl(effectiveImage.originalUrl) ?? "upload"}
-            </a>
+            </ExternalAnchor>
           )}
           {toolsMenu}
         </div>
       )}
       {sortedImages.length > 0 && !tile && (
-        <ToggleGroup
-          variant="outline"
-          size="sm"
-          spacing={0}
+        <SegmentedControl
           aria-label="Which image"
+          size="sm"
           className="max-w-full flex-wrap"
-          value={effectiveImage ? [effectiveImage.id] : []}
-          onValueChange={([next]) => {
-            setSelectedId(next ?? null);
-          }}
-        >
-          {sortedImages.map((img) => (
-            <ToggleGroupItem key={img.id} value={img.id}>
-              {imageLabel(img)} ({img.face})
-              {!img.rehostedUrl && (
-                <span title={rehostStatusTitle(img)} className="inline-flex">
-                  <TriangleAlertIcon className="text-destructive" />
-                </span>
-              )}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          value={effectiveImage?.id ?? ""}
+          onValueChange={setSelectedId}
+          options={sortedImages.map((img) => ({
+            value: img.id,
+            label: (
+              <>
+                {imageLabel(img)} ({img.face})
+                {!img.rehostedUrl && (
+                  <span title={rehostStatusTitle(img)} className="inline-flex">
+                    <TriangleAlertIcon className="text-destructive" />
+                  </span>
+                )}
+              </>
+            ),
+          }))}
+        />
       )}
 
       {effectiveImage?.rehostedUrl && (
@@ -417,31 +452,19 @@ export function PrintingImageSwitcher({
       />
 
       {showUrlInput && (
-        <div className="flex gap-1">
-          <Input
-            placeholder="Image URL…"
-            value={urlValue}
-            onChange={(e) => setUrlValue(e.target.value)}
-            className="flex-1"
-          />
-          <Button
-            variant="outline"
-            disabled={!urlValue.trim()}
-            pending={addImageFromUrl.isPending}
-            onClick={() => void addFromUrl()}
-          >
-            Add
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setShowUrlInput(false);
-              setUrlValue("");
-            }}
-          >
-            <XIcon className="size-3" />
-          </Button>
-        </div>
+        <UrlAddRow
+          label="Image URL"
+          submitLabel="Add"
+          cancelLabel="Cancel adding from URL"
+          value={urlValue}
+          onValueChange={setUrlValue}
+          pending={addImageFromUrl.isPending}
+          onSubmit={() => void addFromUrl()}
+          onCancel={() => {
+            setShowUrlInput(false);
+            setUrlValue("");
+          }}
+        />
       )}
 
       {/* Shown only while this side has no active image; a pin persists and reactivates if that image is later removed. */}
@@ -506,31 +529,19 @@ export function PrintingImageSwitcher({
             );
           })()}
           {showFallbackUrlInput && (
-            <div className="flex gap-1">
-              <Input
-                placeholder="Substitute art URL…"
-                value={fallbackUrlValue}
-                onChange={(e) => setFallbackUrlValue(e.target.value)}
-                className="flex-1"
-              />
-              <Button
-                variant="outline"
-                disabled={!fallbackUrlValue.trim()}
-                pending={addFallbackArtUrl.isPending}
-                onClick={() => void pinFallbackUrl()}
-              >
-                Pin
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setShowFallbackUrlInput(false);
-                  setFallbackUrlValue("");
-                }}
-              >
-                <XIcon className="size-3" />
-              </Button>
-            </div>
+            <UrlAddRow
+              label="Substitute art URL"
+              submitLabel="Pin"
+              cancelLabel="Cancel pinning from URL"
+              value={fallbackUrlValue}
+              onValueChange={setFallbackUrlValue}
+              pending={addFallbackArtUrl.isPending}
+              onSubmit={() => void pinFallbackUrl()}
+              onCancel={() => {
+                setShowFallbackUrlInput(false);
+                setFallbackUrlValue("");
+              }}
+            />
           )}
         </div>
       )}

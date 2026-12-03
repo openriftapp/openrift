@@ -11,9 +11,11 @@ import type {
 } from "@openrift/shared/types/api/admin";
 
 import { ShowMoreButton } from "@/components/show-more-button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CardList } from "@/components/ui/card-list";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CandidateSpreadsheet } from "@/features/admin/components/candidate-spreadsheet";
 import {
@@ -92,7 +94,9 @@ export function PrintingSourcesCard({
         {details.length === 0 ? (
           <Skeleton className="h-24 w-full" />
         ) : sources.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No source is linked to this printing.</p>
+          <Empty>
+            <EmptyDescription>No source is linked to this printing.</EmptyDescription>
+          </Empty>
         ) : (
           <CandidateSpreadsheet
             fields={fields}
@@ -147,7 +151,9 @@ export function PrintingMarketplaceCard({
         {data === undefined ? (
           <Skeleton className="h-16 w-full" />
         ) : mappings.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No listing is mapped to this printing.</p>
+          <Empty>
+            <EmptyDescription>No listing is mapped to this printing.</EmptyDescription>
+          </Empty>
         ) : (
           <CardList>
             {mappings.map((mapping) => (
@@ -213,7 +219,9 @@ export function PrintingHistoryCard({ printingId }: { printingId: string }) {
       <CardContent className="space-y-3">
         {events.isPending && <Skeleton className="h-16 w-full" />}
         {events.isError && (
-          <p className="text-muted-foreground text-sm">The change log could not be loaded.</p>
+          <Alert variant="destructive">
+            <AlertDescription>The change log could not be loaded.</AlertDescription>
+          </Alert>
         )}
         {rows.length > 0 && (
           <CardList>
@@ -223,9 +231,9 @@ export function PrintingHistoryCard({ printingId }: { printingId: string }) {
           </CardList>
         )}
         {!events.isPending && !events.isError && rows.length === 0 && !events.hasNextPage && (
-          <p className="text-muted-foreground text-sm">
-            Nothing has happened to this printing yet.
-          </p>
+          <Empty>
+            <EmptyDescription>Nothing has happened to this printing yet.</EmptyDescription>
+          </Empty>
         )}
         {events.hasNextPage && (
           <ShowMoreButton
@@ -233,7 +241,7 @@ export function PrintingHistoryCard({ printingId }: { printingId: string }) {
             pending={events.isFetchingNextPage}
             onClick={() => void events.fetchNextPage()}
           >
-            {events.isFetchingNextPage ? "Looking further back" : "Load more"}
+            Load more
           </ShowMoreButton>
         )}
       </CardContent>

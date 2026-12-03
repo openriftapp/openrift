@@ -11,11 +11,18 @@ import { SettingsRow } from "@/components/layout/settings-row";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { ShareLinkRow } from "@/components/share/share-link-row";
 import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { OverlayPresetsSection } from "@/features/stage/components/overlay-presets-section";
 import {
   useDisableOverlayToken,
@@ -27,8 +34,6 @@ import { runReportedMutation } from "@/lib/run-reported-mutation";
 import { getSiteUrl } from "@/lib/site-config";
 import { m } from "@/paraglide/messages.js";
 
-const CORNER_VALUES: OverlayCorner[] = ["top-left", "top-right", "bottom-left", "bottom-right"];
-
 function corners(): { value: OverlayCorner; label: string }[] {
   return [
     { value: "top-left", label: m.stage_corner_top_left() },
@@ -38,12 +43,6 @@ function corners(): { value: OverlayCorner; label: string }[] {
   ];
 }
 
-function isCorner(value: unknown): value is OverlayCorner {
-  return CORNER_VALUES.some((corner) => corner === value);
-}
-
-const PLATE_POSITION_VALUES: OverlayPlatePosition[] = ["auto", "left", "right", "above", "below"];
-
 function platePositions(): { value: OverlayPlatePosition; label: string }[] {
   return [
     { value: "auto", label: m.stage_plate_position_auto() },
@@ -52,10 +51,6 @@ function platePositions(): { value: OverlayPlatePosition; label: string }[] {
     { value: "above", label: m.stage_plate_position_above() },
     { value: "below", label: m.stage_plate_position_below() },
   ];
-}
-
-function isPlatePosition(value: unknown): value is OverlayPlatePosition {
-  return PLATE_POSITION_VALUES.some((position) => position === value);
 }
 
 export function OverlaySettingsPanel({
@@ -119,7 +114,7 @@ export function OverlaySettingsPanel({
           <Button
             className="w-fit"
             onClick={() => enableToken.mutate()}
-            disabled={enableToken.isPending}
+            pending={enableToken.isPending}
           >
             {m.stage_browser_source_enable()}
           </Button>
@@ -139,30 +134,23 @@ export function OverlaySettingsPanel({
       />
 
       <SettingsSection title={m.stage_placement_title()}>
-        <div className="flex flex-col gap-2">
-          <Label>{m.stage_corner_label()}</Label>
-          <ToggleGroup
+        <Field>
+          <FieldTitle>{m.stage_corner_label()}</FieldTitle>
+          <SegmentedControl
             aria-label={m.stage_corner_label()}
-            variant="outline"
-            value={[payload.corner]}
-            onValueChange={([next]) => {
-              if (isCorner(next)) {
-                updateSettings.mutate({ corner: next });
-              }
-            }}
+            options={corners()}
+            value={payload.corner}
+            onValueChange={(corner) => updateSettings.mutate({ corner })}
             className="grid w-full grid-cols-2"
-          >
-            {corners().map((corner) => (
-              <ToggleGroupItem key={corner.value} value={corner.value}>
-                {corner.label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
+          />
+        </Field>
 
-        <div className="flex flex-col gap-2">
-          <Label>{m.stage_overlay_card_size_label({ scale: shownScale })}</Label>
+        <Field>
+          <FieldLabel htmlFor="overlay-card-size">
+            {m.stage_overlay_card_size_label({ scale: shownScale })}
+          </FieldLabel>
           <Slider
+            id="overlay-card-size"
             aria-label={m.stage_card_size()}
             min={OVERLAY_SCALE.min}
             max={OVERLAY_SCALE.max}
@@ -182,7 +170,7 @@ export function OverlaySettingsPanel({
               }
             }}
           />
-        </div>
+        </Field>
       </SettingsSection>
 
       <SettingsSection
@@ -198,30 +186,20 @@ export function OverlaySettingsPanel({
       >
         {payload.showPlate && (
           <>
-            <div className="flex flex-col gap-2">
-              <Label>{m.stage_plate_position_label()}</Label>
-              <ToggleGroup
+            <Field>
+              <FieldTitle>{m.stage_plate_position_label()}</FieldTitle>
+              <SegmentedControl
                 aria-label={m.stage_plate_position_aria()}
-                variant="outline"
-                value={[payload.platePosition]}
-                onValueChange={([next]) => {
-                  if (isPlatePosition(next)) {
-                    updateSettings.mutate({ platePosition: next });
-                  }
-                }}
+                options={platePositions()}
+                value={payload.platePosition}
+                onValueChange={(platePosition) => updateSettings.mutate({ platePosition })}
                 className="grid w-full grid-cols-5"
-              >
-                {platePositions().map((position) => (
-                  <ToggleGroupItem key={position.value} value={position.value}>
-                    {position.label}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-              <p className="text-muted-foreground text-sm">{m.stage_plate_position_auto_hint()}</p>
-            </div>
+              />
+              <FieldDescription>{m.stage_plate_position_auto_hint()}</FieldDescription>
+            </Field>
 
-            <div className="flex flex-col gap-2">
-              <Label>{m.stage_plate_fields_label()}</Label>
+            <FieldSet>
+              <FieldLegend variant="label">{m.stage_plate_fields_label()}</FieldLegend>
               {plateFieldOptions().map((field) => (
                 <SettingsRow
                   key={field.key}
@@ -237,14 +215,14 @@ export function OverlaySettingsPanel({
                   />
                 </SettingsRow>
               ))}
-            </div>
+            </FieldSet>
           </>
         )}
       </SettingsSection>
 
       <SettingsSection title={m.stage_qr_title()}>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="overlay-qr-url">{m.stage_qr_url_label()}</Label>
+        <Field>
+          <FieldLabel htmlFor="overlay-qr-url">{m.stage_qr_url_label()}</FieldLabel>
           <Input
             id="overlay-qr-url"
             type="url"
@@ -253,8 +231,8 @@ export function OverlaySettingsPanel({
             onChange={(event) => setQrDraft(event.target.value)}
             onBlur={() => void commitQrUrl()}
           />
-          <p className="text-muted-foreground text-sm">{m.stage_qr_url_hint()}</p>
-        </div>
+          <FieldDescription>{m.stage_qr_url_hint()}</FieldDescription>
+        </Field>
       </SettingsSection>
 
       <OverlayPresetsSection channel={channel} />

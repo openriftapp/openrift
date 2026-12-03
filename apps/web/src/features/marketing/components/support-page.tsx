@@ -18,6 +18,7 @@ import { MarketplaceLink } from "@/components/marketplace-link";
 import { BrandGlyph } from "@/components/ui/brand-glyph";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { CardText } from "@/features/cards/components/card-text";
 import { ShareButton } from "@/features/marketing/components/share-button";
@@ -115,24 +116,17 @@ export function SupportPage() {
             ))}
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
-            <a
-              href={SOCIAL_LINKS.kofi}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(buttonVariants(), "gap-2")}
-            >
+            <ExternalAnchor href={SOCIAL_LINKS.kofi} className={cn(buttonVariants(), "gap-2")}>
               <BrandGlyph icon={siKofi} fallback={ExternalLinkIcon} />
               {m.marketing_support_kofi()}
-            </a>
-            <a
+            </ExternalAnchor>
+            <ExternalAnchor
               href={SOCIAL_LINKS.githubSponsors}
-              target="_blank"
-              rel="noreferrer"
               className={cn(buttonVariants({ variant: "outline" }), "gap-2")}
             >
               <BrandGlyph icon={siGithubsponsors} fallback={ExternalLinkIcon} />
               {m.marketing_support_sponsor()}
-            </a>
+            </ExternalAnchor>
           </div>
           <p className="text-muted-foreground mt-2">{m.marketing_support_recurring_note()}</p>
         </section>
@@ -184,15 +178,13 @@ export function SupportPage() {
         <section className="mb-10">
           <Heading className="mb-1">{m.marketing_support_party_title()}</Heading>
           <p className="text-muted-foreground mb-4">{m.marketing_support_party_lead()}</p>
-          <a
+          <ExternalAnchor
             href={SOCIAL_LINKS.discordInvite}
-            target="_blank"
-            rel="noreferrer"
             className={cn(buttonVariants(), "gap-2 bg-[#5865F2] text-white [a]:hover:bg-[#4752C4]")}
           >
             <BrandGlyph icon={siDiscord} fallback={ExternalLinkIcon} />
             {m.marketing_support_join_discord()}
-          </a>
+          </ExternalAnchor>
         </section>
 
         <section className="mb-10">

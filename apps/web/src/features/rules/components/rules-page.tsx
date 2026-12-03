@@ -6,17 +6,16 @@ import type { RuleKind, RuleLanguage, RuleVersionResponse } from "@openrift/shar
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, useLocation, useNavigate } from "@tanstack/react-router";
 import { BookOpenIcon } from "lucide-react";
-import { useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 
 import { EmptyState } from "@/components/empty-state";
-import { PAGE_HERO_EYEBROW_CLASS, PageHero, PageHeroStats } from "@/components/layout/page-hero";
+import { PageHeroStats } from "@/components/layout/page-hero";
 import { PageToc, PageTocMobileTrigger, PageTocProvider } from "@/components/layout/page-toc";
 import type { PageTocItem } from "@/components/layout/page-toc";
-import { PAGE_TOP_BAR_GEOMETRY } from "@/components/layout/page-top-bar";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { ScrollToTopButton } from "@/components/ui/scroll-to-top-button";
 import { featuredBoardStatesQueryOptions } from "@/features/board-states/lib/board-states-queries";
+import { StickyToolbar, useStickyToolbar } from "@/features/rules/components/sticky-toolbar";
 import { useRuleVersions, useRulesAtVersion } from "@/features/rules/hooks/use-rules";
 import { buildRuleExamplesMap } from "@/features/rules/lib/rule-examples";
 import { ruleHtmlToText } from "@/features/rules/lib/rule-text";
@@ -40,7 +39,6 @@ import {
   withSourceContent,
 } from "@/features/rules/lib/rules-changes";
 import type { RuleEntry } from "@/features/rules/lib/rules-changes";
-import { ruleKindDescription, ruleKindTitle } from "@/features/rules/lib/rules-kinds";
 import { rulesSourceQueryOptions } from "@/features/rules/lib/rules-queries";
 import { useRulesChangesViewStore } from "@/features/rules/stores/rules-changes-view-store";
 import {
@@ -49,10 +47,7 @@ import {
 } from "@/features/rules/stores/rules-page-store";
 import { useFeatureEnabled } from "@/hooks/use-feature-flags";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { useIsStuck } from "@/hooks/use-is-stuck";
-import { useMeasuredHeight } from "@/hooks/use-measured-height";
 import { formatCount } from "@/lib/format";
-import { STICKY_SURFACE } from "@/lib/sticky-surface";
 import { useConstant } from "@/lib/use-constant";
 import { cn, PAGE_PADDING_NO_TOP, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
@@ -65,7 +60,7 @@ import { ChangesSummary } from "./rules-changes-summary";
 import {
   ChangesViewOptions,
   ChangesViewToggle,
-  KindTabs,
+  RulesHero,
   RulesDocumentSelects,
   RulesSearchBar,
   RulesSettingsSheet,
@@ -133,41 +128,6 @@ function NoRulesYet() {
   );
 }
 
-function RulesHero({
-  kind,
-  title = ruleKindTitle(kind),
-  lead = ruleKindDescription(kind),
-  phoneFacts,
-  children,
-}: {
-  kind: RuleKind;
-  title?: string;
-  lead?: string;
-  phoneFacts?: readonly string[];
-  children?: ReactNode;
-}) {
-  return (
-    <PageHero
-      eyebrow={
-        <>
-          <div className="mb-2">
-            <KindTabs kind={kind} />
-          </div>
-          <span className={cn(PAGE_HERO_EYEBROW_CLASS, "max-md:hidden")}>
-            {m.rules_hero_eyebrow()}
-          </span>
-        </>
-      }
-      title={title}
-      lead={lead}
-      compactOnPhone
-      phoneFacts={phoneFacts}
-    >
-      {children}
-    </PageHero>
-  );
-}
-
 export function RulesVersionHero({
   kind,
   language,
@@ -231,11 +191,9 @@ function RulesContent({
   version: string;
 }) {
   const navigate = useNavigate();
-  const [toolbarEl, setToolbarEl] = useState<HTMLDivElement | null>(null);
-  const isToolbarStuck = useIsStuck(toolbarEl);
-  const toolbarHeight = useMeasuredHeight(toolbarEl);
+  const toolbar = useStickyToolbar();
   // html's scroll-padding already clears the header; anchor jumps also clear the sticky toolbar.
-  const anchorOffset = toolbarHeight > 0 ? `${toolbarHeight}px` : undefined;
+  const anchorOffset = toolbar.height > 0 ? `${toolbar.height}px` : undefined;
   const { data: rulesData } = useRulesAtVersion(kind, language, version);
   const { data: versionsData } = useRuleVersions(kind, language);
   const { data: englishVersionsData } = useRuleVersions(kind, "en");
@@ -363,14 +321,7 @@ function RulesContent({
                 <RulesViewToggle view="document" version={version} language={language} />
               </div>
             )}
-            <div
-              ref={setToolbarEl}
-              className={cn(
-                PAGE_TOP_BAR_GEOMETRY,
-                isToolbarStuck && STICKY_SURFACE,
-                "px-safe mx-safe-neg z-20 mb-4 flex items-center gap-2 md:flex-wrap",
-              )}
-            >
+            <StickyToolbar toolbar={toolbar} className="mb-4 md:flex-wrap">
               <PageTocMobileTrigger
                 items={tocItems}
                 onJump={jumpToTocItem}
@@ -400,7 +351,7 @@ function RulesContent({
                   <ChangesViewToggle kind={kind} hasPreviousVersion={previousVersion !== null} />
                 )}
               </RulesSettingsSheet>
-            </div>
+            </StickyToolbar>
 
             {isEmpty ? (
               <NoRulesYet />

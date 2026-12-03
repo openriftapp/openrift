@@ -1,14 +1,12 @@
-import { marketplaceLabel } from "@openrift/shared/marketplace";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 
-import { usePrices } from "@/features/cards/hooks/use-prices";
+import { PreferredPrice } from "@/features/cards/components/preferred-price";
 import { useOwnedCountsForPrintings } from "@/features/collections/hooks/use-owned-count";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useUserId } from "@/hooks/use-session";
-import { formatPrice, formatterForMarketplace, priceColorClass } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useDisplayStore } from "@/stores/display-store";
 
 export interface CellStats {
   owned?: Record<string, number>;
@@ -45,24 +43,14 @@ function LiveStats({
   children: (stats: CellStats) => ReactNode;
 }) {
   const userId = useUserId();
-  const prices = usePrices();
-  const marketplaceOrder = useDisplayStore((s) => s.marketplaceOrder);
   const { data: owned } = useOwnedCountsForPrintings(printingIds, Boolean(userId));
 
-  const price = (printingId: string) => {
-    const marketplace = marketplaceOrder.find(
-      (candidate) => prices.get(printingId, candidate) !== undefined,
-    );
-    const value = marketplace === undefined ? undefined : prices.get(printingId, marketplace);
-    if (marketplace === undefined || value === undefined) {
-      return <span className="text-muted-foreground/60">{formatPrice()}</span>;
-    }
-    return (
-      <span className={priceColorClass(value)} title={marketplaceLabel(marketplace)}>
-        {formatterForMarketplace(marketplace)(value)}
-      </span>
-    );
-  };
+  const price = (printingId: string) => (
+    <PreferredPrice
+      printingId={printingId}
+      placeholder={<span className="text-muted-foreground/60">{formatPrice()}</span>}
+    />
+  );
 
   return children({ owned: owned?.totals, price });
 }

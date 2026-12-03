@@ -6,14 +6,15 @@ import {
   JOB_TRIGGERS,
 } from "@openrift/shared/job-run-kinds";
 import { getRouteApi } from "@tanstack/react-router";
-import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Eyebrow } from "@/components/heading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CodeBlock } from "@/components/ui/code";
+import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { Pager } from "@/components/ui/pager";
-import { InstantCell } from "@/features/admin/components/admin-crud-shared";
+import { InstantCell, TextCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminFilterSelect } from "@/features/admin/components/admin-filters";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import type { AdminCellSlotProps } from "@/features/admin/components/admin-table";
@@ -207,7 +208,10 @@ export function JobRunsPage() {
             width: "w-8",
             cell: <ExpandCell expanded={expanded} onToggle={toggleExpanded} />,
           },
-          { header: "Kind", cell: <KindCell /> },
+          {
+            header: "Kind",
+            cell: <TextCell<JobRunView> value={(run) => run.kind} className="font-mono" />,
+          },
           { header: "Trigger", width: "w-28", cell: <TriggerCell /> },
           { header: "Status", width: "w-28", cell: <StatusCell /> },
           {
@@ -262,21 +266,13 @@ function ExpandCell({
   }
   const isOpen = expanded.has(run.id);
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="size-7"
+    <ExpandToggle
+      expanded={isOpen}
       onClick={() => onToggle(run.id)}
-      aria-expanded={isOpen}
       aria-label={isOpen ? "Hide details" : "Show details"}
-    >
-      {isOpen ? <ChevronDownIcon className="size-4" /> : <ChevronRightIcon className="size-4" />}
-    </Button>
+      className="hover:bg-muted size-7 justify-center rounded-md"
+    />
   );
-}
-
-function KindCell({ row: run }: AdminCellSlotProps<JobRunView>) {
-  return <span className="font-mono">{run?.kind}</span>;
 }
 
 function TriggerCell({ row: run }: AdminCellSlotProps<JobRunView>) {
@@ -342,17 +338,13 @@ function RunDetails({ run }: { run: JobRunView }) {
       {run.errorMessage !== null && (
         <div className="mb-2">
           <Eyebrow as="p">Error</Eyebrow>
-          <pre className="bg-muted text-destructive overflow-x-auto rounded-md p-2 font-mono">
-            {run.errorMessage}
-          </pre>
+          <CodeBlock className="text-destructive font-mono">{run.errorMessage}</CodeBlock>
         </div>
       )}
       {hasResult(run.result) && (
         <div>
           <Eyebrow as="p">Result</Eyebrow>
-          <pre className="bg-muted overflow-x-auto rounded-md p-2 font-mono">
-            {JSON.stringify(run.result, null, 2)}
-          </pre>
+          <CodeBlock className="font-mono">{JSON.stringify(run.result, null, 2)}</CodeBlock>
         </div>
       )}
     </>

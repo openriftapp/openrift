@@ -23,6 +23,8 @@ import { PageHero } from "@/components/layout/page-hero";
 import { PROSE_MARKUP } from "@/components/message-markup";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { Card } from "@/components/ui/card";
+import { FieldSeparator } from "@/components/ui/field";
 import { QrCode } from "@/components/ui/qr-code";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StepRow } from "@/features/marketing/components/article-cards";
@@ -221,11 +223,7 @@ function AndroidGuide({ guide }: { guide: InstallGuide }) {
             <InstallPromptButton label={m.install_android_button()} />
             <p className="text-muted-foreground text-center">{m.install_android_button_hint()}</p>
           </div>
-          <div className="text-muted-foreground flex items-center gap-3">
-            <span className="bg-border h-px flex-1" />
-            {m.install_android_no_button()}
-            <span className="bg-border h-px flex-1" />
-          </div>
+          <FieldSeparator>{m.install_android_no_button()}</FieldSeparator>
         </>
       )}
       {!hasPrompt && <ViewerHint guide={guide} />}
@@ -421,16 +419,11 @@ function PhoneView({
 
 function QrCard({ pageUrl, className }: { pageUrl: string; className?: string }) {
   return (
-    <div
-      className={cn(
-        "bg-card flex flex-col items-center gap-3 rounded-lg border p-5 text-center",
-        className,
-      )}
-    >
+    <Card className={cn("items-center p-5 text-center", className)}>
       <QrCode value={pageUrl} size={160} label={m.install_qr_label()} />
       <p className="font-semibold">{m.install_qr_title()}</p>
       <p className="text-muted-foreground">{m.install_qr_body()}</p>
-    </div>
+    </Card>
   );
 }
 

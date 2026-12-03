@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Heading } from "@/components/heading";
+import { SectionHeader } from "@/components/section-header";
 import { ShowMoreButton } from "@/components/show-more-button";
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { RowList } from "@/components/ui/row-list";
@@ -47,7 +48,7 @@ export function MetaFinishesSection({
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <SectionHeader layout="inline">
         <Heading>{m.meta_finishes_heading()}</Heading>
         {canExpand && (
           <ShowMoreButton
@@ -57,7 +58,7 @@ export function MetaFinishesSection({
             onClick={onToggleExpanded}
           />
         )}
-      </div>
+      </SectionHeader>
 
       <div>
         <Table variant="divided" className="hidden table-fixed sm:table">

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { AdminCellSlotProps } from "@/features/admin/components/admin-table";
 import { AdminTable } from "@/features/admin/components/admin-table";
+import { MetaResultsBadge } from "@/features/admin/components/meta-overview-shared";
 import {
   useMetaEventSourceStates,
   useRemoveMetaEvent,
@@ -20,7 +21,6 @@ import {
   cancelledAtSourceText,
   sourceStateLifecycle,
 } from "@/features/admin/lib/meta-event-source-state";
-import { RESULTS_DISPLAY } from "@/features/admin/lib/meta-mirror-view";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 
 function SourceCell({ row: state }: AdminCellSlotProps<AdminMetaSourceState>) {
@@ -51,16 +51,13 @@ function ResultsCell({ row: state }: AdminCellSlotProps<AdminMetaSourceState>) {
   if (!state) {
     return null;
   }
-  const results = RESULTS_DISPLAY[state.results];
   return (
-    <>
-      <Badge variant={results.variant}>{results.label}</Badge>
-      {state.nextCheckAt !== null && (
-        <span className="text-muted-foreground block text-xs">
-          Next check {formatDayTime(state.nextCheckAt)}
-        </span>
-      )}
-    </>
+    <MetaResultsBadge
+      results={state.results}
+      detail={
+        state.nextCheckAt === null ? undefined : `Next check ${formatDayTime(state.nextCheckAt)}`
+      }
+    />
   );
 }
 

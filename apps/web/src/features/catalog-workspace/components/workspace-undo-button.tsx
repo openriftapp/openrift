@@ -1,7 +1,7 @@
 import { Undo2Icon } from "lucide-react";
 
 import { PageTopBarButton } from "@/components/layout/page-top-bar";
-import { Kbd } from "@/features/catalog-workspace/components/record/kbd";
+import { Kbd } from "@/components/ui/kbd";
 import { useWorkspaceUndo } from "@/features/catalog-workspace/hooks/use-workspace-undo";
 import { useWorkspaceUndoStore } from "@/features/catalog-workspace/stores/workspace-undo-store";
 
@@ -24,7 +24,7 @@ export function WorkspaceUndoButton() {
     >
       <Undo2Icon />
       <span className="min-w-0 truncate">{text}</span>
-      <Kbd>Z</Kbd>
+      <Kbd variant="inherit">Z</Kbd>
     </PageTopBarButton>
   );
 }

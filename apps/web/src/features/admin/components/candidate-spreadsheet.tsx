@@ -1,8 +1,8 @@
 import { pluralize } from "@openrift/shared/strings";
 import type { ProviderSettingResponse } from "@openrift/shared/types/api/admin";
-import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 
+import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { CandidateActiveCell } from "@/features/admin/components/candidate-active-cell";
 import type { FieldDef } from "@/features/admin/components/candidate-field-defs";
 import { CandidateSpreadsheetHeader } from "@/features/admin/components/candidate-spreadsheet-header";
@@ -116,22 +116,21 @@ export function CandidateSpreadsheet<
 
   function foldToggleRow(key: string) {
     return (
-      <tr
-        key={`${key}+toggle`}
-        className="bg-muted/30 hover:bg-muted/50 cursor-pointer border-b"
-        onClick={toggleCollapsed}
-      >
-        <td className="text-muted-foreground px-3 py-1 font-medium" colSpan={2 + sortedRows.length}>
-          <span className="sticky left-3 inline-flex items-center gap-1">
-            {collapsed ? (
-              <ChevronRightIcon className="size-3" />
-            ) : (
-              <ChevronDownIcon className="size-3" />
-            )}
-            {collapsed
-              ? `${foldedKeys.size} ${pluralize(foldedKeys.size, "field")} everyone agrees on`
-              : "Hide"}
-          </span>
+      <tr key={`${key}+toggle`} className="bg-muted/30 hover:bg-muted/50 border-b">
+        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the toggle inside carries the label */}
+        <td className="text-muted-foreground p-0 font-medium" colSpan={2 + sortedRows.length}>
+          <ExpandToggle
+            expanded={!collapsed}
+            onClick={toggleCollapsed}
+            className="w-full gap-1 px-3 py-1"
+            chevronClassName="sticky left-3 size-3"
+          >
+            <span className="sticky left-7">
+              {collapsed
+                ? `${foldedKeys.size} ${pluralize(foldedKeys.size, "field")} everyone agrees on`
+                : "Hide"}
+            </span>
+          </ExpandToggle>
         </td>
       </tr>
     );

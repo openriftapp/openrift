@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field";
 import type {
   BatchOutcome,
   BatchPreview,
@@ -28,7 +29,7 @@ import { runReportedMutation } from "@/lib/run-reported-mutation";
 
 const KIND = "suggested-listings";
 
-function BatchReasonList({ entries }: { entries: BatchReason[] }) {
+export function BatchReasonList({ entries }: { entries: BatchReason[] }) {
   return (
     <ul className="max-h-72 space-y-1 overflow-y-auto text-sm">
       {entries.map((entry) => (
@@ -115,11 +116,7 @@ function BatchDialog({
         ) : (
           outcome.skipped.length > 0 && <BatchReasonList entries={outcome.skipped} />
         )}
-        {run.error !== null && (
-          <p role="alert" className="text-destructive text-sm">
-            {errorText(run.error, "The batch failed")}
-          </p>
-        )}
+        {run.error !== null && <FieldError>{errorText(run.error, "The batch failed")}</FieldError>}
         <DialogFooter>
           {outcome === null ? (
             <>

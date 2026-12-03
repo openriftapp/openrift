@@ -2,13 +2,14 @@ import { formatRelativeTime } from "@openrift/shared/format-date";
 import type { MetaActivityItem } from "@openrift/shared/types/api/meta";
 import { Link } from "@tanstack/react-router";
 import { CalendarPlusIcon, ChevronRightIcon, ListOrderedIcon, ListPlusIcon } from "lucide-react";
-import type { ComponentType } from "react";
+import type { LucideIcon } from "lucide-react";
 
+import { IconChip } from "@/components/ui/icon-chip";
 import { RowList, RowListItem, RowListLink } from "@/components/ui/row-list";
 import { DATE_WORDS } from "@/lib/date-words";
 import { m } from "@/paraglide/messages.js";
 
-const KIND_ICON: Record<MetaActivityItem["kind"], ComponentType<{ className?: string }>> = {
+const KIND_ICON: Record<MetaActivityItem["kind"], LucideIcon> = {
   "event-added": CalendarPlusIcon,
   "decks-added": ListPlusIcon,
   "results-added": ListOrderedIcon,
@@ -29,13 +30,9 @@ function itemHeadline(item: MetaActivityItem): string {
 }
 
 function ActivityRow({ item }: { item: MetaActivityItem }) {
-  const Icon = KIND_ICON[item.kind];
-
   return (
     <RowListLink render={<Link to="/meta/$slug" params={{ slug: item.event.slug }} />}>
-      <span className="bg-muted text-muted-foreground flex size-7 shrink-0 items-center justify-center rounded-full">
-        <Icon aria-hidden className="size-3.5" />
-      </span>
+      <IconChip icon={KIND_ICON[item.kind]} size="sm" shape="round" />
       {/* The event takes its own line: sharing one with the headline truncated it away in a 20rem rail. */}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-semibold">{itemHeadline(item)}</span>

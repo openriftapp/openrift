@@ -7,6 +7,7 @@ import { EllipsisVerticalIcon, HandshakeIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { SectionHeader } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -219,7 +220,7 @@ export function TradeSettleSection({ trades }: { trades: CardTradeResponse[] }) 
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <SectionHeader align="center" className="flex-wrap">
         <SectionHeading icon={HandshakeIcon} tone="success" count={trades.length}>
           {m.trades_badge_ready_to_swap()}
         </SectionHeading>
@@ -239,7 +240,7 @@ export function TradeSettleSection({ trades }: { trades: CardTradeResponse[] }) 
             {m.trades_settle_up()}
           </Button>
         )}
-      </div>
+      </SectionHeader>
 
       {session ? (
         // No overflow-hidden here: it would trap the sticky footer below

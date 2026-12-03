@@ -21,6 +21,7 @@ import {
   PageTopBarSticky,
   PageTopBarTitle,
 } from "@/components/layout/page-top-bar";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -431,13 +432,19 @@ function EditorLayout({
         </PageTopBar>
       </PageTopBarSticky>
       <div className={cn(PAGE_WIDTH.full, PAGE_PADDING_NO_TOP, "flex flex-col gap-3 pt-3 pb-8")}>
-        {error ? <p className="text-destructive">{error}</p> : null}
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
         {unknown.length > 0 ? (
-          <p className="text-destructive">
-            {m.board_states_editor_unknown_rules({
-              rules: unknown.map((reference) => ruleRefLabel(reference)).join(", "),
-            })}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription>
+              {m.board_states_editor_unknown_rules({
+                rules: unknown.map((reference) => ruleRefLabel(reference)).join(", "),
+              })}
+            </AlertDescription>
+          </Alert>
         ) : null}
         {notice ? <p className="text-muted-foreground">{notice}</p> : null}
         <p className="text-muted-foreground lg:hidden">{m.board_states_editor_desktop_only()}</p>

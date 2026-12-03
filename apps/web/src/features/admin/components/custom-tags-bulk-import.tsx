@@ -10,7 +10,7 @@ import {
   SectionHeaderTitle,
 } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useAllCards } from "@/features/admin/hooks/use-admin-card-queries";
@@ -70,8 +70,8 @@ export function BulkImport({ tags }: { tags: CustomTagResponse[] }) {
       </SectionHeader>
 
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1">
-          <Label htmlFor="bulk-import-tag">Tag</Label>
+        <Field className="w-40">
+          <FieldLabel htmlFor="bulk-import-tag">Tag</FieldLabel>
           <SimpleSelect
             id="bulk-import-tag"
             items={tags.map((tag) => ({
@@ -90,13 +90,12 @@ export function BulkImport({ tags }: { tags: CustomTagResponse[] }) {
             }}
             label="Tag"
             size="sm"
-            className="w-40"
           />
-        </div>
+        </Field>
       </div>
 
-      <div className="space-y-1">
-        <Label htmlFor="bulk-import-text">Cards</Label>
+      <Field>
+        <FieldLabel htmlFor="bulk-import-text">Cards</FieldLabel>
         <Textarea
           id="bulk-import-text"
           value={text}
@@ -108,7 +107,7 @@ export function BulkImport({ tags }: { tags: CustomTagResponse[] }) {
           rows={10}
           className="font-mono text-sm"
         />
-      </div>
+      </Field>
 
       <BulkImportPreview plan={plan} />
 

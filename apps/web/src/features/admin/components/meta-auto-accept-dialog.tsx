@@ -5,8 +5,11 @@ import { META_CATALOG_PROVIDERS } from "@openrift/shared/types/enums";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -14,10 +17,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
-import { FieldError } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
 import {
   useMetaSyncSettings,
   useUpdateMetaSyncSettings,
@@ -47,15 +51,7 @@ function toDraft(settings: MetaSyncSettings): RulesDraft {
 
 const notableNames = formatList(META_NOTABLE_EVENT_NAMES, "or", "en");
 
-function AutoAcceptForm({
-  source,
-  settings,
-  onClose,
-}: {
-  source: MetaSource;
-  settings: MetaSyncSettings;
-  onClose: () => void;
-}) {
+function AutoAcceptForm({ source, settings }: { source: MetaSource; settings: MetaSyncSettings }) {
   const update = useUpdateMetaSyncSettings();
   const [draft, setDraft] = useState(() => toDraft(settings));
   // A save answers with the stored row, and the stamp is what says it landed.
@@ -68,7 +64,7 @@ function AutoAcceptForm({
 
   const minPlayers = parseIntegerInput(draft.minPlayers, 1);
   const playerCountValid = typeof minPlayers === "number";
-  const canSave = (!draft.minPlayersEnabled || playerCountValid) && !update.isPending;
+  const canSave = !draft.minPlayersEnabled || playerCountValid;
 
   function save() {
     update.mutate({
@@ -89,16 +85,18 @@ function AutoAcceptForm({
       </DialogHeader>
 
       <div className="space-y-4">
-        <dl className="bg-muted grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-md px-3 py-2 text-sm">
-          {META_CATALOG_PROVIDERS.map((provider) => (
-            <div key={provider} className="contents">
-              <dt className={provider === source ? "font-medium" : "text-muted-foreground"}>
-                {META_SOURCE_LABELS[provider]}
-              </dt>
-              <dd>{autoPublishRuleSentence(provider, settings)}</dd>
-            </div>
-          ))}
-        </dl>
+        <Callout variant="inset">
+          <DefinitionList className="gap-y-1.5">
+            {META_CATALOG_PROVIDERS.map((provider) => (
+              <div key={provider} className="contents">
+                <DefinitionTerm className={provider === source ? "text-foreground" : undefined}>
+                  {META_SOURCE_LABELS[provider]}
+                </DefinitionTerm>
+                <DefinitionDetail>{autoPublishRuleSentence(provider, settings)}</DefinitionDetail>
+              </div>
+            ))}
+          </DefinitionList>
+        </Callout>
         <div className="flex flex-wrap items-center gap-3">
           <Switch
             id="meta-auto-accept-players"
@@ -125,7 +123,7 @@ function AutoAcceptForm({
         <p className="text-muted-foreground">The threshold applies to all four sources.</p>
         {source === "uvsgames" && (
           <>
-            <div className="flex items-center gap-3">
+            <Field orientation="horizontal">
               <Switch
                 id="meta-auto-accept-official"
                 checked={draft.official}
@@ -133,11 +131,11 @@ function AutoAcceptForm({
                   setDraft((prev) => ({ ...prev, official: checked }))
                 }
               />
-              <Label htmlFor="meta-auto-accept-official">
+              <FieldLabel htmlFor="meta-auto-accept-official">
                 Publish watched event types at any size (UVS Games)
-              </Label>
-            </div>
-            <div className="flex items-center gap-3">
+              </FieldLabel>
+            </Field>
+            <Field orientation="horizontal">
               <Switch
                 id="meta-auto-accept-notable"
                 checked={draft.notable}
@@ -145,10 +143,10 @@ function AutoAcceptForm({
                   setDraft((prev) => ({ ...prev, notable: checked }))
                 }
               />
-              <Label htmlFor="meta-auto-accept-notable">
+              <FieldLabel htmlFor="meta-auto-accept-notable">
                 Publish names with {notableNames} (UVS Games)
-              </Label>
-            </div>
+              </FieldLabel>
+            </Field>
           </>
         )}
         <p className="text-muted-foreground">
@@ -161,10 +159,8 @@ function AutoAcceptForm({
       </div>
 
       <DialogFooter>
-        <Button variant="outline" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={!canSave}>
+        <DialogCancel />
+        <Button type="submit" disabled={!canSave} pending={update.isPending}>
           Save
         </Button>
       </DialogFooter>
@@ -189,10 +185,10 @@ export function MetaAutoAcceptDialog({
             <DialogHeader>
               <DialogTitle>Auto-publish rule</DialogTitle>
             </DialogHeader>
-            <p className="text-muted-foreground">Loading…</p>
+            <JobRunStatusMessage status="running">Loading…</JobRunStatusMessage>
           </>
         ) : (
-          <AutoAcceptForm source={source} settings={data} onClose={onClose} />
+          <AutoAcceptForm source={source} settings={data} />
         )}
       </DialogContent>
     </Dialog>

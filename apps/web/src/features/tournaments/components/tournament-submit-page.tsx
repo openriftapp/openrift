@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { SignedOutAuthButtons } from "@/components/signed-out-cta";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { MetaItem } from "@/components/ui/meta-item";
 import { PlayerSubmitDeckSection } from "@/features/tournaments/components/player-submit-page";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import {
@@ -52,17 +53,17 @@ function SignedInJoinState({
 }) {
   if (joined) {
     return (
-      <div className="flex items-center gap-2 text-sm">
-        <CheckIcon className="size-4" /> {m.tournaments_submit_request_sent_inline()}
-      </div>
+      <MetaItem icon={CheckIcon} className="text-sm">
+        {m.tournaments_submit_request_sent_inline()}
+      </MetaItem>
     );
   }
   const status = data.viewerParticipantStatus;
   if (status === "active" || status === "invited") {
     return (
-      <div className="flex items-center gap-2 text-sm">
-        <CheckIcon className="size-4" /> {m.tournaments_submit_have_spot()}
-      </div>
+      <MetaItem icon={CheckIcon} className="text-sm">
+        {m.tournaments_submit_have_spot()}
+      </MetaItem>
     );
   }
   if (status === "requested") {

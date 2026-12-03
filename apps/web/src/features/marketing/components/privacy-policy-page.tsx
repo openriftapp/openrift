@@ -1,4 +1,5 @@
 import { ProsePage } from "@/components/prose-page";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { LegalAddress } from "@/features/marketing/components/legal-address";
 import { m } from "@/paraglide/messages.js";
 
@@ -56,9 +57,9 @@ export function PrivacyPolicyPage() {
       <h2>{m.privacy_gravatar_heading()}</h2>
       <p>
         {m.privacy_gravatar_p1()}{" "}
-        <a href="https://automattic.com/privacy/" target="_blank" rel="noreferrer">
+        <ExternalAnchor href="https://automattic.com/privacy/">
           https://automattic.com/privacy/
-        </a>
+        </ExternalAnchor>
       </p>
       <p>{m.privacy_gravatar_p2()}</p>
 
@@ -96,9 +97,9 @@ export function PrivacyPolicyPage() {
         <br />
         Germany
         <br />
-        <a href="https://www.lfd.niedersachsen.de" target="_blank" rel="noreferrer">
+        <ExternalAnchor href="https://www.lfd.niedersachsen.de">
           www.lfd.niedersachsen.de
-        </a>
+        </ExternalAnchor>
       </p>
 
       <h2>{m.privacy_changes_heading()}</h2>

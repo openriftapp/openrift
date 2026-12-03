@@ -3,14 +3,18 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Heading } from "@/components/heading";
+import { PageDescription } from "@/components/layout/page-top-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { SimpleSelect } from "@/components/ui/simple-select";
 import { Switch } from "@/components/ui/switch";
-import { DraftTextInput } from "@/features/admin/components/admin-crud-shared";
+import {
+  DraftSelect,
+  DraftTextInput,
+  TextCell,
+} from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type {
@@ -158,9 +162,9 @@ function GlobalFlagsSection() {
         getRowKey={(f) => f.key}
         emptyText="No feature flags yet."
         toolbar={
-          <p className="text-muted-foreground text-sm">
+          <PageDescription>
             Feature flags take effect on the next page load for all users.
-          </p>
+          </PageDescription>
         }
         add={{
           emptyDraft: { key: "", description: "" },
@@ -277,13 +281,6 @@ function OverrideUserCell({ row }: AdminCellSlotProps<OverrideRow>) {
   );
 }
 
-function OverrideFlagCell({ row }: AdminCellSlotProps<OverrideRow>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="font-mono text-sm">{row.flagKey}</span>;
-}
-
 function OverrideStatusCell({ row }: AdminCellSlotProps<OverrideRow>) {
   const upsertMutation = useUpsertFeatureFlagOverride();
   if (!row) {
@@ -303,23 +300,19 @@ function OverrideStatusCell({ row }: AdminCellSlotProps<OverrideRow>) {
   );
 }
 
-function OverrideUserAddSelect({ draft, setDraft }: AdminDraftSlotProps<OverrideDraft>) {
+function OverrideUserAddSelect(slot: AdminDraftSlotProps<OverrideDraft>) {
   const { data: usersData } = useAdminUsers();
   const users = usersData.users.toSorted((a, b) =>
     (a.name ?? a.email).localeCompare(b.name ?? b.email),
   );
-  const userItems = users.map((u) => ({
-    value: u.id,
-    label: u.name ? `${u.name} (${u.email})` : u.email,
-  }));
-  if (!draft || !setDraft) {
-    return null;
-  }
   return (
-    <SimpleSelect
-      items={userItems}
-      value={draft.userId === "" ? null : draft.userId}
-      onChange={(userId) => setDraft((prev) => ({ ...prev, userId }))}
+    <DraftSelect<OverrideDraft>
+      {...slot}
+      field="userId"
+      items={users.map((u) => ({
+        value: u.id,
+        label: u.name ? `${u.name} (${u.email})` : u.email,
+      }))}
       label="User"
       placeholder="Select user..."
       size="sm"
@@ -327,17 +320,14 @@ function OverrideUserAddSelect({ draft, setDraft }: AdminDraftSlotProps<Override
   );
 }
 
-function OverrideFlagAddSelect({ draft, setDraft }: AdminDraftSlotProps<OverrideDraft>) {
+function OverrideFlagAddSelect(slot: AdminDraftSlotProps<OverrideDraft>) {
   const { data: flagsData } = useFeatureFlags();
   const flagKeys = flagsData.flags.map((f) => f.key).toSorted();
-  if (!draft || !setDraft) {
-    return null;
-  }
   return (
-    <SimpleSelect
+    <DraftSelect<OverrideDraft>
+      {...slot}
+      field="flagKey"
       items={flagKeys.map((key) => ({ value: key, label: key, className: "font-mono" }))}
-      value={draft.flagKey === "" ? null : draft.flagKey}
-      onChange={(flagKey) => setDraft((prev) => ({ ...prev, flagKey }))}
       label="Flag"
       placeholder="Select flag..."
       size="sm"
@@ -373,7 +363,7 @@ const overrideColumns: AdminColumnDef<OverrideRow, OverrideDraft>[] = [
   {
     header: "Flag",
     sortValue: (r) => r.flagKey,
-    cell: <OverrideFlagCell />,
+    cell: <TextCell<OverrideRow> value={(row) => row.flagKey} className="font-mono text-sm" />,
     addCell: <OverrideFlagAddSelect />,
   },
   {
@@ -397,9 +387,7 @@ function OverridesSection() {
       defaultSort={{ column: "User", direction: "asc" }}
       emptyText="No per-user overrides."
       toolbar={
-        <p className="text-muted-foreground text-sm">
-          Per-user overrides take precedence over global defaults.
-        </p>
+        <PageDescription>Per-user overrides take precedence over global defaults.</PageDescription>
       }
       add={{
         emptyDraft: { userId: "", flagKey: "", enabled: true },

@@ -10,4 +10,14 @@ function Code({ className, ...props }: React.ComponentProps<"code">) {
   );
 }
 
-export { Code };
+function CodeBlock({ className, ...props }: React.ComponentProps<"pre">) {
+  return (
+    <pre
+      data-slot="code-block"
+      className={cn("bg-muted overflow-x-auto rounded-md p-3", className)}
+      {...props}
+    />
+  );
+}
+
+export { Code, CodeBlock };

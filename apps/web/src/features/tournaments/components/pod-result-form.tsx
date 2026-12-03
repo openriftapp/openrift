@@ -1,10 +1,11 @@
 import { placementsFromGamePoints, pointsForPlacements } from "@openrift/shared/pairing/points";
 import type { PodResponse, PodScoringScheme } from "@openrift/shared/types/api/pod-tournament";
-import { MinusIcon, PlusIcon, TriangleAlertIcon } from "lucide-react";
+import { TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { InlineCountStepper } from "@/components/ui/inline-count-stepper";
 import { Input } from "@/components/ui/input";
 import { formatRank } from "@/features/meta/lib/meta-format";
 import { SaveError } from "@/features/tournaments/components/save-error";
@@ -117,37 +118,29 @@ export function PodResultForm({
               <span className="truncate font-medium" title={name}>
                 {name}
               </span>
-              <span className="flex items-center gap-1">
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  disabled={submitting || value === null || value <= 0}
-                  onClick={() => stepPoints(member.playerId, value, -1)}
-                  aria-label={m.tournaments_pod_points_lower_aria({ name })}
-                >
-                  <MinusIcon />
-                </Button>
-                <Input
-                  type="number"
-                  min={0}
-                  inputMode="numeric"
-                  value={points[member.playerId] ?? ""}
-                  onChange={(event) =>
-                    setPoints((prev) => ({ ...prev, [member.playerId]: event.target.value }))
-                  }
-                  aria-label={m.tournaments_pod_game_points_aria({ name })}
-                  className="no-spinner h-8 w-12 text-center font-semibold tabular-nums"
-                />
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  disabled={submitting}
-                  onClick={() => stepPoints(member.playerId, value, 1)}
-                  aria-label={m.tournaments_pod_points_raise_aria({ name })}
-                >
-                  <PlusIcon />
-                </Button>
-              </span>
+              <InlineCountStepper
+                variant="outline"
+                size="sm"
+                decrementLabel={m.tournaments_pod_points_lower_aria({ name })}
+                incrementLabel={m.tournaments_pod_points_raise_aria({ name })}
+                onDecrement={() => stepPoints(member.playerId, value, -1)}
+                onIncrement={() => stepPoints(member.playerId, value, 1)}
+                decrementDisabled={submitting || value === null || value <= 0}
+                incrementDisabled={submitting}
+                count={
+                  <Input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    value={points[member.playerId] ?? ""}
+                    onChange={(event) =>
+                      setPoints((prev) => ({ ...prev, [member.playerId]: event.target.value }))
+                    }
+                    aria-label={m.tournaments_pod_game_points_aria({ name })}
+                    className="no-spinner h-8 w-12 text-center font-semibold tabular-nums"
+                  />
+                }
+              />
               <span
                 className={cn(
                   "text-right text-sm whitespace-nowrap tabular-nums",

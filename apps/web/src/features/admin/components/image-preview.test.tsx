@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ImagePreview } from "./image-preview";
 
@@ -33,5 +33,13 @@ describe("ImagePreview", () => {
     expect(screen.getByText("Failed to load — click to open")).toBeTruthy();
     rerender(<ImagePreview url="/b-full.webp" alt="card" />);
     expect(screen.getByRole("img").getAttribute("src")).toBe("/b-full.webp");
+  });
+
+  it("shows the failure link for an image that failed before the error listener attached", () => {
+    const complete = vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    render(<ImagePreview url="/broken-full.webp" alt="card" />);
+    complete.mockRestore();
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getByRole("link", { name: "Failed to load — click to open" })).toBeTruthy();
   });
 });

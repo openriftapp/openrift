@@ -1,5 +1,4 @@
 import type { CatalogSource } from "@openrift/shared/contracts/admin/catalog-review";
-import { formatRelativeTime } from "@openrift/shared/format-date";
 import { Link } from "@tanstack/react-router";
 import { ListChecksIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -7,6 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { TextLink } from "@/components/ui/text-link";
+import { CountCell } from "@/features/admin/components/admin-crud-shared";
+import { AdminInstant } from "@/features/admin/components/admin-instant";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
 import {
@@ -40,21 +41,17 @@ function SourceNameCell({ row }: AdminCellSlotProps<CatalogSource>) {
     <div>
       <p className="font-medium">{row.provider}</p>
       <p className="text-muted-foreground text-xs">
-        {row.lastUploadedAt === null
-          ? "never uploaded"
-          : `uploaded ${formatRelativeTime(row.lastUploadedAt)}`}
+        {row.lastUploadedAt === null ? (
+          "never uploaded"
+        ) : (
+          <>
+            uploaded <AdminInstant at={row.lastUploadedAt} relative />
+          </>
+        )}
         {row.ignoredCount > 0 && ` · ${row.ignoredCount} ignored`}
       </p>
     </div>
   );
-}
-
-function CardRowsCell({ row }: AdminCellSlotProps<CatalogSource>) {
-  return <span className="text-muted-foreground text-sm">{row?.rows ?? 0}</span>;
-}
-
-function PrintingRowsCell({ row }: AdminCellSlotProps<CatalogSource>) {
-  return <span className="text-muted-foreground text-sm">{row?.printingRows ?? 0}</span>;
 }
 
 function ToReviewCell({ row }: AdminCellSlotProps<CatalogSource>) {
@@ -180,8 +177,18 @@ function CheckAllAction({ row }: AdminCellSlotProps<CatalogSource>) {
 
 const sourceColumns: AdminColumnDef<CatalogSource>[] = [
   { header: "Source", cell: <SourceNameCell /> },
-  { header: "Cards", width: "w-20", align: "right", cell: <CardRowsCell /> },
-  { header: "Printings", width: "w-24", align: "right", cell: <PrintingRowsCell /> },
+  {
+    header: "Cards",
+    width: "w-20",
+    align: "right",
+    cell: <CountCell<CatalogSource> count={(row) => row.rows} />,
+  },
+  {
+    header: "Printings",
+    width: "w-24",
+    align: "right",
+    cell: <CountCell<CatalogSource> count={(row) => row.printingRows} />,
+  },
   { header: "To review", width: "w-24", cell: <ToReviewCell /> },
   { header: "Show in review", width: "w-32", cell: <ShowInReviewCell /> },
   { header: "Trusted", width: "w-24", cell: <TrustedCell /> },

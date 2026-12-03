@@ -9,6 +9,7 @@ import { useEffect, useEffectEvent } from "react";
 
 import { PageDescription } from "@/components/layout/page-top-bar";
 import { buttonVariants } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { TextLink } from "@/components/ui/text-link";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -307,24 +308,12 @@ function RecordsPage({ owner }: { owner: WorkspaceOwner }) {
           />
           {!showsListings && setFilter}
           {deskTable && (
-            <ToggleGroup
-              variant="outline"
-              spacing={0}
-              value={[search.desk ?? "mine"]}
+            <SegmentedControl
+              value={search.desk ?? "mine"}
+              options={DESK_MODES}
               aria-label="Printings"
-              onValueChange={([next]) => {
-                const mode = DESK_MODES.find((option) => option.value === next)?.value;
-                if (mode !== undefined) {
-                  changeSearch({ desk: mode === "mine" ? undefined : mode });
-                }
-              }}
-            >
-              {DESK_MODES.map((option) => (
-                <ToggleGroupItem key={option.value} value={option.value}>
-                  {option.label}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+              onValueChange={(mode) => changeSearch({ desk: mode === "mine" ? undefined : mode })}
+            />
           )}
           {filters.length > 0 && (
             <ToggleGroup

@@ -1,4 +1,4 @@
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -45,8 +45,8 @@ export function SubmissionMessageFields<TReason extends string>({
 
   return (
     <>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${idPrefix}-reason`}>Reason</Label>
+      <Field>
+        <FieldLabel htmlFor={`${idPrefix}-reason`}>Reason</FieldLabel>
         <SimpleSelect
           id={`${idPrefix}-reason`}
           items={items}
@@ -56,13 +56,11 @@ export function SubmissionMessageFields<TReason extends string>({
           label="Reason"
           className="w-full"
         />
-        {preview !== null && (
-          <p className="text-muted-foreground text-sm">They will read: {preview}</p>
-        )}
-      </div>
+        {preview !== null && <FieldDescription>They will read: {preview}</FieldDescription>}
+      </Field>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${idPrefix}-note`}>Your own words (optional)</Label>
+      <Field>
+        <FieldLabel htmlFor={`${idPrefix}-note`}>Your own words (optional)</FieldLabel>
         <Textarea
           id={`${idPrefix}-note`}
           value={note}
@@ -72,7 +70,7 @@ export function SubmissionMessageFields<TReason extends string>({
           placeholder={notePlaceholder}
           onChange={(event) => onNoteChange(event.target.value)}
         />
-      </div>
+      </Field>
     </>
   );
 }

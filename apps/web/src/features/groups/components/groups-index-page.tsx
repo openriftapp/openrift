@@ -5,6 +5,7 @@ import { useState } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Heading } from "@/components/heading";
 import { PageHero } from "@/components/layout/page-hero";
+import { SettingsRow } from "@/components/layout/settings-row";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardLink } from "@/components/ui/card-link";
@@ -18,17 +19,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
-import { FieldError } from "@/components/ui/field";
+import { FieldDescription, FieldGroup } from "@/components/ui/field";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Switch } from "@/components/ui/switch";
 import { TextLink } from "@/components/ui/text-link";
-import { Textarea } from "@/components/ui/textarea";
 import { UserAvatarStack } from "@/components/user-avatar-stack";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { printingArt } from "@/features/cards/lib/card-meta";
+import { GroupDetailsFields } from "@/features/groups/components/group-details-fields";
 import { GroupStripRow } from "@/features/groups/components/group-strip-row";
 import { useBadges } from "@/features/groups/hooks/use-badges";
 import { useUserTrades } from "@/features/groups/hooks/use-card-trades";
@@ -143,61 +142,40 @@ function CreateGroupDialog({
             <DialogTitle>{m.groups_create_title()}</DialogTitle>
             <DialogDescription>{m.groups_create_description()}</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="fg-name">{m.common_name()}</Label>
-              <Input
-                id="fg-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={60}
-                placeholder={m.groups_create_name_placeholder()}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="fg-slug">{m.groups_create_slug_label()}</Label>
-              <Input
-                id="fg-slug"
-                value={effectiveSlug}
-                onChange={(e) => {
-                  const next = e.target.value.toLowerCase();
-                  setSlugEdited(next.length > 0);
-                  setSlug(next);
-                }}
-                maxLength={30}
-                placeholder={m.groups_create_slug_placeholder()}
-              />
-              {slugError ? (
-                <FieldError className="text-xs">{slugError}</FieldError>
-              ) : (
-                <span className="text-muted-foreground text-xs">
+          <FieldGroup>
+            <GroupDetailsFields
+              idPrefix="fg"
+              name={name}
+              onNameChange={setName}
+              namePlaceholder={m.groups_create_name_placeholder()}
+              slug={effectiveSlug}
+              onSlugChange={(next) => {
+                setSlugEdited(next.length > 0);
+                setSlug(next);
+              }}
+              slugLabel={m.groups_create_slug_label()}
+              slugPlaceholder={m.groups_create_slug_placeholder()}
+              slugError={slugError}
+              slugHint={
+                <FieldDescription>
                   {m.groups_create_slug_hint({
                     slug: effectiveSlug || m.groups_create_slug_hint_fallback(),
                   })}
-                </span>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="fg-desc">{m.groups_create_description_label()}</Label>
-              <Textarea
-                id="fg-desc"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                maxLength={500}
-                rows={3}
-              />
-              <span className="text-muted-foreground text-xs">{m.groups_markdown_hint()}</span>
-            </div>
-            <div className="flex items-center justify-between rounded-md border p-3">
-              <div className="flex flex-col gap-0.5">
-                <Label htmlFor="fg-invite">{m.groups_invite_link_label()}</Label>
-                <span className="text-muted-foreground text-xs">
-                  {m.groups_create_invite_hint()}
-                </span>
-              </div>
+                </FieldDescription>
+              }
+              description={description}
+              onDescriptionChange={setDescription}
+              descriptionLabel={m.groups_create_description_label()}
+            />
+            <SettingsRow
+              label={m.groups_invite_link_label()}
+              htmlFor="fg-invite"
+              description={m.groups_create_invite_hint()}
+              className="rounded-md border p-3"
+            >
               <Switch id="fg-invite" checked={generateCode} onCheckedChange={setGenerateCode} />
-            </div>
-          </div>
+            </SettingsRow>
+          </FieldGroup>
           <DialogFooter>
             <Button
               type="submit"

@@ -3,6 +3,7 @@ import {
   HeartIcon,
   LinkIcon,
   PackageIcon,
+  SlidersHorizontalIcon,
   TrophyIcon,
   UsersIcon,
   ZapIcon,
@@ -12,11 +13,14 @@ import { siDiscord, siTwitch, siYoutube } from "simple-icons";
 import { LanguageChip } from "@/components/language-chip";
 import { Badge } from "@/components/ui/badge";
 import { BrandGlyph } from "@/components/ui/brand-glyph";
-import { Code } from "@/components/ui/code";
+import { Button } from "@/components/ui/button";
+import { Code, CodeBlock } from "@/components/ui/code";
 import { CountPill } from "@/components/ui/count-pill";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { DateLeaf } from "@/components/ui/date-leaf";
 import { IconChip } from "@/components/ui/icon-chip";
+import { IndicatorDot } from "@/components/ui/indicator-dot";
+import { StepMarker } from "@/components/ui/step-marker";
 import {
   DemoGroup,
   DemoRow,
@@ -52,6 +56,8 @@ const GROUPS = {
   countryFlag: { id: "marks-country-flag", title: "Country flag" },
   languageChip: { id: "marks-language-chip", title: "Language chip" },
   code: { id: "marks-code", title: "Code" },
+  indicatorDot: { id: "marks-indicator-dot", title: "Indicator dot" },
+  stepMarker: { id: "marks-step-marker", title: "Step marker" },
 } as const;
 
 export const MARKS_GROUPS: readonly DesignGroup[] = Object.values(GROUPS);
@@ -230,6 +236,48 @@ export function MarksSection() {
             Send a <Code>POST</Code> to <Code>/api/v1/ingest/deck-check</Code> with your{" "}
             <Code>orpk_…</Code> key.
           </p>
+        </DemoRow>
+        <DemoRow
+          label="CodeBlock"
+          hint="A scrolling block for payloads and file formats."
+          className="block"
+        >
+          <CodeBlock className="max-w-md text-sm">{`{
+  "deck": "jinx-aggro",
+  "cards": [{ "code": "OGN-042", "count": 3 }]
+}`}</CodeBlock>
+        </DemoRow>
+      </DemoGroup>
+
+      <DemoGroup
+        {...GROUPS.indicatorDot}
+        hint="inline sits beside a label (unread in the help menu); corner pins to a relative trigger to say its settings changed."
+      >
+        <DemoRow label="Placements">
+          <span className="flex items-center gap-2 text-sm">
+            What&rsquo;s new
+            <IndicatorDot />
+          </span>
+          <Button variant="outline" size="icon" aria-label="Filters changed" className="relative">
+            <SlidersHorizontalIcon />
+            <IndicatorDot placement="corner" />
+          </Button>
+        </DemoRow>
+      </DemoGroup>
+
+      <DemoGroup
+        {...GROUPS.stepMarker}
+        hint="The numbered circle leading each step of a how-to list."
+      >
+        <DemoRow label="Steps" className="block">
+          <ol className="flex max-w-md flex-col gap-3">
+            {["Pick the card", "Add a photo", "Send it in"].map((step, index) => (
+              <li key={step} className="flex items-center gap-3">
+                <StepMarker>{index + 1}</StepMarker>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
         </DemoRow>
       </DemoGroup>
     </DemoSection>

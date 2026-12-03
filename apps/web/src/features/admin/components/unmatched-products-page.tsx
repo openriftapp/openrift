@@ -4,6 +4,7 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { PageTopBarBack } from "@/components/layout/page-top-bar";
 import { Badge } from "@/components/ui/badge";
 import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
+import { TextLink } from "@/components/ui/text-link";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { UnmatchedProductsPanel } from "@/features/admin/components/unmatched-products-panel";
 import { useUnifiedMappings } from "@/features/admin/hooks/use-unified-mappings";
@@ -54,9 +55,9 @@ function SetScope({ setSlug }: { setSlug: string }) {
         <p className="text-muted-foreground">
           {countNoun(unattributedCount, "product")} in marketplace groups without a set{" "}
           {pluralize(unattributedCount, "is", "are")} listed only under{" "}
-          <Link to="/admin/unmatched" className="underline underline-offset-2">
+          <TextLink variant="underlined" render={<Link to="/admin/unmatched" />}>
             all sets
-          </Link>
+          </TextLink>
           .
         </p>
       )}

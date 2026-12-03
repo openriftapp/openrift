@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { createContext, useContext } from "react";
 
 import { CountPillButton } from "@/components/ui/count-pill";
+import { TextLink } from "@/components/ui/text-link";
 import type { RuleExample } from "@/features/rules/lib/rule-examples";
 import { useRulesPageStore } from "@/features/rules/stores/rules-page-store";
 import { m } from "@/paraglide/messages.js";
@@ -47,13 +48,13 @@ export function RuleExamplesList({ ruleNumber }: { ruleNumber: string }) {
     <ul className="ml-6 flex flex-col gap-1 pb-2 text-sm">
       {examples.map((example) => (
         <li key={example.shareToken}>
-          <Link
-            to="/board/$token"
-            params={{ token: example.shareToken }}
-            className="font-medium hover:underline"
+          <TextLink
+            variant="inherit"
+            className="font-medium"
+            render={<Link to="/board/$token" params={{ token: example.shareToken }} />}
           >
             {example.title}
-          </Link>
+          </TextLink>
           {example.summary ? (
             <span className="text-muted-foreground ml-2">{example.summary}</span>
           ) : null}

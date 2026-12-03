@@ -8,6 +8,7 @@ import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
 import { useEffectEvent, useLayoutEffect, useRef } from "react";
 
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { TextLink } from "@/components/ui/text-link";
 import type { ErrataTextChange } from "@/features/cards/components/errata-diff-pane";
@@ -144,7 +145,7 @@ export function ErrataEntry({
             {entry.sourceUrl === null ? (
               note
             ) : (
-              <TextLink variant="muted" href={entry.sourceUrl} target="_blank" rel="noreferrer">
+              <TextLink variant="muted" render={<ExternalAnchor href={entry.sourceUrl} />}>
                 {note}
               </TextLink>
             )}

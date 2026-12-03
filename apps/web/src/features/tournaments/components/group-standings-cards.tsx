@@ -20,7 +20,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StandingsRankCell } from "@/features/tournaments/components/standings-rank-cell";
-import { SeedBadge, StandingsIdentity } from "@/features/tournaments/components/standings-table";
+import {
+  SeedBadge,
+  StandingsIdentity,
+  StandingsPhoneRow,
+} from "@/features/tournaments/components/standings-table";
 import { TournamentLegend } from "@/features/tournaments/components/tournament-legend";
 import {
   cutLineExplanation,
@@ -85,28 +89,26 @@ export function GroupStandingsCard({
       </div>
       <RowList variant="divided" className="sm:hidden">
         {group.standings.map((row) => (
-          <RowListItem
+          <StandingsPhoneRow
             key={row.playerId}
-            className={standingsRowClass({
-              dropped: row.status === "dropped",
-              leader: row.place === 1,
-            })}
-          >
-            <StandingsRankCell rank={row.place} />
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            rank={row.place}
+            dropped={row.status === "dropped"}
+            identity={
               <StandingsIdentity
                 name={participantName(row.displayName)}
                 avatar={avatars.get(row.playerId)}
                 dropped={row.status === "dropped"}
               />
-              <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-sm">
+            }
+            detail={
+              <>
                 <span className="tabular-nums">{formatMatchRecord(row)}</span>
                 <GwRate rate={row.gameWinRate} />
                 <DecidedByBadge tier={row.decidedBy} />
-              </div>
-            </div>
-            <span className="shrink-0 font-semibold tabular-nums">{row.points}</span>
-          </RowListItem>
+              </>
+            }
+            score={row.points}
+          />
         ))}
       </RowList>
       <div className="hidden sm:block">

@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { useCustomTagAssignments } from "@/features/collections/hooks/use-custom-tag-assignments";
 import { useDeckBuilderActions, useDeckCards } from "@/features/decks/hooks/use-deck-builder";
@@ -169,16 +169,16 @@ function LegendSwitchDialog({ deckId, legend }: { deckId: string; legend: DeckBu
           )}
         </ul>
         {preview.offColorCount > 0 && (
-          <div className="flex items-center gap-3 rounded-lg border p-3">
+          <Field orientation="horizontal" className="rounded-lg border p-3">
             <Checkbox
               id="workbench-move-off-color"
               checked={moveOffColor}
               onCheckedChange={(checked) => setMoveOffColor(checked === true)}
             />
-            <Label htmlFor="workbench-move-off-color">
+            <FieldLabel htmlFor="workbench-move-off-color">
               {m.decks_workbench_switch_move_off_color({ count: preview.offColorCount })}
-            </Label>
-          </div>
+            </FieldLabel>
+          </Field>
         )}
         <DialogFooter>
           <DialogCancel />

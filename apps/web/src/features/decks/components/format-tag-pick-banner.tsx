@@ -8,7 +8,7 @@ import { PROSE_MARKUP } from "@/components/message-markup";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { useFilterActions } from "@/features/cards/hooks/use-card-filters";
 import {
   TagMultiSelect,
@@ -71,8 +71,8 @@ export function FormatTagPickBanner({ deck }: { deck: DeckResponse }) {
           {m.decks_format_tag_pick_description({ nounPlural: config.nounPlural })}
         </p>
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="format-tag-picker">{capitalize(config.nounPlural)}</Label>
+      <Field>
+        <FieldLabel htmlFor="format-tag-picker">{capitalize(config.nounPlural)}</FieldLabel>
         <TagMultiSelect
           triggerId="format-tag-picker"
           category={config.category}
@@ -80,7 +80,7 @@ export function FormatTagPickBanner({ deck }: { deck: DeckResponse }) {
           selected={selected}
           onChange={setSelected}
         />
-      </div>
+      </Field>
       <Button disabled={selected.length === 0} pending={isPending} onClick={handleConfirm}>
         {selected.length > 1
           ? m.decks_format_tag_start_building_count({

@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
 
-import { FieldError } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { parseIntegerInput } from "@/lib/integer-input";
 import { m } from "@/paraglide/messages.js";
 
@@ -95,8 +94,8 @@ function PointsInputField({
   onChange: (text: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+    <Field className="w-auto">
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
         id={id}
         value={value}
@@ -106,6 +105,6 @@ function PointsInputField({
         aria-label={ariaLabel}
         onChange={(event) => onChange(event.target.value)}
       />
-    </div>
+    </Field>
   );
 }

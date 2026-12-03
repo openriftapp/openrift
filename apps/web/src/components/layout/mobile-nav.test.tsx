@@ -13,6 +13,7 @@ vi.mock("@tanstack/react-router", () => ({
   ),
   useLocation: ({ select }: { select: (location: { pathname: string }) => unknown }) =>
     select({ pathname: "/cards" }),
+  useMatch: () => undefined,
 }));
 
 vi.mock("@/components/ui/sheet", () => ({

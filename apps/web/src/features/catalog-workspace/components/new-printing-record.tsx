@@ -14,6 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Kbd } from "@/components/ui/kbd";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TextLink } from "@/components/ui/text-link";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin";
@@ -28,7 +29,6 @@ import { providerOf } from "@/features/admin/lib/source-compare";
 import { useSets } from "@/features/cards/hooks/use-sets";
 import { CreationPanel } from "@/features/catalog-workspace/components/creation/creation-panel";
 import { ExistingPrintingsSection } from "@/features/catalog-workspace/components/record/existing-printings-section";
-import { Kbd } from "@/features/catalog-workspace/components/record/kbd";
 import { RecordError } from "@/features/catalog-workspace/components/record/record-error";
 import {
   RecordHeader,
@@ -316,7 +316,7 @@ function NewPrintingBody({
                   pending={ignoreGroup.pending}
                   onClick={() => void queueWrite(ignore)}
                 >
-                  Ignore <Kbd>X</Kbd>
+                  Ignore <Kbd variant="inherit">X</Kbd>
                 </Button>
               )}
               {isAdmin && existing.length > 0 && (
@@ -347,7 +347,7 @@ function NewPrintingBody({
                 pending={working}
                 onClick={() => void queueWrite(accept, { limit: "upload" })}
               >
-                Create <Kbd>A</Kbd>
+                Create <Kbd variant="inherit">A</Kbd>
               </Button>
             </>
           }

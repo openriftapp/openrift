@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
 import { m } from "@/paraglide/messages.js";
 
 export function MetaDecklistsToggle({
@@ -11,15 +11,9 @@ export function MetaDecklistsToggle({
   onPressedChange: (pressed: boolean) => void;
 }) {
   return (
-    <Button
-      type="button"
-      variant="control"
-      size="sm"
-      aria-pressed={pressed}
-      onClick={() => onPressedChange(!pressed)}
-    >
+    <Toggle variant="control" size="sm" pressed={pressed} onPressedChange={onPressedChange}>
       {m.meta_events_holdings_decks()}
       <span className="text-muted-foreground text-2xs tabular-nums">{count}</span>
-    </Button>
+    </Toggle>
   );
 }

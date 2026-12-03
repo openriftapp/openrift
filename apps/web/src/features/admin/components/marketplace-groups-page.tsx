@@ -1,12 +1,12 @@
 import type { MarketplaceGroup } from "@openrift/shared/contracts/admin/marketplace-groups";
-import { marketplaceLabel } from "@openrift/shared/marketplace";
 import type { MarketplaceGroupKind } from "@openrift/shared/types/api/admin";
 import { useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Input } from "@/components/ui/input";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { TextLink } from "@/components/ui/text-link";
+import { MarketplaceCell, TextCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
@@ -118,13 +118,6 @@ const externalUrls: Record<string, (id: number) => string> = {
   cardmarket: (id) => `https://www.cardmarket.com/en/Riftbound/Products/Singles?idExpansion=${id}`,
 };
 
-function MarketplaceCell({ row }: AdminCellSlotProps<MarketplaceGroup>) {
-  if (!row) {
-    return null;
-  }
-  return <Badge variant="outline">{marketplaceLabel(row.marketplace)}</Badge>;
-}
-
 function GroupIdCell({ row }: AdminCellSlotProps<MarketplaceGroup>) {
   if (!row) {
     return null;
@@ -134,9 +127,7 @@ function GroupIdCell({ row }: AdminCellSlotProps<MarketplaceGroup>) {
     return (
       <TextLink
         className="font-mono underline"
-        href={urlFn(row.groupId)}
-        target="_blank"
-        rel="noreferrer"
+        render={<ExternalAnchor href={urlFn(row.groupId)} />}
       >
         {row.groupId}
       </TextLink>
@@ -154,13 +145,6 @@ function NameCell({ row }: AdminCellSlotProps<MarketplaceGroup>) {
   ) : (
     <div className="flex h-8 items-center">{row.name}</div>
   );
-}
-
-function AbbreviationCell({ row }: AdminCellSlotProps<MarketplaceGroup>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="font-mono">{row.abbreviation}</span>;
 }
 
 function KindCell({ row }: AdminCellSlotProps<MarketplaceGroup>) {
@@ -208,7 +192,7 @@ export function MarketplaceGroupsPage() {
       header: "Marketplace",
       width: "w-28",
       sortValue: (g) => g.marketplace,
-      cell: <MarketplaceCell />,
+      cell: <MarketplaceCell<MarketplaceGroup> />,
     },
     {
       header: "Group ID",
@@ -224,7 +208,7 @@ export function MarketplaceGroupsPage() {
     {
       header: "Abbreviation",
       width: "w-28",
-      cell: <AbbreviationCell />,
+      cell: <TextCell<MarketplaceGroup> value={(row) => row.abbreviation} className="font-mono" />,
     },
     {
       header: "Kind",

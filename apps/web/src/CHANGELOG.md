@@ -6,6 +6,15 @@
 
 - fix(App): **Menus stay attached** — an open menu, like the card filters' More menu, no longer drifts away from its button when the page below it changes height.
 
+## 2026-12-02
+
+### Other
+
+- fix(Decks): **New deck and variant dialog errors** — a failed save now shows its error in the dialog, and the new deck dialog gained a Cancel button.
+- fix(Account): **Password reset errors by field** — a rejected password or code now shows its message under the field it belongs to.
+- fix(Stage): **Enter saves tier list dialogs** — pressing Enter in the create, details and preset name dialogs now submits them.
+- fix(App): **Keyboard and screen reader gaps** — the list type picker, group sharing checkboxes, lend suggestions and card keyword chips now work without a mouse.
+
 ## 2026-12-01
 
 ### Other

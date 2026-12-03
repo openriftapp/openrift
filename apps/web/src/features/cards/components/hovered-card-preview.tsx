@@ -2,6 +2,7 @@ import { useDndContext } from "@dnd-kit/core";
 import { CARD_ASPECT } from "@openrift/shared/card-orientation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { ProgressivePreviewImage } from "@/features/cards/components/progressive-preview-image";
 import { useProgressiveCardImage } from "@/features/cards/hooks/use-progressive-card-image";
 import { CARD_BORDER_RADIUS } from "@/features/cards/lib/card-grid-constants";
 import type { DockSide, HoverOrigin } from "@/features/cards/lib/hover-dock";
@@ -142,25 +143,14 @@ export function HoveredCardPreview({ hoveredCard, origin, containerRef }: Hovere
         shownCard.landscape ? "w-[560px]" : "w-[400px]",
       )}
     >
-      <div className="relative">
-        <img
-          src={shownCard.thumbnailUrl}
-          alt=""
-          style={{ borderRadius: CARD_BORDER_RADIUS }}
-          className="w-full shadow-lg"
-          onError={onThumbnailError}
-        />
-        <img
-          src={shownCard.fullUrl}
-          alt=""
-          onLoad={onFullLoad}
-          style={{ borderRadius: CARD_BORDER_RADIUS }}
-          className={cn(
-            "absolute inset-0 w-full shadow-lg transition-opacity duration-150",
-            fullLoaded ? "opacity-100" : "opacity-0",
-          )}
-        />
-      </div>
+      <ProgressivePreviewImage
+        thumbnailUrl={shownCard.thumbnailUrl}
+        fullUrl={shownCard.fullUrl}
+        fullLoaded={fullLoaded}
+        onThumbnailError={onThumbnailError}
+        onFullLoad={onFullLoad}
+        style={{ borderRadius: CARD_BORDER_RADIUS }}
+      />
     </div>
   );
 }

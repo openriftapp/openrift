@@ -5,13 +5,12 @@ import type { ResolvedBooster, ResolvedOutcome } from "@openrift/shared/boosters
 import { legendDisplayName } from "@openrift/shared/card-name";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 
+import { Disclosure } from "@/components/disclosure";
 import { Heading } from "@/components/heading";
 import { PageHero } from "@/components/layout/page-hero";
 import { Callout } from "@/components/ui/callout";
-import { ExpandToggle } from "@/components/ui/expand-toggle";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import {
   Table,
@@ -77,9 +76,10 @@ export function BoosterPage({
         })}
       >
         <div className="mt-3 flex flex-wrap items-end gap-4">
-          <div className="min-w-48 space-y-1">
-            <Label>{m.booster_page_language()}</Label>
+          <Field className="w-auto min-w-48">
+            <FieldLabel htmlFor="booster-language">{m.booster_page_language()}</FieldLabel>
             <SimpleSelect
+              id="booster-language"
               items={Object.keys(definition.languages).map((code) => ({
                 value: code,
                 label: cardLanguageName(code, languageLabels),
@@ -89,7 +89,7 @@ export function BoosterPage({
               label={m.booster_page_language()}
               className="w-full"
             />
-          </div>
+          </Field>
           <div className="flex h-(--control-h) items-center">
             <TextLink render={<Link to="/pack-opener" />}>{m.booster_page_open_link()}</TextLink>
           </div>
@@ -184,20 +184,15 @@ function BoosterPools({ booster }: { booster: ResolvedBooster }) {
 }
 
 function BoosterPoolItem({ outcome }: { outcome: ResolvedOutcome }) {
-  const [expanded, setExpanded] = useState(false);
   const printings = outcome.pool.toSorted((a, b) => a.shortCode.localeCompare(b.shortCode));
   return (
     <li>
-      <ExpandToggle expanded={expanded} onClick={() => setExpanded((value) => !value)}>
-        <span className="font-medium">
-          {boosterSlotLabel(outcome.slot)} › {boosterOutcomeLabel(outcome.slug)}
-        </span>
-        <span className="text-muted-foreground ml-2 tabular-nums">
-          {formatCount(outcome.pool.length)}
-        </span>
-      </ExpandToggle>
-      {expanded && (
-        <ul className="mt-2 grid gap-x-4 gap-y-1 pl-6 sm:grid-cols-2 lg:grid-cols-3">
+      <Disclosure
+        variant="plain"
+        title={`${boosterSlotLabel(outcome.slot)} › ${boosterOutcomeLabel(outcome.slug)}`}
+        count={outcome.pool.length}
+      >
+        <ul className="grid gap-x-4 gap-y-1 pl-6 sm:grid-cols-2 lg:grid-cols-3">
           {printings.map(({ printingId, printing }) => (
             <li key={printingId} className="min-w-0 truncate">
               <Link
@@ -214,7 +209,7 @@ function BoosterPoolItem({ outcome }: { outcome: ResolvedOutcome }) {
             </li>
           ))}
         </ul>
-      )}
+      </Disclosure>
     </li>
   );
 }

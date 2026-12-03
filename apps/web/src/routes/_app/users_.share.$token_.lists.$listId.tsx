@@ -3,15 +3,14 @@ import type { PublicListDetailResponse } from "@openrift/shared/types/api/list";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 
 import { LinkGoneState } from "@/components/link-gone-state";
+import { RoutePending } from "@/components/route-pending";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cleanedSearchForRedirect, filterSearchSchema } from "@/features/cards/lib/search-schemas";
 import { publicUserBundleListQueryOptions } from "@/features/groups/lib/user-share-queries";
 import { seoHead } from "@/lib/seo";
 import { notFoundOnSentinel } from "@/lib/server-fns/api-error";
 import { bundleShareImageUrl, shareImageVersion } from "@/lib/share-image";
 import { getSiteUrl } from "@/lib/site-config";
-import { cn, PAGE_WIDTH, PAGE_PADDING } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 interface SharedListHeadData {
@@ -76,11 +75,5 @@ export const Route = createFileRoute("/_app/users_/share/$token_/lists/$listId")
 });
 
 function BundleListPending() {
-  return (
-    <div className={cn(PAGE_PADDING, PAGE_WIDTH.full, "flex flex-col gap-4 py-4")}>
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-5 w-32" />
-      <Skeleton className="h-96 w-full" />
-    </div>
-  );
+  return <RoutePending className="py-4" bodyClassName="h-96" />;
 }

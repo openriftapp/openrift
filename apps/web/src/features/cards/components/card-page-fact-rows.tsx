@@ -7,16 +7,18 @@ import type { CardErrata, Printing } from "@openrift/shared/types/catalog";
 import { isBaseBanFormat } from "@openrift/shared/well-known";
 import { Link } from "@tanstack/react-router";
 import { TriangleAlertIcon } from "lucide-react";
-import type { ReactNode } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Callout } from "@/components/ui/callout";
-import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
+import { DefinitionItem, DefinitionList } from "@/components/ui/definition-list";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
 import { BoosterFoundInLine } from "@/features/boosters/components/booster-found-in-line";
+import { BulletItem, BulletList } from "@/features/cards/components/bullet-list";
 import { PrintingCitationList } from "@/features/cards/components/card-detail/printing-citations";
 import { CardText } from "@/features/cards/components/card-text";
+import { MarkerBadges } from "@/features/cards/components/marker-badges";
+import { ChannelLink } from "@/features/cards/components/printing-channel-cell";
 import { errataEntryAnchor } from "@/features/cards/lib/errata-list";
 import { setLegalityText } from "@/features/cards/lib/set-legality-text";
 import { useDomainColors } from "@/hooks/use-domain-colors";
@@ -51,14 +53,14 @@ export function CardPageFactRows({
   return (
     <DefinitionList className="grid-cols-[6rem_minmax(0,1fr)] gap-y-4">
       {printing.printedRulesText && (
-        <FactRow label={m.card_detail_row_rules()}>
+        <DefinitionItem label={m.card_detail_row_rules()}>
           <p className="text-muted-foreground">
             <CardText text={errata?.correctedRulesText ?? printing.printedRulesText} />
           </p>
-        </FactRow>
+        </DefinitionItem>
       )}
       {printing.printedEffectText && (
-        <FactRow label={m.card_detail_row_effect()}>
+        <DefinitionItem label={m.card_detail_row_effect()}>
           <div
             className="rounded-md px-2 py-1.5"
             style={getDomainGradientStyle(card.domains, "18", domainColors)}
@@ -67,39 +69,33 @@ export function CardPageFactRows({
               <CardText text={errata?.correctedEffectText ?? printing.printedEffectText} />
             </p>
           </div>
-        </FactRow>
+        </DefinitionItem>
       )}
       {printing.flavorText && (
-        <FactRow label={m.card_detail_row_flavor()}>
+        <DefinitionItem label={m.card_detail_row_flavor()}>
           <p className="text-muted-foreground/70 italic">{printing.flavorText}</p>
-        </FactRow>
+        </DefinitionItem>
       )}
       {printing.markers.length > 0 && (
-        <FactRow label={m.card_detail_notes_promo()}>
-          <div className="flex flex-wrap gap-1">
-            {printing.markers.map((marker) => (
-              <Badge key={marker.id} variant="secondary" title={marker.description ?? undefined}>
-                {marker.label}
-              </Badge>
-            ))}
-          </div>
-        </FactRow>
+        <DefinitionItem label={m.card_detail_notes_promo()}>
+          <MarkerBadges markers={printing.markers} />
+        </DefinitionItem>
       )}
       <FoundInRow printing={printing} products={products} boosters={boosters} sets={sets} />
       <SourcesRow printing={printing} />
       {printing.comment && (
-        <FactRow label={m.card_detail_notes_note()}>
+        <DefinitionItem label={m.card_detail_notes_note()}>
           <p className="text-muted-foreground italic">{printing.comment}</p>
-        </FactRow>
+        </DefinitionItem>
       )}
       {errata && <ErrataRow errata={errata} printing={printing} />}
       {setStatusText && (
-        <FactRow label={m.card_detail_row_legality()}>
+        <DefinitionItem label={m.card_detail_row_legality()}>
           <p>{setStatusText}</p>
-        </FactRow>
+        </DefinitionItem>
       )}
       {bans.length > 0 && (
-        <FactRow label={m.card_detail_row_bans()}>
+        <DefinitionItem label={m.card_detail_row_bans()}>
           <Alert variant="destructive" className="space-y-1.5">
             {bans.map((ban) => (
               <div key={ban.formatId}>
@@ -115,18 +111,9 @@ export function CardPageFactRows({
               </div>
             ))}
           </Alert>
-        </FactRow>
+        </DefinitionItem>
       )}
     </DefinitionList>
-  );
-}
-
-function FactRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <>
-      <DefinitionTerm>{label}</DefinitionTerm>
-      <DefinitionDetail>{children}</DefinitionDetail>
-    </>
   );
 }
 
@@ -149,19 +136,14 @@ function ErrataRow({ errata, printing }: { errata: CardErrata; printing: Printin
     : errata.source;
 
   return (
-    <FactRow label={m.card_detail_errata_label()}>
+    <DefinitionItem label={m.card_detail_errata_label()}>
       <Alert variant="warning">
         <TriangleAlertIcon className="size-3.5 shrink-0" />
         <AlertTitle className="font-semibold">
           {errata.sourceUrl ? (
-            <a
-              href={errata.sourceUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="underline decoration-dotted underline-offset-2"
-            >
+            <TextLink variant="dotted" render={<ExternalAnchor href={errata.sourceUrl} />}>
               {sourceLabel}
-            </a>
+            </TextLink>
           ) : (
             <span>{sourceLabel}</span>
           )}
@@ -192,7 +174,7 @@ function ErrataRow({ errata, printing }: { errata: CardErrata; printing: Printin
           </AlertDescription>
         )}
       </Alert>
-    </FactRow>
+    </DefinitionItem>
   );
 }
 
@@ -234,24 +216,19 @@ function FoundInRow({
     return null;
   }
   return (
-    <FactRow label={m.card_detail_row_found_in()}>
+    <DefinitionItem label={m.card_detail_row_found_in()}>
       <Callout variant="inset">
         {otherEntries.length === 0 ? (
           firstEntry.node
         ) : (
-          <ul className="space-y-1">
+          <BulletList>
             {entries.map((entry) => (
-              <li key={entry.key} className="flex gap-2">
-                <span aria-hidden className="text-muted-foreground/60 select-none">
-                  &bull;
-                </span>
-                {entry.node}
-              </li>
+              <BulletItem key={entry.key}>{entry.node}</BulletItem>
             ))}
-          </ul>
+          </BulletList>
         )}
       </Callout>
-    </FactRow>
+    </DefinitionItem>
   );
 }
 
@@ -262,11 +239,11 @@ function SourcesRow({ printing }: { printing: Printing }) {
     return null;
   }
   return (
-    <FactRow label={m.card_detail_notes_confirmed_by()}>
+    <DefinitionItem label={m.card_detail_notes_confirmed_by()}>
       <Callout variant="inset">
         <PrintingCitationList citations={citations} />
       </Callout>
-    </FactRow>
+    </DefinitionItem>
   );
 }
 
@@ -282,37 +259,5 @@ function ProductLink({ product }: { product: { slug: string; name: string; quant
         {product.name}
       </span>
     </Link>
-  );
-}
-
-function ChannelLink({
-  link,
-  language,
-}: {
-  link: Printing["distributionChannels"][number];
-  language: string;
-}) {
-  return (
-    <div className="min-w-0 flex-1">
-      <Link
-        to="/promos/$language"
-        params={{ language }}
-        hash={`lang-${language}-ch-${link.channel.id}`}
-        className="hover:text-foreground block"
-      >
-        {link.ancestorLabels.length > 0 && (
-          <span className="text-muted-foreground">
-            {link.ancestorLabels.join(" › ")}
-            {" › "}
-          </span>
-        )}
-        <span className="font-semibold underline decoration-dotted underline-offset-2">
-          {link.channel.label}
-        </span>
-      </Link>
-      {link.distributionNote && (
-        <p className="text-muted-foreground italic">{link.distributionNote}</p>
-      )}
-    </div>
   );
 }

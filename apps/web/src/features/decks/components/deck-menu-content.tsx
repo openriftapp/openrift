@@ -43,6 +43,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -230,9 +231,7 @@ function ActionItem({ action, props }: { action: DeckMenuAction; props: DeckMenu
     >
       <Icon />
       {label}
-      {hint === null ? null : (
-        <span className="text-muted-foreground ml-auto pl-4 text-xs">{hint}</span>
-      )}
+      {hint === null ? null : <DropdownMenuShortcut className="pl-4">{hint}</DropdownMenuShortcut>}
     </DropdownMenuItem>
   );
 }

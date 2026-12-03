@@ -5,9 +5,9 @@ import type { GroupByField } from "@openrift/shared/types/search";
 import type { ReactElement, ReactNode } from "react";
 import { Fragment, cloneElement, memo, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { OrnamentRule } from "@/components/ui/ornament";
 import { SelectionRowMark } from "@/components/ui/selection-mark";
+import { GroupJumpLabel } from "@/features/cards/components/group-jump-label";
 import { useFilterSearchKey } from "@/features/cards/hooks/use-filter-search";
 import { useFollowSelectedRow } from "@/features/cards/hooks/use-follow-selected-row";
 import { useFollowSelection } from "@/features/cards/hooks/use-follow-selection";
@@ -134,16 +134,13 @@ const GroupStickyLabel = memo(function GroupStickyLabel({
   onSelect: (groupId: string) => void;
 }) {
   return (
-    <Button
-      type="button"
-      variant="glass-pill"
-      className="pointer-events-auto h-auto gap-3 rounded-lg px-3 py-1 font-normal"
+    <GroupJumpLabel
+      slug={slug}
+      name={name}
+      count={count}
+      pill="glass"
       onClick={() => onSelect(groupId)}
-    >
-      {slug && <span className="text-muted-foreground font-medium">{slug}</span>}
-      <span className="font-semibold">{name}</span>
-      <span className="text-muted-foreground tabular-nums">({count})</span>
-    </Button>
+    />
   );
 });
 

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { SiteBannerStrip } from "@/components/layout/site-banner-strip";
+import { externalLinkMarkup } from "@/components/message-markup";
 import { Button } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
 import { applyDisplayLocale } from "@/features/account/hooks/use-preferences-sync";
@@ -51,11 +52,7 @@ export function LocaleBanner({
               message={m.locale_banner_notice}
               inputs={{ language }}
               markup={{
-                link: ({ children }) => (
-                  <TextLink href={SOCIAL_LINKS.discordInvite} target="_blank" rel="noreferrer">
-                    {children}
-                  </TextLink>
-                ),
+                link: externalLinkMarkup(SOCIAL_LINKS.discordInvite),
               }}
             />
           ) : (

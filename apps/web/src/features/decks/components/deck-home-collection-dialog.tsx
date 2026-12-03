@@ -5,8 +5,7 @@ import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
-import { FieldError } from "@/components/ui/field";
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
 import { useCollectionsList } from "@/features/collections/hooks/use-collections";
@@ -136,8 +135,8 @@ function DeckHomeCollectionForm({
 
         {stored.length > 0 && <StoredBoxLinks deckId={deckId} stored={stored} />}
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="deck-home-collection">{m.decks_dialog_home_label()}</Label>
+        <Field>
+          <FieldLabel htmlFor="deck-home-collection">{m.decks_dialog_home_label()}</FieldLabel>
           <SimpleSelect
             id="deck-home-collection"
             items={items.map((item) => ({
@@ -157,8 +156,8 @@ function DeckHomeCollectionForm({
             disabled={!collections}
             className="w-full"
           />
-          {warning && <p className="text-muted-foreground text-xs">{warning}</p>}
-        </div>
+          {warning && <FieldDescription>{warning}</FieldDescription>}
+        </Field>
 
         {updateDeck.isError && (
           <FieldError>

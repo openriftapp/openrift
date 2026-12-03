@@ -4,6 +4,7 @@ import { Building2Icon, CalendarIcon, UsersIcon } from "lucide-react";
 
 import { SignedOutAuthButtons } from "@/components/signed-out-cta";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { MetaItem } from "@/components/ui/meta-item";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   TokenLandingCard,
@@ -60,19 +61,14 @@ export function PlayerClaimPage({ token }: { token: string }) {
         meta={
           <div className="flex flex-col gap-2">
             <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-              <span className="flex items-center gap-1.5">
-                <CalendarIcon className="size-4 shrink-0" />
-                {formatDayTimeLocal(data.startsAt)}
-              </span>
-              <span className="flex min-w-0 items-center gap-1.5">
-                <Building2Icon className="size-4 shrink-0" />
-                <span className="truncate">{data.hostName}</span>
-              </span>
+              <MetaItem icon={CalendarIcon}>{formatDayTimeLocal(data.startsAt)}</MetaItem>
+              <MetaItem icon={Building2Icon} truncate>
+                {data.hostName}
+              </MetaItem>
               {data.groupName ? (
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <UsersIcon className="size-4 shrink-0" />
-                  <span className="truncate">{data.groupName}</span>
-                </span>
+                <MetaItem icon={UsersIcon} truncate>
+                  {data.groupName}
+                </MetaItem>
               ) : null}
             </div>
             <p className="text-sm">

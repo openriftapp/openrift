@@ -6,16 +6,17 @@ import { LanguageChip } from "@/components/language-chip";
 import { PageDescription } from "@/components/layout/page-top-bar";
 import { SettingsRow } from "@/components/layout/settings-row";
 import { SettingsSection } from "@/components/layout/settings-section";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RowList, RowListItem } from "@/components/ui/row-list";
-import { SimpleSelect } from "@/components/ui/simple-select";
 import {
   ColorCell,
   ColorInput,
   CountCell,
+  DraftCheckbox,
+  DraftSelect,
   DraftTextInput,
+  TextCell,
 } from "@/features/admin/components/admin-crud-shared";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import { AdminTable } from "@/features/admin/components/admin-table";
@@ -38,6 +39,7 @@ import {
 } from "@/features/admin/hooks/use-keywords";
 import { EMPTY_VALUE_TEXT } from "@/features/admin/lib/field-value-text";
 import { validateKeywordColor } from "@/features/admin/lib/keyword-color";
+import { KeywordBadge } from "@/features/cards/components/keyword-badge";
 
 // Fallback badge color, matching getKeywordStyle's FALLBACK_COLOR. Used when a
 // keyword with no style row is flagged as a cost keyword (which needs a row).
@@ -65,13 +67,6 @@ interface TranslationRow {
   keywordName: string;
   language: string;
   label: string;
-}
-
-function KeywordCell({ row }: AdminCellSlotProps<KeywordRow>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="font-medium">{row.keyword}</span>;
 }
 
 function DarkTextCell({ row }: AdminCellSlotProps<KeywordRow>) {
@@ -116,33 +111,7 @@ function PreviewCell({ row }: AdminCellSlotProps<KeywordRow>) {
   if (!row) {
     return null;
   }
-  return (
-    <Badge
-      style={
-        row.color
-          ? {
-              backgroundColor: row.color,
-              color: row.darkText ? "#1a1a1a" : "#ffffff",
-            }
-          : undefined
-      }
-      variant={row.color ? "default" : "secondary"}
-    >
-      {row.keyword}
-    </Badge>
-  );
-}
-
-function DarkTextInput({ draft, setDraft }: AdminDraftSlotProps<KeywordDraft>) {
-  if (!draft || !setDraft) {
-    return null;
-  }
-  return (
-    <Checkbox
-      checked={draft.darkText}
-      onCheckedChange={(checked) => setDraft((prev) => ({ ...prev, darkText: checked }))}
-    />
-  );
+  return <KeywordBadge name={row.keyword} color={row.color} darkText={row.darkText} />;
 }
 
 function CostKeywordCell({ row }: AdminCellSlotProps<KeywordRow>) {
@@ -166,18 +135,6 @@ function CostKeywordCell({ row }: AdminCellSlotProps<KeywordRow>) {
   );
 }
 
-function CostKeywordInput({ draft, setDraft }: AdminDraftSlotProps<KeywordDraft>) {
-  if (!draft || !setDraft) {
-    return null;
-  }
-  return (
-    <Checkbox
-      checked={draft.costKeyword}
-      onCheckedChange={(checked) => setDraft((prev) => ({ ...prev, costKeyword: checked }))}
-    />
-  );
-}
-
 function CardModifierCell({ row }: AdminCellSlotProps<KeywordRow>) {
   const patchFlags = usePatchKeywordFlags();
   if (!row) {
@@ -197,23 +154,11 @@ function CardModifierCell({ row }: AdminCellSlotProps<KeywordRow>) {
   );
 }
 
-function CardModifierInput({ draft, setDraft }: AdminDraftSlotProps<KeywordDraft>) {
-  if (!draft || !setDraft) {
-    return null;
-  }
-  return (
-    <Checkbox
-      checked={draft.cardModifier}
-      onCheckedChange={(checked) => setDraft((prev) => ({ ...prev, cardModifier: checked }))}
-    />
-  );
-}
-
 const columns: AdminColumnDef<KeywordRow, KeywordDraft>[] = [
   {
     header: "Keyword",
     sortValue: (row) => row.keyword,
-    cell: <KeywordCell />,
+    cell: <TextCell<KeywordRow> value={(row) => row.keyword} className="font-medium" />,
     addCell: (
       <DraftTextInput<KeywordDraft> field="keyword" placeholder="Keyword name" className="w-40" />
     ),
@@ -234,22 +179,22 @@ const columns: AdminColumnDef<KeywordRow, KeywordDraft>[] = [
     header: "Dark text",
     align: "center",
     cell: <DarkTextCell />,
-    editCell: <DarkTextInput />,
-    addCell: <DarkTextInput />,
+    editCell: <DraftCheckbox<KeywordDraft> field="darkText" aria-label="Dark text" />,
+    addCell: <DraftCheckbox<KeywordDraft> field="darkText" aria-label="Dark text" />,
   },
   {
     header: "Cost keyword",
     align: "center",
     cell: <CostKeywordCell />,
-    editCell: <CostKeywordInput />,
-    addCell: <CostKeywordInput />,
+    editCell: <DraftCheckbox<KeywordDraft> field="costKeyword" aria-label="Cost keyword" />,
+    addCell: <DraftCheckbox<KeywordDraft> field="costKeyword" aria-label="Cost keyword" />,
   },
   {
     header: "Card modifier",
     align: "center",
     cell: <CardModifierCell />,
-    editCell: <CardModifierInput />,
-    addCell: <CardModifierInput />,
+    editCell: <DraftCheckbox<KeywordDraft> field="cardModifier" aria-label="Card modifier" />,
+    addCell: <DraftCheckbox<KeywordDraft> field="cardModifier" aria-label="Card modifier" />,
   },
   {
     header: "Translations",
@@ -433,34 +378,19 @@ export function KeywordsPage() {
   );
 }
 
-function TranslationKeywordCell({ row }: AdminCellSlotProps<TranslationRow>) {
-  if (!row) {
-    return null;
-  }
-  return <span className="font-medium">{row.keywordName}</span>;
-}
-
 function TranslationLanguageCell({ row }: AdminCellSlotProps<TranslationRow>) {
-  return row ? row.language : null;
-}
-
-function TranslationLabelCell({ row }: AdminCellSlotProps<TranslationRow>) {
-  return row ? row.label : null;
+  return row ? <LanguageChip code={row.language} /> : null;
 }
 
 function TranslationKeywordSelect({
-  draft,
-  setDraft,
   keywordNames,
+  ...slot
 }: AdminDraftSlotProps<TranslationRow> & { keywordNames: string[] }) {
-  if (!draft || !setDraft) {
-    return null;
-  }
   return (
-    <SimpleSelect
+    <DraftSelect<TranslationRow>
+      {...slot}
+      field="keywordName"
       items={keywordNames.toSorted().map((name) => ({ value: name, label: name }))}
-      value={draft.keywordName === "" ? null : draft.keywordName}
-      onChange={(keywordName) => setDraft((prev) => ({ ...prev, keywordName }))}
       label="Keyword"
       placeholder="Keyword"
       size="sm"
@@ -505,7 +435,7 @@ function TranslationsTable({
   const translationColumns: AdminColumnDef<TranslationRow>[] = [
     {
       header: "Keyword",
-      cell: <TranslationKeywordCell />,
+      cell: <TextCell<TranslationRow> value={(row) => row.keywordName} className="font-medium" />,
       addCell: <TranslationKeywordSelect keywordNames={keywordNames} />,
     },
     {
@@ -515,7 +445,7 @@ function TranslationsTable({
     },
     {
       header: "Translation",
-      cell: <TranslationLabelCell />,
+      cell: <TextCell<TranslationRow> value={(row) => row.label} />,
       editCell: <DraftTextInput<TranslationRow> field="label" className="w-40" />,
       addCell: (
         <DraftTextInput<TranslationRow> field="label" placeholder="Translation" className="w-40" />

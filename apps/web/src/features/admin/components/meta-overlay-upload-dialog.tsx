@@ -18,6 +18,7 @@ import {
 import type { StatStripItem } from "@/components/ui/stat-strip";
 import { StatStrip } from "@/components/ui/stat-strip";
 import { JsonFileField } from "@/features/admin/components/json-file-field";
+import { JsonFormatHelp } from "@/features/admin/components/upload-format-help";
 import { useUploadMetaOverlays } from "@/features/admin/hooks/use-admin-meta-overlays";
 import { useJsonFileInput } from "@/features/admin/hooks/use-json-file-input";
 import type { JsonParseResult } from "@/features/admin/lib/json-upload";
@@ -64,7 +65,7 @@ const EXAMPLE_UPLOAD_JSON = `{
 
 function FormatHelp() {
   return (
-    <Disclosure title="Format and example" contentClassName="space-y-3 py-3">
+    <JsonFormatHelp example={EXAMPLE_UPLOAD_JSON}>
       <p>
         The file is the whole request body: a <Code>provider</Code> string and a non-empty{" "}
         <Code>events</Code> array. Each event replaces its own staged copy in full, keyed by{" "}
@@ -73,10 +74,7 @@ function FormatHelp() {
         legend names are matched against the catalog on ingest. A field the file leaves out is
         claimed by nothing and stays with whichever source publishes it.
       </p>
-      <pre className="bg-muted overflow-x-auto rounded-md p-3">
-        <code>{EXAMPLE_UPLOAD_JSON}</code>
-      </pre>
-    </Disclosure>
+    </JsonFormatHelp>
   );
 }
 

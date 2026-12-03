@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useDisableFriendGroupCalendarFeed,
@@ -115,15 +116,13 @@ function CalendarFeedLink({ feedUrl }: { feedUrl: string }) {
           <CalendarPlusIcon />
           {m.groups_calendar_feed_open_app()}
         </a>
-        <a
+        <ExternalAnchor
           href={googleCalendarSubscribeUrl(feedUrl)}
-          target="_blank"
-          rel="noreferrer"
           className={buttonVariants({ variant: "outline" })}
         >
           <ExternalLinkIcon />
           {m.groups_calendar_feed_google()}
-        </a>
+        </ExternalAnchor>
       </div>
       <p className="text-muted-foreground">{m.groups_calendar_feed_on_note()}</p>
     </div>

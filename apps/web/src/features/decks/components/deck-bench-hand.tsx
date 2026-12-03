@@ -1,6 +1,7 @@
 import { HandIcon, RotateCcwIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Kbd } from "@/components/ui/kbd";
 import { Pressable } from "@/components/ui/pressable";
@@ -81,12 +82,7 @@ export function DeckBenchHand({
         >
           {bench ? <RotateCcwIcon className="size-4" /> : <HandIcon className="size-4" />}
           {m.decks_editor_draw_hand()}
-          <Kbd
-            className={cn(
-              "max-sm:hidden",
-              !bench && "bg-primary-foreground/20 text-primary-foreground",
-            )}
-          >
+          <Kbd variant="inherit" className="max-sm:hidden">
             N
           </Kbd>
         </Button>
@@ -98,7 +94,9 @@ export function DeckBenchHand({
           aria-keyshortcuts="M"
         >
           {m.decks_editor_mulligan()}
-          <Kbd className="max-sm:hidden">M</Kbd>
+          <Kbd variant="inherit" className="max-sm:hidden">
+            M
+          </Kbd>
         </Button>
         <Button
           type="button"
@@ -108,7 +106,9 @@ export function DeckBenchHand({
           aria-keyshortcuts="D"
         >
           {m.decks_editor_draw_card()}
-          <Kbd className="max-sm:hidden">D</Kbd>
+          <Kbd variant="inherit" className="max-sm:hidden">
+            D
+          </Kbd>
         </Button>
         {bench && (
           <span className="text-muted-foreground text-xs tabular-nums">
@@ -157,9 +157,11 @@ export function DeckBenchHand({
           })}
         </div>
       ) : (
-        <div className="text-muted-foreground rounded-md border border-dashed px-4 py-10 text-center text-sm">
-          {m.decks_editor_bench_empty()}
-        </div>
+        <Empty className="border border-dashed">
+          <EmptyHeader>
+            <EmptyDescription>{m.decks_editor_bench_empty()}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
       {bench && selected.size > 0 && (
         <LibraryOddsLine

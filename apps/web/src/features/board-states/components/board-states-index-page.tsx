@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { LayoutGridIcon, PlusIcon } from "lucide-react";
 
 import { EmptyState } from "@/components/empty-state";
+import { Heading } from "@/components/heading";
 import {
   PageDescription,
   PageTopBar,
@@ -15,6 +16,7 @@ import {
   PageTopBarTitle,
 } from "@/components/layout/page-top-bar";
 import { buttonVariants } from "@/components/ui/button";
+import { CardList } from "@/components/ui/card-list";
 import { RulesPinBadges } from "@/features/board-states/components/board-caption-text";
 import { useFeaturedBoardStates } from "@/features/board-states/hooks/use-board-states";
 import { boardStatesQueryOptions } from "@/features/board-states/lib/board-states-queries";
@@ -112,8 +114,10 @@ function BoardStatesEmpty() {
 function ListSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-semibold">{title}</h2>
-      <ul className="bg-card divide-border border-border divide-y rounded-md border">{children}</ul>
+      <Heading level={3} as="h2">
+        {title}
+      </Heading>
+      <CardList>{children}</CardList>
     </section>
   );
 }

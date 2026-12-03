@@ -6,17 +6,19 @@ import { Link, useNavigate } from "@tanstack/react-router";
 
 import changelogMd from "@/CHANGELOG.md?raw";
 import { Disclosure } from "@/components/disclosure";
+import { Heading } from "@/components/heading";
 import {
   PageTopBar,
   PageTopBarActions,
   PageTopBarSticky,
   PageTopBarTitle,
 } from "@/components/layout/page-top-bar";
+import { externalLinkMarkup } from "@/components/message-markup";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardLink } from "@/components/ui/card-link";
 import { Code } from "@/components/ui/code";
 import { DateLeaf } from "@/components/ui/date-leaf";
-import { TextLink } from "@/components/ui/text-link";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { changelogDayLabel } from "@/features/marketing/lib/changelog-day";
 import type { ChangelogView } from "@/features/marketing/lib/changelog-search-schema";
 import { MilestoneIcon } from "@/features/marketing/lib/milestone-icons";
@@ -84,27 +86,25 @@ function EntryItem({ entry }: { entry: ChangelogEntry }) {
   );
 }
 
-function MilestoneCard({ entry }: { entry: ChangelogEntry }) {
+function MilestoneCardHeader({ entry }: { entry: ChangelogEntry }) {
   return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <MilestoneIcon token={entry.icon} className="text-primary size-4" />
-          {entry.title}
-        </CardTitle>
-        <CardDescription>
-          <MessageText text={entry.message} />
-        </CardDescription>
-      </CardHeader>
-    </Card>
+    <CardHeader>
+      <CardTitle className="flex items-center gap-2">
+        <MilestoneIcon token={entry.icon} className="text-primary size-4" />
+        {entry.title}
+      </CardTitle>
+      <CardDescription>
+        <MessageText text={entry.message} />
+      </CardDescription>
+    </CardHeader>
   );
 }
 
 function PhoneDayHeading({ date }: { date: string }) {
   return (
-    <h2 className="pb-2 text-lg font-semibold sm:hidden">
+    <Heading level={2} className="pb-2 sm:hidden">
       <time dateTime={date}>{changelogDayLabel(date)}</time>
-    </h2>
+    </Heading>
   );
 }
 
@@ -138,7 +138,11 @@ function TimelineRow({
 function DayGroup({ group }: { group: ChangelogGroup }) {
   return (
     <>
-      {group.milestone && <MilestoneCard entry={group.milestone} />}
+      {group.milestone && (
+        <Card size="sm">
+          <MilestoneCardHeader entry={group.milestone} />
+        </Card>
+      )}
       {group.highlights.length > 0 && (
         <ul className={cn("space-y-2", group.milestone && "pt-3")}>
           {group.highlights.map((entry, i) => (
@@ -175,13 +179,9 @@ function MilestoneTimeline() {
     <ol className="relative">
       {milestones.map(({ date, entry }, i) => (
         <TimelineRow key={date} date={date} isLast={i === milestones.length - 1}>
-          <Link
-            to="/changelog"
-            hash={date}
-            className="block rounded-lg outline-none focus-visible:ring-2"
-          >
-            <MilestoneCard entry={entry} />
-          </Link>
+          <CardLink size="sm" render={<Link to="/changelog" hash={date} />}>
+            <MilestoneCardHeader entry={entry} />
+          </CardLink>
         </TimelineRow>
       ))}
     </ol>
@@ -209,28 +209,22 @@ export function ChangelogPage({ view }: { view: ChangelogView }) {
         <PageTopBar>
           <PageTopBarTitle>{m.layout_header_whats_new()}</PageTopBarTitle>
           <PageTopBarActions>
-            <ToggleGroup
-              variant="outline"
+            <SegmentedControl
+              aria-label={m.cards_view_label()}
               size="sm"
-              spacing={0}
-              value={[view]}
-              onValueChange={([next]) => {
-                if (next === "everything" || next === "milestones") {
-                  void navigate({
-                    to: "/changelog",
-                    search: next === "milestones" ? { show: next } : {},
-                    replace: true,
-                  });
-                }
-              }}
-            >
-              <ToggleGroupItem value="everything">
-                {m.marketing_changelog_view_everything()}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="milestones">
-                {m.marketing_changelog_view_milestones()}
-              </ToggleGroupItem>
-            </ToggleGroup>
+              options={[
+                { value: "everything", label: m.marketing_changelog_view_everything() },
+                { value: "milestones", label: m.marketing_changelog_view_milestones() },
+              ]}
+              value={view}
+              onValueChange={(next) =>
+                void navigate({
+                  to: "/changelog",
+                  search: next === "milestones" ? { show: next } : {},
+                  replace: true,
+                })
+              }
+            />
           </PageTopBarActions>
         </PageTopBar>
       </PageTopBarSticky>
@@ -243,16 +237,8 @@ export function ChangelogPage({ view }: { view: ChangelogView }) {
                 : m.marketing_changelog_intro_everything
             }
             markup={{
-              link: ({ children }) => (
-                <TextLink href={SOCIAL_LINKS.discordInvite} target="_blank" rel="noreferrer">
-                  {children}
-                </TextLink>
-              ),
-              link2: ({ children }) => (
-                <TextLink href={SOCIAL_LINKS.githubIssues} target="_blank" rel="noreferrer">
-                  {children}
-                </TextLink>
-              ),
+              link: externalLinkMarkup(SOCIAL_LINKS.discordInvite),
+              link2: externalLinkMarkup(SOCIAL_LINKS.githubIssues),
             }}
           />
         </p>

@@ -5,6 +5,7 @@ import { ArrowLeftRightIcon } from "lucide-react";
 import { PublicShareCta } from "@/components/signed-out-cta";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { IconChip } from "@/components/ui/icon-chip";
 import { StatFigure } from "@/components/ui/stat-figure";
 import { formatCount } from "@/lib/format";
@@ -37,7 +38,11 @@ export function UserProfileOverlap({
     );
   }
   if (overlap.theyWantYouHave === 0 && overlap.theyOfferYouWant === 0) {
-    return <p className="text-muted-foreground text-sm">{m.user_profile_no_overlap()}</p>;
+    return (
+      <Empty>
+        <EmptyDescription>{m.user_profile_no_overlap()}</EmptyDescription>
+      </Empty>
+    );
   }
   const matchGroup = groupsInCommon[0];
   return (

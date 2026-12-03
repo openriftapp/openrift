@@ -9,9 +9,9 @@ import { useRef, useState } from "react";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { Button } from "@/components/ui/button";
+import { IconToggleGroup } from "@/components/ui/icon-toggle-group";
 import { Pressable } from "@/components/ui/pressable";
 import { SelectionStamp } from "@/components/ui/selection-mark";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CardCell } from "@/features/cards/components/card-cell";
 import {
   CardStrip,
@@ -196,32 +196,16 @@ export function DisplayModeToggle({
   onModeChange: (mode: DeckCheckDisplayMode) => void;
 }) {
   return (
-    <ToggleGroup
+    <IconToggleGroup
       aria-label={m.tournaments_deck_check_display_mode()}
       variant="outline"
-      spacing={0}
-      value={[mode]}
-      onValueChange={([next]) => {
-        if (next === "grid" || next === "list") {
-          onModeChange(next);
-        }
-      }}
-    >
-      <ToggleGroupItem
-        value="grid"
-        title={m.tournaments_deck_check_grid_view()}
-        aria-label={m.tournaments_deck_check_grid_view()}
-      >
-        <LayoutGridIcon className="size-4" />
-      </ToggleGroupItem>
-      <ToggleGroupItem
-        value="list"
-        title={m.tournaments_deck_check_list_view()}
-        aria-label={m.tournaments_deck_check_list_view()}
-      >
-        <Rows3Icon className="size-4" />
-      </ToggleGroupItem>
-    </ToggleGroup>
+      value={mode}
+      onValueChange={onModeChange}
+      options={[
+        { value: "grid", icon: LayoutGridIcon, label: m.tournaments_deck_check_grid_view() },
+        { value: "list", icon: Rows3Icon, label: m.tournaments_deck_check_list_view() },
+      ]}
+    />
   );
 }
 

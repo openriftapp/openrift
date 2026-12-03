@@ -3,7 +3,6 @@ import type {
   AcceptNewCardBody,
   PatchCandidatePrintingBody,
 } from "@openrift/shared/contracts/admin/card-mutations";
-import { USER_SUBMISSION_PROVIDER } from "@openrift/shared/contracts/card-submissions";
 import { pluralize } from "@openrift/shared/strings";
 import type {
   CandidateCardResponse,
@@ -11,15 +10,7 @@ import type {
   UnmatchedCardDetailResponse,
 } from "@openrift/shared/types/api/admin";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import {
-  ArrowRightIcon,
-  BanIcon,
-  CopyCheckIcon,
-  EllipsisVerticalIcon,
-  LinkIcon,
-  MessageSquareIcon,
-  PlusIcon,
-} from "lucide-react";
+import { ArrowRightIcon, EllipsisVerticalIcon, LinkIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -33,10 +24,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
+import { CandidateCardMenuItems } from "@/features/admin/components/candidate-card-menu-items";
 import type { FieldDef, NewCardFieldKey } from "@/features/admin/components/candidate-field-defs";
 import { CandidateSpreadsheet } from "@/features/admin/components/candidate-spreadsheet";
 import {
@@ -86,49 +78,24 @@ function NewCardColumnActions({
   if (!row) {
     return null;
   }
-  const cardRow = row as CandidateCardResponse;
-  // For a submission, ignoring is rejecting; it must tell the contributor why.
-  const isUserSubmission = cardRow.provider === USER_SUBMISSION_PROVIDER;
   return (
-    <>
-      <DropdownMenuItem
-        onClick={() => {
-          for (const field of newCardFields) {
-            if (field.readOnly) {
-              continue;
-            }
-            const val = candidateFieldValue(row, field.key);
-            if (val !== null && val !== undefined && val !== "") {
-              setActiveCard((prev) => ({ ...prev, [field.key]: val }));
-            }
+    <CandidateCardMenuItems
+      row={row as CandidateCardResponse}
+      isAdmin={isAdmin}
+      onAcceptAll={() => {
+        for (const field of newCardFields) {
+          if (field.readOnly) {
+            continue;
           }
-        }}
-      >
-        <CopyCheckIcon className="size-3.5" />
-        Accept all fields
-      </DropdownMenuItem>
-      {isAdmin && isUserSubmission && (
-        <DropdownMenuItem onClick={() => onResolveSubmission(cardRow.id, "reply")}>
-          <MessageSquareIcon className="size-3.5" />
-          Reply to contributor
-        </DropdownMenuItem>
-      )}
-      {isAdmin && (
-        <DropdownMenuItem
-          variant="destructive"
-          onClick={() => {
-            if (isUserSubmission) {
-              onResolveSubmission(cardRow.id, "reject");
-              return;
-            }
-            onIgnoreSource({ provider: cardRow.provider, externalId: row.externalId });
-          }}
-        >
-          <BanIcon className="size-3.5" />
-          {isUserSubmission ? "Reject submission" : "Ignore permanently"}
-        </DropdownMenuItem>
-      )}
-    </>
+          const val = candidateFieldValue(row, field.key);
+          if (val !== null && val !== undefined && val !== "") {
+            setActiveCard((prev) => ({ ...prev, [field.key]: val }));
+          }
+        }
+      }}
+      onIgnoreSource={onIgnoreSource}
+      onResolveSubmission={onResolveSubmission}
+    />
   );
 }
 
@@ -329,9 +296,10 @@ function NewCardDetail({ identifier }: { identifier: string }) {
       <section className="flex flex-wrap items-end gap-4 rounded-md border p-4">
         {isAdmin && (
           <div className="flex items-end gap-2">
-            <div className="space-y-1">
-              <Label>Link to existing card</Label>
+            <Field className="w-64">
+              <FieldLabel htmlFor="new-card-link-search">Link to existing card</FieldLabel>
               <CardSearchDropdown
+                id="new-card-link-search"
                 results={cardSearchResults}
                 onSearch={(q) => {
                   setLinkSearch(q);
@@ -339,9 +307,8 @@ function NewCardDetail({ identifier }: { identifier: string }) {
                 }}
                 onSelect={(id) => setLinkCardId(id)}
                 placeholder="Search by name…"
-                className="w-64"
               />
-            </div>
+            </Field>
             <Button
               variant="outline"
               disabled={!linkCardId.trim()}
@@ -355,15 +322,16 @@ function NewCardDetail({ identifier }: { identifier: string }) {
         )}
 
         <div className="flex items-end gap-2">
-          <div className="space-y-1">
-            <Label>Card ID</Label>
+          <Field className="w-40">
+            <FieldLabel htmlFor="new-card-id">Card ID</FieldLabel>
             <Input
+              id="new-card-id"
               value={newModeCardId}
               onChange={(e) => setNewCardId(e.target.value)}
               placeholder={defaultCardId || "e.g. SFD-T02"}
-              className="w-40 font-mono"
+              className="font-mono"
             />
-          </div>
+          </Field>
           <Button
             disabled={!hasRequiredFields || !newModeCardId.trim()}
             pending={acceptNewCard.isPending}

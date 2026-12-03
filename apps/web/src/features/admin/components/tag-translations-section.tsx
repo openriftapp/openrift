@@ -8,6 +8,7 @@ import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Toggle } from "@/components/ui/toggle";
+import { LabelCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
 import {
@@ -117,7 +118,7 @@ export function TagTranslationsSection({ tags }: { tags: ClassifiedCardTag[] }) 
   };
 
   const columns: AdminColumnDef<LabelRow, never>[] = [
-    { header: "Source label", sortValue: (row) => row.label, cell: <LabelCell /> },
+    { header: "Source label", sortValue: (row) => row.label, cell: <LabelCell<LabelRow> /> },
     { header: "Language", width: "w-24", sortValue: (row) => row.language, cell: <LanguageCell /> },
     {
       header: "Cards waiting",
@@ -190,8 +191,4 @@ export function TagTranslationsSection({ tags }: { tags: ClassifiedCardTag[] }) 
       }
     />
   );
-}
-
-function LabelCell({ row }: AdminCellSlotProps<LabelRow>) {
-  return row ? <span>{row.label}</span> : null;
 }

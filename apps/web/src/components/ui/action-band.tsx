@@ -1,7 +1,9 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { ChevronRightIcon } from "lucide-react";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import type { IconChipTone } from "@/components/ui/icon-chip";
 import { IconChip } from "@/components/ui/icon-chip";
 import { cn } from "@/lib/utils";
@@ -121,4 +123,29 @@ function ActionBand({
   });
 }
 
-export { ActionBand };
+/** A span with Button's classes: the band is the anchor, and a nested button would be invalid HTML. */
+function ActionBandCta({
+  accent = false,
+  className,
+  children,
+}: {
+  accent?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      data-slot="action-band-cta"
+      className={cn(
+        buttonVariants({ variant: accent ? "default" : "ghost" }),
+        accent ? "group-hover/action-band:bg-primary/90" : "group-hover/action-band:bg-muted",
+        className,
+      )}
+    >
+      {children}
+      <ChevronRightIcon className="size-4 transition-transform group-hover/action-band:translate-x-0.5" />
+    </span>
+  );
+}
+
+export { ActionBand, ActionBandCta };

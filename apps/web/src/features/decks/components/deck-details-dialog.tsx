@@ -11,11 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Code } from "@/components/ui/code";
 import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
-import { FieldError } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { useQuickAddSearch } from "@/features/collections/hooks/use-quick-add-search";
 import { DeckFormDialog, DeckFormFooter } from "@/features/decks/components/deck-form-dialog";
@@ -211,8 +211,8 @@ function DeckDetailsForm({
         </DialogDescription>
       </DialogHeader>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="deck-details-name">{m.common_name()}</Label>
+      <Field>
+        <FieldLabel htmlFor="deck-details-name">{m.common_name()}</FieldLabel>
         <Input
           id="deck-details-name"
           value={name}
@@ -221,28 +221,23 @@ function DeckDetailsForm({
           // oxlint-disable-next-line jsx-a11y/no-autofocus -- intentional: dialog input should grab focus
           autoFocus
         />
-      </div>
+      </Field>
 
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor="deck-details-description">
           {m.decks_dialog_details_description_label()}
         </Label>
-        <ToggleGroup
-          variant="outline"
-          spacing={0}
+        <SegmentedControl
           size="sm"
-          value={[pane]}
-          onValueChange={([next]) => {
-            if (next === "write" || next === "preview") {
-              setPane(next);
-            }
-          }}
           aria-label={m.decks_dialog_details_pane_label()}
           className="lg:hidden"
-        >
-          <ToggleGroupItem value="write">{m.decks_dialog_details_pane_write()}</ToggleGroupItem>
-          <ToggleGroupItem value="preview">{m.decks_dialog_details_pane_preview()}</ToggleGroupItem>
-        </ToggleGroup>
+          value={pane}
+          onValueChange={setPane}
+          options={[
+            { value: "write", label: m.decks_dialog_details_pane_write() },
+            { value: "preview", label: m.decks_dialog_details_pane_preview() },
+          ]}
+        />
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
@@ -297,8 +292,8 @@ function DeckDetailsForm({
         <div className={cn(pane === "write" && "max-lg:hidden")}>{preview}</div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label>{m.decks_dialog_details_links_label()}</Label>
+      <FieldSet>
+        <FieldLegend variant="label">{m.decks_dialog_details_links_label()}</FieldLegend>
         <LinkRowsField
           links={links}
           onChange={setLinks}
@@ -306,8 +301,8 @@ function DeckDetailsForm({
           isValidUrl={isAllowedLinkUrl}
           urlPlaceholder="https://youtube.com/watch?v=…"
         />
-        {!linksValid && <FieldError className="text-xs">{allowedHostsHint()}</FieldError>}
-      </div>
+        {!linksValid && <FieldError>{allowedHostsHint()}</FieldError>}
+      </FieldSet>
 
       {updateMeta.isError && (
         <FieldError>{errorText(updateMeta.error, m.decks_dialog_details_save_failed())}</FieldError>

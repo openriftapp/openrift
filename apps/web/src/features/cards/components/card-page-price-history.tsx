@@ -7,9 +7,9 @@ import { ALL_MARKETPLACES, MARKETPLACE_CURRENCY } from "@openrift/shared/types/p
 import { WellKnown } from "@openrift/shared/well-known";
 import { lazy, Suspense, useId, useState } from "react";
 
+import { Disclosure } from "@/components/disclosure";
 import { Heading } from "@/components/heading";
 import { LanguageChip } from "@/components/language-chip";
-import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PriceTable, PriceTablePlaceholder } from "@/features/cards/components/card-detail/pricing";
 import { usePriceHistory } from "@/features/cards/hooks/use-price-history";
@@ -38,7 +38,6 @@ export function PriceHistorySection({ printing }: { printing: Printing }) {
   const { data } = usePriceHistory(printing.printingId, "all");
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
   const [range, setRange] = useState<TimeRange>("30d");
-  const [showDaily, setShowDaily] = useState(false);
   const { labels } = useEnumOrders();
 
   const { data: rangeData } = usePriceHistory(printing.printingId, range);
@@ -150,71 +149,62 @@ export function PriceHistorySection({ printing }: { printing: Printing }) {
         </div>
       </div>
       {tableRows.length > 0 && (
-        <div className="mt-4">
-          <ExpandToggle
-            expanded={showDaily}
-            onClick={() => setShowDaily((open) => !open)}
-            className="text-muted-foreground gap-1.5 text-sm"
-          >
-            {m.card_detail_daily_prices()}
-          </ExpandToggle>
-          {showDaily && (
-            // contain-inline-size: without it the table's intrinsic width leaks up the
-            // flex column and widens the page past a phone viewport.
-            <div className="mt-2 max-h-[400px] overflow-auto contain-inline-size">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0">
-                  <tr className="border-border bg-background border-b">
-                    <th scope="col" className="px-3 py-2 text-left font-medium">
-                      {m.card_detail_price_date()}
-                    </th>
-                    {availableMarketplaces.map((mp) => (
-                      <th
-                        key={mp}
-                        scope="col"
-                        className={cn(
-                          "px-3 py-2 text-right font-medium whitespace-nowrap",
-                          mp !== source && "text-muted-foreground",
-                        )}
-                      >
-                        {marketplaceLabel(mp)} ({MARKETPLACE_CURRENCY[mp]})
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {tableRows.map((row) => (
-                    <tr
-                      key={row.date}
-                      className={cn("transition-colors", hoveredDate === row.date && "bg-muted")}
-                      onMouseEnter={() => setHoveredDate(row.date)}
-                      onMouseLeave={() => setHoveredDate(null)}
+        <Disclosure variant="plain" title={m.card_detail_daily_prices()} className="mt-4">
+          {/* contain-inline-size: without it the table's intrinsic width leaks up the
+              flex column and widens the page past a phone viewport. */}
+          <div className="max-h-[400px] overflow-auto contain-inline-size">
+            <table className="w-full text-sm">
+              <thead className="sticky top-0">
+                <tr className="border-border bg-background border-b">
+                  <th scope="col" className="px-3 py-2 text-left font-medium">
+                    {m.card_detail_price_date()}
+                  </th>
+                  {availableMarketplaces.map((mp) => (
+                    <th
+                      key={mp}
+                      scope="col"
+                      className={cn(
+                        "px-3 py-2 text-right font-medium whitespace-nowrap",
+                        mp !== source && "text-muted-foreground",
+                      )}
                     >
-                      <td className="text-muted-foreground px-3 py-1.5 whitespace-nowrap">
-                        {row.date}
-                      </td>
-                      {availableMarketplaces.map((mp) => {
-                        const value = row[mp];
-                        const fmt = formatterForMarketplace(mp);
-                        return (
-                          <td
-                            key={mp}
-                            className={cn(
-                              "px-3 py-1.5 text-right tabular-nums",
-                              mp !== source && "text-muted-foreground",
-                            )}
-                          >
-                            {value === undefined ? "—" : fmt(value)}
-                          </td>
-                        );
-                      })}
-                    </tr>
+                      {marketplaceLabel(mp)} ({MARKETPLACE_CURRENCY[mp]})
+                    </th>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                </tr>
+              </thead>
+              <tbody>
+                {tableRows.map((row) => (
+                  <tr
+                    key={row.date}
+                    className={cn("transition-colors", hoveredDate === row.date && "bg-muted")}
+                    onMouseEnter={() => setHoveredDate(row.date)}
+                    onMouseLeave={() => setHoveredDate(null)}
+                  >
+                    <td className="text-muted-foreground px-3 py-1.5 whitespace-nowrap">
+                      {row.date}
+                    </td>
+                    {availableMarketplaces.map((mp) => {
+                      const value = row[mp];
+                      const fmt = formatterForMarketplace(mp);
+                      return (
+                        <td
+                          key={mp}
+                          className={cn(
+                            "px-3 py-1.5 text-right tabular-nums",
+                            mp !== source && "text-muted-foreground",
+                          )}
+                        >
+                          {value === undefined ? "—" : fmt(value)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Disclosure>
       )}
     </section>
   );

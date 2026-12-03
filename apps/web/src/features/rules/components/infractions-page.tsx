@@ -2,17 +2,16 @@ import { formatRuleNumber } from "@openrift/shared/rules";
 import type { RulePenalty } from "@openrift/shared/rules-infractions";
 import type { RuleLanguage, RulePageEntry } from "@openrift/shared/types/api/rules";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
 import { Heading } from "@/components/heading";
-import { PAGE_TOP_BAR_GEOMETRY } from "@/components/layout/page-top-bar";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { ScrollToTopButton } from "@/components/ui/scroll-to-top-button";
 import { TextLink } from "@/components/ui/text-link";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { StickyToolbar, useStickyToolbar } from "@/features/rules/components/sticky-toolbar";
 import { useRuleVersions, useRulesAtVersion } from "@/features/rules/hooks/use-rules";
 import { ruleHtmlToText } from "@/features/rules/lib/rule-text";
 import { rulesSettingsLabel } from "@/features/rules/lib/rule-version-label";
@@ -37,9 +36,6 @@ import {
   InfractionsOpenStoreContext,
   useInfractionsOpenStore,
 } from "@/features/rules/stores/infractions-open-store";
-import { useIsStuck } from "@/hooks/use-is-stuck";
-import { useMeasuredHeight } from "@/hooks/use-measured-height";
-import { STICKY_SURFACE } from "@/lib/sticky-surface";
 import { useConstant } from "@/lib/use-constant";
 import { cn, PAGE_PADDING_NO_TOP, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
@@ -93,9 +89,7 @@ function InfractionsScope({ language, version }: { language: RuleLanguage; versi
 
 function InfractionsContent({ language, version }: { language: RuleLanguage; version: string }) {
   const navigate = useNavigate();
-  const [toolbarEl, setToolbarEl] = useState<HTMLDivElement | null>(null);
-  const isToolbarStuck = useIsStuck(toolbarEl);
-  const toolbarHeight = useMeasuredHeight(toolbarEl);
+  const toolbar = useStickyToolbar();
   const { data: rulesData } = useRulesAtVersion(KIND, language, version);
   const { data: versionsData } = useRuleVersions(KIND, language);
   const { data: englishVersionsData } = useRuleVersions(KIND, "en");
@@ -162,14 +156,7 @@ function InfractionsContent({ language, version }: { language: RuleLanguage; ver
         <div className="mb-2">
           <RulesViewToggle view="infractions" version={version} language={language} />
         </div>
-        <div
-          ref={setToolbarEl}
-          className={cn(
-            PAGE_TOP_BAR_GEOMETRY,
-            isToolbarStuck && STICKY_SURFACE,
-            "px-safe mx-safe-neg z-20 mb-3 flex items-center gap-2 md:flex-wrap",
-          )}
-        >
+        <StickyToolbar toolbar={toolbar} className="mb-3 md:flex-wrap">
           <RulesSearchBar
             placeholder={m.rules_infractions_search_placeholder({ count: total })}
             trailing={
@@ -188,7 +175,7 @@ function InfractionsContent({ language, version }: { language: RuleLanguage; ver
           >
             {renderSettings("w-full")}
           </RulesSettingsSheet>
-        </div>
+        </StickyToolbar>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <ToggleGroup
             variant="outline"
@@ -234,8 +221,8 @@ function InfractionsContent({ language, version }: { language: RuleLanguage; ver
           onPointerOut={cardPreview.handlePointerOut}
           className="flex flex-col gap-8"
           style={
-            toolbarHeight > 0
-              ? ({ "--rules-anchor-offset": `${toolbarHeight}px` } as CSSProperties)
+            toolbar.height > 0
+              ? ({ "--rules-anchor-offset": `${toolbar.height}px` } as CSSProperties)
               : undefined
           }
         >

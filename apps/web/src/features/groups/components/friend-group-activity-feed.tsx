@@ -6,6 +6,7 @@ import { ArrowLeftRightIcon, FolderIcon, SparklesIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { SectionHeader } from "@/components/section-header";
 import { ShowMoreButton } from "@/components/show-more-button";
 import { DateLeaf } from "@/components/ui/date-leaf";
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
@@ -44,7 +45,7 @@ export function FriendGroupActivityFeed({ slug }: { slug: string }) {
 
   return (
     <section className="flex min-w-0 flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-3">
+      <SectionHeader align="baseline">
         <SectionHeading>{m.groups_activity_title()}</SectionHeading>
         {totalRows > FEED_ROWS && (
           <ShowMoreButton
@@ -55,7 +56,7 @@ export function FriendGroupActivityFeed({ slug }: { slug: string }) {
             onClick={() => setExpanded(!expanded)}
           />
         )}
-      </div>
+      </SectionHeader>
       {days.length === 0 ? (
         <Empty>
           <EmptyHeader>

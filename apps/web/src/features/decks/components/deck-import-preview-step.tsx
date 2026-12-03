@@ -19,8 +19,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Spinner } from "@/components/ui/spinner";
@@ -65,16 +65,14 @@ function ReplaceChangesSection({ zones }: { zones: readonly SideBySideZone[] }) 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <SectionHeading>{m.decks_import_changes_title()}</SectionHeading>
         {!isIdentical && (
-          <div className="flex items-center gap-2">
+          <Field orientation="horizontal" className="w-auto">
             <Switch
               id="replace-changes-only"
               checked={changesOnly}
               onCheckedChange={setChangesOnly}
             />
-            <Label htmlFor="replace-changes-only" className="font-normal">
-              {m.decks_compare_only_changed()}
-            </Label>
-          </div>
+            <FieldLabel htmlFor="replace-changes-only">{m.decks_compare_only_changed()}</FieldLabel>
+          </Field>
         )}
       </div>
       <p className="text-muted-foreground text-sm tabular-nums">
@@ -326,10 +324,10 @@ export function DeckImportPreviewStep({
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
             {!isReplaceMode && (
               <>
-                <div className="space-y-1.5">
-                  <Label htmlFor="preview-deck-name">
+                <Field className="w-auto">
+                  <FieldLabel htmlFor="preview-deck-name">
                     {m.collections_import_deck_name_label()}
-                  </Label>
+                  </FieldLabel>
                   <Input
                     id="preview-deck-name"
                     value={deckName}
@@ -337,12 +335,12 @@ export function DeckImportPreviewStep({
                     placeholder={defaultImportDeckName()}
                     className="w-full sm:w-[200px]"
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="preview-deck-format">
+                <Field className="w-auto">
+                  <FieldLabel htmlFor="preview-deck-format">
                     {m.collections_import_deck_format_label()}
-                  </Label>
+                  </FieldLabel>
                   <SimpleSelect
                     id="preview-deck-format"
                     items={deckFormats.map((entry) => ({ value: entry.slug, label: entry.label }))}
@@ -350,7 +348,7 @@ export function DeckImportPreviewStep({
                     onChange={onDeckFormatChange}
                     className="w-full sm:w-[140px]"
                   />
-                </div>
+                </Field>
               </>
             )}
 

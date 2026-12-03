@@ -5,6 +5,7 @@ import { useState } from "react";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Button } from "@/components/ui/button";
 import { CopyField } from "@/components/ui/copy-field";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import {
   useCreateFriendGroupDiscordLinkCode,
@@ -76,7 +77,9 @@ export function DiscordPanel({ slug }: { slug: string }) {
           ))}
         </RowList>
       ) : (
-        <p className="text-muted-foreground text-sm">{m.groups_discord_none_linked()}</p>
+        <Empty>
+          <EmptyDescription>{m.groups_discord_none_linked()}</EmptyDescription>
+        </Empty>
       )}
       {pending === null ? (
         <div>

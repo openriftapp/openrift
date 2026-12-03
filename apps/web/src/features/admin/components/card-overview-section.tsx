@@ -3,11 +3,14 @@ import { hasFieldValue } from "@openrift/shared/catalog-field-compare";
 import type { AdminCardDetailResponse } from "@openrift/shared/types/api/admin";
 import { Link } from "@tanstack/react-router";
 import { CheckCheckIcon, PencilIcon } from "lucide-react";
+import { Fragment } from "react";
 
 import { Heading } from "@/components/heading";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card-list";
+import { DefinitionDetail, DefinitionItem, DefinitionList } from "@/components/ui/definition-list";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Pressable } from "@/components/ui/pressable";
 import { AdminPrintingMatrix } from "@/features/admin/components/admin-printing-matrix";
 import { renderLabeledValue } from "@/features/admin/components/candidate-cell-display";
@@ -68,22 +71,19 @@ export function CardOverviewSection({
       <div className="min-w-0 space-y-6">
         <section className="space-y-2">
           <Heading level={3}>Facts</Heading>
-          <dl className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-start gap-x-6 gap-y-1.5 text-sm">
-            <div className="contents">
-              <dt className="text-muted-foreground">Card ID</dt>
-              <dd className="col-span-2 font-mono">{detail.card?.slug ?? detail.expectedCardId}</dd>
-            </div>
-            <div className="contents">
-              <dt className="text-muted-foreground">First set</dt>
-              <dd className="col-span-2">{firstPrintingSetLabel(detail.printings) ?? "—"}</dd>
-            </div>
+          <DefinitionList className="grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto]">
+            <DefinitionItem label="Card ID" className="col-span-2 font-mono">
+              {detail.card?.slug ?? detail.expectedCardId}
+            </DefinitionItem>
+            <DefinitionItem label="First set" className="col-span-2">
+              {firstPrintingSetLabel(detail.printings) ?? "—"}
+            </DefinitionItem>
             {filled.map((field) => (
-              <div key={field.key} className="contents">
-                <dt className="text-muted-foreground">{field.label}</dt>
-                <dd className="break-words whitespace-pre-wrap">
+              <Fragment key={field.key}>
+                <DefinitionItem label={field.label} className="break-words whitespace-pre-wrap">
                   {renderLabeledValue(field, card[field.key])}
-                </dd>
-                <dd>
+                </DefinitionItem>
+                <DefinitionDetail>
                   <Link
                     to="/admin/cards/$cardSlug"
                     params={{ cardSlug }}
@@ -97,10 +97,10 @@ export function CardOverviewSection({
                   >
                     <PencilIcon />
                   </Link>
-                </dd>
-              </div>
+                </DefinitionDetail>
+              </Fragment>
             ))}
-          </dl>
+          </DefinitionList>
         </section>
 
         <section className="flex flex-col gap-6">
@@ -108,7 +108,9 @@ export function CardOverviewSection({
             Printings{detail.printings.length > 0 ? ` (${detail.printings.length})` : ""}
           </Heading>
           {detail.printings.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No printings yet.</p>
+            <Empty>
+              <EmptyDescription>No printings yet.</EmptyDescription>
+            </Empty>
           ) : (
             <AdminPrintingMatrix detail={detail} landscape={landscape} onOpen={onOpenPrinting} />
           )}
@@ -136,7 +138,9 @@ export function CardOverviewSection({
         <section className="space-y-2">
           <Heading level={3}>Sources</Heading>
           {sourceGroups.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No sources.</p>
+            <Empty>
+              <EmptyDescription>No sources.</EmptyDescription>
+            </Empty>
           ) : (
             <CardList>
               {sourceGroups.map((group) => (

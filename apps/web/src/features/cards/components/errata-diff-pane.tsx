@@ -1,4 +1,4 @@
-import { Eyebrow } from "@/components/heading";
+import { DiffPaneFrame } from "@/components/diff-pane-frame";
 import { CardTextTokens } from "@/features/cards/components/card-text";
 import type { ErrataDiffSegment, ErrataMarkedSegment } from "@/features/cards/lib/errata-diff";
 import { diffSide, isBlankSegment, markCorrected } from "@/features/cards/lib/errata-diff";
@@ -108,19 +108,12 @@ export function ErrataPane({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex min-w-0 flex-col gap-1.5 rounded-lg px-3.5 py-3",
-        tone === "printed" ? "bg-muted/60" : "bg-card ring-warning/40 ring-1",
-        className,
-      )}
+    <DiffPaneFrame
+      title={title}
+      tone={tone === "printed" ? "old" : "new"}
+      accent="warning"
+      className={className}
     >
-      <Eyebrow
-        as="p"
-        className={cn("text-xs", tone === "printed" ? "text-muted-foreground" : "text-warning")}
-      >
-        {title}
-      </Eyebrow>
       {changes.map((change) => (
         <div key={change.key}>
           {change.label !== null && (
@@ -129,6 +122,6 @@ export function ErrataPane({
           <DiffText segments={sideSegments(change.segments, side)} />
         </div>
       ))}
-    </div>
+    </DiffPaneFrame>
   );
 }

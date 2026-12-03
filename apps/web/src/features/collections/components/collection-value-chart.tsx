@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/chart";
 import type { ChartConfig } from "@/components/ui/chart";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -137,25 +138,13 @@ export function CollectionValueChart({ collectionId, scope }: CollectionValueCha
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <ToggleGroup
-          variant="outline"
-          size="sm"
-          spacing={0}
-          value={[range]}
-          onValueChange={([next]) => {
-            const match = ranges.find((tr) => tr.value === next);
-            if (match) {
-              setRange(match.value);
-            }
-          }}
+        <SegmentedControl
           aria-label={m.collections_stats_value_range_label()}
-        >
-          {ranges.map((tr) => (
-            <ToggleGroupItem key={tr.value} value={tr.value}>
-              {tr.label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          size="sm"
+          options={ranges}
+          value={range}
+          onValueChange={setRange}
+        />
         <ToggleGroup
           variant="outline"
           size="sm"

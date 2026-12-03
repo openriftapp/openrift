@@ -1,4 +1,3 @@
-import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 import type { CompletionScopePreference } from "@openrift/shared/types/api/preferences";
 import type { Domain } from "@openrift/shared/types/enums";
 import { WellKnown } from "@openrift/shared/well-known";
@@ -6,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { ExternalLinkIcon } from "lucide-react";
 
 import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
+import { Progress } from "@/components/ui/progress";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { FilterIcon } from "@/features/cards/components/filter-icon";
 import type { FilterSearch } from "@/features/cards/lib/search-schemas";
@@ -49,11 +48,12 @@ function CompletionTotalRow({ entries }: { entries: CompletionEntry[] }) {
         </span>
         <span className="w-3.5 shrink-0" />
       </div>
-      <ProgressPrimitive.Root value={Math.min(percent, 100)} className="mt-1.5 w-full">
-        <ProgressTrack className="h-1.5">
-          <ProgressIndicator className="rounded-full" />
-        </ProgressTrack>
-      </ProgressPrimitive.Root>
+      <Progress
+        value={Math.min(percent, 100)}
+        className="mt-1.5 w-full"
+        trackClassName="h-1.5"
+        indicatorClassName="rounded-full"
+      />
     </div>
   );
 }
@@ -105,15 +105,13 @@ function CompletionRow({
           <span className="w-3.5 shrink-0" />
         )}
       </div>
-      <div className="bg-muted mt-1.5 h-1.5 w-full overflow-hidden rounded-full">
-        <div
-          className={cn("h-full rounded-full transition-all", !barColor && "bg-primary")}
-          style={{
-            width: `${Math.min(entry.percent, 100)}%`,
-            ...(barColor ? { backgroundColor: barColor } : {}),
-          }}
-        />
-      </div>
+      <Progress
+        value={Math.min(entry.percent, 100)}
+        className="mt-1.5 w-full"
+        trackClassName="h-1.5"
+        indicatorClassName="rounded-full"
+        indicatorStyle={barColor ? { backgroundColor: barColor } : undefined}
+      />
     </div>
   );
 }

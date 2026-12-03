@@ -3,13 +3,12 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ComboboxPicker } from "@/components/combobox-picker";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { PrintingDeskChannelBrowser } from "@/features/admin/components/printing-desk-channel-browser";
+import { DeskChipPickerField } from "@/features/admin/components/printing-desk-shared";
 import {
   useCreateDistributionChannel,
   useDistributionChannels,
@@ -66,97 +65,89 @@ export function PrintingDeskChannelPicker({
   }
 
   return (
-    <Field>
-      <FieldLabel htmlFor="desk-channel-search">Distribution Channels</FieldLabel>
-
-      {value.length > 0 && (
-        <div className="flex flex-wrap gap-1">
-          {value.map((slug) => (
-            <Badge key={slug} variant="secondary">
-              {bySlug.get(slug)?.breadcrumb ?? slug}
-              <ChipRemoveButton
-                aria-label={`Remove ${bySlug.get(slug)?.label ?? slug}`}
-                onClick={() => onChange(value.filter((entry) => entry !== slug))}
+    <DeskChipPickerField
+      id="desk-channel-search"
+      label="Distribution Channels"
+      chips={value.map((slug) => ({
+        value: slug,
+        label: bySlug.get(slug)?.breadcrumb ?? slug,
+        removeLabel: `Remove ${bySlug.get(slug)?.label ?? slug}`,
+      }))}
+      onRemove={(slug) => onChange(value.filter((entry) => entry !== slug))}
+      browser={<PrintingDeskChannelBrowser channels={channels} selected={value} onSelect={add} />}
+      footer={
+        draft !== null && (
+          <div className="rounded-lg border">
+            {draft.kind === "leaf" ? (
+              <NewLeafForm
+                channels={channels}
+                parents={parents}
+                initialParentId={draft.parentId}
+                initialLabel={draft.label}
+                onCancel={() => setDraft(null)}
+                onCreated={add}
               />
-            </Badge>
-          ))}
-        </div>
-      )}
-
-      <div className="flex items-center gap-2">
-        <ComboboxPicker
-          trigger="input"
-          id="desk-channel-search"
-          className="min-w-0 flex-1"
-          placeholder="Search events and products…"
-          options={results.map((option) => ({
-            value: option.slug,
-            label: option.breadcrumb,
-            detail: <span className="font-mono">{option.slug}</span>,
-          }))}
-          filter="none"
-          query={query}
-          onQueryChange={setQuery}
-          value={null}
-          onChange={(slug) => {
-            if (slug !== null) {
-              add(slug);
-            }
-          }}
-          clearOnSelect
-          emptyText="No matching events or products."
-          actions={[
-            {
-              key: "leaf",
-              label: (typed) => (
-                <span className="text-primary flex items-center gap-1.5">
-                  <PlusIcon className="size-3.5" />
-                  Add “{typed.trim()}” under {suggestedParentLabel}
-                </span>
-              ),
-              visible: (typed) => typed.trim().length > 0 && suggestedParentId !== null,
-              onSelect: (typed) => {
-                if (suggestedParentId !== null) {
-                  setDraft({ kind: "leaf", label: typed.trim(), parentId: suggestedParentId });
-                }
-              },
+            ) : (
+              <NewRootForm
+                initialLabel={draft.label}
+                onCancel={() => setDraft(null)}
+                onCreated={add}
+              />
+            )}
+          </div>
+        )
+      }
+    >
+      <ComboboxPicker
+        trigger="input"
+        id="desk-channel-search"
+        className="min-w-0 flex-1"
+        placeholder="Search events and products…"
+        options={results.map((option) => ({
+          value: option.slug,
+          label: option.breadcrumb,
+          detail: <span className="font-mono">{option.slug}</span>,
+        }))}
+        filter="none"
+        query={query}
+        onQueryChange={setQuery}
+        value={null}
+        onChange={(slug) => {
+          if (slug !== null) {
+            add(slug);
+          }
+        }}
+        clearOnSelect
+        emptyText="No matching events or products."
+        actions={[
+          {
+            key: "leaf",
+            label: (typed) => (
+              <span className="text-primary flex items-center gap-1.5">
+                <PlusIcon className="size-3.5" />
+                Add “{typed.trim()}” under {suggestedParentLabel}
+              </span>
+            ),
+            visible: (typed) => typed.trim().length > 0 && suggestedParentId !== null,
+            onSelect: (typed) => {
+              if (suggestedParentId !== null) {
+                setDraft({ kind: "leaf", label: typed.trim(), parentId: suggestedParentId });
+              }
             },
-            {
-              key: "root",
-              label: () => (
-                <span className="text-primary flex items-center gap-1.5">
-                  <PlusIcon className="size-3.5" />
-                  Add a new series or product
-                </span>
-              ),
-              onSelect: (typed) => setDraft({ kind: "root", label: typed.trim() }),
-            },
-          ]}
-        />
-        <PrintingDeskChannelBrowser channels={channels} selected={value} onSelect={add} />
-      </div>
-
-      {draft !== null && (
-        <div className="rounded-lg border">
-          {draft.kind === "leaf" ? (
-            <NewLeafForm
-              channels={channels}
-              parents={parents}
-              initialParentId={draft.parentId}
-              initialLabel={draft.label}
-              onCancel={() => setDraft(null)}
-              onCreated={add}
-            />
-          ) : (
-            <NewRootForm
-              initialLabel={draft.label}
-              onCancel={() => setDraft(null)}
-              onCreated={add}
-            />
-          )}
-        </div>
-      )}
-    </Field>
+          },
+          {
+            key: "root",
+            label: () => (
+              <span className="text-primary flex items-center gap-1.5">
+                <PlusIcon className="size-3.5" />
+                Add a new series or product
+              </span>
+            ),
+            onSelect: (typed) => setDraft({ kind: "root", label: typed.trim() }),
+          },
+        ]}
+      />
+    </DeskChipPickerField>
   );
 }
 

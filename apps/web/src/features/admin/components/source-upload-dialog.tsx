@@ -3,11 +3,9 @@ import type {
   UploadCandidatesResponse,
 } from "@openrift/shared/contracts/admin/card-mutations";
 import { pluralize } from "@openrift/shared/strings";
-import { CheckIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ComboboxPicker } from "@/components/combobox-picker";
-import { Disclosure } from "@/components/disclosure";
 import { Button } from "@/components/ui/button";
 import { Code } from "@/components/ui/code";
 import {
@@ -17,8 +15,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { StatStrip } from "@/components/ui/stat-strip";
+import { ErrorsList, JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
 import { JsonFileField } from "@/features/admin/components/json-file-field";
+import { JsonFormatHelp } from "@/features/admin/components/upload-format-help";
 import {
   UploadDiffTable,
   UploadEntryTable,
@@ -74,7 +75,7 @@ const EXAMPLE_SOURCE_JSON = `[
 
 function UploadFormatHelp() {
   return (
-    <Disclosure title="Format and example" contentClassName="space-y-3">
+    <JsonFormatHelp example={EXAMPLE_SOURCE_JSON}>
       <p>
         The file must contain a JSON array of entries (or an object with a <Code>candidates</Code>{" "}
         field holding the array). Each entry has a <Code>card</Code> object and a{" "}
@@ -103,11 +104,7 @@ function UploadFormatHelp() {
       <p className="text-muted-foreground">
         Export the catalog to download a real file in the same format.
       </p>
-      <p>Example:</p>
-      <pre className="bg-muted overflow-x-auto rounded-md p-3">
-        <code>{EXAMPLE_SOURCE_JSON}</code>
-      </pre>
-    </Disclosure>
+    </JsonFormatHelp>
   );
 }
 
@@ -121,10 +118,10 @@ export function SourceNameField({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="space-y-2">
-      <Label htmlFor="source-upload-name">
+    <Field>
+      <FieldLabel htmlFor="source-upload-name">
         Source name <span className="text-destructive">*</span>
-      </Label>
+      </FieldLabel>
       <ComboboxPicker
         trigger="input"
         freeText
@@ -137,10 +134,8 @@ export function SourceNameField({
         placeholder="Select or type a source name…"
         emptyText="No sources yet."
       />
-      <p className="text-muted-foreground text-sm">
-        A unique label naming where this data came from.
-      </p>
-    </div>
+      <FieldDescription>A unique label naming where this data came from.</FieldDescription>
+    </Field>
   );
 }
 
@@ -180,28 +175,30 @@ function DiffTable({ label, items }: { label: string; items: UploadDiff[] }) {
 function UploadSummary({ data }: { data: UploadCandidatesResponse }) {
   return (
     <div className="space-y-2">
-      <div className="text-muted-foreground flex items-start gap-1 text-sm">
-        <CheckIcon className="text-success mt-0.5 size-4 shrink-0" />
-        <div>
-          <p className="font-medium">Upload complete for &ldquo;{data.provider}&rdquo;</p>
-          <p>
-            Cards: {data.newCards} new, {data.removedCards} removed, {data.updates} updated,{" "}
-            {data.unchanged} unchanged
-          </p>
-          <p>
-            Printings: {data.newPrintings} new, {data.removedPrintings} removed,{" "}
-            {data.printingUpdates} updated, {data.printingsUnchanged} unchanged
-          </p>
-          {data.errors.length > 0 && (
-            <ul className="text-muted-foreground ml-5 list-disc">
-              {data.errors.slice(0, 10).map((message, index) => (
-                <li key={index}>{message}</li>
-              ))}
-              {data.errors.length > 10 && <li>…and {data.errors.length - 10} more</li>}
-            </ul>
-          )}
-        </div>
-      </div>
+      <JobRunStatusMessage status="succeeded">
+        Upload complete for &ldquo;{data.provider}&rdquo;
+      </JobRunStatusMessage>
+      <StatStrip
+        items={[
+          { key: "new-cards", value: data.newCards, label: "new cards" },
+          { key: "removed-cards", value: data.removedCards, label: "removed cards" },
+          { key: "updated-cards", value: data.updates, label: "updated cards" },
+          { key: "unchanged-cards", value: data.unchanged, label: "unchanged cards" },
+        ]}
+      />
+      <StatStrip
+        items={[
+          { key: "new-printings", value: data.newPrintings, label: "new printings" },
+          { key: "removed-printings", value: data.removedPrintings, label: "removed printings" },
+          { key: "updated-printings", value: data.printingUpdates, label: "updated printings" },
+          {
+            key: "unchanged-printings",
+            value: data.printingsUnchanged,
+            label: "unchanged printings",
+          },
+        ]}
+      />
+      <ErrorsList errors={data.errors} max={10} className="mt-0 text-sm" />
       {data.newCardDetails.length > 0 && (
         <ItemList label="Added cards" items={data.newCardDetails} />
       )}
@@ -293,10 +290,9 @@ export function SourceUploadDialog({
           {upload.isSuccess && <UploadSummary data={upload.data} />}
 
           {upload.isError && (
-            <p className="text-muted-foreground flex items-center gap-1 text-sm">
-              <XIcon className="text-destructive size-4 shrink-0" />
+            <JobRunStatusMessage status="failed">
               {errorText(upload.error, "Upload failed")}
-            </p>
+            </JobRunStatusMessage>
           )}
         </div>
       </DialogContent>

@@ -1,5 +1,7 @@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { textLinkVariants } from "@/components/ui/text-link";
 import { OwnedCardBreakdown } from "@/features/cards/components/owned-card-breakdown";
+import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 /**
@@ -21,7 +23,10 @@ export function AvailableCopiesPopover({
       <PopoverTrigger
         // The suggestion row around this one is clickable on some surfaces.
         onClick={(event) => event.stopPropagation()}
-        className="hover:text-foreground focus-visible:ring-ring cursor-pointer underline decoration-dotted underline-offset-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        className={cn(
+          textLinkVariants({ variant: "dotted" }),
+          "focus-visible:ring-ring cursor-pointer transition-colors focus-visible:ring-2 focus-visible:outline-none",
+        )}
       >
         {m.trades_available_count({ count: availableCount })}
       </PopoverTrigger>

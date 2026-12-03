@@ -7,8 +7,10 @@ import type { MetaEventTier } from "@openrift/shared/types/enums";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -179,7 +181,7 @@ function PlayerFloorField() {
     data !== undefined && typeof floor === "number" && floor !== data.competitivePlayerFloor;
 
   return (
-    <div className="bg-muted/40 space-y-2 rounded-md border px-3 py-2">
+    <Callout className="space-y-2">
       <div className="flex flex-wrap items-center gap-3">
         <Label htmlFor="meta-competitive-floor" className="text-sm">
           Events with at least
@@ -214,7 +216,7 @@ function PlayerFloorField() {
       {typeof floor !== "number" && data !== undefined && (
         <FieldError>Enter a whole number of players above zero.</FieldError>
       )}
-    </div>
+    </Callout>
   );
 }
 
@@ -224,7 +226,7 @@ function RetierHint() {
   const running = runningRunId(data?.runs ?? [], JOB_KIND.metaRetier) !== null;
 
   return (
-    <div className="bg-muted/40 flex flex-wrap items-center gap-3 rounded-md border px-3 py-2">
+    <Callout className="flex flex-wrap items-center gap-3">
       <p className="text-muted-foreground min-w-60 flex-1 text-sm">
         Tier changes reach published events when you reapply tier rules.
       </p>
@@ -237,7 +239,7 @@ function RetierHint() {
       >
         Reapply tier rules
       </Button>
-    </div>
+    </Callout>
   );
 }
 
@@ -418,9 +420,7 @@ export function MetaSourceVocabularyDialog({ onClose }: { onClose: () => void })
         </Tabs>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
-            Close
-          </Button>
+          <DialogCancel>Close</DialogCancel>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -9,7 +9,8 @@ import {
   SectionHeaderTitle,
 } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Toggle } from "@/components/ui/toggle";
 import { useAllCards } from "@/features/admin/hooks/use-admin-card-queries";
@@ -61,9 +62,10 @@ export function CardTagEditor({ tags }: { tags: CustomTagResponse[] }) {
         </SectionHeaderGroup>
       </SectionHeader>
 
-      <div className="space-y-1">
-        <Label>Card</Label>
+      <Field className="w-80">
+        <FieldLabel htmlFor="card-tag-editor-card">Card</FieldLabel>
         <CardSearchDropdown
+          id="card-tag-editor-card"
           results={searchResults}
           onSearch={setSearch}
           // Raw keystrokes, not the debounced query: a pick also fills the input
@@ -75,9 +77,8 @@ export function CardTagEditor({ tags }: { tags: CustomTagResponse[] }) {
           }}
           onSelect={(id) => setSelectedCardId(id)}
           placeholder="Search by name…"
-          className="w-80"
         />
-      </div>
+      </Field>
 
       {selectedCard ? (
         <CardTagToggleList
@@ -87,7 +88,9 @@ export function CardTagEditor({ tags }: { tags: CustomTagResponse[] }) {
           tags={tags}
         />
       ) : (
-        <p className="text-muted-foreground text-sm">No card selected.</p>
+        <Empty>
+          <EmptyDescription>No card selected.</EmptyDescription>
+        </Empty>
       )}
     </section>
   );
@@ -155,7 +158,9 @@ function CardTagToggleList({
         </div>
       ))}
       {tags.length === 0 && (
-        <p className="text-muted-foreground text-sm">No tags exist yet — create one above.</p>
+        <Empty>
+          <EmptyDescription>No tags exist yet — create one above.</EmptyDescription>
+        </Empty>
       )}
       <Button disabled={!dirty} pending={mutation.isPending} onClick={() => void save()}>
         Save

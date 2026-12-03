@@ -1,7 +1,7 @@
 import type { DisplayLocale } from "@openrift/shared/types/api/preferences";
 import { DISPLAY_LOCALES, PREFERENCE_DEFAULTS } from "@openrift/shared/types/api/preferences";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useLocation, useMatch, useRouter } from "@tanstack/react-router";
+import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import {
   EllipsisVerticalIcon,
   LanguagesIcon,
@@ -16,6 +16,7 @@ import {
 import { useId, useState } from "react";
 
 import { ContributePopover, ContributeSubmenu, HelpPopover } from "@/components/layout/help-menu";
+import { LogoLink } from "@/components/layout/logo-link";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavCountBadge } from "@/components/layout/nav-count-badge";
 import type { NavFlags } from "@/components/layout/nav-items";
@@ -70,26 +71,6 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { useCommandPaletteStore } from "@/stores/command-palette-store";
 import { leaveAsSignedOut, loadClientStateReset } from "@/stores/leave-as-signed-out";
 import { useThemeStore } from "@/stores/theme-store";
-
-function LogoLink({ className }: { className?: string }) {
-  const isHome = useMatch({ from: "/_app/cards", shouldThrow: false });
-
-  return (
-    <Link
-      to="/cards"
-      className={cn("flex shrink-0 items-center gap-2", className)}
-      onClick={(e) => {
-        if (isHome) {
-          e.preventDefault();
-          globalThis.scrollTo({ top: 0, behavior: "smooth" });
-        }
-      }}
-    >
-      <img src="/logo-color.svg" alt="OpenRift" className="size-8" />
-      <span className="font-heading text-xl font-bold">OpenRift</span>
-    </Link>
-  );
-}
 
 export function navBadgeTotal(badges: NavBadgeCounts): number {
   return badges.groups + badges.trades + badges.loans;

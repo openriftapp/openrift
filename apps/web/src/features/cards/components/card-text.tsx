@@ -2,6 +2,7 @@ import type { CardTextToken } from "@openrift/shared/card-text";
 import { tokenizeCardText } from "@openrift/shared/card-text";
 import type { KeywordsResponse } from "@openrift/shared/types/api/keyword";
 
+import { Pressable } from "@/components/ui/pressable";
 import { getKeywordStyle } from "@/features/cards/lib/keywords";
 import { useKeywordReverseMap } from "@/hooks/use-keyword-reverse-map";
 import { useKeywordStyles } from "@/hooks/use-keyword-styles";
@@ -123,11 +124,10 @@ function renderTokens(
       }
       case "keyword": {
         const kw = getKeywordStyle(token.name, styles, reverseMap);
-        const Tag = interactive ? "button" : "span";
+        const Tag = interactive ? Pressable : "span";
         return (
           <Tag
             key={`${i}-kw`}
-            {...(interactive ? { type: "button" as const } : {})}
             className={cn(
               "relative inline-flex items-center pr-2.5 pl-2 align-baseline",
               interactive && "cursor-pointer",

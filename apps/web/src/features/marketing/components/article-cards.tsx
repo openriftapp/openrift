@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Kbd } from "@/components/ui/kbd";
+import { StepMarker } from "@/components/ui/step-marker";
 import { cn } from "@/lib/utils";
 
 export function StepRow({
@@ -16,9 +17,7 @@ export function StepRow({
   return (
     <Card>
       <CardContent className="flex gap-3">
-        <span className="bg-primary/10 text-primary flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
-          {step}
-        </span>
+        <StepMarker>{step}</StepMarker>
         {title === undefined ? (
           <div className="leading-6">{description}</div>
         ) : (

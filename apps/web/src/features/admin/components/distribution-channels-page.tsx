@@ -8,6 +8,7 @@ import {
   CountCell,
   DescriptionCell,
   DescriptionInput,
+  DraftSelect,
   DraftTextInput,
   SlugAddInput,
   SlugCell,
@@ -169,22 +170,6 @@ function ParentSelect({ draft, setDraft, tree, channels }: ParentSelectProps) {
   );
 }
 
-function KindSelect({ draft, setDraft }: AdminDraftSlotProps<ChannelDraft>) {
-  if (!draft || !setDraft) {
-    return null;
-  }
-  return (
-    <SimpleSelect
-      items={KIND_ITEMS}
-      value={draft.kind}
-      onChange={(kind) => setDraft((prev) => ({ ...prev, kind }))}
-      label="Kind"
-      size="sm"
-      className="w-32"
-    />
-  );
-}
-
 function KindEditCell({ draft, setDraft }: AdminDraftSlotProps<ChannelDraft>) {
   if (!draft || !setDraft) {
     return null;
@@ -195,8 +180,17 @@ function KindEditCell({ draft, setDraft }: AdminDraftSlotProps<ChannelDraft>) {
   return <KindSelect draft={draft} setDraft={setDraft} />;
 }
 
-function KindAddSelect({ draft, setDraft }: AdminDraftSlotProps<ChannelDraft>) {
-  return <KindSelect draft={draft} setDraft={setDraft} />;
+function KindSelect(slot: AdminDraftSlotProps<ChannelDraft>) {
+  return (
+    <DraftSelect<ChannelDraft>
+      {...slot}
+      field="kind"
+      items={KIND_ITEMS}
+      label="Kind"
+      size="sm"
+      className="w-32"
+    />
+  );
 }
 
 const CHILDREN_LABEL_EXAMPLE = "Edition, Placement, Type, …";
@@ -245,7 +239,7 @@ export function DistributionChannelsPage() {
       header: "Kind",
       cell: <KindCell />,
       editCell: <KindEditCell />,
-      addCell: <KindAddSelect />,
+      addCell: <KindSelect />,
     },
     {
       header: "Children label",

@@ -21,18 +21,17 @@ import {
 import { legendDisplayName } from "@openrift/shared/card-name";
 import type { Card } from "@openrift/shared/types/catalog";
 import { MinusIcon, PlusIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Pressable } from "@/components/ui/pressable";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SimpleSelect } from "@/components/ui/simple-select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { BoardCaptionEditor } from "@/features/board-states/components/board-caption-editor";
 import {
   BattlefieldCardFrame,
@@ -52,6 +51,7 @@ import {
   BoardEditorAddBar,
   BoardEditorRail,
 } from "@/features/board-states/components/board-editor-rail";
+import { BoardEditorSection } from "@/features/board-states/components/board-editor-section";
 import { BoardEditorSetupStrip } from "@/features/board-states/components/board-editor-setup-strip";
 import {
   BattlefieldStateFields,
@@ -123,15 +123,6 @@ export interface EditorMeta {
   title: string;
   coreRulesVersion: string | null;
   tournamentRulesVersion: string | null;
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2">
-      <SectionHeading>{title}</SectionHeading>
-      {children}
-    </section>
-  );
 }
 
 function BattlefieldCardPicker({ index, onDone }: { index: number; onDone: () => void }) {
@@ -257,7 +248,7 @@ function ZoneAddPanel({
     ];
     return (
       <>
-        <span className="text-sm font-semibold">{label}</span>
+        <PopoverTitle className="text-sm font-semibold">{label}</PopoverTitle>
         <div className="flex flex-wrap gap-2">
           {tiles.map((tile) => (
             <RuneTile
@@ -286,7 +277,7 @@ function ZoneAddPanel({
   }
   return (
     <>
-      <span className="text-sm font-semibold">{label}</span>
+      <PopoverTitle className="text-sm font-semibold">{label}</PopoverTitle>
       {recent.length > 0 && (
         <div className="flex gap-2">
           {recent.map(({ cardId, card }) => {
@@ -741,7 +732,7 @@ export function BoardWorkspace({ hideEmptyZones }: { hideEmptyZones: boolean }) 
           </p>
         ) : null}
         {step.arrows.length > 0 && (
-          <Section title={m.board_states_editor_arrows()}>
+          <BoardEditorSection title={m.board_states_editor_arrows()}>
             {step.arrows.map((entry, index) => (
               <span key={index} className="flex items-center gap-2 text-sm">
                 {describeArrow(entry, step)}
@@ -753,14 +744,12 @@ export function BoardWorkspace({ hideEmptyZones }: { hideEmptyZones: boolean }) 
                 </ChipRemoveButton>
               </span>
             ))}
-          </Section>
+          </BoardEditorSection>
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-5">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="board-caption" className="text-muted-foreground text-xs uppercase">
-            {m.board_states_editor_caption()}
-          </Label>
+        <Field>
+          <FieldLabel htmlFor="board-caption">{m.board_states_editor_caption()}</FieldLabel>
           <BoardCaptionEditor
             id="board-caption"
             value={step.caption}
@@ -769,10 +758,8 @@ export function BoardWorkspace({ hideEmptyZones }: { hideEmptyZones: boolean }) 
             chain={step.chain}
             maxLength={2000}
           />
-          <span className="text-muted-foreground text-sm">
-            {m.board_states_editor_caption_refs()}
-          </span>
-        </div>
+          <FieldDescription>{m.board_states_editor_caption_refs()}</FieldDescription>
+        </Field>
         <BoardEditorRail
           players={players}
           playerCount={document.playerCount}
@@ -809,6 +796,7 @@ function ChainEntryFields({
   pieces: readonly BoardPiece[];
   onChange: (patch: Partial<ChainDraft>) => void;
 }) {
+  const id = useId();
   const sourceItems = [
     { value: NO_SOURCE, label: m.board_states_editor_unset() },
     ...pieces.map((piece) => ({
@@ -818,48 +806,28 @@ function ChainEntryFields({
   ];
   return (
     <>
-      <ToggleGroup
+      <SegmentedControl
         size="sm"
-        variant="outline"
-        spacing={0}
         aria-label={m.board_states_editor_owner()}
-        value={[draft.owner]}
-        onValueChange={(next) => {
-          const owner = players.find((candidate) => candidate === next[0]);
-          if (owner) {
-            onChange({ owner });
-          }
-        }}
-      >
-        {players.map((player) => (
-          <ToggleGroupItem key={player} value={player}>
-            {player}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-      <ToggleGroup
+        options={players.map((player) => ({ value: player, label: player }))}
+        value={draft.owner}
+        onValueChange={(owner) => onChange({ owner })}
+      />
+      <SegmentedControl
         size="sm"
-        variant="outline"
-        spacing={0}
         aria-label={m.board_states_editor_chain_type()}
-        value={[draft.type]}
-        onValueChange={(next) => {
-          const type = CHAIN_ENTRY_TYPES.find((candidate) => candidate === next[0]);
-          if (type) {
-            onChange({ type });
-          }
-        }}
+        options={CHAIN_ENTRY_TYPES.map((type: ChainEntryType) => ({
+          value: type,
+          label: CHAIN_TYPE_LABEL[type](),
+        }))}
+        value={draft.type}
+        onValueChange={(type) => onChange({ type })}
         className="flex-wrap"
-      >
-        {CHAIN_ENTRY_TYPES.map((type: ChainEntryType) => (
-          <ToggleGroupItem key={type} value={type}>
-            {CHAIN_TYPE_LABEL[type]()}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-      <Label className="flex flex-col items-stretch gap-1">
-        {m.board_states_editor_chain_label()}
+      />
+      <Field>
+        <FieldLabel htmlFor={`${id}-label`}>{m.board_states_editor_chain_label()}</FieldLabel>
         <Input
+          id={`${id}-label`}
           value={draft.label ?? ""}
           maxLength={80}
           placeholder={m.board_states_editor_chain_label_placeholder()}
@@ -867,16 +835,17 @@ function ChainEntryFields({
             onChange({ label: event.target.value === "" ? undefined : event.target.value })
           }
         />
-      </Label>
+      </Field>
       {draft.type !== "spell" && (
-        <Label className="flex flex-col items-stretch gap-1">
-          {m.board_states_editor_chain_source()}
+        <Field>
+          <FieldLabel htmlFor={`${id}-source`}>{m.board_states_editor_chain_source()}</FieldLabel>
           <SimpleSelect
+            id={`${id}-source`}
             items={sourceItems}
             value={draft.source ?? NO_SOURCE}
             onChange={(next) => onChange({ source: next === NO_SOURCE ? undefined : next })}
           />
-        </Label>
+        </Field>
       )}
     </>
   );
@@ -912,7 +881,9 @@ function ChainAddPopover({
         <PlusIcon className="size-4" />
       </PopoverTrigger>
       <PopoverContent className="flex w-80 flex-col gap-2">
-        <span className="text-sm font-semibold">{m.board_states_editor_chain_add()}</span>
+        <PopoverTitle className="text-sm font-semibold">
+          {m.board_states_editor_chain_add()}
+        </PopoverTitle>
         <ChainEntryFields
           draft={draft}
           players={players}
@@ -989,7 +960,9 @@ function ChainEntryEditor({
           finalFocus={false}
           className="flex w-80 flex-col gap-2"
         >
-          <span className="text-sm font-semibold">{m.board_states_editor_chain_edit()}</span>
+          <PopoverTitle className="text-sm font-semibold">
+            {m.board_states_editor_chain_edit()}
+          </PopoverTitle>
           <ChainEntryFields draft={draft} players={players} pieces={pieces} onChange={update} />
           {draft.card ? (
             <span className="flex items-center gap-2 text-sm">

@@ -3,6 +3,8 @@ import { useState } from "react";
 
 import { Heading } from "@/components/heading";
 import { PageTopBarButton } from "@/components/layout/page-top-bar";
+import { RoutePending } from "@/components/route-pending";
+import { SectionHeader } from "@/components/section-header";
 import { ShowMoreButton } from "@/components/show-more-button";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -18,6 +20,7 @@ import type { DesignGroup } from "@/features/admin/components/design/design-sect
 const GROUPS = {
   spinner: { id: "loading-spinner", title: "Spinner & pending" },
   showMore: { id: "loading-show-more", title: "ShowMoreButton" },
+  routePending: { id: "loading-route-pending", title: "RoutePending" },
 } as const;
 
 export const LOADING_GROUPS: readonly DesignGroup[] = Object.values(GROUPS);
@@ -79,7 +82,7 @@ export function LoadingSection() {
         hint='Without children it says "Show all {count}" and "Show fewer". Pass children for a paged "Show 20 more".'
       >
         <DemoRow label="heading" hint="A link beside the section heading toggles the full list.">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <SectionHeader layout="inline">
             <Heading>Finishes</Heading>
             <ShowMoreButton
               placement="heading"
@@ -87,7 +90,7 @@ export function LoadingSection() {
               expanded={expanded}
               onClick={() => setExpanded(!expanded)}
             />
-          </div>
+          </SectionHeader>
         </DemoRow>
         <DemoRow label="below" hint="A centered ghost button under the list fetches the next page.">
           <div className="w-full max-w-md">
@@ -98,6 +101,17 @@ export function LoadingSection() {
           <Button variant="outline" size="sm" onClick={() => setPending(false)}>
             Reset
           </Button>
+        </DemoRow>
+      </DemoGroup>
+
+      <DemoGroup
+        {...GROUPS.routePending}
+        hint="The router's default pending page: title, subtitle and body bars. A route that needs a different body height or the capped column passes bodyClassName and width."
+      >
+        <DemoRow label='width="capped" bodyClassName="h-32"' className="block">
+          <div className="rounded-lg border py-3">
+            <RoutePending width="capped" bodyClassName="h-32" />
+          </div>
         </DemoRow>
       </DemoGroup>
     </DemoSection>

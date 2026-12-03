@@ -4,6 +4,7 @@ import { Suspense, lazy, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import type { CardDetailDeckBuilding } from "@/features/cards/components/card-detail/card-detail";
 import {
   PrintingsHostProvider,
@@ -111,7 +112,9 @@ export function WorkbenchCardDetail({
         <Button variant="ghost" size="sm" className="mb-2 -ml-2" onClick={handleClose}>
           <ArrowLeftIcon className="size-4" />
           {m.decks_workbench_detail_back()}
-          <kbd className="text-muted-foreground ml-1 font-sans">Esc</kbd>
+          <Kbd variant="inherit" className="ml-1">
+            Esc
+          </Kbd>
         </Button>
         <div inert={expanded} className="contents">
           <PrintingsHostProvider host={host}>

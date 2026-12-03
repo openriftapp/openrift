@@ -1,6 +1,6 @@
 import type { CutSize } from "@openrift/shared/pairing/group-cut-types";
 
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { SwitchField } from "@/features/tournaments/components/settings/switch-field";
 import { cutSizeItems, parseCutSize } from "@/features/tournaments/lib/group-cut-display";
@@ -28,9 +28,10 @@ export function GroupCutSettingsFields({
   const cutItems = cutSizeItems();
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex w-40 flex-col gap-1.5">
-        <Label>{m.tournaments_group_cut_label()}</Label>
+      <Field className="w-40">
+        <FieldLabel htmlFor={`${idPrefix}-cut-size`}>{m.tournaments_group_cut_label()}</FieldLabel>
         <SimpleSelect
+          id={`${idPrefix}-cut-size`}
           items={cutItems}
           value={String(value.cutSize)}
           disabled={disabled}
@@ -44,7 +45,7 @@ export function GroupCutSettingsFields({
           placeholder={m.tournaments_group_cut_label()}
           className="w-full"
         />
-      </div>
+      </Field>
       <SwitchField
         id={`${idPrefix}-self-paced`}
         label={m.tournaments_group_self_paced_label()}

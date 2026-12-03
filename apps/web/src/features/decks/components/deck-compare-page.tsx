@@ -21,7 +21,7 @@ import {
 } from "@/components/layout/page-top-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CommandEmpty, CommandGroup } from "@/components/ui/command";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { PickerList, PickerRow } from "@/components/ui/picker-list";
 import { Pressable } from "@/components/ui/pressable";
 import {
@@ -491,10 +491,14 @@ export function DeckComparePage({ fromId, toId }: { fromId?: string; toId?: stri
           )}
           <PageTopBarTitle>{m.decks_compare_title()}</PageTopBarTitle>
           <PageTopBarActions>
-            <Switch id="deck-changes-only" checked={changesOnly} onCheckedChange={setChangesOnly} />
-            <Label htmlFor="deck-changes-only" className="font-normal">
-              {m.decks_compare_only_changed()}
-            </Label>
+            <Field orientation="horizontal" className="w-auto">
+              <Switch
+                id="deck-changes-only"
+                checked={changesOnly}
+                onCheckedChange={setChangesOnly}
+              />
+              <FieldLabel htmlFor="deck-changes-only">{m.decks_compare_only_changed()}</FieldLabel>
+            </Field>
           </PageTopBarActions>
         </PageTopBar>
       </PageTopBarSticky>

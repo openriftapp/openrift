@@ -4,6 +4,16 @@ import { SimpleSelect } from "@/components/ui/simple-select";
 import type { MetaPageSize } from "@/features/meta/lib/meta-paging";
 import { META_PAGE_ALL } from "@/features/meta/lib/meta-paging";
 
+export interface MetaPageSizePickerProps<TSize extends MetaPageSize> {
+  value: TSize;
+  isDefault: boolean;
+  total: number;
+  allLabel?: string;
+  itemLabel: (size: string) => string;
+  ariaLabel: string;
+  onChange: (value: TSize) => void;
+}
+
 export function MetaPageSizePicker<TSize extends MetaPageSize>({
   value,
   isDefault,
@@ -12,15 +22,7 @@ export function MetaPageSizePicker<TSize extends MetaPageSize>({
   itemLabel,
   ariaLabel,
   onChange,
-}: {
-  value: TSize;
-  isDefault: boolean;
-  total: number;
-  allLabel?: string;
-  itemLabel: (size: string) => string;
-  ariaLabel: string;
-  onChange: (value: TSize) => void;
-}) {
+}: MetaPageSizePickerProps<TSize>) {
   if (total <= META_PAGE_SIZES[0] && isDefault) {
     return null;
   }

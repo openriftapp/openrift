@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { RowList, RowListItem } from "@/components/ui/row-list";
+import { JobRunStatusMessage } from "@/features/admin/components/job-run-status-line";
 import { CitationEntry } from "@/features/cards/components/card-detail/printing-citations";
 
 export interface EditableCitation {
@@ -197,17 +199,15 @@ export function SourceCitationsEditor<T extends EditableCitation>({
   }
 
   return (
-    <div className="space-y-2">
-      <div>
-        <Label>Source links</Label>
-        {description !== undefined && (
-          <p className="text-muted-foreground text-sm">{description}</p>
-        )}
-      </div>
+    <FieldSet className="min-w-0 gap-2">
+      <FieldLegend variant="label">Source links</FieldLegend>
+      {description !== undefined && <FieldDescription>{description}</FieldDescription>}
 
-      {isPending && <p className="text-muted-foreground text-sm">Loading citations…</p>}
+      {isPending && <JobRunStatusMessage status="running">Loading citations…</JobRunStatusMessage>}
       {!isPending && citations.length === 0 && emptyText !== undefined && (
-        <p className="text-muted-foreground text-sm">{emptyText}</p>
+        <Empty>
+          <EmptyDescription>{emptyText}</EmptyDescription>
+        </Empty>
       )}
       {citations.length > 0 && (
         <RowList>
@@ -272,6 +272,6 @@ export function SourceCitationsEditor<T extends EditableCitation>({
           </Button>
         )
       )}
-    </div>
+    </FieldSet>
   );
 }

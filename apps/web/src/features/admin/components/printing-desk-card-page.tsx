@@ -10,10 +10,10 @@ import { PageDescription, PageTopBarBack } from "@/components/layout/page-top-ba
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { CardLink } from "@/components/ui/card-link";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextLink } from "@/components/ui/text-link";
 import { AdminCardThumb } from "@/features/admin/components/admin-card-thumb";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
-import { DeskSegmented } from "@/features/admin/components/printing-desk-shared";
 import { useMarkers } from "@/features/admin/hooks/use-markers";
 import { useDeskCardPrintings } from "@/features/admin/hooks/use-printing-desk";
 import {
@@ -51,10 +51,10 @@ export function PrintingDeskCardPage({ cardSlug }: { cardSlug: string }) {
       <CardHeaderPanel card={data.card} base={base} />
 
       {languages.length > 1 && (
-        <DeskSegmented
-          ariaLabel="Language"
+        <SegmentedControl
+          aria-label="Language"
           value={language}
-          onChange={setLanguage}
+          onValueChange={setLanguage}
           options={languages.map((code) => ({
             value: code,
             label: enumLabel(languageLabels, code),

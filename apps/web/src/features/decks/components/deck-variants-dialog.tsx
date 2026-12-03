@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
 import {
   Dialog,
   DialogContent,
@@ -21,8 +22,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { TextLink } from "@/components/ui/text-link";
 import {
@@ -322,8 +324,10 @@ function GroupNameField({
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <Label htmlFor="deck-variants-group-name">{m.decks_dialog_variants_group_name_label()}</Label>
+    <Field className="min-w-0">
+      <FieldLabel htmlFor="deck-variants-group-name">
+        {m.decks_dialog_variants_group_name_label()}
+      </FieldLabel>
       <Input
         id="deck-variants-group-name"
         value={draft}
@@ -338,8 +342,8 @@ function GroupNameField({
           }
         }}
       />
-      <p className="text-muted-foreground text-sm">{m.decks_dialog_variants_group_name_hint()}</p>
-    </div>
+      <FieldDescription>{m.decks_dialog_variants_group_name_hint()}</FieldDescription>
+    </Field>
   );
 }
 
@@ -491,7 +495,7 @@ function VariantsDialogBody({
         )}
 
         {panel === "link" && (
-          <div className="bg-muted flex min-w-0 flex-col gap-3 rounded-md p-3">
+          <Callout variant="inset" className="flex min-w-0 flex-col gap-3">
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="font-medium">{m.decks_dialog_variants_link_title()}</span>
               <span className="text-muted-foreground text-sm">
@@ -499,12 +503,14 @@ function VariantsDialogBody({
               </span>
             </div>
             {linkOptions.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                {m.decks_dialog_variants_link_empty()}
-              </p>
+              <Empty>
+                <EmptyDescription>{m.decks_dialog_variants_link_empty()}</EmptyDescription>
+              </Empty>
             ) : (
-              <div className="flex min-w-0 flex-col gap-2">
-                <Label htmlFor="deck-variants-link">{m.decks_dialog_variants_link_label()}</Label>
+              <Field className="min-w-0">
+                <FieldLabel htmlFor="deck-variants-link">
+                  {m.decks_dialog_variants_link_label()}
+                </FieldLabel>
                 <SimpleSelect
                   id="deck-variants-link"
                   items={linkOptions}
@@ -513,7 +519,7 @@ function VariantsDialogBody({
                   placeholder={m.decks_dialog_variants_link_placeholder()}
                   className="w-full"
                 />
-              </div>
+              </Field>
             )}
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setPanel(null)}>
@@ -527,7 +533,7 @@ function VariantsDialogBody({
                 {m.decks_dialog_variants_link_submit()}
               </Button>
             </div>
-          </div>
+          </Callout>
         )}
       </div>
 

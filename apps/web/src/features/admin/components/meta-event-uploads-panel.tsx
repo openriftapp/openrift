@@ -1,4 +1,4 @@
-import { formatDay, formatDayTime } from "@openrift/shared/format-date";
+import { formatDayTime } from "@openrift/shared/format-date";
 import { pluralize } from "@openrift/shared/strings";
 import type { MetaUploadSummary } from "@openrift/shared/types/api/meta";
 import { ArrowRightLeftIcon, Undo2Icon } from "lucide-react";
@@ -8,9 +8,13 @@ import { toast } from "sonner";
 import { ConfirmActionButton } from "@/components/confirm-action-dialog";
 import { Disclosure } from "@/components/disclosure";
 import { Heading } from "@/components/heading";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MetaProviderBadge } from "@/features/admin/components/meta-overview-shared";
+import { EventSuggestionRow } from "@/features/admin/components/meta-review-shared";
 import {
   useMetaEventMatchSuggestions,
   useMetaEventUploads,
@@ -35,36 +39,38 @@ function MoveTargets({ eventOverlayId }: { eventOverlayId: string }) {
     return <Skeleton className="h-16 w-full" />;
   }
   if (data === undefined) {
-    return <p className="text-muted-foreground">The archive could not be searched.</p>;
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>The archive could not be searched.</AlertDescription>
+      </Alert>
+    );
   }
   if (data.suggestions.length === 0) {
     return (
-      <p className="text-muted-foreground">
-        No other published event within {data.windowDays} days looks like this upload.
-      </p>
+      <Empty>
+        <EmptyDescription>
+          No other published event within {data.windowDays} days looks like this upload.
+        </EmptyDescription>
+      </Empty>
     );
   }
   return (
     <ul className="space-y-1">
       {data.suggestions.map((suggestion) => (
-        <li key={suggestion.metaEventId} className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{suggestion.name}</span>
-          <span className="text-muted-foreground tabular-nums">
-            {formatDay(suggestion.eventDate)}
-          </span>
-          <Badge variant="outline">{suggestion.format}</Badge>
-          <span className="text-muted-foreground">{suggestion.reasons.join(", ")}</span>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={move.isPending}
-            onClick={() => {
-              void handleMove(suggestion.metaEventId, suggestion.name);
-            }}
-          >
-            <ArrowRightLeftIcon />
-            Move here
-          </Button>
+        <li key={suggestion.metaEventId}>
+          <EventSuggestionRow suggestion={suggestion}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={move.isPending}
+              onClick={() => {
+                void handleMove(suggestion.metaEventId, suggestion.name);
+              }}
+            >
+              <ArrowRightLeftIcon />
+              Move here
+            </Button>
+          </EventSuggestionRow>
         </li>
       ))}
     </ul>
@@ -88,7 +94,7 @@ function UploadCard({ upload }: { upload: MetaUploadSummary }) {
   return (
     <div className="space-y-2 rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={provider.variant}>{provider.label}</Badge>
+        <MetaProviderBadge provider={upload.provider} />
         <span className="text-muted-foreground font-mono text-sm">{upload.externalId}</span>
         <Badge variant={upload.status === "accepted" ? "default" : "outline"}>
           {upload.status}

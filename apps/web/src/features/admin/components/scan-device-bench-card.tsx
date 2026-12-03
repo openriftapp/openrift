@@ -5,6 +5,7 @@ import { countNoun } from "@openrift/shared/strings";
 import { GaugeIcon, SaveIcon, TimerIcon } from "lucide-react";
 import { useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Code } from "@/components/ui/code";
@@ -152,7 +153,11 @@ export function ScanDeviceBenchCard({ assets }: ScanDeviceBenchCardProps) {
             {speedText && <p className="text-muted-foreground">{speedText}</p>}
           </div>
         )}
-        {error && <p className="text-destructive">{error}</p>}
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
         {run && (
           <ul className="flex flex-col gap-2 tabular-nums">
             {run.clips.map((clip) => {

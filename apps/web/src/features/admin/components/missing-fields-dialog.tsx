@@ -11,8 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { PRINTING_FIELD_LABELS } from "@/features/admin/lib/catalog-field-labels";
 import type {
   PrintingFieldOverrides,
@@ -69,10 +69,12 @@ export function MissingFieldsDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-4 py-2">
+          <FieldGroup className="py-2">
             {missing.map((field) => (
-              <div key={field} className="flex flex-col gap-1.5">
-                <Label htmlFor={`${fieldId}-${field}`}>{PRINTING_FIELD_LABELS[field]}</Label>
+              <Field key={field}>
+                <FieldLabel htmlFor={`${fieldId}-${field}`}>
+                  {PRINTING_FIELD_LABELS[field]}
+                </FieldLabel>
                 <Input
                   id={`${fieldId}-${field}`}
                   value={values[field] ?? ""}
@@ -80,9 +82,9 @@ export function MissingFieldsDialog({
                     setValues((prev) => ({ ...prev, [field]: event.target.value }))
                   }
                 />
-              </div>
+              </Field>
             ))}
-          </div>
+          </FieldGroup>
 
           <DialogFooter>
             <DialogCancel />

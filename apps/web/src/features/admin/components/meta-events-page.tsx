@@ -9,8 +9,8 @@ import { ExternalLinkIcon, PencilIcon } from "lucide-react";
 import { useState } from "react";
 
 import { PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Pager } from "@/components/ui/pager";
 import { TextLink } from "@/components/ui/text-link";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
@@ -18,6 +18,10 @@ import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
 import { MetaEventDialog } from "@/features/admin/components/meta-event-dialog";
 import { EventFilters, EventsRail } from "@/features/admin/components/meta-events-filters";
+import {
+  MetaProviderBadge,
+  MetaResultsBadge,
+} from "@/features/admin/components/meta-overview-shared";
 import { useAdminMetaEvents, useRemoveMetaEvent } from "@/features/admin/hooks/use-admin-meta";
 import { urlTableSort, useUrlTableFilters } from "@/features/admin/hooks/use-url-table-filters";
 import {
@@ -25,8 +29,6 @@ import {
   META_EVENT_SORT_FALLBACK,
   metaEventsParamsFromSearch,
 } from "@/features/admin/lib/admin-meta-queries";
-import { RESULTS_DISPLAY } from "@/features/admin/lib/meta-mirror-view";
-import { sourceProviderDisplay } from "@/features/admin/lib/meta-source-review";
 import { MetaTierBadge } from "@/features/meta/components/meta-tier-badge";
 import { useDeckFormatList } from "@/hooks/use-enums";
 
@@ -74,8 +76,7 @@ function ResultsCell({ row }: AdminCellSlotProps<AdminMetaEvent>) {
   if (!row) {
     return null;
   }
-  const results = RESULTS_DISPLAY[row.results];
-  return <Badge variant={results.variant}>{results.label}</Badge>;
+  return <MetaResultsBadge results={row.results} />;
 }
 
 function StandingsCell({ row }: AdminCellSlotProps<AdminMetaEvent>) {
@@ -108,14 +109,9 @@ function SourcesCell({ row }: AdminCellSlotProps<AdminMetaEvent>) {
   }
   return (
     <div className="flex flex-wrap gap-1">
-      {providers.map((source) => {
-        const provider = sourceProviderDisplay(source.provider ?? "manual");
-        return (
-          <Badge key={source.id} variant={provider.variant}>
-            {provider.label}
-          </Badge>
-        );
-      })}
+      {providers.map((source) => (
+        <MetaProviderBadge key={source.id} provider={source.provider ?? "manual"} />
+      ))}
     </div>
   );
 }
@@ -157,15 +153,13 @@ function EventRowActions({
   }
   return (
     <>
-      <a
+      <ExternalAnchor
         href={`/meta/${row.slug}`}
-        target="_blank"
-        rel="noreferrer"
         aria-label={`Open ${row.name} on the public archive`}
         className={buttonVariants({ variant: "ghost", size: "icon" })}
       >
         <ExternalLinkIcon />
-      </a>
+      </ExternalAnchor>
       <Button
         variant="ghost"
         size="icon"

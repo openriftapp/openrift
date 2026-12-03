@@ -2,8 +2,8 @@ import { labelMap } from "@openrift/shared/enum-label";
 import type { LabelMap } from "@openrift/shared/enum-label";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { Skeleton } from "@/components/ui/skeleton";
 import { CardBrowserLayout } from "@/features/cards/components/card-browser-layout";
+import { CardGridSkeleton } from "@/features/cards/components/card-grid-skeleton";
 import type {
   AvailableFiltersWire,
   CardCounts,
@@ -195,11 +195,10 @@ function CardsPending() {
           <div className="bg-input mb-1.5 h-9 w-full rounded-md sm:mb-3" aria-hidden="true" />
         }
         gridSlot={
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
-            {Array.from({ length: 20 }, (_, i) => (
-              <Skeleton key={i} className="aspect-card rounded-lg" />
-            ))}
-          </div>
+          <CardGridSkeleton
+            count={20}
+            gridClassName="grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7"
+          />
         }
       />
     </div>

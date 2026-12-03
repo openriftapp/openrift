@@ -2,6 +2,7 @@ import { LinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { OrnamentRule } from "@/components/ui/ornament";
+import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 export function SectionDivider({
@@ -26,18 +27,32 @@ export function SectionDivider({
           </h2>
           <span className="text-muted-foreground tabular-nums">({count})</span>
           {anchorId && (
-            <a
-              href={`#${anchorId}`}
-              aria-label={m.cards_link_to_aria({ name: title })}
-              className="text-muted-foreground/60 hover:text-foreground self-center transition-colors"
-            >
-              <LinkIcon className="size-3.5" />
-            </a>
+            <SectionAnchorLink anchorId={anchorId} name={title} className="self-center" />
           )}
         </div>
       </OrnamentRule>
       {intro}
     </div>
+  );
+}
+
+export function SectionAnchorLink({
+  anchorId,
+  name,
+  className,
+}: {
+  anchorId: string;
+  name: string;
+  className?: string;
+}) {
+  return (
+    <a
+      href={`#${anchorId}`}
+      aria-label={m.cards_link_to_aria({ name })}
+      className={cn("text-muted-foreground/60 hover:text-foreground transition-colors", className)}
+    >
+      <LinkIcon className="size-3.5" />
+    </a>
   );
 }
 

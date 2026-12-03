@@ -1,6 +1,6 @@
 import type { CatalogPrintingResponse } from "@openrift/shared/types/api/catalog";
 
-import { Heading } from "@/components/heading";
+import { SectionHeader, SectionHeaderTitle } from "@/components/section-header";
 import { PullCard } from "@/features/pack-opener/components/pull-card";
 import { compareRarityDesc, packRarityKey } from "@/features/pack-opener/lib/pack-pull-labels";
 import type { PackResult } from "@/features/pack-opener/lib/pack-types";
@@ -14,10 +14,10 @@ interface PackBulkGridProps {
 
 export function PackHeading({ index, count }: { index: number; count: number }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
-      <Heading level={3}>{m.packs_pack_number({ number: index })}</Heading>
+    <SectionHeader align="baseline">
+      <SectionHeaderTitle level={3}>{m.packs_pack_number({ number: index })}</SectionHeaderTitle>
       <span className="text-muted-foreground text-xs">{m.packs_card_count({ count })}</span>
-    </div>
+    </SectionHeader>
   );
 }
 

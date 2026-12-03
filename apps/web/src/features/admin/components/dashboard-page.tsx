@@ -25,7 +25,7 @@ import { CatalogWorkTile } from "@/features/catalog-workspace/components/catalog
 import { useFeatureEnabled } from "@/hooks/use-feature-flags";
 import { formatCount } from "@/lib/format";
 
-function StatTile({
+function GrowthStatTile({
   icon: Icon,
   label,
   value,
@@ -76,7 +76,7 @@ export function DashboardPage() {
 
   const siteTiles = (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-      <StatTile
+      <GrowthStatTile
         icon={UsersIcon}
         label="Users"
         value={app.totalUsers}
@@ -84,42 +84,42 @@ export function DashboardPage() {
         range={range}
         to="/admin/users"
       />
-      <StatTile
+      <GrowthStatTile
         icon={LayersIcon}
         label="Collections"
         value={app.totalCollections}
         days={growth.collections}
         range={range}
       />
-      <StatTile
+      <GrowthStatTile
         icon={SwordsIcon}
         label="User decks"
         value={app.totalUserDecks}
         days={growth.userDecks}
         range={range}
       />
-      <StatTile
+      <GrowthStatTile
         icon={TrophyIcon}
         label="Meta event decks"
         value={app.totalMetaDecks}
         days={growth.metaDecks}
         range={range}
       />
-      <StatTile
+      <GrowthStatTile
         icon={HeartIcon}
         label="Wishlists"
         value={app.totalWishlists}
         days={growth.wishlists}
         range={range}
       />
-      <StatTile
+      <GrowthStatTile
         icon={HandshakeIcon}
         label="Tradelists"
         value={app.totalTradelists}
         days={growth.tradelists}
         range={range}
       />
-      <StatTile
+      <GrowthStatTile
         icon={UsersRoundIcon}
         label="Friend groups"
         value={app.totalFriendGroups}

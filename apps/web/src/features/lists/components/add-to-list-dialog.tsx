@@ -1,5 +1,4 @@
 import type { ListIntent } from "@openrift/shared/types/api/list";
-import { FolderIcon, HandshakeIcon, HeartIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -9,12 +8,13 @@ import { QuantityStepperField } from "@/components/ui/quantity-stepper";
 import { useBulkAddCopiesToList, useCreateList, useLists } from "@/features/lists/hooks/use-lists";
 import { listKindLabel } from "@/features/lists/lib/list-kind-label";
 import { describeListAdd } from "@/features/lists/lib/list-toast";
+import { LIST_INTENT_ICON } from "@/lib/list-intent";
 import { m } from "@/paraglide/messages.js";
 
 const MAX_BULK_ADD = 500;
 
 function IntentIcon({ intent }: { intent: ListIntent }) {
-  const Icon = intent === "trade" ? HandshakeIcon : intent === "wish" ? HeartIcon : FolderIcon;
+  const Icon = LIST_INTENT_ICON[intent];
   return <Icon className="size-4 shrink-0" />;
 }
 

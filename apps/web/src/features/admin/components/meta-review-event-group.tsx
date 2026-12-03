@@ -7,6 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmActionButton } from "@/components/confirm-action-dialog";
+import { ShowMoreButton } from "@/components/show-more-button";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -20,6 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { MetaEventCorrectionCard } from "@/features/admin/components/meta-event-correction-card";
+import { MetaProviderBadge } from "@/features/admin/components/meta-overview-shared";
 import { MetaPublicLinkButton } from "@/features/admin/components/meta-public-link";
 import {
   DismissSourceKey,
@@ -38,7 +40,6 @@ import {
 import { ADMIN_TABLE_CLASS } from "@/features/admin/lib/admin-table-styles";
 import type { MetaReviewGroup } from "@/features/admin/lib/meta-review-queue";
 import { bulkAcceptItems, triageOverlay } from "@/features/admin/lib/meta-review-queue";
-import { sourceProviderDisplay } from "@/features/admin/lib/meta-source-review";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 
 const READY_PREVIEW = 5;
@@ -48,8 +49,6 @@ function EventOverlayCard({ overlay }: { overlay: MetaOverlayQueueRow }) {
   const reject = useRejectMetaOverlay();
   const busy = accept.isPending || reject.isPending;
   const isProposal = overlay.metaEventId === null;
-  const provider = sourceProviderDisplay(overlay.provider ?? "usersubmission");
-
   async function runAccept(metaEventId: string | null): Promise<void> {
     if (!(await runReportedMutation(() => accept.mutateAsync({ id: overlay.id, metaEventId })))) {
       return;
@@ -68,7 +67,7 @@ function EventOverlayCard({ overlay }: { overlay: MetaOverlayQueueRow }) {
     <div className="space-y-3 rounded-md border p-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">{isProposal ? "New event" : "Event change"}</Badge>
-        <Badge variant={provider.variant}>{provider.label}</Badge>
+        <MetaProviderBadge provider={overlay.provider ?? "usersubmission"} />
         {overlay.submissionNote !== null && (
           <span className="text-muted-foreground text-sm italic">{overlay.submissionNote}</span>
         )}
@@ -197,16 +196,14 @@ function PlayerRows({ players }: { players: MetaOverlayQueueRow[] }) {
           <TableRow>
             <TableCell colSpan={PLAYER_ROW_COLUMNS}>
               <span className="flex flex-wrap items-center gap-2">
-                <Button
-                  variant="link"
-                  size="sm"
-                  className="px-0"
+                <ShowMoreButton
+                  placement="heading"
                   onClick={() => {
                     setShowAll(true);
                   }}
                 >
                   Show {hidden} more
-                </Button>
+                </ShowMoreButton>
                 <span className="text-muted-foreground">all ready to apply</span>
               </span>
             </TableCell>
@@ -239,14 +236,9 @@ export function MetaReviewEventGroup({ group }: { group: MetaReviewGroup }) {
           </span>
         )}
         {group.format !== null && <Badge variant="outline">{group.format}</Badge>}
-        {group.providers.map((provider) => {
-          const display = sourceProviderDisplay(provider);
-          return (
-            <Badge key={provider} variant={display.variant}>
-              {display.label}
-            </Badge>
-          );
-        })}
+        {group.providers.map((provider) => (
+          <MetaProviderBadge key={provider} provider={provider} />
+        ))}
         <span className="text-muted-foreground text-sm">
           {rows > 0 && `${rows} standings ${pluralize(rows, "row")}`}
           {rows > 0 && group.corrections.length > 0 && " · "}

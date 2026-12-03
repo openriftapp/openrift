@@ -5,11 +5,12 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Textarea } from "@/components/ui/textarea";
 import { DeckCodeSiteLink } from "@/features/decks/components/deck-code-site-link";
 import { useDecks } from "@/features/decks/hooks/use-decks";
+import { DeckViolationList } from "@/features/tournaments/components/deck-violation-list";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import type { SharingConsent } from "@/features/tournaments/components/sharing-consent-fields";
 import { SharingConsentFields } from "@/features/tournaments/components/sharing-consent-fields";
@@ -81,8 +82,10 @@ export function PlayerDeckSourceForm({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="player-deck-select">{m.tournaments_player_deck_from_your_decks()}</Label>
+      <Field>
+        <FieldLabel htmlFor="player-deck-select">
+          {m.tournaments_player_deck_from_your_decks()}
+        </FieldLabel>
         <SimpleSelect
           id="player-deck-select"
           items={deckItems}
@@ -95,10 +98,10 @@ export function PlayerDeckSourceForm({
           }}
           className="w-full"
         />
-      </div>
+      </Field>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="player-deck-code">{m.tournaments_player_deck_or_paste()}</Label>
+      <Field>
+        <FieldLabel htmlFor="player-deck-code">{m.tournaments_player_deck_or_paste()}</FieldLabel>
         <Textarea
           id="player-deck-code"
           value={deckCode}
@@ -111,15 +114,15 @@ export function PlayerDeckSourceForm({
             }
           }}
         />
-        <p className="text-muted-foreground text-sm">
+        <FieldDescription>
           <ParaglideMessage
             message={m.tournaments_player_deck_paste_hint}
             markup={{
               link: ({ children }) => <DeckCodeSiteLink>{children}</DeckCodeSiteLink>,
             }}
           />
-        </p>
-      </div>
+        </FieldDescription>
+      </Field>
 
       <div className="flex flex-col gap-2">
         <SharingConsentFields
@@ -177,13 +180,7 @@ function PreviewSummary({ preview }: { preview: DeckCheckSubmissionResultRespons
         </p>
       ) : null}
       {preview.violations.length > 0 ? (
-        <ul className="flex list-disc flex-col gap-1 pl-5">
-          {preview.violations.map((violation) => (
-            <li key={`${violation.zone}:${violation.code}:${violation.cardId ?? ""}`}>
-              {violation.message}
-            </li>
-          ))}
-        </ul>
+        <DeckViolationList violations={preview.violations} />
       ) : (
         <p className="text-muted-foreground">{m.tournaments_player_deck_preview_no_warnings()}</p>
       )}

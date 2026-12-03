@@ -7,10 +7,10 @@ import { getRouteApi, useLocation, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Suspense, useEffect, useState } from "react";
 
-import { RouteErrorFallback } from "@/components/error-message";
 import { PageTopBarButton, PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { CardBansSection } from "@/features/admin/components/card-bans-section";
 import { useCardDetailData } from "@/features/admin/components/card-detail-shared";
 import { CardErrataSection } from "@/features/admin/components/card-errata-section";
@@ -31,6 +31,7 @@ import { CardCompareGrid } from "@/features/catalog-workspace/components/compare
 import { CardMenu } from "@/features/catalog-workspace/components/pass/card-menu";
 import { FieldSuggestions } from "@/features/catalog-workspace/components/pass/field-suggestions";
 import {
+  PassFrame,
   PassNotice,
   PassPlaceholder,
   PassTopBar,
@@ -42,7 +43,7 @@ import {
   workspaceCardDestination,
 } from "@/features/catalog-workspace/components/pass/submission-decisions";
 import { RecordFieldRow } from "@/features/catalog-workspace/components/record/field-row";
-import { Kbd } from "@/features/catalog-workspace/components/record/kbd";
+import { RecordError } from "@/features/catalog-workspace/components/record/record-error";
 import {
   PublicPageLink,
   RecordHeader,
@@ -77,13 +78,9 @@ import { cardRecordScope } from "@/features/catalog-workspace/lib/record-scopes"
 import type { ReviewStop, ReviewTrail } from "@/features/catalog-workspace/lib/review-stops";
 import { nextPendingStop, reviewStops } from "@/features/catalog-workspace/lib/review-stops";
 import type { FieldSuggestion } from "@/features/catalog-workspace/lib/suggestion-rows";
-import {
-  focusRecordPane,
-  useWorkspaceRecordPaneStore,
-} from "@/features/catalog-workspace/stores/workspace-record-pane-store";
+import { focusRecordPane } from "@/features/catalog-workspace/stores/workspace-record-pane-store";
 import { useEnumOrders } from "@/hooks/use-enums";
 import { useCostKeywords } from "@/hooks/use-keyword-styles";
-import { errorStatus } from "@/lib/server-fns/api-error";
 
 const routeApi = getRouteApi("/_app/_authenticated/admin/workspace/cards/$cardSlug");
 
@@ -109,7 +106,6 @@ function CardPass({ cardSlug }: { cardSlug: string }) {
       review.advance(firstStop?.stop ?? null, firstStop?.trail ?? review.trailFor(cardSlug)),
   };
   useWorkspaceKeyboard(navigation.inReview ? navigation : undefined);
-  const setPane = useWorkspaceRecordPaneStore((state) => state.setPane);
   const { data: access } = useAdminAccess();
   const { data: detail, isError, error, refetch } = useAdminCardDetail(cardSlug);
 
@@ -117,13 +113,11 @@ function CardPass({ cardSlug }: { cardSlug: string }) {
   if (isError) {
     body = (
       <PassNotice navigation={navigation}>
-        {errorStatus(error) === 404 ? (
-          <p role="alert" className="text-muted-foreground">
-            No card with ID &ldquo;{cardSlug}&rdquo; exists.
-          </p>
-        ) : (
-          <RouteErrorFallback error={error} onRetry={() => void refetch()} />
-        )}
+        <RecordError
+          error={error}
+          missing={<>No card with ID &ldquo;{cardSlug}&rdquo; exists.</>}
+          onRetry={() => void refetch()}
+        />
       </PassNotice>
     );
   } else if (detail === undefined) {
@@ -151,16 +145,7 @@ function CardPass({ cardSlug }: { cardSlug: string }) {
     );
   }
 
-  return (
-    <section
-      ref={setPane}
-      tabIndex={-1}
-      aria-label="Card pass"
-      className="flex flex-col gap-4 pt-3 outline-none"
-    >
-      {body}
-    </section>
-  );
+  return <PassFrame>{body}</PassFrame>;
 }
 
 function CardPassBody({
@@ -276,13 +261,13 @@ function CardPassBody({
                 onClick={() => void queueWrite((signal) => dismiss.run(signal))}
               >
                 Dismiss all {dismissCount}
-                <Kbd>D</Kbd>
+                <Kbd variant="inherit">D</Kbd>
               </PageTopBarButton>
             )}
             {navigation.inReview && (
               <PageTopBarPrimaryButton onClick={() => navigation.goNext()}>
                 Next
-                <Kbd>↵</Kbd>
+                <Kbd variant="inherit">↵</Kbd>
               </PageTopBarPrimaryButton>
             )}
           </>

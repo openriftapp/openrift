@@ -2,7 +2,6 @@ import { ParaglideMessage } from "@inlang/paraglide-js-react";
 import { MINUTE_MS } from "@openrift/shared/format-date";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod/v4";
 
@@ -10,7 +9,9 @@ import { SettingsSection } from "@/components/layout/settings-section";
 import { PROSE_MARKUP } from "@/components/message-markup";
 import { buttonVariants } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/skeleton";
 import { AccountForm, AccountFormSubmit } from "@/features/account/components/account-form";
+import { FieldSavedNote } from "@/features/account/components/field-saved-note";
 import { FormInputField } from "@/features/account/components/form-input-field";
 import { useAccountForm } from "@/features/account/hooks/use-account-form";
 import { authAccountsKeys } from "@/features/account/lib/account-query-keys";
@@ -50,7 +51,7 @@ export function PasswordSection({ currentEmail }: { currentEmail: string }) {
   if (isPending) {
     return (
       <SettingsSection title={m.profile_password_title()}>
-        <p className="text-muted-foreground text-sm">{m.common_loading()}</p>
+        <Skeleton className="h-10 w-full" />
       </SettingsSection>
     );
   }
@@ -149,12 +150,7 @@ function ChangePasswordCard() {
               {m.profile_password_submit()}
             </AccountFormSubmit>
           </Field>
-          {success && (
-            <FieldDescription className="flex items-center gap-1.5">
-              <CheckIcon className="text-success size-3.5" />
-              {m.profile_password_updated()}
-            </FieldDescription>
-          )}
+          {success && <FieldSavedNote>{m.profile_password_updated()}</FieldSavedNote>}
         </FieldGroup>
       </AccountForm>
     </SettingsSection>

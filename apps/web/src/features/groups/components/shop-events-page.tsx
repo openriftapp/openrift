@@ -16,7 +16,7 @@ import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { RowList, RowListItem, RowListLink } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useFriendGroupShopEvents } from "@/features/groups/hooks/use-friend-group-shops";
 import type { ShopEventRange } from "@/features/groups/lib/shop-events";
 import {
@@ -35,10 +35,6 @@ function ranges(): { value: ShopEventRange; label: string }[] {
     { value: "past", label: m.groups_shops_range_past() },
     { value: "all", label: m.common_all() },
   ];
-}
-
-function toRange(value: string | undefined): ShopEventRange {
-  return value === "past" || value === "all" ? value : "upcoming";
 }
 
 function rangeWindowLabel(range: ShopEventRange, pastDays: number, horizonDays: number): string {
@@ -98,34 +94,22 @@ export function ShopEventsContent({
       <PageDescription>{m.groups_shops_page_description()}</PageDescription>
 
       <div className="flex flex-wrap items-center gap-3">
-        <ToggleGroup
-          variant="outline"
-          spacing={0}
-          value={[range]}
-          onValueChange={([next]) => setRange(toRange(next))}
+        <SegmentedControl<ShopEventRange>
           aria-label={m.groups_shops_range_aria()}
-        >
-          {ranges().map((option) => (
-            <ToggleGroupItem key={option.value} value={option.value}>
-              {option.label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          options={ranges()}
+          value={range}
+          onValueChange={setRange}
+        />
         {feed.shops.length > 1 ? (
-          <ToggleGroup
-            variant="outline"
-            spacing={0}
-            value={[shopFilter]}
-            onValueChange={([next]) => setShopFilter(next ?? ALL_SHOPS)}
+          <SegmentedControl
             aria-label={m.groups_shops_filter_aria()}
-          >
-            <ToggleGroupItem value={ALL_SHOPS}>{m.groups_shops_all_shops()}</ToggleGroupItem>
-            {feed.shops.map((shop) => (
-              <ToggleGroupItem key={shop.shopKey} value={shop.shopKey}>
-                {shop.name}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            options={[
+              { value: ALL_SHOPS, label: m.groups_shops_all_shops() },
+              ...feed.shops.map((shop) => ({ value: shop.shopKey, label: shop.name })),
+            ]}
+            value={shopFilter}
+            onValueChange={setShopFilter}
+          />
         ) : null}
         <span className="text-muted-foreground ml-auto text-xs">
           {windowLabel} · {m.groups_shops_event_count({ count: events.length })}

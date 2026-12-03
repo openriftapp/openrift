@@ -2,20 +2,24 @@ import type { AdminPrintingResponse } from "@openrift/shared/types/api/admin";
 import { useState } from "react";
 
 import { LanguageChip } from "@/components/language-chip";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import type { SegmentedControlOption } from "@/components/ui/segmented-control";
 import { AdminFilterSelect } from "@/features/admin/components/admin-filters";
 
 export type PrintingMarkerFilter = "all" | "with" | "without";
 
 const ALL = "all";
 
-const MARKER_VALUES: PrintingMarkerFilter[] = ["all", "with", "without"];
+const MARKER_OPTIONS: SegmentedControlOption<PrintingMarkerFilter>[] = [
+  { value: "all", label: "All" },
+  { value: "with", label: "With markers" },
+  { value: "without", label: "No markers" },
+];
 
-const MARKER_LABELS: Record<PrintingMarkerFilter, string> = {
-  all: "All",
-  with: "With markers",
-  without: "No markers",
-};
+const FIELDS_SHOWN_OPTIONS: SegmentedControlOption<"differences" | "all-fields">[] = [
+  { value: "differences", label: "Differences" },
+  { value: "all-fields", label: "All fields" },
+];
 
 export interface PrintingFilterBarProps {
   availableLanguages: string[];
@@ -108,40 +112,26 @@ export function PrintingFilterBar({
 
   return (
     <>
-      <ToggleGroup
-        variant="outline"
-        spacing={0}
+      <SegmentedControl
         aria-label="Source fields shown"
-        value={[agreedFieldsFolded ? "differences" : "all-fields"]}
-        onValueChange={([next]) => {
-          if (next === "differences" || next === "all-fields") {
-            onAgreedFieldsFoldedChange(next === "differences");
-          }
-        }}
-      >
-        <ToggleGroupItem value="differences">Differences</ToggleGroupItem>
-        <ToggleGroupItem value="all-fields">All fields</ToggleGroupItem>
-      </ToggleGroup>
+        value={agreedFieldsFolded ? "differences" : "all-fields"}
+        onValueChange={(next) => onAgreedFieldsFoldedChange(next === "differences")}
+        options={FIELDS_SHOWN_OPTIONS}
+      />
 
       {availableLanguages.length > 1 && (
-        <ToggleGroup
-          variant="outline"
-          spacing={0}
+        <SegmentedControl
           aria-label="Language"
-          value={[languageFilter ?? ALL]}
-          onValueChange={([next]) => {
-            if (next !== undefined) {
-              onLanguageFilterChange(next === ALL ? null : next);
-            }
-          }}
-        >
-          <ToggleGroupItem value={ALL}>All</ToggleGroupItem>
-          {availableLanguages.map((language) => (
-            <ToggleGroupItem key={language} value={language}>
-              <LanguageChip code={language} />
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          value={languageFilter ?? ALL}
+          onValueChange={(next) => onLanguageFilterChange(next === ALL ? null : next)}
+          options={[
+            { value: ALL, label: "All" },
+            ...availableLanguages.map((language) => ({
+              value: language,
+              label: <LanguageChip code={language} />,
+            })),
+          ]}
+        />
       )}
 
       {availableSets.length > 1 && (
@@ -155,24 +145,12 @@ export function PrintingFilterBar({
       )}
 
       {showMarkerFilter && (
-        <ToggleGroup
-          variant="outline"
-          spacing={0}
+        <SegmentedControl
           aria-label="Markers"
-          value={[markerFilter]}
-          onValueChange={([next]) => {
-            const match = MARKER_VALUES.find((value) => value === next);
-            if (match !== undefined) {
-              onMarkerFilterChange(match);
-            }
-          }}
-        >
-          {MARKER_VALUES.map((value) => (
-            <ToggleGroupItem key={value} value={value}>
-              {MARKER_LABELS[value]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          value={markerFilter}
+          onValueChange={onMarkerFilterChange}
+          options={MARKER_OPTIONS}
+        />
       )}
     </>
   );

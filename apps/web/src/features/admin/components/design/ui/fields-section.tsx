@@ -209,7 +209,7 @@ export function FieldsSection() {
           <DemoGrid>
             <Demo
               name="QuantityStepper"
-              hint="editable swaps the value for a typable field."
+              hint="editable swaps the value for a typable field. QuantityStepperField is the labelled dialog row, boxed or plain."
               spec="icon buttons size-8 · value w-8 tabular-nums (or w-16 input) · clamped to min/max"
             >
               <div className="w-full space-y-3">
@@ -220,6 +220,14 @@ export function FieldsSection() {
                   value={copies}
                   onValueChange={setCopies}
                   max={4}
+                />
+                <QuantityStepperField
+                  variant="plain"
+                  label="How many?"
+                  value={copies}
+                  onValueChange={setCopies}
+                  max={4}
+                  editable
                 />
               </div>
             </Demo>
@@ -247,6 +255,17 @@ export function FieldsSection() {
                 <Kbd>Ctrl</Kbd>
                 <Kbd>K</Kbd>
               </KbdGroup>
+            </Demo>
+            <Demo
+              name='Kbd variant="inherit"'
+              hint="A key hint inside a button takes the button's text colour."
+            >
+              <Button>
+                Save
+                <Kbd variant="inherit" className="ml-1">
+                  S
+                </Kbd>
+              </Button>
             </Demo>
             <Demo
               name="Dropzone"

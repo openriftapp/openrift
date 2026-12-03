@@ -1,5 +1,6 @@
 import { hasFieldValue } from "@openrift/shared/catalog-field-compare";
 
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import type { FieldDef } from "@/features/admin/components/candidate-field-defs";
@@ -74,24 +75,28 @@ export function ImageZoom({
   return (
     <HoverCard>
       <HoverCardTrigger
-        href={url}
-        target="_blank"
-        rel="noreferrer"
+        render={<ExternalAnchor href={url} />}
         className={className}
         title={title}
         onClick={(e: React.MouseEvent) => e.stopPropagation()}
       >
         {children}
       </HoverCardTrigger>
-      <HoverCardContent side="right" className="w-auto p-1">
-        <ImgWithFallback
-          src={reviewImageSrc(url)}
-          alt={alt}
-          className="max-h-[80vh] max-w-[40vw] rounded-md object-contain"
-          fallback={<span className="text-muted-foreground block p-2">Image failed to load</span>}
-        />
-      </HoverCardContent>
+      <ImageZoomContent src={reviewImageSrc(url)} alt={alt} />
     </HoverCard>
+  );
+}
+
+function ImageZoomContent({ src, alt }: { src: string; alt: string }) {
+  return (
+    <HoverCardContent side="right" className="w-auto p-1">
+      <ImgWithFallback
+        src={src}
+        alt={alt}
+        className="max-h-[80vh] max-w-[40vw] rounded-md object-contain"
+        fallback={<span className="text-muted-foreground block p-2">Image failed to load</span>}
+      />
+    </HoverCardContent>
   );
 }
 

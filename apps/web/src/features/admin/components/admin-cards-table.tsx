@@ -3,14 +3,13 @@ import type { PriceAssignBucket } from "@openrift/shared/price-assign-buckets";
 import { formatShortCodesArray } from "@openrift/shared/printing-code";
 import { pluralize } from "@openrift/shared/strings";
 import type { CandidateCardSummaryResponse } from "@openrift/shared/types/api/admin";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { ImagePlusIcon, StarIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { TextLink } from "@/components/ui/text-link";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CountCell, InstantCell } from "@/features/admin/components/admin-crud-shared";
 import { AdminFilterSelect } from "@/features/admin/components/admin-filters";
 import { AdminTable } from "@/features/admin/components/admin-table";
@@ -139,23 +138,7 @@ function NameCell({ row }: AdminCellSlotProps<CardsRow>) {
 
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      {card.cardSlug === null ? (
-        <CardNameCell row={card} />
-      ) : (
-        <TextLink
-          variant="inherit"
-          className="font-medium"
-          render={
-            <Link
-              to="/admin/cards/$cardSlug"
-              params={{ cardSlug: card.cardSlug }}
-              search={row.detailSearch}
-            />
-          }
-        >
-          {card.name}
-        </TextLink>
-      )}
+      <CardNameCell row={card} search={row.detailSearch} />
       {card.cardSlug === null && <Badge variant="violet">Draft</Badge>}
     </span>
   );
@@ -468,19 +451,16 @@ export function AdminCardsTable({
             className="w-56"
           />
 
-          <ToggleGroup
-            variant="outline"
-            spacing={0}
-            value={[segment ?? "all"]}
+          <SegmentedControl<CardSegment | "all">
             aria-label="Card segment"
-            onValueChange={([next]) => {
-              changeSegment(CARD_SEGMENTS.find((option) => option === next) ?? null);
-            }}
-          >
-            <ToggleGroupItem value="all">All ({data.length})</ToggleGroupItem>
-            <ToggleGroupItem value="attention">Needs attention ({attentionCount})</ToggleGroupItem>
-            <ToggleGroupItem value="drafts">Drafts ({draftCount})</ToggleGroupItem>
-          </ToggleGroup>
+            value={segment ?? "all"}
+            onValueChange={(next) => changeSegment(next === "all" ? null : next)}
+            options={[
+              { value: "all", label: `All (${data.length})` },
+              { value: "attention", label: `Needs attention (${attentionCount})` },
+              { value: "drafts", label: `Drafts (${draftCount})` },
+            ]}
+          />
 
           <AdminFilterSelect
             options={setOptions}

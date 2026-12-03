@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { ExportDialog } from "@/features/collections/components/export-dialog";
 import { useCopies } from "@/features/collections/hooks/use-copies";
 import type { StackedEntry } from "@/features/collections/lib/stacked-entry";
@@ -52,19 +53,19 @@ export function CollectionExportDialog({
   const copiesById = new Map(copies.map((copy) => [copy.id, copy]));
 
   const scopeControls = hasActiveFilters && (
-    <div className="flex items-center gap-2">
+    <Field orientation="horizontal">
       <Checkbox
         id="collection-export-apply-filters"
         checked={applyFilters}
         onCheckedChange={(checked) => setApplyFilters(checked === true)}
       />
-      <label htmlFor="collection-export-apply-filters" className="cursor-pointer text-sm">
+      <FieldLabel htmlFor="collection-export-apply-filters" className="font-normal">
         {m.collections_export_collection_filters({
           selected: selectableCopyIds.length,
           total: totalCopies,
         })}
-      </label>
-    </div>
+      </FieldLabel>
+    </Field>
   );
 
   return (

@@ -1,8 +1,10 @@
 import type { FriendGroupJoinPreviewResponse } from "@openrift/shared/types/api/friend-group";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { Link2OffIcon } from "lucide-react";
 import { useEffect } from "react";
 
+import { EmptyState } from "@/components/empty-state";
 import {
   PageDescription,
   PageTopBar,
@@ -109,12 +111,15 @@ export function GroupsJoinPage({ code = "" }: GroupsJoinPageProps) {
         <PageDescription>{m.groups_join_subtitle()}</PageDescription>
 
         {deadLink ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>{m.groups_join_dead_title()}</CardTitle>
-              <CardDescription>{m.groups_join_dead_description()}</CardDescription>
-            </CardHeader>
-          </Card>
+          <EmptyState
+            icon={Link2OffIcon}
+            title={m.groups_join_dead_title()}
+            description={m.groups_join_dead_description()}
+          >
+            <Link to="/groups" className={buttonVariants({ variant: "ghost" })}>
+              {m.groups_join_back()}
+            </Link>
+          </EmptyState>
         ) : preview.data ? (
           <Card>
             <CardHeader>
@@ -135,13 +140,7 @@ export function GroupsJoinPage({ code = "" }: GroupsJoinPageProps) {
           </Card>
         ) : null}
 
-        {deadLink ? (
-          <div className="flex justify-start">
-            <Link to="/groups" className={buttonVariants({ variant: "ghost" })}>
-              {m.groups_join_back()}
-            </Link>
-          </div>
-        ) : userId ? (
+        {deadLink ? null : userId ? (
           <JoinAction code={code} preview={preview.data} previewLoading={preview.isLoading} />
         ) : preview.data ? (
           <div className="flex flex-col gap-3">

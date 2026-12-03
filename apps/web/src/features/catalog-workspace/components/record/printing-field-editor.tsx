@@ -8,6 +8,7 @@ import { Suspense, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
+import { FieldError } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -132,9 +133,7 @@ export function PrintingFieldEditor({
         </Button>
       </div>
       {update.error !== null && (
-        <p className="text-destructive text-sm">
-          {errorText(update.error, "Could not save the field.")}
-        </p>
+        <FieldError>{errorText(update.error, "Could not save the field.")}</FieldError>
       )}
     </div>
   );

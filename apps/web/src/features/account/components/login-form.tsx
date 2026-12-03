@@ -13,7 +13,7 @@ import { AccountForm, AccountFormSubmit } from "@/features/account/components/ac
 import { AuthDestinationPanel } from "@/features/account/components/auth-destination-panel";
 import { AuthFormCard, SocialAuthButtons } from "@/features/account/components/auth-form-shell";
 import { FormInputField } from "@/features/account/components/form-input-field";
-import { SixDigitOtpInput } from "@/features/account/components/six-digit-otp-input";
+import { OtpCodeStep } from "@/features/account/components/otp-code-step";
 import { useAccountForm } from "@/features/account/hooks/use-account-form";
 import { isEmailAddress, OTP_LENGTH } from "@/features/account/lib/account-validation";
 import { authClient, signIn } from "@/features/account/lib/auth-client";
@@ -341,12 +341,12 @@ function OtpSignIn({
             </Field>
           </>
         ) : (
-          <>
-            {otpError && <FieldError>{otpError}</FieldError>}
-            <div className="flex justify-center">
-              <SixDigitOtpInput autoFocusOnMount value={otp} onChange={setOtp} />
-            </div>
-            <Field>
+          <OtpCodeStep
+            error={otpError}
+            otp={otp}
+            onOtpChange={setOtp}
+            autoFocusOnMount
+            submit={
               <AccountFormSubmit
                 pending={loading}
                 className="w-full"
@@ -354,20 +354,22 @@ function OtpSignIn({
               >
                 {m.auth_verify()}
               </AccountFormSubmit>
-            </Field>
-            <Button
-              type="button"
-              variant="link-muted"
-              disabled={loading}
-              onClick={() => {
-                setStep("email");
-                setOtp("");
-                setOtpError("");
-              }}
-            >
-              {m.auth_use_different_email()}
-            </Button>
-          </>
+            }
+            actions={
+              <Button
+                type="button"
+                variant="link-muted"
+                disabled={loading}
+                onClick={() => {
+                  setStep("email");
+                  setOtp("");
+                  setOtpError("");
+                }}
+              >
+                {m.auth_use_different_email()}
+              </Button>
+            }
+          />
         )}
       </FieldGroup>
     </AccountForm>

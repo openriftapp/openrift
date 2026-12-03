@@ -4,11 +4,11 @@ import type { DeckZone } from "@openrift/shared/types/enums";
 import { WellKnown } from "@openrift/shared/well-known";
 import { Link } from "@tanstack/react-router";
 
+import { SignInLink } from "@/components/signed-out-cta";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Pressable } from "@/components/ui/pressable";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TextLink } from "@/components/ui/text-link";
 import { CardArtThumb } from "@/features/cards/components/card-art-thumb";
 import { useOpenCardDetail } from "@/features/cards/components/card-detail-opener";
 import { DomainIcon } from "@/features/cards/components/domain-icon";
@@ -27,7 +27,6 @@ import { inferredCards, inferredSummary } from "@/features/meta/lib/meta-inferre
 import { useCardHoverPreview } from "@/features/rules/components/rule-card-preview";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useUserId } from "@/hooks/use-session";
-import { useSignInSearch } from "@/hooks/use-sign-in-search";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
@@ -155,7 +154,6 @@ export function MetaEventDeckPreview({
   const { data } = useMetaDeck(token);
   const isLoggedIn = useUserId() !== null;
   const hydrated = useHydrated();
-  const signIn = useSignInSearch();
   const owned = useMetaOwnedCards(hydrated && isLoggedIn);
   const cardPreview = useCardHoverPreview("[data-card-image]");
   const bandFor = (card: PublicDeckCardResponse) =>
@@ -275,9 +273,7 @@ export function MetaEventDeckPreview({
         )}
         <MetaContributors contributors={data.meta.contributors} className="text-xs" />
         {!isLoggedIn && (
-          <TextLink render={<Link rel="nofollow" {...signIn} />}>
-            {m.meta_deck_preview_sign_in_compare()}
-          </TextLink>
+          <SignInLink variant="default">{m.meta_deck_preview_sign_in_compare()}</SignInLink>
         )}
         <span className="ml-auto" />
         <Link to="/meta/decks/$token" params={{ token }} className={buttonVariants({ size: "sm" })}>

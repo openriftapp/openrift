@@ -15,8 +15,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { SaveError } from "@/features/tournaments/components/save-error";
 import { useSetLegendMetaShares } from "@/features/tournaments/hooks/use-tournament-run";
@@ -78,10 +78,10 @@ function SharesForm({
         {pending.map((entry) => {
           const name = legendNameFor(printingsByCardId, entry.legendCardId, entry.legendName);
           return (
-            <div key={entry.legendCardId} className="flex items-center justify-between gap-3">
-              <Label htmlFor={`meta-${entry.legendCardId}`} className="min-w-0 truncate">
+            <Field key={entry.legendCardId} orientation="horizontal" className="gap-3">
+              <FieldLabel htmlFor={`meta-${entry.legendCardId}`} className="min-w-0 truncate">
                 {name}
-              </Label>
+              </FieldLabel>
               <Input
                 id={`meta-${entry.legendCardId}`}
                 inputMode="decimal"
@@ -95,7 +95,7 @@ function SharesForm({
                 className="w-24 shrink-0 tabular-nums"
                 aria-label={m.tournaments_legend_meta_share_aria({ name })}
               />
-            </div>
+            </Field>
           );
         })}
       </div>

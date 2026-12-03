@@ -1,4 +1,4 @@
-import { CopyIcon, EllipsisVerticalIcon, SearchIcon, XIcon } from "lucide-react";
+import { CopyIcon, EllipsisVerticalIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { Bar, BarChart, XAxis } from "recharts";
 
@@ -40,6 +40,12 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
+import {
+  SidebarCollapsibleGroup,
+  SidebarGroupAction,
+  SidebarMenu,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
 import { CHAMPIONS } from "@/features/admin/components/design/demo-data";
 import {
   Demo,
@@ -56,6 +62,7 @@ const GROUPS = {
   menuLabel: { id: "parts-menu-label", title: "Menu label & group" },
   chartTooltip: { id: "parts-chart-tooltip", title: "ChartTooltipContent" },
   navigationMenu: { id: "parts-navigation-menu", title: "NavigationMenu" },
+  sidebarGroup: { id: "parts-sidebar-group", title: "SidebarCollapsibleGroup" },
 } as const;
 
 export const PARTS_GROUPS: readonly DesignGroup[] = Object.values(GROUPS);
@@ -100,6 +107,7 @@ function ChipsDemo() {
 
 export function PartsSection() {
   const [query, setQuery] = useState("Teemo");
+  const [listsOpen, setListsOpen] = useState(true);
 
   return (
     <DemoSection
@@ -221,6 +229,34 @@ export function PartsSection() {
               </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
+        </DemoRow>
+      </DemoGroup>
+
+      <DemoGroup
+        {...GROUPS.sidebarGroup}
+        hint="A sidebar group whose label folds it. The caller owns open, so it can persist the fold; action takes a SidebarGroupAction."
+      >
+        <DemoRow label="With action" className="block">
+          <div className="bg-sidebar text-sidebar-foreground relative w-64 rounded-lg border">
+            <SidebarCollapsibleGroup
+              label="Wishlists"
+              open={listsOpen}
+              onOpenChange={setListsOpen}
+              action={
+                <SidebarGroupAction title="New wishlist" onClick={() => setListsOpen(true)}>
+                  <PlusIcon />
+                  <span className="sr-only">New wishlist</span>
+                </SidebarGroupAction>
+              }
+            >
+              <SidebarMenu className="gap-1">
+                <SidebarMenuItem className="px-2 py-1.5 text-sm">
+                  Missing Origins rares
+                </SidebarMenuItem>
+                <SidebarMenuItem className="px-2 py-1.5 text-sm">Jinx foils</SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarCollapsibleGroup>
+          </div>
         </DemoRow>
       </DemoGroup>
     </DemoSection>

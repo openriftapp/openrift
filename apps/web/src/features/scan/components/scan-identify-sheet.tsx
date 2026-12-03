@@ -1,6 +1,8 @@
 import type { Printing } from "@openrift/shared/types/catalog";
+import { useState } from "react";
 
-import { Pressable } from "@/components/ui/pressable";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
+import { PickerList, PickerRow } from "@/components/ui/picker-list";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -25,6 +27,40 @@ interface ScanIdentifySheetProps {
   onDismiss: () => void;
 }
 
+function CandidatePickList({
+  candidates,
+  onPick,
+}: {
+  candidates: IdentifyCandidate[];
+  onPick: (candidate: IdentifyCandidate) => void;
+}) {
+  const [highlightedId, setHighlightedId] = useState("");
+
+  return (
+    <PickerList highlightedId={highlightedId} onHighlightChange={setHighlightedId}>
+      {candidates.map((candidate) => (
+        <PickerRow key={candidate.key} value={candidate.key} onSelect={() => onPick(candidate)}>
+          {/* The bank knows the artwork, not the printing: no rarity, no
+              domains, so the lead is the art strip alone. */}
+          <CardMiniRow
+            imageId={candidate.key}
+            landscape={candidate.landscape}
+            artClassName="h-10"
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{candidate.name ?? candidate.detail}</span>
+            {candidate.name !== null && (
+              <span className="text-muted-foreground block truncate font-mono text-xs">
+                {candidate.detail}
+              </span>
+            )}
+          </span>
+        </PickerRow>
+      ))}
+    </PickerList>
+  );
+}
+
 /** Manual pick when the scanner will not lock: the captured frame and its best matches as thumbnails. */
 export function ScanIdentifySheet({
   open,
@@ -43,33 +79,7 @@ export function ScanIdentifySheet({
     }
   };
 
-  const list = (
-    <div className="flex flex-col gap-1">
-      {candidates.map((candidate) => (
-        <Pressable
-          key={candidate.key}
-          className="hover:bg-muted flex w-full items-center gap-2 rounded-md px-2 py-1.5"
-          onClick={() => onPick(candidate)}
-        >
-          {/* The bank knows the artwork, not the printing: no rarity, no
-              domains, so the lead is the art strip alone. */}
-          <CardMiniRow
-            imageId={candidate.key}
-            landscape={candidate.landscape}
-            artClassName="h-10"
-          />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate font-medium">{candidate.name ?? candidate.detail}</span>
-            {candidate.name !== null && (
-              <span className="text-muted-foreground block truncate font-mono text-xs">
-                {candidate.detail}
-              </span>
-            )}
-          </span>
-        </Pressable>
-      ))}
-    </div>
-  );
+  const list = <CandidatePickList candidates={candidates} onPick={onPick} />;
 
   const body = (
     <div className="flex min-h-0 flex-col gap-3">
@@ -94,7 +104,11 @@ export function ScanIdentifySheet({
             <p className="text-muted-foreground">{m.scan_identify_failed()}</p>
           )}
           {!pending && !failed && candidates.length === 0 && (
-            <p className="text-muted-foreground">{m.scan_identify_empty()}</p>
+            <Empty>
+              <EmptyHeader>
+                <EmptyDescription>{m.scan_identify_empty()}</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           )}
           {!pending && candidates.length > 0 && list}
         </div>

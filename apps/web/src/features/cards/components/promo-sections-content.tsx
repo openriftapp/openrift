@@ -2,9 +2,10 @@ import { countPrintings } from "@openrift/shared/printing-side";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { Link } from "@tanstack/react-router";
 
-import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { TextLink } from "@/components/ui/text-link";
 import { useCardBrowserLayoutOffsets } from "@/features/cards/components/card-browser-layout";
+import { GroupJumpLabel } from "@/features/cards/components/group-jump-label";
 import { CompactSection } from "@/features/cards/components/promo-compact-section";
 import { PromoPrintingsSection } from "@/features/cards/components/promo-printings-section";
 import type { RenderedSectionProps } from "@/features/cards/components/promo-section-grid";
@@ -107,14 +108,12 @@ export function PromoSectionsContent({
       <div className="sticky z-20 h-0" style={{ top: `${stickyOffset}px` }}>
         {activeSection && (
           <div className="flex justify-center pt-2">
-            <Button
-              variant="glass-pill"
-              className="h-auto px-3 py-1 font-normal"
+            <GroupJumpLabel
+              name={activeSection.label}
+              count={activeSection.count}
+              pill="glass"
               onClick={handlePillClick}
-            >
-              <span className="font-semibold">{activeSection.label}</span>{" "}
-              <span className="text-muted-foreground tabular-nums">({activeSection.count})</span>
-            </Button>
+            />
           </div>
         )}
       </div>
@@ -156,16 +155,21 @@ export function PromoSectionsContent({
             </div>
           )
         ) : (
-          <p className="text-muted-foreground text-sm">
-            {hasActiveFilters ? (
-              m.promos_no_match()
-            ) : (
-              <>
-                {m.promos_empty()}{" "}
-                <TextLink render={<Link to="/contribute" />}>{m.promos_suggest_one()}</TextLink>.
-              </>
-            )}
-          </p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyDescription>
+                {hasActiveFilters ? (
+                  m.promos_no_match()
+                ) : (
+                  <>
+                    {m.promos_empty()}{" "}
+                    <TextLink render={<Link to="/contribute" />}>{m.promos_suggest_one()}</TextLink>
+                    .
+                  </>
+                )}
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
       </div>
     </>

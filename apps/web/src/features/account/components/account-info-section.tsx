@@ -1,6 +1,5 @@
 import { validateRiotId } from "@openrift/shared/riot-id";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod/v4";
 
@@ -9,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { AccountForm, AccountFormSubmit } from "@/features/account/components/account-form";
-import { SixDigitOtpInput } from "@/features/account/components/six-digit-otp-input";
+import { FieldSavedNote } from "@/features/account/components/field-saved-note";
+import { OtpCodeStep } from "@/features/account/components/otp-code-step";
 import { useAccountForm } from "@/features/account/hooks/use-account-form";
 import { useFieldDraft } from "@/features/account/hooks/use-field-draft";
 import { useUpdateUserField } from "@/features/account/hooks/use-update-user-field";
@@ -132,12 +132,7 @@ function SavedTextForm({
           </div>
           {description !== undefined && <FieldDescription>{description}</FieldDescription>}
           {error !== undefined && <FieldError>{error}</FieldError>}
-          {success && (
-            <FieldDescription className="flex items-center gap-1.5">
-              <CheckIcon className="text-success size-3.5" />
-              {updated}
-            </FieldDescription>
-          )}
+          {success && <FieldSavedNote>{updated}</FieldSavedNote>}
         </Field>
       </FieldGroup>
     </AccountForm>
@@ -260,12 +255,7 @@ function EmailForm({ currentEmail }: { currentEmail: string }) {
         <span className="text-muted-foreground font-normal">({currentEmail})</span>
       </FieldLabel>
       {error && <FieldError>{error}</FieldError>}
-      {success && (
-        <FieldDescription className="flex items-center gap-1.5">
-          <CheckIcon className="text-success size-3.5" />
-          {m.profile_account_email_updated()}
-        </FieldDescription>
-      )}
+      {success && <FieldSavedNote>{m.profile_account_email_updated()}</FieldSavedNote>}
 
       {step === "input" && (
         <AccountForm
@@ -296,33 +286,35 @@ function EmailForm({ currentEmail }: { currentEmail: string }) {
           <p className="text-muted-foreground text-sm">
             {m.profile_account_otp_sent_to()} <strong>{currentEmail}</strong>.
           </p>
-          <div className="flex justify-center">
-            <SixDigitOtpInput value={otp} onChange={setOtp} />
-          </div>
-          <Field>
-            <Button
-              pending={loading}
-              disabled={otp.length < OTP_LENGTH || loading}
-              onClick={() => void handleVerifyCurrentEmail()}
-            >
-              {m.profile_account_verify()}
-            </Button>
-          </Field>
-          <div className="flex justify-center gap-4">
-            <Button
-              pending={resending}
-              type="button"
-              variant="link-muted"
-              className="h-auto px-0"
-              disabled={resending}
-              onClick={() => void handleResend()}
-            >
-              {m.profile_account_resend()}
-            </Button>
-            <Button type="button" variant="link-muted" className="h-auto px-0" onClick={resetFlow}>
-              {m.common_cancel()}
-            </Button>
-          </div>
+          <OtpCodeStep
+            otp={otp}
+            onOtpChange={setOtp}
+            submit={
+              <Button
+                pending={loading}
+                disabled={otp.length < OTP_LENGTH || loading}
+                onClick={() => void handleVerifyCurrentEmail()}
+              >
+                {m.profile_account_verify()}
+              </Button>
+            }
+            actions={
+              <>
+                <Button
+                  pending={resending}
+                  type="button"
+                  variant="link-muted"
+                  disabled={resending}
+                  onClick={() => void handleResend()}
+                >
+                  {m.profile_account_resend()}
+                </Button>
+                <Button type="button" variant="link-muted" onClick={resetFlow}>
+                  {m.common_cancel()}
+                </Button>
+              </>
+            }
+          />
         </>
       )}
 
@@ -331,23 +323,24 @@ function EmailForm({ currentEmail }: { currentEmail: string }) {
           <p className="text-muted-foreground text-sm">
             {m.profile_account_otp_sent_to()} <strong>{newEmail.trim()}</strong>.
           </p>
-          <div className="flex justify-center">
-            <SixDigitOtpInput value={otp} onChange={setOtp} />
-          </div>
-          <Field>
-            <Button
-              pending={loading}
-              disabled={otp.length < OTP_LENGTH || loading}
-              onClick={() => void handleVerifyNewEmail()}
-            >
-              {m.profile_account_confirm()}
-            </Button>
-          </Field>
-          <div className="flex justify-center">
-            <Button type="button" variant="link-muted" className="h-auto px-0" onClick={resetFlow}>
-              {m.common_cancel()}
-            </Button>
-          </div>
+          <OtpCodeStep
+            otp={otp}
+            onOtpChange={setOtp}
+            submit={
+              <Button
+                pending={loading}
+                disabled={otp.length < OTP_LENGTH || loading}
+                onClick={() => void handleVerifyNewEmail()}
+              >
+                {m.profile_account_confirm()}
+              </Button>
+            }
+            actions={
+              <Button type="button" variant="link-muted" onClick={resetFlow}>
+                {m.common_cancel()}
+              </Button>
+            }
+          />
         </>
       )}
     </FieldGroup>

@@ -16,6 +16,8 @@ import { SettingsSection } from "@/components/layout/settings-section";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CountPill } from "@/components/ui/count-pill";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { Spinner } from "@/components/ui/spinner";
 import { TextLink } from "@/components/ui/text-link";
@@ -120,22 +122,25 @@ export function CardmarketOverlayPage() {
 
         <SettingsSection title={m.extension_overlay_wishlists()}>
           {wishlists.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{m.extension_overlay_no_wishlists()}</p>
+            <Empty>
+              <EmptyHeader>
+                <EmptyDescription>{m.extension_overlay_no_wishlists()}</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <RowList>
               {wishlists.map((list) => (
                 <RowListItem key={list.id}>
-                  <Checkbox
-                    id={`overlay-wishlist-${list.id}`}
-                    checked={!excludedIds.has(list.id)}
-                    onCheckedChange={(checked) => togglePicked(list.id, checked === true)}
-                  />
-                  <label
-                    htmlFor={`overlay-wishlist-${list.id}`}
-                    className="min-w-0 flex-1 cursor-pointer truncate text-sm"
-                  >
-                    {list.name}
-                  </label>
+                  <Field orientation="horizontal" className="min-w-0 flex-1">
+                    <Checkbox
+                      id={`overlay-wishlist-${list.id}`}
+                      checked={!excludedIds.has(list.id)}
+                      onCheckedChange={(checked) => togglePicked(list.id, checked === true)}
+                    />
+                    <FieldLabel htmlFor={`overlay-wishlist-${list.id}`} className="min-w-0">
+                      <span className="truncate">{list.name}</span>
+                    </FieldLabel>
+                  </Field>
                   <CountPill>{list.entryCount}</CountPill>
                 </RowListItem>
               ))}
@@ -154,12 +159,16 @@ export function CardmarketOverlayPage() {
         ) : null}
 
         {snapshot.isError ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm">{m.extension_overlay_load_error()}</p>
-            <Button variant="outline" size="sm" onClick={() => void snapshot.refetch()}>
-              {m.extension_overlay_try_again()}
-            </Button>
-          </div>
+          <Empty>
+            <EmptyHeader>
+              <EmptyDescription>{m.extension_overlay_load_error()}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button variant="outline" size="sm" onClick={() => void snapshot.refetch()}>
+                {m.extension_overlay_try_again()}
+              </Button>
+            </EmptyContent>
+          </Empty>
         ) : null}
 
         {snapshot.isPending && pickedIds.length > 0 && !tooMany ? (

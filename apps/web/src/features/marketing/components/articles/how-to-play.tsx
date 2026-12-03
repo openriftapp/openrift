@@ -8,11 +8,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Callout } from "@/components/ui/callout";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { TextLink } from "@/components/ui/text-link";
+import { DomainIcon } from "@/features/cards/components/domain-icon";
 import { ArticleFeatureCard, StepRow } from "@/features/marketing/components/article-cards";
 import { ZoneOverview } from "@/features/marketing/components/articles/zone-overview";
 import { useEnumOrders } from "@/hooks/use-enums";
-import { getFilterIconPath } from "@/lib/icons";
 import { m } from "@/paraglide/messages.js";
 
 const DOMAIN_FLAVORS: [string, () => string][] = [
@@ -149,8 +150,8 @@ export default function HowToPlayArticle() {
           {DOMAIN_FLAVORS.map(([domain, flavor]) => (
             <DomainTile
               key={domain}
+              domain={domain}
               name={enumLabel(labels.domains, domain)}
-              image={getFilterIconPath("domains", domain)}
               flavor={flavor()}
             />
           ))}
@@ -179,18 +180,16 @@ export default function HowToPlayArticle() {
         <ul className="text-muted-foreground mt-2 list-inside list-disc space-y-1">
           <li>
             <TextLink
-              href="https://riftbound.leagueoflegends.com/en-us/news/rules-and-releases/how-to-play-get-started/"
-              target="_blank"
-              rel="noreferrer"
+              render={
+                <ExternalAnchor href="https://riftbound.leagueoflegends.com/en-us/news/rules-and-releases/how-to-play-get-started/" />
+              }
             >
               {m.help_how_to_play_next_riot_link()}
             </TextLink>
           </li>
           <li>
             <TextLink
-              href="https://riftboundguide.com/how-to-play-riftbound/"
-              target="_blank"
-              rel="noreferrer"
+              render={<ExternalAnchor href="https://riftboundguide.com/how-to-play-riftbound/" />}
             >
               {m.help_how_to_play_next_guide_link()}
             </TextLink>
@@ -209,19 +208,11 @@ export default function HowToPlayArticle() {
   );
 }
 
-function DomainTile({
-  name,
-  image,
-  flavor,
-}: {
-  name: string;
-  image: string | undefined;
-  flavor: string;
-}) {
+function DomainTile({ domain, name, flavor }: { domain: string; name: string; flavor: string }) {
   return (
     <Card>
       <CardContent className="flex items-center gap-3">
-        <img src={image} alt="" className="size-8 shrink-0" />
+        <DomainIcon domain={domain} decorative className="size-8 shrink-0" />
         <div className="flex flex-col gap-1">
           <CardTitle>{name}</CardTitle>
           <CardDescription>{flavor}</CardDescription>

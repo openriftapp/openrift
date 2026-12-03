@@ -3,6 +3,7 @@ import type { ClassifiedCardTag, TagCategoryResponse } from "@openrift/shared/ty
 import { useState } from "react";
 
 import { PageDescription } from "@/components/layout/page-top-bar";
+import { SettingsSection } from "@/components/layout/settings-section";
 import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
 import { SimpleSelect } from "@/components/ui/simple-select";
@@ -55,10 +56,9 @@ export function CardTagsPage() {
 
       <ClassificationSection tags={tagsData.tags} categories={categoriesData.categories} />
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Tag translations</h2>
+      <SettingsSection title="Tag translations">
         <TagTranslationsSection tags={tagsData.tags} />
-      </section>
+      </SettingsSection>
     </div>
   );
 }

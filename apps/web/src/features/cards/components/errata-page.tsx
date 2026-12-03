@@ -11,8 +11,9 @@ import { SearchInput } from "@/components/search-input";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SimpleSelect } from "@/components/ui/simple-select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { ErrataView } from "@/features/cards/components/errata-entry";
 import { ErrataEntry } from "@/features/cards/components/errata-entry";
 import type { ErrataGroup } from "@/features/cards/lib/errata-list";
@@ -31,10 +32,6 @@ import { cn, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 const ALL_SETS = "all";
-
-function isErrataView(value: unknown): value is ErrataView {
-  return value === "side" || value === "inline";
-}
 
 function groupTitle(group: ErrataGroup): string {
   return group.announcement?.name ?? m.errata_unannounced_title();
@@ -123,16 +120,14 @@ function GroupSection({
         </div>
         <div className="flex items-center gap-2">
           {announcement !== null && (
-            <a
+            <ExternalAnchor
               href={announcement.url}
-              target="_blank"
-              rel="noreferrer"
               aria-label={m.errata_announcement_link()}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               {m.errata_announcement_link()}
               <ArrowUpRightIcon />
-            </a>
+            </ExternalAnchor>
           )}
           <ExpandToggle
             expanded={open}
@@ -275,21 +270,16 @@ export function ErrataPage() {
             label={m.errata_set_label()}
             className="min-w-0 flex-1 sm:flex-none"
           />
-          <ToggleGroup
-            variant="outline"
-            spacing={0}
+          <SegmentedControl
             aria-label={m.errata_view_label()}
-            value={[view]}
-            onValueChange={([next]) => {
-              if (isErrataView(next)) {
-                setView(next);
-              }
-            }}
+            options={[
+              { value: "side", label: m.errata_view_side() },
+              { value: "inline", label: m.errata_view_inline() },
+            ]}
+            value={view}
+            onValueChange={setView}
             className="sm:ml-auto"
-          >
-            <ToggleGroupItem value="side">{m.errata_view_side()}</ToggleGroupItem>
-            <ToggleGroupItem value="inline">{m.errata_view_inline()}</ToggleGroupItem>
-          </ToggleGroup>
+          />
         </div>
 
         <div className="mt-2 grid grid-cols-1 gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-10">

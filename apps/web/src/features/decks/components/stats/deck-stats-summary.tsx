@@ -2,6 +2,7 @@ import { enumLabel } from "@openrift/shared/enum-label";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { EnergySparkline } from "@/features/decks/components/stats/energy-sparkline";
 import type { useDeckStats } from "@/features/decks/hooks/use-deck-stats";
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import { formatChancePct } from "@/features/decks/lib/deck-draw-odds";
@@ -21,7 +22,6 @@ export function DeckStatsSummary({
   onShowAll: () => void;
 }) {
   const curve = energyCurveTotals(stats.energyCurve, stats.energyCurveStacks);
-  const maxCount = Math.max(1, ...curve.map((entry) => entry.count));
   const turnOne = turnOnePlayChances(cards, cardTypeLabels);
   if (curve.length === 0 && stats.typeBreakdown.length === 0) {
     return null;
@@ -33,25 +33,7 @@ export function DeckStatsSummary({
         {curve.length > 0 && (
           <div className="flex flex-col gap-1 md:w-64 md:shrink-0">
             <span className="text-muted-foreground text-xs">{m.decks_stats_energy()}</span>
-            <div className="flex h-10 items-end gap-1" aria-hidden="true">
-              {curve.map((entry) => (
-                <div
-                  key={entry.energy}
-                  className="bg-primary min-h-px flex-1 rounded-sm"
-                  style={{ height: `${(entry.count / maxCount) * 100}%` }}
-                />
-              ))}
-            </div>
-            <div className="flex gap-1">
-              {curve.map((entry) => (
-                <span
-                  key={entry.energy}
-                  className="text-muted-foreground text-2xs flex-1 text-center tabular-nums"
-                >
-                  {entry.energy}
-                </span>
-              ))}
-            </div>
+            <EnergySparkline curve={curve} axis className="h-14" />
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-3">

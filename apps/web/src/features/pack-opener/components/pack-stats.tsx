@@ -5,8 +5,11 @@ import { WellKnown } from "@openrift/shared/well-known";
 import { useState } from "react";
 
 import { Heading } from "@/components/heading";
+import type { InlineFact } from "@/components/inline-facts";
+import { InlineFacts } from "@/components/inline-facts";
 import { Button } from "@/components/ui/button";
 import { RowList, RowListItem } from "@/components/ui/row-list";
+import { SegmentedBar } from "@/components/ui/segmented-bar";
 import { PullVariantLine } from "@/features/pack-opener/components/pull-variant-line";
 import {
   PACK_RARITY_ORDER,
@@ -196,20 +199,36 @@ function StatsHeadline({
   onToggleUnpriced: () => void;
 }) {
   const unpricedCount = totalPulls - valuedCount;
-  return (
-    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
-      <span className="text-foreground text-lg font-semibold tabular-nums">
-        {m.packs_pack_count({ count: packCount })}
-      </span>
-      <span className="text-muted-foreground">·</span>
-      <span className="text-foreground font-medium tabular-nums">
-        {m.packs_stats_total({ value: fullFmt(totalValue) })}
-      </span>
-      <span className="text-muted-foreground">·</span>
-      <span className="text-muted-foreground tabular-nums">
-        {m.packs_stats_per_pack({ value: fullFmt(averageValue) })}
-      </span>
-      {unpricedCount > 0 && (
+  const facts: InlineFact[] = [
+    {
+      key: "packs",
+      node: (
+        <span className="text-foreground text-lg font-semibold tabular-nums">
+          {m.packs_pack_count({ count: packCount })}
+        </span>
+      ),
+    },
+    {
+      key: "total",
+      node: (
+        <span className="text-foreground font-medium tabular-nums">
+          {m.packs_stats_total({ value: fullFmt(totalValue) })}
+        </span>
+      ),
+    },
+    {
+      key: "average",
+      node: (
+        <span className="text-muted-foreground tabular-nums">
+          {m.packs_stats_per_pack({ value: fullFmt(averageValue) })}
+        </span>
+      ),
+    },
+  ];
+  if (unpricedCount > 0) {
+    facts.push({
+      key: "unpriced",
+      node: (
         <Button
           type="button"
           variant="link-muted"
@@ -220,9 +239,10 @@ function StatsHeadline({
         >
           {m.packs_stats_unpriced({ count: unpricedCount })}
         </Button>
-      )}
-    </div>
-  );
+      ),
+    });
+  }
+  return <InlineFacts as="div" items={facts} className="text-sm" />;
 }
 
 function RarityBar({
@@ -236,27 +256,17 @@ function RarityBar({
     return null;
   }
   return (
-    <div>
-      <div className="border-border/50 flex h-8 w-full overflow-hidden rounded-md border text-xs font-medium">
-        {counts.map(({ rarity, count, color }) => {
-          const width = (count / total) * 100;
-          const compact = width < 10;
-          return (
-            <div
-              key={rarity}
-              className="text-rarity-ink flex items-center justify-center overflow-hidden px-1.5 text-center whitespace-nowrap"
-              style={{
-                width: `${width}%`,
-                backgroundColor: color,
-              }}
-              title={`${rarity}: ${count}`}
-            >
-              {compact ? count : `${rarity} ${count}`}
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <SegmentedBar
+      className="h-8 text-xs font-medium"
+      segments={counts.map(({ rarity, count, color }) => ({
+        key: rarity,
+        value: count,
+        color,
+        label: `${rarity}: ${count}`,
+        className: "text-rarity-ink px-1.5 whitespace-nowrap",
+        children: (count / total) * 100 < 10 ? count : `${rarity} ${count}`,
+      }))}
+    />
   );
 }
 

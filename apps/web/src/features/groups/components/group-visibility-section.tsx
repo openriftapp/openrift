@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { Heading } from "@/components/heading";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { RadioOptionRow } from "@/components/ui/radio-option-row";
 import { m } from "@/paraglide/messages.js";
@@ -73,11 +76,13 @@ export function GroupVisibilitySection({
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <h3 className="font-medium">{m.share_visibility_heading()}</h3>
+        <Heading level={3}>{m.share_visibility_heading()}</Heading>
         <p className="text-muted-foreground text-sm">{description}</p>
       </div>
       {groups.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{emptyNote}</p>
+        <Empty>
+          <EmptyDescription>{emptyNote}</EmptyDescription>
+        </Empty>
       ) : (
         <>
           <RadioGroup
@@ -100,22 +105,22 @@ export function GroupVisibilitySection({
               {groups.map((group) => {
                 const checkboxId = `${idPrefix}-group-${group.id}`;
                 return (
-                  <li key={group.id} className="flex items-center gap-2">
-                    <Checkbox
-                      id={checkboxId}
-                      checked={sharedGroupIds.has(group.id)}
-                      disabled={pending}
-                      onCheckedChange={(checked) => {
-                        if (checked === true) {
-                          onShare(group);
-                        } else if (checked === false) {
-                          onUnshare(group);
-                        }
-                      }}
-                    />
-                    <label htmlFor={checkboxId} className="cursor-pointer text-sm">
-                      {group.name}
-                    </label>
+                  <li key={group.id}>
+                    <Field orientation="horizontal">
+                      <Checkbox
+                        id={checkboxId}
+                        checked={sharedGroupIds.has(group.id)}
+                        disabled={pending}
+                        onCheckedChange={(checked) => {
+                          if (checked === true) {
+                            onShare(group);
+                          } else if (checked === false) {
+                            onUnshare(group);
+                          }
+                        }}
+                      />
+                      <FieldLabel htmlFor={checkboxId}>{group.name}</FieldLabel>
+                    </Field>
                   </li>
                 );
               })}

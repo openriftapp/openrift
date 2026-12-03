@@ -7,6 +7,7 @@ import { Suspense } from "react";
 
 import { MarkdownText } from "@/components/markdown-text";
 import { buttonVariants } from "@/components/ui/button";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Pressable } from "@/components/ui/pressable";
 import { useFullCatalog } from "@/features/cards/hooks/use-cards";
 import { cardLookupIndex } from "@/features/cards/lib/card-lookup-rows";
@@ -114,10 +115,8 @@ export function DeckLinkChips({ links }: { links: readonly DeckLink[] }) {
   return (
     <div className="flex flex-wrap gap-2">
       {resolved.map(({ link, host }) => (
-        <a
+        <ExternalAnchor
           href={link.url}
-          target="_blank"
-          rel="noreferrer"
           key={link.url}
           className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}
         >
@@ -127,7 +126,7 @@ export function DeckLinkChips({ links }: { links: readonly DeckLink[] }) {
             <ExternalLinkIcon className="size-4" />
           )}
           {link.title ?? host.label}
-        </a>
+        </ExternalAnchor>
       ))}
     </div>
   );

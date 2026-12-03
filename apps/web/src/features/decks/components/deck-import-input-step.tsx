@@ -8,8 +8,10 @@ import {
   PageTopBarTitle,
 } from "@/components/layout/page-top-bar";
 import { PROSE_MARKUP } from "@/components/message-markup";
-import { Label } from "@/components/ui/label";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
+import { TextLink } from "@/components/ui/text-link";
 import { ImportTextInput } from "@/features/collections/components/import-preview-chrome";
 import { DeckCodeSiteLink } from "@/features/decks/components/deck-code-site-link";
 import type { DeckImportMode } from "@/features/decks/lib/deck-import-modes";
@@ -38,14 +40,14 @@ function importDescriptions(): Record<DeckImportMode, React.ReactNode> {
         message={m.collections_import_deck_desc_tts}
         markup={{
           link: ({ children }) => (
-            <a
-              href="https://steamcommunity.com/sharedfiles/filedetails/?id=3606647746"
-              target="_blank"
-              rel="noreferrer"
-              className="text-foreground underline"
+            <TextLink
+              variant="underlined"
+              render={
+                <ExternalAnchor href="https://steamcommunity.com/sharedfiles/filedetails/?id=3606647746" />
+              }
             >
               {children}
-            </a>
+            </TextLink>
           ),
         }}
       />
@@ -111,8 +113,10 @@ export function DeckImportInputStep({
         </PageDescription>
 
         <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Label htmlFor="import-mode">{m.collections_import_deck_format_label()}</Label>
+          <Field orientation="horizontal" className="sm:w-fit">
+            <FieldLabel htmlFor="import-mode">
+              {m.collections_import_deck_format_label()}
+            </FieldLabel>
             <SimpleSelect
               id="import-mode"
               items={IMPORT_MODE_ORDER.map((mode) => ({
@@ -123,7 +127,7 @@ export function DeckImportInputStep({
               onChange={onImportModeChange}
               className="w-full sm:w-[200px]"
             />
-          </div>
+          </Field>
 
           <p className="text-muted-foreground">{importDescriptions()[importMode]}</p>
           <ImportTextInput

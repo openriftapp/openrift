@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { CardGridSkeleton } from "@/features/cards/components/card-grid-skeleton";
 import { PAGE_PADDING } from "@/lib/utils";
 
 export function PromosPending() {
@@ -10,13 +11,11 @@ export function PromosPending() {
       <Skeleton className="mb-4 h-4 w-48" />
       {/* Fixed breakpoints on purpose: a pending placeholder can't know the
           live container-measured column count yet. */}
-      <div className="wide:grid-cols-6 xwide:grid-cols-8 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
-        {Array.from({ length: 12 }, (_, i) => (
-          <div key={i} className="p-1.5">
-            <Skeleton className="aspect-card rounded-lg" />
-          </div>
-        ))}
-      </div>
+      <CardGridSkeleton
+        count={12}
+        padded
+        gridClassName="wide:grid-cols-6 xwide:grid-cols-8 grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4"
+      />
     </div>
   );
 }

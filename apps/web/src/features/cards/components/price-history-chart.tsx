@@ -17,8 +17,8 @@ import {
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import type { ChartConfig } from "@/components/ui/chart";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Spinner } from "@/components/ui/spinner";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { usePriceHistory } from "@/features/cards/hooks/use-price-history";
 import {
   availableTimeRanges,
@@ -100,26 +100,14 @@ export function PriceHistoryChart({
 
   return (
     <div className="bg-muted/40 relative rounded-lg p-2">
-      <ToggleGroup
-        variant="outline"
-        size="sm"
-        spacing={0}
-        value={[effectiveRange]}
-        onValueChange={([next]) => {
-          const match = availableRanges.find((tr) => tr.value === next);
-          if (match) {
-            setRange(match.value);
-          }
-        }}
+      <SegmentedControl
         aria-label={m.card_detail_time_range()}
+        size="sm"
+        options={availableRanges.map((tr) => ({ value: tr.value, label: timeRangeLabel(tr) }))}
+        value={effectiveRange}
+        onValueChange={setRange}
         className="bg-background absolute top-2 right-2 z-10"
-      >
-        {availableRanges.map((tr) => (
-          <ToggleGroupItem key={tr.value} value={tr.value}>
-            {timeRangeLabel(tr)}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      />
 
       {/* Full chart-height placeholder avoids a layout jump when the history loads. */}
       {isLoading && (

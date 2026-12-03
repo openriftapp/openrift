@@ -6,7 +6,12 @@ import type {
 } from "@openrift/shared/types/api/trade-preferences";
 import { TRADE_PRICE_PREFS, TRADE_TYPES } from "@openrift/shared/types/api/trade-preferences";
 
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import {
@@ -180,17 +185,17 @@ export function TradePreferenceEditor({
           <Label htmlFor={`${idPrefix}-amount`} className="w-20 shrink-0 font-normal">
             {m.trade_pref_amount_label()}
           </Label>
-          <div className="flex flex-1 items-center gap-2">
-            <Input
+          <InputGroup className="flex-1">
+            <InputGroupInput
               id={`${idPrefix}-amount`}
               inputMode="decimal"
               placeholder={m.trade_pref_amount_placeholder()}
               {...amountProps}
             />
-            <span className="text-muted-foreground text-sm">
-              {currency ? CURRENCY_SYMBOL[currency] : "?"}
-            </span>
-          </div>
+            <InputGroupAddon align="inline-end">
+              <InputGroupText>{currency ? CURRENCY_SYMBOL[currency] : "?"}</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
         </div>
       )}
 

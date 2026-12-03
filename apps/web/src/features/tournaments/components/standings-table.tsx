@@ -57,6 +57,35 @@ export function StandingsIdentity({
   );
 }
 
+export function StandingsPhoneRow({
+  rank,
+  dropped,
+  identity,
+  detail,
+  score,
+}: {
+  rank: number;
+  dropped: boolean;
+  identity: ReactNode;
+  detail: ReactNode;
+  score?: ReactNode;
+}) {
+  return (
+    <RowListItem className={standingsRowClass({ dropped, leader: rank === 1 })}>
+      <StandingsRankCell rank={rank} />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        {identity}
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-sm">
+          {detail}
+        </div>
+      </div>
+      {score === undefined ? null : (
+        <span className="shrink-0 font-semibold tabular-nums">{score}</span>
+      )}
+    </RowListItem>
+  );
+}
+
 export function SeedBadge({ seed }: { seed: number | null }) {
   if (seed === null) {
     return null;
@@ -121,14 +150,14 @@ export function StandingsTable({
     <>
       <RowList variant="divided" className="sm:hidden">
         {ranked.map(({ row, rank }) => (
-          <RowListItem
+          <StandingsPhoneRow
             key={row.playerId}
-            className={standingsRowClass({ dropped: row.status === "dropped", leader: rank === 1 })}
-          >
-            <StandingsRankCell rank={rank} />
-            <div className="min-w-0 flex-1">
-              <PlayerIdentity row={row} regionsEnabled={regionsEnabled} />
-              <div className="text-muted-foreground flex gap-x-3 text-sm">
+            rank={rank}
+            dropped={row.status === "dropped"}
+            identity={<PlayerIdentity row={row} regionsEnabled={regionsEnabled} />}
+            score={formatScore(row.score)}
+            detail={
+              <>
                 <span
                   className={swiss ? "tabular-nums" : undefined}
                   title={swiss ? undefined : podWinsHint()}
@@ -143,10 +172,9 @@ export function StandingsTable({
                 <span title={m.tournaments_standings_game_title()}>
                   {m.tournaments_standings_tiebreak_game_points({ value: row.gamePoints })}
                 </span>
-              </div>
-            </div>
-            <span className="shrink-0 font-semibold tabular-nums">{formatScore(row.score)}</span>
-          </RowListItem>
+              </>
+            }
+          />
         ))}
       </RowList>
 

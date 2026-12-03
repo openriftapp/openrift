@@ -9,7 +9,7 @@ import { AdminTable } from "@/features/admin/components/admin-table";
 import type { AdminCellSlotProps, AdminColumnDef } from "@/features/admin/components/admin-table";
 import { AssignSuggestedListingsButton } from "@/features/catalog-workspace/components/batch-dialogs";
 import { ListState } from "@/features/catalog-workspace/components/list-state";
-import { CardThumb } from "@/features/catalog-workspace/components/record/record-thumb";
+import { WorkspaceCardCell } from "@/features/catalog-workspace/components/record/workspace-card-cell";
 import type { ListingCard } from "@/features/catalog-workspace/lib/listings";
 import { listingCardSummary, selectListingCards } from "@/features/catalog-workspace/lib/listings";
 import { listingsQueryOptions } from "@/features/catalog-workspace/lib/listings-queries";
@@ -19,23 +19,18 @@ function CardCell({ row }: AdminCellSlotProps<ListingCard>) {
     return null;
   }
   return (
-    <span className="flex items-center gap-2">
-      <CardThumb cardSlug={row.cardSlug} />
-      <TextLink
-        variant="inherit"
-        className="font-medium after:absolute after:inset-0"
-        render={
-          <Link
-            to="/admin/workspace/cards/$cardSlug"
-            params={{ cardSlug: row.cardSlug }}
-            search
-            hash="listings"
-          />
-        }
-      >
-        {row.cardName}
-      </TextLink>
-    </span>
+    <WorkspaceCardCell
+      cardSlug={row.cardSlug}
+      name={row.cardName}
+      link={
+        <Link
+          to="/admin/workspace/cards/$cardSlug"
+          params={{ cardSlug: row.cardSlug }}
+          search
+          hash="listings"
+        />
+      }
+    />
   );
 }
 

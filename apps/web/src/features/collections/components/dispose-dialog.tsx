@@ -3,16 +3,18 @@ import type { CopyListMembershipsResponse } from "@openrift/shared/types/api/col
 import { TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Callout } from "@/components/ui/callout";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { QuantityStepperField } from "@/components/ui/quantity-stepper";
 import { disposeConfirmState } from "@/lib/dispose-confirm";
@@ -88,12 +90,12 @@ export function DisposeDialog({
           )}
 
           {showListWarning && (
-            <Callout variant="inset" className="flex gap-3 text-sm">
-              <TriangleAlertIcon className="text-destructive mt-0.5 size-5 shrink-0" />
-              <div className="space-y-1.5">
-                <p className="font-medium">
-                  {m.collections_dialog_dispose_lists_heading({ count: copiesOnAnyList })}
-                </p>
+            <Alert variant="destructive">
+              <TriangleAlertIcon />
+              <AlertTitle>
+                {m.collections_dialog_dispose_lists_heading({ count: copiesOnAnyList })}
+              </AlertTitle>
+              <AlertDescription>
                 <p>{listNote}</p>
                 <ul className="list-disc space-y-0.5 pl-4">
                   {memberships?.lists.map((list) => (
@@ -102,31 +104,31 @@ export function DisposeDialog({
                     </li>
                   ))}
                 </ul>
-              </div>
-            </Callout>
+              </AlertDescription>
+            </Alert>
           )}
 
           {annotatedCount > 0 && (
-            <Callout variant="inset" className="flex gap-3 text-sm">
-              <TriangleAlertIcon className="text-destructive mt-0.5 size-5 shrink-0" />
-              <p>
-                <span className="font-medium">
-                  {m.collections_dialog_dispose_annotated_heading({ count: annotatedCount })}
-                </span>{" "}
+            <Alert variant="destructive">
+              <TriangleAlertIcon />
+              <AlertTitle>
+                {m.collections_dialog_dispose_annotated_heading({ count: annotatedCount })}
+              </AlertTitle>
+              <AlertDescription>
                 {m.collections_dialog_dispose_annotated_note({ count: annotatedCount })}
-              </p>
-            </Callout>
+              </AlertDescription>
+            </Alert>
           )}
 
           {needsTypeConfirm && (
-            <div className="space-y-1.5">
-              <label htmlFor="dispose-confirm" className="text-sm font-medium">
+            <Field>
+              <FieldLabel htmlFor="dispose-confirm">
                 <ParaglideMessage
                   message={m.collections_dialog_dispose_type}
                   inputs={{ quantity }}
                   markup={{ code: ({ children }) => <span className="font-mono">{children}</span> }}
                 />
-              </label>
+              </FieldLabel>
               <Input
                 id="dispose-confirm"
                 value={confirmText}
@@ -136,10 +138,10 @@ export function DisposeDialog({
                 placeholder={String(quantity)}
                 disabled={isPending}
               />
-            </div>
+            </Field>
           )}
 
-          <div className="flex justify-end gap-2 pt-2">
+          <AlertDialogFooter>
             <AlertDialogCancel disabled={isPending}>{m.common_cancel()}</AlertDialogCancel>
             <Button
               type="submit"
@@ -149,7 +151,7 @@ export function DisposeDialog({
             >
               {m.collections_dialog_dispose_confirm({ count: quantity })}
             </Button>
-          </div>
+          </AlertDialogFooter>
         </DialogForm>
       </AlertDialogContent>
     </AlertDialog>

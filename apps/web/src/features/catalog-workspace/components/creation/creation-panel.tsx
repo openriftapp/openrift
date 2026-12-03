@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,7 +21,6 @@ import { DatePrecisionControl } from "@/features/admin/components/date-precision
 import { LanguageSelect } from "@/features/admin/components/language-select";
 import { PrintingDeskChannelPicker } from "@/features/admin/components/printing-desk-channel-picker";
 import { PrintingDeskMarkerPicker } from "@/features/admin/components/printing-desk-marker-picker";
-import { DeskSegmented } from "@/features/admin/components/printing-desk-shared";
 import { SetPicker } from "@/features/admin/components/set-picker";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin";
 import { normalizedRelease } from "@/features/admin/lib/desk-printing-fields";
@@ -96,7 +96,7 @@ function FaceEditor({
             onChange={(event) => onChange({ ...fields, shortCode: event.target.value })}
           />
           {!back && (
-            <div className="flex items-center gap-2">
+            <Field orientation="horizontal">
               <Checkbox
                 id={`${idPrefix}-code-tba`}
                 checked={fields.codeTba}
@@ -104,7 +104,7 @@ function FaceEditor({
                 onCheckedChange={(checked) => onChange({ ...fields, codeTba: checked === true })}
               />
               <FieldLabel htmlFor={`${idPrefix}-code-tba`}>Code not announced yet</FieldLabel>
-            </div>
+            </Field>
           )}
         </Field>
 
@@ -152,11 +152,11 @@ function FaceEditor({
 
         <Field>
           <FieldLabel>Finish</FieldLabel>
-          <DeskSegmented
-            ariaLabel="Finish"
+          <SegmentedControl
+            aria-label="Finish"
             value={fields.finish}
             disabled={disabled}
-            onChange={(finish) => onChange({ ...fields, finish })}
+            onValueChange={(finish) => onChange({ ...fields, finish })}
             options={orders.finishes.map((slug) => ({
               value: slug,
               label: enumLabel(labels.finishes, slug),

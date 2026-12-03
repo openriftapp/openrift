@@ -1,4 +1,4 @@
-import type { MarketplaceLink } from "@openrift/shared/types/api/pricing";
+import type { MarketplaceLink as MarketplaceProductLink } from "@openrift/shared/types/api/pricing";
 import type {
   EffectiveTradePreference,
   TradePricePref,
@@ -6,6 +6,7 @@ import type {
 import type { Marketplace } from "@openrift/shared/types/pricing";
 
 import { Eyebrow } from "@/components/heading";
+import { MarketplaceLink } from "@/components/marketplace-link";
 import { TextLink } from "@/components/ui/text-link";
 import { usePrices } from "@/features/cards/hooks/use-prices";
 import { MARKETPLACE_META } from "@/features/cards/lib/marketplace-meta";
@@ -27,7 +28,7 @@ const PREF_TO_MARKETPLACE: Record<TradePricePref, Marketplace | null> = {
 interface MatchPreferenceCellProps {
   label: string;
   pref: EffectiveTradePreference;
-  marketplaceInfos: Record<Marketplace, MarketplaceLink> | null;
+  marketplaceInfos: Record<Marketplace, MarketplaceProductLink> | null;
   searchQuery: string;
 }
 
@@ -95,7 +96,7 @@ export function MatchPreferenceText({
 
 function renderPrice(
   pref: EffectiveTradePreference,
-  marketplaceInfos: Record<Marketplace, MarketplaceLink> | null,
+  marketplaceInfos: Record<Marketplace, MarketplaceProductLink> | null,
   searchQuery: string,
   linkText?: string,
 ) {
@@ -116,9 +117,7 @@ function renderPrice(
     <TextLink
       variant="muted"
       className="relative"
-      href={href}
-      target="_blank"
-      rel="noreferrer"
+      render={<MarketplaceLink marketplace={marketplace} href={href} />}
       onClick={(event) => event.stopPropagation()}
     >
       {linkText ?? pricePrefShortLabel(pref.pricePref)}

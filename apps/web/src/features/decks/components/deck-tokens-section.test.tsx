@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { DeckCatalogSubset } from "@openrift/shared/types/api/deck";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -125,6 +126,15 @@ describe("DeckTokensSection on a page serving its own catalogue subset", () => {
 
     const sources = screen.getAllByRole("img").map((img) => img.getAttribute("src") ?? "");
     expect(sources.join(" ")).toContain("img-token");
+  });
+
+  it("shows the token's name card when its art failed before the error listener attached", () => {
+    const complete = vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    renderSection("grid");
+    complete.mockRestore();
+
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getByText("Sand Soldier")).toBeInTheDocument();
   });
 
   it("never reaches for the whole catalogue", () => {

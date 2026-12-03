@@ -3,8 +3,8 @@ import { BookmarkPlusIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { MAX_PRESET_NAME_LENGTH } from "@/features/stage/components/stage-preset-name-dialog";
 import { useCreateStagePreset, useStagePresets } from "@/features/stage/hooks/use-stage-presets";
@@ -61,8 +61,8 @@ export function StagePresetSettings() {
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor="stage-preset">{m.stage_presets_title()}</Label>
+    <Field>
+      <FieldLabel htmlFor="stage-preset">{m.stage_presets_title()}</FieldLabel>
       <div className="flex items-center gap-2">
         <SimpleSelect
           id="stage-preset"
@@ -109,11 +109,16 @@ export function StagePresetSettings() {
               }
             }}
           />
-          <Button size="sm" disabled={trimmedName === "" || createPreset.isPending} onClick={save}>
+          <Button
+            size="sm"
+            disabled={trimmedName === ""}
+            pending={createPreset.isPending}
+            onClick={save}
+          >
             {m.common_save()}
           </Button>
         </div>
       )}
-    </div>
+    </Field>
   );
 }

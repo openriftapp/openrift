@@ -5,7 +5,7 @@ import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import type { ChartConfig } from "@/components/ui/chart";
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { GrowthPoint, GrowthRange } from "@/features/admin/lib/growth";
 import {
   GROWTH_RANGES,
@@ -66,26 +66,14 @@ export function GrowthRangeToggle({
   className?: string;
 }) {
   return (
-    <ToggleGroup
-      variant="outline"
-      size="sm"
-      spacing={0}
-      value={[value]}
-      onValueChange={([next]) => {
-        const match = GROWTH_RANGES.find((r) => r === next);
-        if (match) {
-          onChange(match);
-        }
-      }}
+    <SegmentedControl
       aria-label="Time range"
+      size="sm"
       className={className}
-    >
-      {GROWTH_RANGES.map((range) => (
-        <ToggleGroupItem key={range} value={range}>
-          {GROWTH_RANGE_LABELS[range]}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+      value={value}
+      onValueChange={onChange}
+      options={GROWTH_RANGES.map((range) => ({ value: range, label: GROWTH_RANGE_LABELS[range] }))}
+    />
   );
 }
 
@@ -102,9 +90,9 @@ export function GrowthChart({
 
   if (series.length === 0) {
     return compact ? (
-      <div className="text-muted-foreground flex aspect-[3/1] items-center text-xs">
-        Nothing yet
-      </div>
+      <Empty className="aspect-[3/1] p-0">
+        <EmptyDescription>Nothing yet</EmptyDescription>
+      </Empty>
     ) : (
       <Empty>
         <EmptyHeader>

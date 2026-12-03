@@ -10,6 +10,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { BanIcon, EllipsisVerticalIcon, LinkIcon, PlusIcon, UnlinkIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,7 +39,10 @@ import { unifiedMappingsForCardQueryOptions } from "@/features/admin/lib/unified
 import { ListingPrintingDialog } from "@/features/catalog-workspace/components/listing-printing-dialog";
 import { ListingsTable } from "@/features/catalog-workspace/components/listings-table";
 import { ReassignCardDialog } from "@/features/catalog-workspace/components/reassign-card-dialog";
-import { RecordSection } from "@/features/catalog-workspace/components/record/record-pane";
+import {
+  RecordEmpty,
+  RecordSection,
+} from "@/features/catalog-workspace/components/record/record-pane";
 import { useListingWrites } from "@/features/catalog-workspace/hooks/use-listing-writes";
 import type { CardListingRow } from "@/features/catalog-workspace/lib/card-listing-rows";
 import {
@@ -369,12 +373,14 @@ export function CardListingsSection({
         {isPending ? (
           <Skeleton className="h-24" />
         ) : loadFailed ? (
-          <p role="alert" className="text-muted-foreground">
-            The listings could not be loaded. {errorText(error, "Try again later.")}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription>
+              The listings could not be loaded. {errorText(error, "Try again later.")}
+            </AlertDescription>
+          </Alert>
         ) : listings === null ? (
           <div className="space-y-2">
-            <p className="text-muted-foreground">No marketplace listings point at this card.</p>
+            <RecordEmpty>No marketplace listings point at this card.</RecordEmpty>
             <IgnoredProductsNote />
           </div>
         ) : (

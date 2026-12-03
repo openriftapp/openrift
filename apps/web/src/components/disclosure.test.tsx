@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Disclosure } from "./disclosure";
@@ -66,4 +67,43 @@ describe("Disclosure", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("Past partners")).toBeTruthy();
   });
+
+  it("shows a count after the plain variant's title", () => {
+    render(
+      <Disclosure variant="plain" title="Exact matches" count={12}>
+        Matched rows
+      </Disclosure>,
+    );
+    expect(screen.getByRole("button", { name: "Exact matches 12" })).toBeTruthy();
+  });
+
+  it.each(["boxed", "plain", "heading"] as const)(
+    "mounts the %s variant's content only while open",
+    async (variant) => {
+      const user = userEvent.setup();
+      const mounted = vi.fn();
+      const unmounted = vi.fn();
+      function Probe() {
+        useEffect(() => {
+          mounted();
+          return unmounted;
+        }, []);
+        return <span>Daily prices</span>;
+      }
+      render(
+        <Disclosure variant={variant} title="Price history">
+          <Probe />
+        </Disclosure>,
+      );
+      const trigger = screen.getByRole("button", { name: "Price history" });
+      expect(mounted).not.toHaveBeenCalled();
+
+      await user.click(trigger);
+      expect(mounted).toHaveBeenCalledTimes(1);
+
+      await user.click(trigger);
+      await waitFor(() => expect(unmounted).toHaveBeenCalledTimes(1));
+      expect(screen.queryByText("Daily prices")).toBeNull();
+    },
+  );
 });

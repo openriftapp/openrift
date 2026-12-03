@@ -16,6 +16,7 @@ import type { ReactNode } from "react";
 import { Eyebrow, Heading } from "@/components/heading";
 import { PROSE_MARKUP, linkMarkup } from "@/components/message-markup";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Callout } from "@/components/ui/callout";
 import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
 import { ArticleFeatureCard, StepRow } from "@/features/marketing/components/article-cards";
@@ -32,9 +33,9 @@ export default function GroupsArticle() {
         <div className="bg-background flex flex-col gap-3 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <span className="text-base font-semibold">{FIXTURE_GROUPS.storeCrew}</span>
-            <span className="bg-secondary text-secondary-foreground text-2xs rounded-full px-2 py-0.5 font-medium">
+            <Badge variant="violet" size="sm">
               {m.help_groups_roles_admin_term()}
-            </span>
+            </Badge>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             <SectionChip

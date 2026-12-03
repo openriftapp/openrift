@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PrintingLabel } from "@/features/admin/components/marketplace-printing-label";
 import { ListingPrice } from "@/features/admin/components/marketplace-product-cells";
@@ -180,7 +181,9 @@ export function ListingPrintingDialog({
             />
           </Suspense>
         ) : row.assignablePrintings.length === 0 ? (
-          <p className="text-muted-foreground">No printing of this card carries its language.</p>
+          <Empty>
+            <EmptyDescription>No printing of this card carries its language.</EmptyDescription>
+          </Empty>
         ) : (
           <>
             {!hasExact && (

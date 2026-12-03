@@ -7,9 +7,11 @@ import { PROSE_MARKUP } from "@/components/message-markup";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { TextLink } from "@/components/ui/text-link";
 import { AccountForm, AccountFormSubmit } from "@/features/account/components/account-form";
 import { AuthFormCard } from "@/features/account/components/auth-form-shell";
-import { SixDigitOtpInput } from "@/features/account/components/six-digit-otp-input";
+import { FormInputField } from "@/features/account/components/form-input-field";
+import { OtpCodeStep } from "@/features/account/components/otp-code-step";
 import {
   isEmailAddress,
   OTP_LENGTH,
@@ -37,6 +39,10 @@ export function ResetPasswordPage() {
 
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
+  const [passwordErrors, setPasswordErrors] = useState<{
+    newPassword?: string;
+    confirmPassword?: string;
+  }>({});
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
 
@@ -85,13 +91,14 @@ export function ResetPasswordPage() {
     const confirmPassword = formText(form, "confirmPassword");
     setError("");
     if (newPassword.length < PASSWORD_MIN_LENGTH) {
-      setError(m.auth_password_min());
+      setPasswordErrors({ newPassword: m.auth_password_min() });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError(m.auth_reset_password_mismatch());
+      setPasswordErrors({ confirmPassword: m.auth_reset_password_mismatch() });
       return;
     }
+    setPasswordErrors({});
     setLoading(true);
     const result = await authClient.emailOtp
       .resetPassword({ email: email.trim(), otp, password: newPassword })
@@ -156,72 +163,79 @@ export function ResetPasswordPage() {
         ) : (
           <AccountForm onSubmit={(event) => void handleReset(event.currentTarget)}>
             <FieldGroup>
-              {error && <FieldError>{error}</FieldError>}
-              <Field className="items-center">
-                <SixDigitOtpInput autoFocusOnMount value={otp} onChange={setOtp} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="new-password">{m.auth_reset_new_password_label()}</FieldLabel>
-                <Input
-                  id="new-password"
+              <OtpCodeStep
+                error={error}
+                otp={otp}
+                onOtpChange={setOtp}
+                autoFocusOnMount
+                submit={
+                  <AccountFormSubmit
+                    pending={loading}
+                    className="w-full"
+                    disabled={otp.length < OTP_LENGTH || loading}
+                  >
+                    {m.auth_reset_submit()}
+                  </AccountFormSubmit>
+                }
+                actions={
+                  <>
+                    <Button
+                      pending={resending}
+                      type="button"
+                      variant="link-muted"
+                      disabled={resending}
+                      onClick={() => void handleResend()}
+                    >
+                      {m.auth_reset_resend()}
+                    </Button>
+                    <p className="text-muted-foreground text-sm">{m.auth_reset_spam_hint()}</p>
+                  </>
+                }
+              >
+                <FormInputField
                   name="newPassword"
+                  label={m.auth_reset_new_password_label()}
                   type="password"
                   autoComplete="new-password"
+                  error={passwordErrors.newPassword}
+                  onInput={() => setPasswordErrors({})}
                 />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="confirm-password">
-                  {m.auth_reset_confirm_password_label()}
-                </FieldLabel>
-                <Input
-                  id="confirm-password"
+                <FormInputField
                   name="confirmPassword"
+                  label={m.auth_reset_confirm_password_label()}
                   type="password"
                   autoComplete="new-password"
+                  error={passwordErrors.confirmPassword}
+                  onInput={() => setPasswordErrors({})}
                 />
-              </Field>
-              <Field>
-                <AccountFormSubmit
-                  pending={loading}
-                  className="w-full"
-                  disabled={otp.length < OTP_LENGTH || loading}
-                >
-                  {m.auth_reset_submit()}
-                </AccountFormSubmit>
-                <Button
-                  pending={resending}
-                  type="button"
-                  variant="link-muted"
-                  disabled={resending}
-                  onClick={() => void handleResend()}
-                >
-                  {m.auth_reset_resend()}
-                </Button>
-                <p className="text-muted-foreground text-sm">{m.auth_reset_spam_hint()}</p>
-              </Field>
+              </OtpCodeStep>
             </FieldGroup>
           </AccountForm>
         )}
 
         <p className="text-muted-foreground text-center text-sm">
-          <Link
-            rel="nofollow"
-            to="/login"
-            search={{ redirect: undefined, email: email.trim() || undefined }}
-            className="underline underline-offset-2"
-            onClick={(event) => {
-              if (isPlainClick(event)) {
-                event.preventDefault();
-                const typed = emailForm.current ? formText(emailForm.current, "email") : email;
-                void navigate({
-                  to: "/login",
-                  search: { redirect: undefined, email: typed.trim() || undefined },
-                });
-              }
-            }}
+          <TextLink
+            variant="muted"
+            render={
+              <Link
+                rel="nofollow"
+                to="/login"
+                search={{ redirect: undefined, email: email.trim() || undefined }}
+                onClick={(event) => {
+                  if (isPlainClick(event)) {
+                    event.preventDefault();
+                    const typed = emailForm.current ? formText(emailForm.current, "email") : email;
+                    void navigate({
+                      to: "/login",
+                      search: { redirect: undefined, email: typed.trim() || undefined },
+                    });
+                  }
+                }}
+              />
+            }
           >
             {m.auth_back_to_login()}
-          </Link>
+          </TextLink>
         </p>
       </AuthFormCard>
     </AuthPageLayout>

@@ -7,8 +7,8 @@ import { useRef, useState } from "react";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Pressable } from "@/components/ui/pressable";
 import { Textarea } from "@/components/ui/textarea";
+import { SeatSwatch } from "@/features/board-states/components/seat-swatch";
 import { chainEntryLabel, describeZone, pieceName } from "@/features/board-states/lib/board-labels";
-import { PLAYER_COLOR } from "@/features/board-states/lib/board-style";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { frontImageId } from "@/features/cards/lib/card-meta";
 import { useScopeLayoutEffect } from "@/hooks/use-scope-effect";
@@ -80,11 +80,7 @@ function BoardCaptionOption({
           className="h-8 w-6 min-w-0 shrink-0 rounded-sm object-cover"
         />
       )}
-      <span
-        aria-hidden="true"
-        className="size-2 shrink-0 rounded-full"
-        style={{ backgroundColor: PLAYER_COLOR[owner] }}
-      />
+      <SeatSwatch player={owner} shape="dot" />
       <span className="truncate">{target.name}</span>
       {numeral === undefined ? null : (
         <span className="text-muted-foreground text-2xs">{numeral}</span>

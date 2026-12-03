@@ -3,21 +3,16 @@ import { printingCode } from "@openrift/shared/printing-label";
 import { sideKey } from "@openrift/shared/printing-side";
 import type { CollectionResponse } from "@openrift/shared/types/api/collection";
 import type { Printing } from "@openrift/shared/types/catalog";
-import {
-  BookOpenIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-  InboxIcon,
-  MinusIcon,
-  PlusIcon,
-} from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { Fragment, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
 import { PickerList, PickerRow } from "@/components/ui/picker-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PrintingVariantLabel } from "@/features/cards/components/printing-label";
 import { RarityIcon } from "@/features/cards/components/rarity-icon";
+import { CollectionIcon } from "@/features/collections/components/collection-icon";
 import { useCollectionsList } from "@/features/collections/hooks/use-collections";
 import { useOwnedCollectionsByVariants } from "@/features/collections/hooks/use-owned-count";
 import type { VariantPopoverIntent } from "@/features/collections/stores/add-mode-store";
@@ -211,18 +206,16 @@ export function VariantLocationsPopover({
               setAddCollectionTarget(null);
             }}
           >
-            {collection.isInbox ? (
-              <InboxIcon className="size-3.5 shrink-0" />
-            ) : (
-              <BookOpenIcon className="size-3.5 shrink-0" />
-            )}
+            <CollectionIcon isInbox={collection.isInbox} className="size-3.5" />
             <span className="flex-1">{collection.name}</span>
           </PickerRow>
         ))}
         {addGroup.addCandidates.length === 0 && (
-          <p className="text-muted-foreground px-3 py-2 text-sm">
-            {m.collections_variants_already_everywhere()}
-          </p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyDescription>{m.collections_variants_already_everywhere()}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
       </PickerList>
     );

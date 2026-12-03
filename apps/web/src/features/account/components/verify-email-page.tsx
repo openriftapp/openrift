@@ -6,9 +6,9 @@ import { useState } from "react";
 import { AuthPageLayout } from "@/components/layout/auth-page-layout";
 import { PROSE_MARKUP } from "@/components/message-markup";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError } from "@/components/ui/field";
+import { TextLink } from "@/components/ui/text-link";
 import { AuthFormCard } from "@/features/account/components/auth-form-shell";
-import { SixDigitOtpInput } from "@/features/account/components/six-digit-otp-input";
+import { OtpCodeStep } from "@/features/account/components/otp-code-step";
 import { OTP_LENGTH } from "@/features/account/lib/account-validation";
 import { authClient } from "@/features/account/lib/auth-client";
 import { routeTemplate, trackSignupComplete } from "@/lib/analytics";
@@ -78,44 +78,48 @@ export function VerifyEmailPage() {
           />
         }
       >
-        <Field className="items-center">
-          {error && <FieldError>{error}</FieldError>}
-          <SixDigitOtpInput
-            autoFocusOnMount
-            value={otp}
-            onChange={setOtp}
-            onComplete={(code) => void handleVerify(code)}
-          />
-        </Field>
-        <Field>
-          <Button
-            pending={verifying}
-            className="w-full"
-            disabled={otp.length < OTP_LENGTH || verifying}
-            onClick={() => void handleVerify(otp)}
-          >
-            {m.auth_verify_submit()}
-          </Button>
-          <Button
-            pending={resending}
-            type="button"
-            variant="link-muted"
-            inertUntilHydrated
-            disabled={resending}
-            onClick={() => void handleResend()}
-          >
-            {m.auth_verify_resend()}
-          </Button>
-        </Field>
+        <OtpCodeStep
+          error={error}
+          otp={otp}
+          onOtpChange={setOtp}
+          onComplete={(code) => void handleVerify(code)}
+          autoFocusOnMount
+          submit={
+            <Button
+              pending={verifying}
+              className="w-full"
+              disabled={otp.length < OTP_LENGTH || verifying}
+              onClick={() => void handleVerify(otp)}
+            >
+              {m.auth_verify_submit()}
+            </Button>
+          }
+          actions={
+            <Button
+              pending={resending}
+              type="button"
+              variant="link-muted"
+              inertUntilHydrated
+              disabled={resending}
+              onClick={() => void handleResend()}
+            >
+              {m.auth_verify_resend()}
+            </Button>
+          }
+        />
         <p className="text-muted-foreground text-center text-sm">
-          <Link
-            rel="nofollow"
-            to="/login"
-            search={{ redirect: redirectTo, email: undefined }}
-            className="underline underline-offset-2"
+          <TextLink
+            variant="muted"
+            render={
+              <Link
+                rel="nofollow"
+                to="/login"
+                search={{ redirect: redirectTo, email: undefined }}
+              />
+            }
           >
             {m.auth_back_to_login()}
-          </Link>
+          </TextLink>
         </p>
       </AuthFormCard>
     </AuthPageLayout>

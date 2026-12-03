@@ -9,6 +9,7 @@ import type { DeckZone } from "@openrift/shared/types/enums";
 import { WellKnown } from "@openrift/shared/well-known";
 import type { ReactNode } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useZoneOrder } from "@/hooks/use-enums";
 
@@ -45,9 +46,9 @@ export function ZoneOverview({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <span className={facts.color}>{enumLabel(zoneLabels, zone)}</span>
-                <span className="bg-muted text-muted-foreground text-2xs rounded-full px-1.5 tabular-nums">
+                <Badge variant="neutral" size="sm" className="tabular-nums">
                   {facts.count}
-                </span>
+                </Badge>
               </CardTitle>
               <CardDescription>{description}</CardDescription>
             </CardHeader>

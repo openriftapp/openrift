@@ -20,8 +20,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
+import { RadioGroup } from "@/components/ui/radio-group";
+import { RadioOptionRow } from "@/components/ui/radio-option-row";
 import { SubmissionMessageFields } from "@/features/admin/components/submission-message-fields";
 import {
   useReopenMetaSubmission,
@@ -207,30 +208,23 @@ export function MetaSubmissionResolve({ submission, playerOverlayId }: MetaSubmi
             </DialogHeader>
 
             <div className="flex flex-col gap-4 py-2">
-              <div className="flex flex-col gap-1.5">
-                <Label>Outcome</Label>
+              <FieldSet>
+                <FieldLegend variant="label">Outcome</FieldLegend>
                 <RadioGroup
                   value={status}
                   onValueChange={(next) => pickStatus(next as MetaSubmissionResolution)}
-                  className="flex flex-col gap-3"
                   aria-label="Outcome"
                 >
-                  {RESOLUTION_ORDER.map((option) => {
-                    const radioId = `meta-resolution-${option}`;
-                    return (
-                      <div key={option} className="flex items-start gap-2">
-                        <RadioGroupItem id={radioId} value={option} className="mt-1" />
-                        <label htmlFor={radioId} className="cursor-pointer">
-                          <span className="block">{metaSubmissionResolutionLabels[option]}</span>
-                          <span className="text-muted-foreground block text-sm">
-                            {metaSubmissionResolutionHints[option]}
-                          </span>
-                        </label>
-                      </div>
-                    );
-                  })}
+                  {RESOLUTION_ORDER.map((option) => (
+                    <RadioOptionRow
+                      key={option}
+                      value={option}
+                      title={metaSubmissionResolutionLabels[option]}
+                      description={metaSubmissionResolutionHints[option]}
+                    />
+                  ))}
                 </RadioGroup>
-              </div>
+              </FieldSet>
 
               <SubmissionMessageFields
                 idPrefix="meta-resolution"

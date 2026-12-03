@@ -3,6 +3,7 @@ import type { MetaCreditVisibility } from "@openrift/shared/types/enums";
 import { META_CREDIT_VISIBILITIES } from "@openrift/shared/types/enums";
 import { Link } from "@tanstack/react-router";
 
+import { Heading } from "@/components/heading";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Callout } from "@/components/ui/callout";
 import { RadioGroup } from "@/components/ui/radio-group";
@@ -33,7 +34,7 @@ function CreditPreview({
 }) {
   return (
     <Callout variant="inset" className="flex flex-col gap-1">
-      <h3 className="font-medium">{m.profile_meta_credit_preview_title()}</h3>
+      <Heading level={3}>{m.profile_meta_credit_preview_title()}</Heading>
       {creditedAs === null ? (
         <p className="text-muted-foreground text-sm">
           {visibility === "hidden"

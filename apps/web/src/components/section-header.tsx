@@ -4,12 +4,36 @@ import { Heading } from "@/components/heading";
 import type { HeadingLevel } from "@/components/heading";
 import { cn } from "@/lib/utils";
 
-/** Header row for an in-page section; page titles use PageTopBar instead. */
-export function SectionHeader({ className, children, ...props }: ComponentProps<"div">) {
+const ALIGN_CLASS = {
+  start: "items-start",
+  center: "items-center",
+  baseline: "items-baseline",
+} as const;
+
+/**
+ * Header row for an in-page section; page titles use PageTopBar instead.
+ * `split` pins the actions opposite the title; `inline` sets them beside it and wraps.
+ */
+export function SectionHeader({
+  layout = "split",
+  align,
+  className,
+  children,
+  ...props
+}: ComponentProps<"div"> & {
+  layout?: "split" | "inline";
+  align?: keyof typeof ALIGN_CLASS;
+}) {
+  const inline = layout === "inline";
   return (
     <div
       data-slot="section-header"
-      className={cn("flex items-start justify-between gap-4", className)}
+      className={cn(
+        "flex",
+        inline ? "flex-wrap gap-x-3 gap-y-1" : "justify-between gap-4",
+        ALIGN_CLASS[align ?? (inline ? "baseline" : "start")],
+        className,
+      )}
       {...props}
     >
       {children}

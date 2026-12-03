@@ -1,12 +1,11 @@
 import { GLOBAL_CIRCUIT } from "@openrift/shared/types/api/preferences";
-import { CheckIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
+import { InlineEditorForm } from "@/features/admin/components/inline-list-section";
 import type { BanDraft } from "@/features/admin/lib/ban-draft";
 import { isBanDraftComplete } from "@/features/admin/lib/ban-draft";
 import { useCircuitList } from "@/hooks/use-enums";
@@ -39,29 +38,36 @@ export function BanEditor({
   const circuitLabel =
     circuits.find((circuit) => circuit.slug === draft.circuit)?.label ?? "Global";
   return (
-    <div className="flex flex-wrap items-end gap-2 rounded-md border p-3">
+    <InlineEditorForm
+      submitLabel={submitLabel}
+      canSubmit={isBanDraftComplete(draft)}
+      isPending={isPending}
+      onSubmit={onSubmit}
+      onCancel={onCancel}
+      className="flex flex-wrap items-end gap-2"
+    >
       {lockedFormatName === null ? (
         <>
-          <div className="space-y-1">
-            <Label>Region</Label>
+          <Field className="w-52">
+            <FieldLabel htmlFor="ban-region">Region</FieldLabel>
             <SimpleSelect
+              id="ban-region"
               items={circuitOptions}
               value={draft.circuit ?? GLOBAL_CIRCUIT}
               onChange={(value) => onChange({ circuit: value === GLOBAL_CIRCUIT ? null : value })}
               label="Region"
-              className="w-52"
             />
-          </div>
-          <div className="space-y-1">
-            <Label>Format</Label>
+          </Field>
+          <Field className="w-40">
+            <FieldLabel htmlFor="ban-format">Format</FieldLabel>
             <SimpleSelect
+              id="ban-format"
               items={options}
               value={draft.formatId === "" ? null : draft.formatId}
               onChange={(formatId) => onChange({ formatId })}
               label="Format"
-              className="w-40"
             />
-          </div>
+          </Field>
         </>
       ) : (
         <div className="flex gap-1 self-center">
@@ -70,36 +76,28 @@ export function BanEditor({
         </div>
       )}
 
-      <div className="space-y-1">
-        <Label htmlFor="ban-banned-from">Banned from</Label>
+      <Field className="w-44">
+        <FieldLabel htmlFor="ban-banned-from">Banned from</FieldLabel>
         <DatePicker
           id="ban-banned-from"
           value={draft.bannedAt || null}
           onValueChange={(bannedAt) => onChange({ bannedAt })}
           onClear={draft.circuit === null ? undefined : () => onChange({ bannedAt: "" })}
-          className="w-44"
         />
         {draft.circuit !== null && (
-          <p className="text-muted-foreground text-xs">Empty while the local date is unknown.</p>
+          <FieldDescription>Empty while the local date is unknown.</FieldDescription>
         )}
-      </div>
+      </Field>
 
-      <div className="min-w-40 flex-1 space-y-1">
-        <Label>Reason (optional)</Label>
+      <Field className="min-w-40 flex-1">
+        <FieldLabel htmlFor="ban-reason">Reason (optional)</FieldLabel>
         <Input
+          id="ban-reason"
           value={draft.reason}
           placeholder="e.g. Locks the board out of every deck"
           onChange={(event) => onChange({ reason: event.target.value })}
         />
-      </div>
-
-      <Button disabled={!isBanDraftComplete(draft)} pending={isPending} onClick={onSubmit}>
-        <CheckIcon />
-        {submitLabel}
-      </Button>
-      <Button variant="ghost" onClick={onCancel}>
-        Cancel
-      </Button>
-    </div>
+      </Field>
+    </InlineEditorForm>
   );
 }

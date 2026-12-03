@@ -5,6 +5,7 @@ import type { RefObject } from "react";
 import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
+import { ProgressivePreviewImage } from "@/features/cards/components/progressive-preview-image";
 import { useProgressiveCardImage } from "@/features/cards/hooks/use-progressive-card-image";
 import type { DockSide } from "@/features/cards/lib/hover-dock";
 import { pickDockSide } from "@/features/cards/lib/hover-dock";
@@ -127,25 +128,14 @@ export function ImageHoverPreview({
       ref={previewRef}
       className={cn("pointer-events-none fixed z-50", landscape ? "w-[560px]" : "w-[400px]")}
     >
-      <div className="relative">
-        <img
-          src={thumbnail}
-          alt=""
-          className="w-full rounded-lg shadow-lg"
-          onError={onThumbnailError}
-        />
-        {fullUrl && (
-          <img
-            src={fullUrl}
-            alt=""
-            onLoad={onFullLoad}
-            className={cn(
-              "absolute inset-0 w-full rounded-lg shadow-lg transition-opacity duration-150",
-              fullLoaded ? "opacity-100" : "opacity-0",
-            )}
-          />
-        )}
-      </div>
+      <ProgressivePreviewImage
+        thumbnailUrl={thumbnail}
+        fullUrl={fullUrl}
+        fullLoaded={fullLoaded}
+        onThumbnailError={onThumbnailError}
+        onFullLoad={onFullLoad}
+        className="rounded-lg"
+      />
     </div>,
     document.body,
   );

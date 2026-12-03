@@ -4,7 +4,8 @@ import { Link } from "@tanstack/react-router";
 
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/text-link";
 import { useContactMethods } from "@/features/account/hooks/use-contact-methods";
 import { useUpdateGroupContactReveal } from "@/features/groups/hooks/use-friend-group-mutations";
@@ -51,25 +52,25 @@ export function ContactSharingPanel({
       }
     >
       {contactMethods.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{m.groups_contacts_empty()}</p>
+        <Empty>
+          <EmptyDescription>{m.groups_contacts_empty()}</EmptyDescription>
+        </Empty>
       ) : (
         contactMethods.map((method) => (
-          <Label
-            key={method.id}
-            className="flex items-center gap-3 font-normal"
-            htmlFor={`reveal-${method.id}`}
-          >
+          <Field key={method.id} orientation="horizontal">
             <Checkbox
               id={`reveal-${method.id}`}
               checked={revealedIds.has(method.id)}
               onCheckedChange={(checked) => toggle(method.id, checked === true)}
               disabled={reveal.isPending}
             />
-            <span className="text-muted-foreground text-sm">
-              {CONTACT_METHOD_LABELS[method.type]}
-            </span>
-            <span className="truncate">{method.value}</span>
-          </Label>
+            <FieldLabel htmlFor={`reveal-${method.id}`} className="min-w-0 gap-3">
+              <span className="text-muted-foreground text-sm">
+                {CONTACT_METHOD_LABELS[method.type]}
+              </span>
+              <span className="truncate">{method.value}</span>
+            </FieldLabel>
+          </Field>
         ))
       )}
     </SettingsSection>

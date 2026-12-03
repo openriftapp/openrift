@@ -1,7 +1,6 @@
-import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 import type { PodStandingRow } from "@openrift/shared/types/api/pod-tournament";
 
-import { ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
+import { Progress } from "@/components/ui/progress";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { useRegionLabel } from "@/features/tournaments/hooks/use-region-label";
 import type { RegionOverview as RegionOverviewData } from "@/features/tournaments/lib/region-overview";
@@ -35,14 +34,12 @@ function RegionRow({
           {m.tournaments_region_overview_avg_players({ count: row.playerCount })}
         </span>
       </div>
-      <ProgressPrimitive.Root
+      <Progress
         value={barPercent(row.avgScore, topAvgScore)}
         aria-label={regionLabel(row.region)}
-      >
-        <ProgressTrack className="h-1.5">
-          <ProgressIndicator className="bg-border-accent rounded-full" />
-        </ProgressTrack>
-      </ProgressPrimitive.Root>
+        trackClassName="h-1.5"
+        indicatorClassName="bg-border-accent rounded-full"
+      />
     </li>
   );
 }

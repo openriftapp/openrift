@@ -9,17 +9,12 @@ const { bodyProps } = vi.hoisted(() => ({ bodyProps: [] as Record<string, unknow
 
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/features/tournaments/components/standings-body", () => ({
-  StandingsBody: (props: Record<string, unknown>) => {
+  StandingsWithSnapshots: (props: Record<string, unknown>) => {
     bodyProps.push(props);
     return null;
   },
 }));
-vi.mock("@/features/tournaments/components/standings-round-picker", () => ({
-  StandingsRoundPicker: () => null,
-  snapshotRound: () => null,
-}));
 vi.mock("@/features/tournaments/hooks/use-tournament-run", () => ({
-  useStandingsSnapshot: vi.fn(),
   useTournamentRunState: () => ({
     data: {
       tournament: { format: "swiss", status: "in_progress" },

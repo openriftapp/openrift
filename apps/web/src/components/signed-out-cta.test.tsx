@@ -34,7 +34,7 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 
-const { PublicShareCta, SignedOutAuthButtons } = await import("./signed-out-cta");
+const { PublicShareCta, SignedOutAuthButtons, SignInLink } = await import("./signed-out-cta");
 
 const track = vi.fn();
 
@@ -149,5 +149,14 @@ describe("PublicShareCta", () => {
       </PublicShareCta>,
     );
     expect(screen.queryByText("Keep your own tradelist")).not.toBeInTheDocument();
+  });
+});
+
+describe("SignInLink", () => {
+  it("sends the visitor to sign in and back to this page", () => {
+    render(<SignInLink>sign in</SignInLink>);
+    const link = screen.getByRole("link", { name: "sign in" });
+    expect(link).toHaveAttribute("href", "/login?redirect=/lists/share/abc123");
+    expect(link).toHaveAttribute("rel", "nofollow");
   });
 });

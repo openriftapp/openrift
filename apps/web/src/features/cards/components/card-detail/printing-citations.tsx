@@ -2,6 +2,8 @@ import type { PrintingCitation } from "@openrift/shared/types/catalog";
 import { LinkIcon } from "lucide-react";
 
 import { BrandGlyph } from "@/components/ui/brand-glyph";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
+import { BulletItem, BulletList } from "@/features/cards/components/bullet-list";
 import { sourceBrand } from "@/features/cards/lib/source-brand";
 
 export function CitationEntry({ citation }: { citation: PrintingCitation }) {
@@ -23,17 +25,15 @@ export function CitationEntry({ citation }: { citation: PrintingCitation }) {
   }
 
   return (
-    <a
+    <ExternalAnchor
       href={citation.sourceUrl}
-      target="_blank"
-      rel="noreferrer"
       className="hover:text-foreground flex min-w-0 gap-1.5"
     >
       {glyph}
       <span className="min-w-0 underline decoration-dotted underline-offset-2">
         {citation.label}
       </span>
-    </a>
+    </ExternalAnchor>
   );
 }
 
@@ -52,17 +52,12 @@ export function PrintingCitationList({
     return <CitationEntry citation={first} />;
   }
   return (
-    <ul className="space-y-1">
+    <BulletList>
       {citations.map((citation) => (
-        <li key={citation.id} className="flex gap-2">
-          {bullets && (
-            <span aria-hidden className="text-muted-foreground/60 select-none">
-              &bull;
-            </span>
-          )}
+        <BulletItem key={citation.id} bullet={bullets}>
           <CitationEntry citation={citation} />
-        </li>
+        </BulletItem>
       ))}
-    </ul>
+    </BulletList>
   );
 }

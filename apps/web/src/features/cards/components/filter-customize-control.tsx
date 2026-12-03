@@ -1,6 +1,7 @@
 import { SlidersHorizontalIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { IndicatorDot } from "@/components/ui/indicator-dot";
 import {
   Popover,
   PopoverContent,
@@ -8,6 +9,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useFilterMetaOptional } from "@/features/cards/components/card-browser-filter-scaffold";
 import {
   getApplicablePlacementUnits,
@@ -85,26 +87,17 @@ function FilterPlacementBody({ placement }: { placement: FilterPlacement }) {
           return (
             <div key={unit.key} className="flex items-center justify-between gap-2 px-1 py-1">
               <span className="min-w-0 flex-1 truncate">{placementUnitLabel(unit.key)}</span>
-              <div className="flex shrink-0 items-center gap-0.5">
-                <Button
-                  variant={isTop ? "secondary" : "ghost-muted"}
-                  size="sm"
-                  className="h-6 px-2"
-                  aria-pressed={isTop}
-                  onClick={() => placement.setPlacement(unit.key, true)}
-                >
-                  {m.cards_filter_placement_top()}
-                </Button>
-                <Button
-                  variant={isTop ? "ghost-muted" : "secondary"}
-                  size="sm"
-                  className="h-6 px-2"
-                  aria-pressed={!isTop}
-                  onClick={() => placement.setPlacement(unit.key, false)}
-                >
-                  {m.cards_filter_placement_more()}
-                </Button>
-              </div>
+              <SegmentedControl
+                aria-label={placementUnitLabel(unit.key)}
+                size="sm"
+                className="shrink-0"
+                options={[
+                  { value: "top", label: m.cards_filter_placement_top() },
+                  { value: "more", label: m.cards_filter_placement_more() },
+                ]}
+                value={isTop ? "top" : "more"}
+                onValueChange={(next) => placement.setPlacement(unit.key, next === "top")}
+              />
             </div>
           );
         })}
@@ -157,9 +150,7 @@ function FilterCustomizePopover({ className }: { className?: string }) {
         }
       >
         <SlidersHorizontalIcon className="size-4" />
-        {placement.overridden && (
-          <span className="bg-primary ring-background absolute top-0.5 right-0.5 size-2 rounded-full ring-2" />
-        )}
+        {placement.overridden && <IndicatorDot placement="corner" />}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72">
         <PopoverHeader>

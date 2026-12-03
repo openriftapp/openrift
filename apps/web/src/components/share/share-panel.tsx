@@ -10,6 +10,7 @@ import { ShareImagePanel } from "@/components/share/share-image-panel";
 import { ShareLinkRow } from "@/components/share/share-link-row";
 import { ShareQrPanel } from "@/components/share/share-qr-panel";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useReferralUrl } from "@/features/account/hooks/use-referral";
 import { BinderSheetPanel } from "@/features/groups/components/binder-sheet-panel";
@@ -190,15 +191,13 @@ export function SharePanel({
                     {link.actions}
                     {link.onStop === undefined ? null : (
                       <>
-                        <a
+                        <ExternalAnchor
                           href={link.url ?? url}
-                          target="_blank"
-                          rel="noreferrer"
                           className={buttonVariants({ variant: "outline" })}
                         >
                           <ExternalLinkIcon />
                           {m.share_open_link()}
-                        </a>
+                        </ExternalAnchor>
                         <Button
                           variant="destructive"
                           onClick={() => setConfirmStopOpen(true)}

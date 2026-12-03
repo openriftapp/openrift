@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -15,8 +16,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateMetaEvent, useUpdateMetaEvent } from "@/features/admin/hooks/use-admin-meta";
@@ -100,8 +101,8 @@ export function MetaEventDialog({ event, onClose }: MetaEventDialogProps) {
           </DialogHeader>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-event-slug">Slug</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-event-slug">Slug</FieldLabel>
               <Input
                 id="meta-event-slug"
                 value={draft.slug}
@@ -109,30 +110,30 @@ export function MetaEventDialog({ event, onClose }: MetaEventDialogProps) {
                 placeholder="summoner-skirmish-2026"
                 className="font-mono"
               />
-            </div>
+            </Field>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-event-name">Name</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-event-name">Name</FieldLabel>
               <Input
                 id="meta-event-name"
                 value={draft.name}
                 onChange={(e) => set("name", e.target.value)}
                 placeholder="Summoner Skirmish 2026"
               />
-            </div>
+            </Field>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-event-date">Date</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-event-date">Date</FieldLabel>
               <DatePicker
                 id="meta-event-date"
                 value={draft.eventDate}
                 onValueChange={(iso) => set("eventDate", iso)}
                 onClear={() => set("eventDate", "")}
               />
-            </div>
+            </Field>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-event-format">Format</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-event-format">Format</FieldLabel>
               <SimpleSelect
                 id="meta-event-format"
                 items={formats.map((format) => ({ value: format.slug, label: format.label }))}
@@ -140,10 +141,10 @@ export function MetaEventDialog({ event, onClose }: MetaEventDialogProps) {
                 onChange={(value) => set("format", value)}
                 className="w-full"
               />
-            </div>
+            </Field>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-event-tier">Tier</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-event-tier">Tier</FieldLabel>
               <SimpleSelect
                 id="meta-event-tier"
                 items={META_EVENT_TIERS.map((tier) => ({
@@ -154,10 +155,10 @@ export function MetaEventDialog({ event, onClose }: MetaEventDialogProps) {
                 onChange={(value) => set("tier", value)}
                 className="w-full"
               />
-            </div>
+            </Field>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-event-players">Players</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-event-players">Players</FieldLabel>
               <Input
                 id="meta-event-players"
                 value={draft.playerCount}
@@ -165,20 +166,20 @@ export function MetaEventDialog({ event, onClose }: MetaEventDialogProps) {
                 onChange={(e) => set("playerCount", e.target.value)}
                 placeholder="Optional"
               />
-            </div>
+            </Field>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-event-organizer">Organizer</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-event-organizer">Organizer</FieldLabel>
               <Input
                 id="meta-event-organizer"
                 value={draft.organizer}
                 onChange={(e) => set("organizer", e.target.value)}
                 placeholder="Optional, e.g. LGS Berlin"
               />
-            </div>
+            </Field>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-event-country">Country</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-event-country">Country</FieldLabel>
               <Input
                 id="meta-event-country"
                 value={draft.country}
@@ -187,20 +188,20 @@ export function MetaEventDialog({ event, onClose }: MetaEventDialogProps) {
                 maxLength={2}
                 className="font-mono"
               />
-            </div>
+            </Field>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-event-location">Address</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-event-location">Address</FieldLabel>
               <Input
                 id="meta-event-location"
                 value={draft.location}
                 onChange={(e) => set("location", e.target.value)}
                 placeholder="Optional venue address"
               />
-            </div>
+            </Field>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="meta-event-notes">Notes</Label>
+            <Field className="sm:col-span-2">
+              <FieldLabel htmlFor="meta-event-notes">Notes</FieldLabel>
               <Textarea
                 id="meta-event-notes"
                 value={draft.notes}
@@ -208,7 +209,7 @@ export function MetaEventDialog({ event, onClose }: MetaEventDialogProps) {
                 placeholder="Optional markdown, shown on the event page"
                 className="min-h-24"
               />
-            </div>
+            </Field>
           </div>
 
           {formError && (
@@ -219,9 +220,7 @@ export function MetaEventDialog({ event, onClose }: MetaEventDialogProps) {
         </DialogForm>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="submit" form={FORM_ID} pending={isPending}>
             {event ? "Save" : "Create event"}
           </Button>

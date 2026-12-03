@@ -1,6 +1,7 @@
 import { ImageOffIcon } from "lucide-react";
 import type { SyntheticEvent } from "react";
 
+import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { useLoadedImageSize } from "@/features/admin/hooks/use-loaded-image-size";
 import { reviewImageSrc } from "@/features/admin/lib/review-image-src";
@@ -56,14 +57,8 @@ export function PrintingImageBox({
     return <span className={boxClass}>{content}</span>;
   }
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className={boxClass}
-      onClick={(e) => e.stopPropagation()}
-    >
+    <ExternalAnchor href={href} className={boxClass} onClick={(e) => e.stopPropagation()}>
       {content}
-    </a>
+    </ExternalAnchor>
   );
 }

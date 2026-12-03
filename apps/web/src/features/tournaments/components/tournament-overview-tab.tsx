@@ -12,12 +12,10 @@ import {
   TrophyIcon,
   UsersIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
 
-import { ActionBand } from "@/components/ui/action-band";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ActionBand, ActionBandCta } from "@/components/ui/action-band";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { IconChip } from "@/components/ui/icon-chip";
 import { Podium } from "@/components/ui/podium";
 import { RowList, RowListItem, RowListLink } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -249,21 +247,6 @@ function JoinRequestsSection({
   );
 }
 
-/** A span with Button's classes, not a Button: the whole band is the anchor, and a nested interactive element would be invalid HTML. */
-function BandCta({ children, accent }: { children: ReactNode; accent: boolean }) {
-  return (
-    <span
-      className={cn(
-        buttonVariants({ variant: accent ? "default" : "ghost" }),
-        accent ? "group-hover/action-band:bg-primary/90" : "group-hover/action-band:bg-muted",
-      )}
-    >
-      {children}
-      <ChevronRightIcon className="size-4 transition-transform group-hover/action-band:translate-x-0.5" />
-    </span>
-  );
-}
-
 function RoundBand({
   id,
   detail,
@@ -292,11 +275,11 @@ function RoundBand({
             : m.tournaments_overview_rounds_nothing_paired()
         }
         action={
-          <BandCta accent={manage && !finished}>
+          <ActionBandCta accent={manage && !finished}>
             {manage && !finished
               ? m.tournaments_overview_generate_round_1()
               : m.tournaments_overview_view_pairings()}
-          </BandCta>
+          </ActionBandCta>
         }
       />
     );
@@ -315,11 +298,11 @@ function RoundBand({
       value={`${reported}/${round.pods.length}`}
       sub={m.tournaments_round_band_sub({ noun })}
       action={
-        <BandCta accent={needsViewer}>
+        <ActionBandCta accent={needsViewer}>
           {!finished && open.length > 0
             ? m.tournaments_overview_report_results()
             : m.tournaments_overview_view_pairings()}
-        </BandCta>
+        </ActionBandCta>
       }
     >
       {open.length > 0 ? (
@@ -384,8 +367,9 @@ function ThroneModule({
     >
       <Card className="hover:ring-primary/30 p-5 transition-all hover:shadow-md">
         <div className="flex min-w-0 items-center gap-2.5">
-          <IconChip icon={TrophyIcon} tone="gold" size="sm" />
-          <SectionHeading>{m.tournaments_section_standings()}</SectionHeading>
+          <SectionHeading icon={TrophyIcon} tone="gold">
+            {m.tournaments_section_standings()}
+          </SectionHeading>
           {finalized > 0 ? (
             <span className="text-muted-foreground/60 truncate text-sm tabular-nums">
               {m.tournaments_overview_after_round({ number: finalized })}

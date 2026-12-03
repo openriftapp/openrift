@@ -9,7 +9,7 @@ import { META_LIST_STATUSES } from "@openrift/shared/types/enums";
 import { WellKnown } from "@openrift/shared/well-known";
 import { useDebouncedValue } from "@tanstack/react-pacer";
 import { XIcon } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -24,8 +25,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogForm } from "@/components/ui/dialog-form";
+import { Field, FieldDescription, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateMetaPlayer, useRenamePlayerDeck } from "@/features/admin/hooks/use-admin-meta";
@@ -101,6 +102,7 @@ function PlayerCardPicker({
   cardId: string | null;
   onPick: (cardId: string | null) => void;
 }) {
+  const inputId = useId();
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebouncedValue(search, { wait: 150 });
   const results = useCatalogCardSearch(debouncedSearch, filter, cardSearchLeading);
@@ -109,8 +111,8 @@ function PlayerCardPicker({
 
   if (picked) {
     return (
-      <div className="space-y-1.5">
-        <Label>{label}</Label>
+      <Field>
+        <FieldTitle>{label}</FieldTitle>
         <div className="flex items-center gap-1">
           <span className="truncate font-medium">{legendDisplayName(picked)}</span>
           <Button
@@ -122,22 +124,23 @@ function PlayerCardPicker({
             <XIcon />
           </Button>
         </div>
-      </div>
+      </Field>
     );
   }
 
   return (
-    <div className="space-y-1.5">
-      <Label>{label}</Label>
+    <Field>
+      <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
       <CardSearchDropdown
+        id={inputId}
         results={results}
         onSearch={setSearch}
         onSelect={onPick}
         placeholder={placeholder}
         className="w-full"
       />
-      {hint && <p className="text-muted-foreground text-sm">{hint}</p>}
-    </div>
+      {hint && <FieldDescription>{hint}</FieldDescription>}
+    </Field>
   );
 }
 
@@ -308,18 +311,18 @@ export function MetaPlayerDialog({ eventId, eventFormat, player, onClose }: Meta
           </DialogHeader>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-player-name">Player</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-player-name">Player</FieldLabel>
               <Input
                 id="meta-player-name"
                 value={draft.playerName}
                 onChange={(e) => set("playerName", e.target.value)}
                 placeholder="Player's name"
               />
-            </div>
+            </Field>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-player-wins">Record</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-player-wins">Record</FieldLabel>
               <div className="flex items-center gap-2">
                 <Input
                   id="meta-player-wins"
@@ -347,10 +350,10 @@ export function MetaPlayerDialog({ eventId, eventFormat, player, onClose }: Meta
                   onChange={(e) => set("draws", e.target.value)}
                 />
               </div>
-            </div>
+            </Field>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="meta-player-rank">Finish</Label>
+            <Field className="sm:col-span-2">
+              <FieldLabel htmlFor="meta-player-rank">Finish</FieldLabel>
               <div className="flex flex-wrap items-center gap-2">
                 <Input
                   id="meta-player-rank"
@@ -370,17 +373,17 @@ export function MetaPlayerDialog({ eventId, eventFormat, player, onClose }: Meta
                   </Button>
                 ))}
               </div>
-              <div className="flex items-center gap-2">
+              <Field orientation="horizontal">
                 <Checkbox
                   id="meta-player-rank-is-tier"
                   checked={draft.rankIsTier}
                   onCheckedChange={(checked) => set("rankIsTier", checked === true)}
                 />
-                <Label htmlFor="meta-player-rank-is-tier" className="font-normal">
+                <FieldLabel htmlFor="meta-player-rank-is-tier" className="font-normal">
                   The source only published a bracket, so print it as T{draft.rank || "8"}
-                </Label>
-              </div>
-            </div>
+                </FieldLabel>
+              </Field>
+            </Field>
 
             <PlayerCardPicker
               label="Legend"
@@ -400,8 +403,8 @@ export function MetaPlayerDialog({ eventId, eventFormat, player, onClose }: Meta
               onPick={(cardId) => set("championCardId", cardId)}
             />
 
-            <div className="space-y-1.5">
-              <Label htmlFor="meta-player-status">Decklist status</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-player-status">Decklist status</FieldLabel>
               <SimpleSelect
                 id="meta-player-status"
                 items={META_LIST_STATUSES.map((status) => ({
@@ -413,28 +416,28 @@ export function MetaPlayerDialog({ eventId, eventFormat, player, onClose }: Meta
                 className="w-full"
               />
               {hasStoredList && !wantsList && (
-                <p className="text-muted-foreground text-sm">
+                <FieldDescription>
                   Saving removes the archived deck and its permalink, and keeps it removed even if a
                   source publishes the list again.
-                </p>
+                </FieldDescription>
               )}
-            </div>
+            </Field>
 
             {wantsList && (
-              <div className="space-y-1.5">
-                <Label htmlFor="meta-player-deck-name">Deck name</Label>
+              <Field>
+                <FieldLabel htmlFor="meta-player-deck-name">Deck name</FieldLabel>
                 <Input
                   id="meta-player-deck-name"
                   value={draft.deckName}
                   onChange={(e) => set("deckName", e.target.value)}
                   placeholder="Yasuo Aggro"
                 />
-              </div>
+              </Field>
             )}
 
             {wantsList && player === undefined && (
-              <div className="space-y-1.5">
-                <Label htmlFor="meta-player-deck-format">Format</Label>
+              <Field>
+                <FieldLabel htmlFor="meta-player-deck-format">Format</FieldLabel>
                 <SimpleSelect
                   id="meta-player-deck-format"
                   items={formats.map((format) => ({ value: format.slug, label: format.label }))}
@@ -442,13 +445,13 @@ export function MetaPlayerDialog({ eventId, eventFormat, player, onClose }: Meta
                   onChange={(value) => set("deckFormat", value)}
                   className="w-full"
                 />
-              </div>
+              </Field>
             )}
           </div>
 
           {wantsList && (
-            <div className="space-y-2">
-              <Label htmlFor="meta-player-list">Decklist</Label>
+            <Field>
+              <FieldLabel htmlFor="meta-player-list">Decklist</FieldLabel>
               <Textarea
                 id="meta-player-list"
                 value={rawText}
@@ -463,14 +466,16 @@ export function MetaPlayerDialog({ eventId, eventFormat, player, onClose }: Meta
                 }
                 className="min-h-32 font-mono text-base md:text-xs"
               />
-              <Button
-                variant="outline"
-                onClick={handleParse}
-                disabled={rawText.trim().length === 0}
-              >
-                Parse list
-              </Button>
-            </div>
+              <div>
+                <Button
+                  variant="outline"
+                  onClick={handleParse}
+                  disabled={rawText.trim().length === 0}
+                >
+                  Parse list
+                </Button>
+              </div>
+            </Field>
           )}
 
           {wantsList && parsed && summary && (
@@ -536,9 +541,7 @@ export function MetaPlayerDialog({ eventId, eventFormat, player, onClose }: Meta
           )}
 
           <DialogFooter>
-            <Button variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
+            <DialogCancel />
             <Button type="submit" pending={isPending}>
               {player ? "Save" : "Add player"}
             </Button>

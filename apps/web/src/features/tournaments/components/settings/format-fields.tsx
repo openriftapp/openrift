@@ -1,6 +1,7 @@
 import type { TournamentPlayMode } from "@openrift/shared/types/api/tournament";
+import { useId } from "react";
 
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import type { TournamentRoundsChoice } from "@/features/tournaments/lib/tournament-display";
 import {
@@ -23,10 +24,12 @@ export function PlayModeField({
   onChange: (value: TournamentPlayMode) => void;
 }) {
   const items = groupCut ? PLAY_MODE_ITEMS.filter((item) => item.value === "1v1") : PLAY_MODE_ITEMS;
+  const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label>{m.tournaments_settings_play_mode_label()}</Label>
+    <Field className="w-auto">
+      <FieldLabel htmlFor={id}>{m.tournaments_settings_play_mode_label()}</FieldLabel>
       <SimpleSelect
+        id={id}
         items={items}
         value={value}
         disabled={disabled}
@@ -39,7 +42,7 @@ export function PlayModeField({
         placeholder={m.tournaments_settings_play_mode_label()}
         className="w-full"
       />
-    </div>
+    </Field>
   );
 }
 
@@ -58,10 +61,12 @@ export function RoundsField({
   const items = roundsChoiceItems().filter(
     (item) => !teams || (item.value !== "pod" && !isGroupCutChoice(item.value)),
   );
+  const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label>{m.tournaments_settings_rounds_label()}</Label>
+    <Field className="w-auto">
+      <FieldLabel htmlFor={id}>{m.tournaments_settings_rounds_label()}</FieldLabel>
       <SimpleSelect
+        id={id}
         items={items}
         value={value}
         disabled={disabled}
@@ -74,6 +79,6 @@ export function RoundsField({
         placeholder={m.tournaments_settings_rounds_label()}
         className="w-full"
       />
-    </div>
+    </Field>
   );
 }

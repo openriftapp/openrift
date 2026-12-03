@@ -16,6 +16,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ExternalAnchor } from "@/components/ui/external-anchor";
+import { RowList } from "@/components/ui/row-list";
 import { TextLink } from "@/components/ui/text-link";
 import { displayedProductLanguage } from "@/features/admin/lib/marketplace-product-entries";
 import { unifiedMappingsForCardQueryOptions } from "@/features/admin/lib/unified-mappings-queries";
@@ -80,12 +82,9 @@ export function PrintingMarketplaceSection({
         </Link>
       }
     >
-      <ul className="divide-y">
+      <RowList variant="divided">
         {rows.map((row) => (
-          <li
-            key={row.marketplace}
-            className="flex flex-wrap items-start gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0"
-          >
+          <li key={row.marketplace} className="flex flex-wrap items-start gap-x-3 gap-y-1">
             <span className="flex w-32 shrink-0 items-center gap-2 font-medium">
               <MarketplaceIcon marketplace={row.marketplace} alt="" />
               {MARKETPLACE_LINKS[row.marketplace].label}
@@ -110,7 +109,7 @@ export function PrintingMarketplaceSection({
             )}
           </li>
         ))}
-      </ul>
+      </RowList>
     </RecordSection>
   );
 }
@@ -255,9 +254,11 @@ function MappedProduct({
     <li className="flex items-center gap-2">
       <span className="min-w-0 flex-1">
         <TextLink
-          href={MARKETPLACE_LINKS[product.marketplace].productUrl(product.externalId, language)}
-          target="_blank"
-          rel="noreferrer"
+          render={
+            <ExternalAnchor
+              href={MARKETPLACE_LINKS[product.marketplace].productUrl(product.externalId, language)}
+            />
+          }
         >
           {product.productName}
         </TextLink>{" "}

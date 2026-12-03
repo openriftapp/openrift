@@ -17,8 +17,8 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
-import { CommandEmpty, CommandGroup } from "@/components/ui/command";
-import { PickerList, PickerRow } from "@/components/ui/picker-list";
+import { CommandEmpty } from "@/components/ui/command";
+import { PickerGroup, PickerList, PickerRow } from "@/components/ui/picker-list";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TextLink } from "@/components/ui/text-link";
 import { PlayerChip } from "@/features/tournaments/components/player-chip";
@@ -323,7 +323,10 @@ export function GenerateRoundControls({
                 onHighlightChange={setDropHighlight}
               >
                 <CommandEmpty>{m.tournaments_pairings_no_players_found()}</CommandEmpty>
-                <CommandGroup heading={m.tournaments_pairings_group_active()} className="p-0">
+                <PickerGroup
+                  label={m.tournaments_pairings_group_active()}
+                  className="**:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5"
+                >
                   {activePlayers.map((player) => (
                     <PickerRow
                       key={player.id}
@@ -341,9 +344,12 @@ export function GenerateRoundControls({
                       <UserXIcon className="text-muted-foreground size-4 shrink-0" />
                     </PickerRow>
                   ))}
-                </CommandGroup>
+                </PickerGroup>
                 {droppedPlayers.length > 0 ? (
-                  <CommandGroup heading={m.tournaments_pairings_group_dropped()} className="p-0">
+                  <PickerGroup
+                    label={m.tournaments_pairings_group_dropped()}
+                    className="**:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5"
+                  >
                     {droppedPlayers.map((player) => (
                       <PickerRow
                         key={player.id}
@@ -361,7 +367,7 @@ export function GenerateRoundControls({
                         <RotateCcwIcon className="text-muted-foreground size-4 shrink-0" />
                       </PickerRow>
                     ))}
-                  </CommandGroup>
+                  </PickerGroup>
                 ) : null}
               </PickerList>
             </PopoverContent>
