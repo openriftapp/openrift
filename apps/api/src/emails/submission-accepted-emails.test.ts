@@ -32,7 +32,7 @@ describe("buildSubmissionAcceptedEmail", () => {
     expect(html).toContain('href="https://openrift.app/cards/jinx-loose-cannon"');
     expect(html).toContain('href="https://openrift.app/contribute/submissions"');
     expect(html).toContain('href="https://openrift.app/unsubscribe?token=abc"');
-    expect(html).toContain("Thank-you emails for accepted submissions");
+    expect(html).toContain("Emails about your submissions");
   });
 
   it("names the player and event for a decklist", () => {

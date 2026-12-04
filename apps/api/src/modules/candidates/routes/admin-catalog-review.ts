@@ -14,10 +14,15 @@ import {
 
 const os = implement(adminCatalogReviewContract).$context<ApiContext>().use(requireAuthedUser);
 
-async function thankIfAccepted(context: ApiContext, candidateCardId: string): Promise<void> {
+async function notifySubmitterOfOutcome(
+  context: ApiContext,
+  candidateCardId: string,
+): Promise<void> {
   const submission = await context.repos.cardSubmissions.getByCandidateCardId(candidateCardId);
   if (submission?.status === "accepted") {
     void context.services.notifySubmitterOfCardAcceptance(context.repos, submission.id);
+  } else if (submission?.status === "rejected") {
+    void context.services.notifySubmitterOfCardRejection(context.repos, submission.id);
   }
 }
 
@@ -51,7 +56,7 @@ export const adminCatalogReviewRouter = {
       scope,
       now: new Date(),
     });
-    await thankIfAccepted(context, input.candidateCardId);
+    await notifySubmitterOfOutcome(context, input.candidateCardId);
     return result;
   }),
 
@@ -68,6 +73,7 @@ export const adminCatalogReviewRouter = {
       scope,
       now: new Date(),
     });
+    await notifySubmitterOfOutcome(context, input.candidateCardId);
   }),
 
   moveSubmission: os.moveSubmission.handler(async ({ input, context }) => {

@@ -12,7 +12,7 @@ export const ko: EmailMessages = {
     ({
       groupJoinRequests: "그룹 가입 신청",
       groupApprovals: "그룹 환영 메일",
-      submissionAccepted: "제출 채택 감사 메일",
+      submissionAccepted: "제출 관련 메일",
       tradeRequests: "교환 요청 메일",
       tradeStatus: "교환 상태 메일",
       tradeMatches: "일일 매칭 요약",
@@ -174,4 +174,19 @@ export const ko: EmailMessages = {
   viewSubmissionsButton: "내 제출 보기",
   submissionsLinkLabel: "제출 페이지",
   submissionsNote: (linkHtml) => `제출하신 모든 내용과 처리 상태는 ${linkHtml}에서 볼 수 있습니다.`,
+  rejectedHeading: "제출하신 내용에 대해",
+  rejectedCardSubject: (cardName) => `${cardName}에 대한 제출을 반영하지 못했습니다`,
+  rejectedCardLead: (cardHtml) =>
+    `${cardHtml}에 대한 제출을 검토했지만 이번에는 반영하지 못했습니다.`,
+  rejectedReasons: {
+    duplicate: "이미 다른 분이 보내 주신 내용입니다.",
+    already_correct: "카탈로그에 이미 이 정보가 있었습니다.",
+    unverified: "출처로 확인할 수 없어 카드를 그대로 두었습니다.",
+    not_a_card: "공식 Riftbound 카드가 아닌 것으로 보입니다.",
+    bad_image: "이미지를 사용할 수 없었습니다. 보통 크기, 각도, 화질 때문입니다.",
+    other: "이 내용은 반영하지 못했습니다. 아래 메모에 이유를 적었습니다.",
+  },
+  rejectedNoteIntro: "검토 메모:",
+  rejectedResubmit: "위에 적힌 문제를 고칠 수 있다면 다시 보내 주세요.",
+  resubmitButton: "다시 보내기",
 };

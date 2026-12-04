@@ -13,7 +13,7 @@ export const fr: EmailMessages = {
     ({
       groupJoinRequests: "Demandes d'adhésion au groupe",
       groupApprovals: "E-mails de bienvenue de groupe",
-      submissionAccepted: "E-mails de remerciement pour les soumissions acceptées",
+      submissionAccepted: "E-mails sur vos contributions",
       tradeRequests: "E-mails de demande d'échange",
       tradeStatus: "E-mails de statut d'échange",
       tradeMatches: "Résumé quotidien des correspondances",
@@ -188,4 +188,22 @@ export const fr: EmailMessages = {
   submissionsLinkLabel: "page de vos contributions",
   submissionsNote: (linkHtml) =>
     `Tout ce que vous avez envoyé et son statut se trouvent sur la ${linkHtml}.`,
+  rejectedHeading: "À propos de votre contribution",
+  rejectedCardSubject: (cardName) => `Votre contribution pour ${cardName} n’a pas pu être utilisée`,
+  rejectedCardLead: (cardHtml) =>
+    `Votre contribution pour ${cardHtml} a été examinée, mais nous n’avons pas pu l’utiliser cette fois.`,
+  rejectedReasons: {
+    duplicate: "Quelqu’un l’avait déjà envoyée.",
+    already_correct: "Le catalogue contenait déjà ces informations.",
+    unverified:
+      "Nous n’avons pas pu le confirmer auprès d’une source, la carte reste donc inchangée.",
+    not_a_card: "Cela ne semble pas être une carte Riftbound officielle.",
+    bad_image:
+      "L’image n’était pas exploitable, généralement à cause de sa taille, de son angle ou de sa qualité.",
+    other: "Nous n’avons pas pu l’appliquer. La note ci-dessous en explique la raison.",
+  },
+  rejectedNoteIntro: "Note de la vérification :",
+  rejectedResubmit:
+    "Si vous pouvez corriger ce qui est décrit ci-dessus, n’hésitez pas à l’envoyer de nouveau.",
+  resubmitButton: "Envoyer de nouveau",
 };

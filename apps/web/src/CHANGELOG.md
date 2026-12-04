@@ -2,6 +2,10 @@
 
 ## 2026-12-04
 
+### Highlights
+
+- feat(Contribute): **Emails for submissions we can't use** — you now get an email with the reason and a link to send it again.
+
 ### Other
 
 - fix(Contribute): **No English names on other languages** — picture suggestions and fixes for non-English printings no longer propose the English card name.

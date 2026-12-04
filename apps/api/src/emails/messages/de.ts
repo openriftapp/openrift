@@ -13,7 +13,7 @@ export const de: EmailMessages = {
     ({
       groupJoinRequests: "Gruppen-Beitrittsanfragen",
       groupApprovals: "Willkommens-E-Mails für Gruppen",
-      submissionAccepted: "Dankes-E-Mails für angenommene Beiträge",
+      submissionAccepted: "E-Mails zu deinen Beiträgen",
       tradeRequests: "E-Mails zu Tauschanfragen",
       tradeStatus: "E-Mails zum Tauschstatus",
       tradeMatches: "Tägliche Treffer-Übersicht",
@@ -186,4 +186,20 @@ export const de: EmailMessages = {
   submissionsLinkLabel: "Seite mit deinen Beiträgen",
   submissionsNote: (linkHtml) =>
     `Alles, was du eingereicht hast, und den jeweiligen Stand findest du auf der ${linkHtml}.`,
+  rejectedHeading: "Zu deinem Beitrag",
+  rejectedCardSubject: (cardName) => `Dein Beitrag zu ${cardName} konnte nicht übernommen werden`,
+  rejectedCardLead: (cardHtml) =>
+    `Dein Beitrag zu ${cardHtml} wurde geprüft, konnte diesmal aber nicht übernommen werden.`,
+  rejectedReasons: {
+    duplicate: "Jemand hatte das schon eingeschickt.",
+    already_correct: "Der Katalog hatte diese Angaben bereits.",
+    unverified:
+      "Wir konnten das nicht gegen eine Quelle prüfen, deshalb bleibt die Karte, wie sie war.",
+    not_a_card: "Das scheint keine offizielle Riftbound-Karte zu sein.",
+    bad_image: "Das Bild war nicht brauchbar, meist wegen Größe, Winkel oder Qualität.",
+    other: "Wir konnten das nicht übernehmen. Die Notiz unten sagt, warum.",
+  },
+  rejectedNoteIntro: "Notiz aus der Prüfung:",
+  rejectedResubmit: "Wenn du das oben Beschriebene beheben kannst, schick es gern noch einmal.",
+  resubmitButton: "Erneut einreichen",
 };

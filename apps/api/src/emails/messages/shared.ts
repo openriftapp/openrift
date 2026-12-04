@@ -1,3 +1,4 @@
+import type { CardSubmissionReason } from "@openrift/shared/contracts/card-submissions";
 import type { DisplayLocale } from "@openrift/shared/types/api/preferences";
 
 export type TradeRequestKind = "wants" | "offers";
@@ -104,6 +105,13 @@ export interface EmailMessages {
   viewSubmissionsButton: string;
   submissionsLinkLabel: string;
   submissionsNote: (linkHtml: string) => string;
+  rejectedHeading: string;
+  rejectedCardSubject: (cardName: string) => string;
+  rejectedCardLead: (cardHtml: string) => string;
+  rejectedReasons: Record<CardSubmissionReason, string>;
+  rejectedNoteIntro: string;
+  rejectedResubmit: string;
+  resubmitButton: string;
 }
 
 const numberFormats = new Map<DisplayLocale, Intl.NumberFormat>();

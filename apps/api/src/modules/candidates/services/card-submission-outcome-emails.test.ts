@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { Repos } from "../../../deps.js";
 import type { EmailDeps } from "../../../email.js";
-import { notifySubmitterOfCardAcceptance } from "./card-submission-thanks.js";
+import {
+  notifySubmitterOfCardAcceptance,
+  notifySubmitterOfCardRejection,
+} from "./card-submission-outcome-emails.js";
 
 interface EmailContext {
   email: string;
@@ -190,6 +193,80 @@ describe("notifySubmitterOfCardAcceptance", () => {
     const { deps, error } = makeDeps(vi.fn().mockRejectedValue(new Error("smtp down")));
 
     await expect(notifySubmitterOfCardAcceptance(repos, "sub-1", deps)).resolves.toBeUndefined();
+    expect(error).toHaveBeenCalledTimes(1);
+  });
+});
+
+const REJECTED_SUBMISSION = {
+  id: "sub-2",
+  userId: "user-1",
+  kind: "image",
+  status: "rejected",
+  cardName: "Ekko, Revolutionary",
+  cardSlug: "ekko-revolutionary",
+  resolutionReason: "bad_image",
+  resolutionNote: "This photo shows Ekko, Ingenious.",
+};
+
+describe("notifySubmitterOfCardRejection", () => {
+  it("tells the submitter why and links them back to send it again", async () => {
+    const { repos } = makeCardRepos(REJECTED_SUBMISSION);
+    const { deps, sendEmail } = makeDeps();
+
+    await notifySubmitterOfCardRejection(repos, "sub-2", deps);
+
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    const [args] = sendEmail.mock.calls[0]!;
+    expect(args.to).toBe("submitter@example.com");
+    expect(args.subject).toBe("Your submission for Ekko, Revolutionary couldn't be used");
+    expect(args.html).toContain("This photo shows Ekko, Ingenious.");
+    expect(args.html).toContain('href="https://openrift.app/contribute/image"');
+    expect(args.listUnsubscribeUrl).toContain("/unsubscribe/one-click");
+  });
+
+  it.each([
+    ["correction", "ekko-revolutionary", "/contribute/card/ekko-revolutionary"],
+    ["new_card", "ekko-revolutionary", '/contribute/card"'],
+    ["correction", null, '/contribute/fix"'],
+  ])("links a %s with slug %s to %s", async (kind, cardSlug, path) => {
+    const { repos } = makeCardRepos({ ...REJECTED_SUBMISSION, kind, cardSlug });
+    const { deps, sendEmail } = makeDeps();
+
+    await notifySubmitterOfCardRejection(repos, "sub-2", deps);
+
+    const [args] = sendEmail.mock.calls[0]!;
+    expect(args.html).toContain(`href="https://openrift.app${path}`);
+  });
+
+  it.each(["pending", "accepted", "already_correct", "not_applied"])(
+    "sends nothing for a %s submission",
+    async (status) => {
+      const { repos } = makeCardRepos({ ...REJECTED_SUBMISSION, status });
+      const { deps, sendEmail } = makeDeps();
+
+      await notifySubmitterOfCardRejection(repos, "sub-2", deps);
+
+      expect(sendEmail).not.toHaveBeenCalled();
+    },
+  );
+
+  it("honours the opt-out it shares with the thank-you email", async () => {
+    const { repos } = makeCardRepos(REJECTED_SUBMISSION, undefined, {
+      ...SUBMITTER,
+      emailNotifications: { submissionAccepted: false },
+    });
+    const { deps, sendEmail } = makeDeps();
+
+    await notifySubmitterOfCardRejection(repos, "sub-2", deps);
+
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("never throws when the send fails, so the reject still stands", async () => {
+    const { repos } = makeCardRepos(REJECTED_SUBMISSION);
+    const { deps, error } = makeDeps(vi.fn().mockRejectedValue(new Error("smtp down")));
+
+    await expect(notifySubmitterOfCardRejection(repos, "sub-2", deps)).resolves.toBeUndefined();
     expect(error).toHaveBeenCalledTimes(1);
   });
 });

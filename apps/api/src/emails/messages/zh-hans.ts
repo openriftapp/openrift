@@ -12,7 +12,7 @@ export const zhHans: EmailMessages = {
     ({
       groupJoinRequests: "小组加入申请",
       groupApprovals: "小组欢迎邮件",
-      submissionAccepted: "提交采纳感谢邮件",
+      submissionAccepted: "关于你的提交的邮件",
       tradeRequests: "交换请求邮件",
       tradeStatus: "交换状态邮件",
       tradeMatches: "每日匹配摘要",
@@ -177,4 +177,18 @@ export const zhHans: EmailMessages = {
   viewSubmissionsButton: "查看你的提交",
   submissionsLinkLabel: "提交页面",
   submissionsNote: (linkHtml) => `你提交的所有内容及其状态都在你的${linkHtml}上。`,
+  rejectedHeading: "关于你的提交",
+  rejectedCardSubject: (cardName) => `你对 ${cardName} 的提交未能采纳`,
+  rejectedCardLead: (cardHtml) => `你对 ${cardHtml} 的提交已经审核，但这次未能采纳。`,
+  rejectedReasons: {
+    duplicate: "已经有人提交过这一条了。",
+    already_correct: "卡牌目录里已经有这些信息了。",
+    unverified: "我们无法从来源核实这一条，因此卡牌保持原样。",
+    not_a_card: "这似乎不是官方的 Riftbound 卡牌。",
+    bad_image: "这张图片无法使用，通常是尺寸、角度或画质的问题。",
+    other: "我们无法采用这一条，下方备注说明了原因。",
+  },
+  rejectedNoteIntro: "审核备注：",
+  rejectedResubmit: "如果你能解决上面说明的问题，欢迎再次提交。",
+  resubmitButton: "再次提交",
 };

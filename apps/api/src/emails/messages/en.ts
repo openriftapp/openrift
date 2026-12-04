@@ -12,7 +12,7 @@ export const en: EmailMessages = {
     ({
       groupJoinRequests: "Group join requests",
       groupApprovals: "Group welcome emails",
-      submissionAccepted: "Thank-you emails for accepted submissions",
+      submissionAccepted: "Emails about your submissions",
       tradeRequests: "Trade-request emails",
       tradeStatus: "Trade-status emails",
       tradeMatches: "Daily match digest",
@@ -184,4 +184,19 @@ export const en: EmailMessages = {
   viewSubmissionsButton: "View your submissions",
   submissionsLinkLabel: "submissions page",
   submissionsNote: (linkHtml) => `Everything you've sent and its status is on your ${linkHtml}.`,
+  rejectedHeading: "About your submission",
+  rejectedCardSubject: (cardName) => `Your submission for ${cardName} couldn't be used`,
+  rejectedCardLead: (cardHtml) =>
+    `Your submission for ${cardHtml} has been reviewed, but we couldn't use it this time.`,
+  rejectedReasons: {
+    duplicate: "Someone had already sent this one in.",
+    already_correct: "The catalogue already had these details.",
+    unverified: "We could not confirm this against a source, so we left the card as it was.",
+    not_a_card: "This does not appear to be an official Riftbound card.",
+    bad_image: "The image was not usable, usually because of its size, angle, or quality.",
+    other: "We could not apply this one. The note below says why.",
+  },
+  rejectedNoteIntro: "Note from the review:",
+  rejectedResubmit: "If you can fix what's described above, you're welcome to send it again.",
+  resubmitButton: "Send it again",
 };

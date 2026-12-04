@@ -132,7 +132,7 @@ export const EMAIL_NOTIFICATION_CHANNEL_LABELS: Record<EmailNotificationChannel,
   metaSubmissions: "meta deck submission alerts",
   groupJoinRequests: "group join requests",
   groupApprovals: "group welcome emails",
-  submissionAccepted: "thank-you emails for accepted submissions",
+  submissionAccepted: "emails about your reviewed submissions",
 };
 
 export function isTradeMatchDigestEnabled(prefs: EmailNotificationPreference | undefined): boolean {

@@ -2,8 +2,8 @@ import { metaPlayerKey } from "@openrift/shared/meta-keys";
 
 import type { Repos } from "../../../deps.js";
 import type { EmailDeps } from "../../../email.js";
-import { sendSubmissionAcceptedEmail } from "../../users/services/submission-accepted-notifications.js";
-import type { ViewLink } from "../../users/services/submission-accepted-notifications.js";
+import { sendSubmissionAcceptedEmail } from "../../users/services/submission-outcome-notifications.js";
+import type { ViewLink } from "../../users/services/submission-outcome-notifications.js";
 
 /**
  * Thanks the submitter of an accepted decklist or applied event correction.

@@ -13,7 +13,7 @@ vi.mock("@/features/account/hooks/use-email-notifications", () => ({
   useEmailNotifications: () => hookValue,
 }));
 
-const SWITCH_NAME = "Accepted submissions";
+const SWITCH_NAME = "Submission updates";
 
 beforeEach(() => {
   setChannel.mockReset();

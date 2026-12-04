@@ -101,7 +101,7 @@ export function SubmissionResolutionDialog({
             </DialogTitle>
             <DialogDescription>
               {mode === "reject"
-                ? "This rejects the submission and tells the contributor why."
+                ? "This rejects the submission. The contributor sees the reason on their submissions page and gets it by email unless they turned those emails off."
                 : "The contributor sees this on their submissions page."}
             </DialogDescription>
           </DialogHeader>

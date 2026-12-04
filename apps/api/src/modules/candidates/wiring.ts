@@ -12,7 +12,10 @@ import { workspaceBatchRepo } from "./repositories/workspace-batch.js";
 import { workspaceQueueRepo } from "./repositories/workspace-queue.js";
 import { workspaceRecordsRepo } from "./repositories/workspace-records.js";
 import { notifyAdminsOfCardSubmission } from "./services/card-submission-notifications.js";
-import { notifySubmitterOfCardAcceptance } from "./services/card-submission-thanks.js";
+import {
+  notifySubmitterOfCardAcceptance,
+  notifySubmitterOfCardRejection,
+} from "./services/card-submission-outcome-emails.js";
 
 export interface CandidatesRepos {
   cardSubmissions: ReturnType<typeof cardSubmissionsRepo>;
@@ -28,6 +31,7 @@ export interface CandidatesRepos {
 export interface CandidatesServices {
   notifyAdminsOfCardSubmission: typeof notifyAdminsOfCardSubmission;
   notifySubmitterOfCardAcceptance: typeof notifySubmitterOfCardAcceptance;
+  notifySubmitterOfCardRejection: typeof notifySubmitterOfCardRejection;
 }
 
 export function createCandidatesRepos(db: Kysely<Database>): CandidatesRepos {
@@ -47,5 +51,6 @@ export function createCandidatesServices(emailDeps?: EmailDeps): CandidatesServi
   return {
     notifyAdminsOfCardSubmission: bindEmailDeps(notifyAdminsOfCardSubmission, emailDeps),
     notifySubmitterOfCardAcceptance: bindEmailDeps(notifySubmitterOfCardAcceptance, emailDeps),
+    notifySubmitterOfCardRejection: bindEmailDeps(notifySubmitterOfCardRejection, emailDeps),
   };
 }

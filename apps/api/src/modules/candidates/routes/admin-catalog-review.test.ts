@@ -65,7 +65,10 @@ const repos = {
   adminEvents: { insert: vi.fn() },
 };
 
-const services = { notifySubmitterOfCardAcceptance: vi.fn() };
+const services = {
+  notifySubmitterOfCardAcceptance: vi.fn(),
+  notifySubmitterOfCardRejection: vi.fn(),
+};
 
 let adminAccess: { isAdmin: boolean; sections: string[] } = { isAdmin: true, sections: [] };
 
@@ -96,6 +99,7 @@ function resetDefaults(): void {
   repos.cardSubmissions.pendingReviewQueueRows.mockResolvedValue([]);
   repos.cardSubmissions.getByCandidateCardId.mockResolvedValue(pendingSubmission);
   services.notifySubmitterOfCardAcceptance.mockResolvedValue(undefined);
+  services.notifySubmitterOfCardRejection.mockResolvedValue(undefined);
   repos.cardSubmissions.liveCardByNormName.mockResolvedValue({ id: "card-1", slug: "jinx" });
   repos.cardSubmissions.getByExternalId.mockResolvedValue(pendingSubmission);
   repos.cardSubmissions.candidatePrintingImageUrls.mockResolvedValue([]);
@@ -322,6 +326,20 @@ describe(`POST ${BASE}/submissions/{id}/reject`, () => {
     ]);
   });
 
+  it("tells the submitter once the submission is rejected", async () => {
+    repos.cardSubmissions.getByCandidateCardId
+      .mockResolvedValueOnce(pendingSubmission)
+      .mockResolvedValueOnce({ ...pendingSubmission, status: "rejected" });
+
+    const res = await post(`${BASE}/submissions/a0000000-0001-4000-a000-0000000000c1/reject`, {
+      reason: "bad_image",
+      note: "Wrong card in the photo",
+    });
+
+    expect(res.status).toBe(204);
+    expect(services.notifySubmitterOfCardRejection).toHaveBeenCalledExactlyOnceWith(repos, "sub-1");
+  });
+
   it("returns 400 and changes nothing without a reason", async () => {
     const res = await post(`${BASE}/submissions/a0000000-0001-4000-a000-0000000000c1/reject`, {
       note: "Seen it before",
@@ -343,6 +361,7 @@ describe(`POST ${BASE}/submissions/{id}/reject`, () => {
       note: "Already handled",
     });
     expect(res.status).toBe(409);
+    expect(services.notifySubmitterOfCardRejection).not.toHaveBeenCalled();
   });
 });
 
