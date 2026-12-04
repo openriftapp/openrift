@@ -7,7 +7,11 @@ import type {
   ValidationError,
   ValidationResult,
 } from "@/features/contribute/lib/contribute-json";
-import { emptyFormState, emptyPrinting } from "@/features/contribute/lib/contribute-json";
+import {
+  emptyFormState,
+  emptyPrinting,
+  isEnglishPrinting,
+} from "@/features/contribute/lib/contribute-json";
 
 export interface ContributeFormReducerState {
   form: ContributeFormState;
@@ -87,7 +91,8 @@ export function contributeFormReducer(
           slug: state.slugLocked ? form.slug : slugifyName(card.name, { foldDiacritics: true }),
           card,
           printings: form.printings.map((printing) =>
-            printing.printedName === previousName || printing.printedName === ""
+            isEnglishPrinting(printing) &&
+            (printing.printedName === previousName || printing.printedName === "")
               ? { ...printing, printedName: card.name }
               : printing,
           ),
@@ -100,9 +105,17 @@ export function contributeFormReducer(
         ...state,
         form: {
           ...form,
-          printings: form.printings.map((printing, index): ContributeFormPrinting =>
-            index === action.index ? { ...printing, [action.key]: action.value } : printing,
-          ),
+          printings: form.printings.map((printing, index): ContributeFormPrinting => {
+            if (index !== action.index) {
+              return printing;
+            }
+            const next = { ...printing, [action.key]: action.value };
+            return action.key === "language" &&
+              !isEnglishPrinting(next) &&
+              next.printedName === form.card.name
+              ? { ...next, printedName: "" }
+              : next;
+          }),
         },
       };
     }

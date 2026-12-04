@@ -5630,7 +5630,7 @@
   "contribute_printing_set_resolved": "세트: {name}",
   "contribute_printing_set_unknown": "이 코드는 아직 등록되지 않은 세트로 시작합니다. 오타라면 올바른 세트를 고르시고, 아니라면 그대로 두세요. 저희가 세트를 추가하겠습니다.",
   "contribute_hint_image_url": "찾을 수 있는 가장 좋은 이미지의 직접 링크입니다. 선명한 스캔본도 괜찮습니다.",
-  "contribute_hint_printed_name": "기본값은 카드 이름입니다. 인쇄된 이름이 다를 때만 수정하세요(예: 비영어판).",
+  "contribute_hint_printed_name": "영어판은 비워 두면 카드 이름이 사용됩니다. 다른 언어판은 인쇄된 이름을 입력하세요.",
   "contribute_hint_year": "실물 카드 오른쪽 아래에 찍힌 연도입니다.",
   "contribute_hint_markers": "카드에 찍힌 시각적 표시입니다. 프로모 스탬프, 스커미시 원형 마크, 출시 한정 마크 등.",
   "contribute_hint_channels": "이 인쇄판이 배포된 곳입니다. 예를 들어 특정 이벤트나 제품.",

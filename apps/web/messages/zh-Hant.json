@@ -5630,7 +5630,7 @@
   "contribute_printing_set_resolved": "套組：{name}",
   "contribute_printing_set_unknown": "這個編號開頭的套組我們還沒有收錄。如果是錯字請選擇正確的套組，否則保持原樣，我們會把該套組加上。",
   "contribute_hint_image_url": "指向你能找到的最佳圖片的直接連結。清晰的掃描圖也可以。",
-  "contribute_hint_printed_name": "預設為卡牌名稱。只有在印刷名稱不同時才需要修改（例如非英文版本）。",
+  "contribute_hint_printed_name": "英文版留空即使用卡牌名稱。其他語言版本請填寫印刷的名稱。",
   "contribute_hint_year": "實體卡上印的年份（右下角）。",
   "contribute_hint_markers": "卡面上額外印上的視覺標記：宣傳印記、Skirmish 圓標、首發限定標記等等。",
   "contribute_hint_channels": "這個印刷版本的發放管道，例如某場賽事或某項商品。",

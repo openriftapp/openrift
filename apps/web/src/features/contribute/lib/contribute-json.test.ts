@@ -229,11 +229,25 @@ describe("buildContributionJson", () => {
     expect(json.printings[0]!.printed_year).toBe(2025);
   });
 
-  it("falls back to the card name when printedName is blank", () => {
+  it("falls back to the card name when a new English printing has no printed name", () => {
     const state = fullState();
     state.printings[0]!.printedName = "";
     const json = buildContributionJson(state, STAMP);
     expect(json.printings[0]!.printed_name).toBe("Ahri, Alluring");
+  });
+
+  it("leaves out a blank printed name on a new non-English printing", () => {
+    const state = fullState();
+    state.printings[0]!.language = "FR";
+    const json = buildContributionJson(state, STAMP);
+    expect(json.printings[0]).not.toHaveProperty("printed_name");
+  });
+
+  it("leaves out a blank printed name when correcting an existing printing", () => {
+    const state = fullState();
+    state.printings[0]!.printingId = PROMO_PRINTING_ID;
+    const payload = buildSubmissionPayload(state, null);
+    expect(payload.printings[0]).not.toHaveProperty("printed_name");
   });
 
   it("uses the printing's own printed name when set, even if equal to the card name", () => {
@@ -559,11 +573,11 @@ describe("buildImagePatchState", () => {
     expect(result.errors.find((e) => e.path === "printings[0].imageUrl")).toBeDefined();
   });
 
-  it("falls back to the card name when the printing has no printed name", () => {
+  it.each(["EN", "FR"])("leaves out the printed name when the %s printing has none", (language) => {
     const printing = stubPrinting({
       publicCode: "OGN-066/298",
       finish: "foil",
-      language: "EN",
+      language,
       printedName: null,
     });
     const state = buildImagePatchState({
@@ -574,8 +588,8 @@ describe("buildImagePatchState", () => {
       setName: "Origins",
       imageUrl: "https://example.com/ogn-066.png",
     });
-    const json = buildContributionJson(state, STAMP);
-    expect(json.printings[0]!.printed_name).toBe("Ahri, Alluring");
+    const payload = buildSubmissionPayload(state, null);
+    expect(payload.printings[0]).not.toHaveProperty("printed_name");
   });
 });
 

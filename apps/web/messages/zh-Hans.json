@@ -5630,7 +5630,7 @@
   "contribute_printing_set_resolved": "系列：{name}",
   "contribute_printing_set_unknown": "这个编号的开头是我们尚未收录的系列。如果是笔误，请选择正确的系列；否则请保留，我们会把该系列加上。",
   "contribute_hint_image_url": "指向你能找到的最佳图片的直接链接。清晰的扫描图也可以。",
-  "contribute_hint_printed_name": "默认与卡牌名称相同。仅当印刷名称不同时才需要修改（例如非英文版本）。",
+  "contribute_hint_printed_name": "英文版留空即使用卡牌名称。其他语言版本请填写印刷的名称。",
   "contribute_hint_year": "实体卡上印的年份（右下角）。",
   "contribute_hint_markers": "印在卡上的视觉附加标识：宣传印章、Skirmish 圆标、首发限定标记等。",
   "contribute_hint_channels": "这个印刷版本的发放场合，例如某场赛事或某款产品。",

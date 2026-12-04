@@ -100,6 +100,20 @@ describe("contributeFormReducer", () => {
 
       expect(namesOf(state)).toEqual(["Ahri, Alluring", "Ahri, Alluring", "Ahri (JP)"]);
     });
+
+    it("leaves the printed name of a non-English printing alone", () => {
+      const form = withPrintedNames("", "Ahri");
+      form.card.name = "Ahri";
+      form.printings = form.printings.map((printing) => ({ ...printing, language: "FR" }));
+
+      const state = contributeFormReducer(start(form), {
+        type: "setCardField",
+        key: "name",
+        value: "Ahri, Alluring",
+      });
+
+      expect(namesOf(state)).toEqual(["", "Ahri"]);
+    });
   });
 
   describe("setPrintingField", () => {
@@ -123,6 +137,22 @@ describe("contributeFormReducer", () => {
       });
 
       expect(codesOf(state)).toEqual(["A"]);
+    });
+
+    it("clears a printed name copied from the card when the language leaves English", () => {
+      const form = withPrintedNames("Ahri, Alluring", "Ahri, séduisante");
+      form.card.name = "Ahri, Alluring";
+      const toFrench = (state: ContributeFormReducerState, index: number) =>
+        contributeFormReducer(state, {
+          type: "setPrintingField",
+          index,
+          key: "language",
+          value: "FR",
+        });
+
+      const state = toFrench(toFrench(start(form), 0), 1);
+
+      expect(namesOf(state)).toEqual(["", "Ahri, séduisante"]);
     });
   });
 

@@ -5630,7 +5630,7 @@
   "contribute_printing_set_resolved": "Set: {name}",
   "contribute_printing_set_unknown": "Dieser Code beginnt mit einem Set, das wir noch nicht haben. Wähl das richtige aus, falls es ein Tippfehler ist, sonst lass ihn stehen und wir legen das Set an.",
   "contribute_hint_image_url": "Direkter Link zum besten Bild, das du findest. Ein sauberer Scan geht auch.",
-  "contribute_hint_printed_name": "Standardmäßig der Kartenname. Ändere ihn nur, wenn der aufgedruckte Name abweicht (z. B. bei nicht-englischen Versionen).",
+  "contribute_hint_printed_name": "Bei englischen Versionen leer lassen, dann gilt der Kartenname. Bei anderen Sprachen den aufgedruckten Namen eintragen.",
   "contribute_hint_year": "Das Jahr, das auf der Karte steht (unten rechts).",
   "contribute_hint_markers": "Aufgedruckte Zusätze auf der Karte: ein Promo-Stempel, ein Skirmish-Kreis, eine Launch-Exclusive-Markierung und Ähnliches.",
   "contribute_hint_channels": "Wo dieser Druck ausgegeben wurde, z. B. bei einem bestimmten Event oder Produkt.",

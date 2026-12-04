@@ -214,16 +214,19 @@ function buildCardJson(card: ContributeFormCard, externalId: string): SnakeCardJ
   return out;
 }
 
+export function isEnglishPrinting(printing: ContributeFormPrinting): boolean {
+  return (trimToNull(printing.language) ?? WellKnown.language.EN) === WellKnown.language.EN;
+}
+
 function buildPrintingJson(
   printing: ContributeFormPrinting,
   externalId: string,
   cardName: string,
 ): SnakePrintingJson {
-  const printedName = printing.printedName.trim() || cardName;
-  const out: SnakePrintingJson = {
-    external_id: externalId,
-    printed_name: printedName,
-  };
+  const out: SnakePrintingJson = { external_id: externalId };
+  const fallbackName =
+    printing.printingId === null && isEnglishPrinting(printing) ? cardName : null;
+  setIfPresent(out, "printed_name", printing.printedName.trim() || fallbackName, isNonEmptyString);
   setIfPresent(out, "set_id", trimToNull(printing.setId), isNonEmptyString);
   setIfPresent(out, "set_name", trimToNull(printing.setName), isNonEmptyString);
   setIfPresent(out, "rarity", trimToNull(printing.rarity), isNonEmptyString);

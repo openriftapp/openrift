@@ -5636,7 +5636,7 @@
   "contribute_printing_set_resolved": "Set: {name}",
   "contribute_printing_set_unknown": "That code starts with a set we don't have yet. Pick the right one if it is a typo, otherwise leave it and we'll add the set.",
   "contribute_hint_image_url": "Direct link to the best image you can find. A clear scan works too.",
-  "contribute_hint_printed_name": "Defaults to the card name. Edit only if the printed name differs (e.g. for non-English versions).",
+  "contribute_hint_printed_name": "Leave blank on English printings to use the card name. On other languages, enter the name as printed.",
   "contribute_hint_year": "Year stamped on the physical card (bottom right).",
   "contribute_hint_markers": "Visual add-ons stamped on the card: a promo stamp, a Skirmish circle, a launch-exclusive mark, and the like.",
   "contribute_hint_channels": "Where this printing was handed out, e.g. a specific event or product.",

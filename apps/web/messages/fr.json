@@ -5631,7 +5631,7 @@
   "contribute_printing_set_resolved": "Édition : {name}",
   "contribute_printing_set_unknown": "Ce code commence par une édition que nous n'avons pas encore. Choisissez la bonne s'il s'agit d'une faute de frappe, sinon laissez-le et nous ajouterons l'édition.",
   "contribute_hint_image_url": "Lien direct vers la meilleure image que vous trouvez. Un scan net convient aussi.",
-  "contribute_hint_printed_name": "Par défaut, le nom de la carte. Ne le modifiez que si le nom imprimé diffère (par ex. pour les versions non anglaises).",
+  "contribute_hint_printed_name": "Laissez vide pour les versions anglaises afin d’utiliser le nom de la carte. Pour les autres langues, saisissez le nom imprimé.",
   "contribute_hint_year": "L'année inscrite sur la carte physique (en bas à droite).",
   "contribute_hint_markers": "Ajouts visuels imprimés sur la carte : un tampon promo, un cercle Skirmish, une marque exclusive de lancement, et similaires.",
   "contribute_hint_channels": "Où cette impression a été distribuée, par ex. lors d'un événement ou d'un produit précis.",
