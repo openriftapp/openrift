@@ -132,7 +132,7 @@ export function useContributorAccept(scope: QueryScope, cardSlug?: string) {
   ): Promise<boolean> {
     let result: Awaited<ReturnType<typeof acceptSubmission.mutateAsync>> | undefined;
     const ok = await runReportedMutation(async () => {
-      result = await acceptSubmission.mutateAsync(input, { signal });
+      result = await acceptSubmission.mutateAsync({ ...input, untilDecided: true }, { signal });
     });
     if (!ok || !result) {
       return false;

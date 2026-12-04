@@ -31,10 +31,7 @@ import { buildFaceSuggestions } from "@/features/catalog-workspace/lib/face-sugg
 import type { PrintingSuggestionModel } from "@/features/catalog-workspace/lib/printing-suggestion-rows";
 import { buildPrintingSuggestions } from "@/features/catalog-workspace/lib/printing-suggestion-rows";
 import type { CardSuggestions } from "@/features/catalog-workspace/lib/suggestion-rows";
-import {
-  buildCardSuggestions,
-  submissionChangeCount,
-} from "@/features/catalog-workspace/lib/suggestion-rows";
+import { buildCardSuggestions } from "@/features/catalog-workspace/lib/suggestion-rows";
 
 interface PassFace {
   face: AdminPrintingResponse;
@@ -306,7 +303,6 @@ function isWebUrl(url: string): boolean {
 interface PassContributor {
   name: string;
   note: string | null;
-  otherChanges: number;
 }
 
 export function passContributor(
@@ -319,7 +315,6 @@ export function passContributor(
   return {
     name: source?.submittedByName ?? submission?.submitterName ?? "Contributor",
     note: source?.submissionNote ?? submission?.note ?? null,
-    otherChanges: submission === undefined ? 0 : Math.max(0, submissionChangeCount(submission) - 1),
   };
 }
 

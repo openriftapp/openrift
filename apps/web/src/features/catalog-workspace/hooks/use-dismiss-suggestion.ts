@@ -4,6 +4,7 @@ import {
   restoreCandidateValueFn,
   useDismissCandidateValue,
 } from "@/features/admin/hooks/use-admin-card-mutations";
+import { adminKeys } from "@/features/admin/lib/admin-query-keys";
 import { useWorkspaceUndo } from "@/features/catalog-workspace/hooks/use-workspace-undo";
 import { useQueueWorkspaceWrite } from "@/features/catalog-workspace/hooks/workspace-writes";
 import type {
@@ -15,6 +16,7 @@ import {
   hiddenUndoText,
   undoScope,
 } from "@/features/catalog-workspace/lib/workspace-undo";
+import { cardSubmissionsKeys } from "@/features/contribute/lib/contribute-query-keys";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 import { withWriteSignal } from "@/lib/write-signal";
 
@@ -27,9 +29,16 @@ export interface DismissedSuggestion {
   source: string;
 }
 
+const SETTLED_SUBMISSION_SCOPE: QueryScope = [
+  adminKeys.workspace,
+  adminKeys.reviewQueue,
+  adminKeys.cards.list,
+  cardSubmissionsKeys.root,
+];
+
 /** Hides each value on its source row; one click is one undo step, however many rows it hid. */
 export function useDismissSuggestion(scope: QueryScope, record: string) {
-  const dismiss = useDismissCandidateValue(scope);
+  const dismiss = useDismissCandidateValue([...scope, ...SETTLED_SUBMISSION_SCOPE]);
   const queueWrite = useQueueWorkspaceWrite();
   const { announce } = useWorkspaceUndo();
 

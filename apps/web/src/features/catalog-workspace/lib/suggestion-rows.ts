@@ -60,13 +60,6 @@ export interface CardSuggestions {
   enterTargets: EnterTarget[];
 }
 
-export function submissionChangeCount(submission: AttentionSubmission): number {
-  return submission.groups.reduce(
-    (total, group) => total + (group.kind === "new-printing" ? 1 : group.changes.length),
-    0,
-  );
-}
-
 export function buildCardSuggestions(
   detail: AdminCardDetailResponse,
   submissions: readonly AttentionSubmission[],

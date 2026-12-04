@@ -98,6 +98,10 @@ const newPrintingVisible = sql<boolean>`(
   and ${visibleCandidatePrinting("cp", "cc")}
 )`;
 
+function forCandidate(column: string, candidateCardId?: string) {
+  return candidateCardId === undefined ? sql`` : sql`and ${sql.ref(column)} = ${candidateCardId}`;
+}
+
 const printingsOfFace = sql`
   select fp.id, false as is_back from printings fp where fp.face1_id = f.id
   union all
@@ -106,7 +110,9 @@ const printingsOfFace = sql`
 
 export function workspaceQueueRepo(db: Kysely<Database>) {
   return {
-    async uncheckedCardDifferences(): Promise<WorkspaceCardDifferenceRow[]> {
+    async uncheckedCardDifferences(
+      candidateCardId?: string,
+    ): Promise<WorkspaceCardDifferenceRow[]> {
       const rows = await sql<WorkspaceCardDifferenceRow>`
         select
           cc.id,
@@ -123,6 +129,7 @@ export function workspaceQueueRepo(db: Kysely<Database>) {
         where cc.checked_at is null
           and ${reviewableProvider}
           and ${visibleCandidateCard("cc")}
+          ${forCandidate("cc.id", candidateCardId)}
       `.execute(db);
       return rows.rows;
     },
@@ -138,7 +145,9 @@ export function workspaceQueueRepo(db: Kysely<Database>) {
       return rows.rows;
     },
 
-    async uncheckedLinkedPrintings(): Promise<WorkspaceLinkedPrintingRow[]> {
+    async uncheckedLinkedPrintings(
+      candidateCardId?: string,
+    ): Promise<WorkspaceLinkedPrintingRow[]> {
       // Keep the pending ids behind array(): as a join, the planner prices the live-side
       // subqueries for thousands of rows (hidden providers skew it) and JIT-compiles the query.
       const rows = await sql<WorkspaceLinkedPrintingRow>`
@@ -172,6 +181,7 @@ export function workspaceQueueRepo(db: Kysely<Database>) {
             and pending.printing_id is not null
             and ${reviewableProvider}
             and ${visibleCandidatePrinting("pending", "cc")}
+            ${forCandidate("pending.candidate_card_id", candidateCardId)}
         ))
       `.execute(db);
       return rows.rows;
@@ -191,7 +201,7 @@ export function workspaceQueueRepo(db: Kysely<Database>) {
       return rows.rows[0];
     },
 
-    async newCandidatePrintings(): Promise<WorkspaceNewPrintingRow[]> {
+    async newCandidatePrintings(candidateCardId?: string): Promise<WorkspaceNewPrintingRow[]> {
       const rows = await sql<WorkspaceNewPrintingRow>`
         select
           cp.id,
@@ -210,6 +220,7 @@ export function workspaceQueueRepo(db: Kysely<Database>) {
         join candidate_cards cc on cc.id = cp.candidate_card_id
         join lateral (${cardForCandidate}) live_card on true
         where ${newPrintingVisible}
+          ${forCandidate("cp.candidate_card_id", candidateCardId)}
       `.execute(db);
       return rows.rows;
     },

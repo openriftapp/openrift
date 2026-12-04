@@ -46,6 +46,7 @@ import { recordAdminEvent } from "../../system/services/record-admin-event.js";
 import { assertProvidersInScope } from "../lib/card-review-scope.js";
 import type { CardSubmissionRow } from "../repositories/card-submissions.js";
 import { finishPrintingAccepts } from "./accept-candidate-printings.js";
+import { settleWhenDecided } from "./card-submission-outcomes.js";
 import { relinkCandidatePrintings } from "./relink-candidates.js";
 import { discardSubmissionUploads } from "./submission-uploads.js";
 
@@ -100,6 +101,7 @@ export interface AcceptSubmissionArgs extends ReviewerArgs {
   newPrintings: NewPrintingPick[];
   images: ImagePick[];
   markApplied?: boolean;
+  untilDecided?: boolean;
 }
 
 interface SkippedNewPrinting {
@@ -368,6 +370,13 @@ export async function acceptSubmission(
       count += 1;
     }
 
+    if (args.untilDecided === true && args.markApplied !== true) {
+      if (liveCard && count > 0) {
+        await trx.cardSubmissions.credit(submission.id, liveCard.id);
+      }
+      return { applied: count, status: "pending" as CardSubmissionStatus };
+    }
+
     await trx.candidateCards.checkCandidateCard(candidateCardId);
     // A skipped printing is still waiting on an admin list, so checking it here
     // would drop it out of the queue without anyone having decided anything.
@@ -391,7 +400,11 @@ export async function acceptSubmission(
   await finishPrintingAccepts(repos, io, created, { catalogChanged: applied > 0 });
   rehostImagesInBackground(io, repos.printingImages, imageIds);
   const createdPrintingIds = created.map((printing) => printing.printingId);
-  if (status !== "accepted") {
+  let settled = status;
+  if (status === "pending") {
+    const outcome = await settleWhenDecided(repos, io, { candidateCardId, adminUserId, now });
+    settled = outcome?.status ?? status;
+  } else if (status !== "accepted") {
     await discardSubmissionUploads(io, repos, candidateCardId);
   }
 
@@ -403,7 +416,7 @@ export async function acceptSubmission(
     cardSlug: liveCard?.slug ?? null,
     newValues: {
       candidateCardId,
-      status,
+      status: settled,
       applied,
       cardFields: cardFields.map((pick) => pick.field),
       printingFields: printingFields.map((pick) => `${pick.printingId}:${pick.field}`),
@@ -413,7 +426,7 @@ export async function acceptSubmission(
     },
   });
 
-  return { status, applied, createdPrintingIds, skipped };
+  return { status: settled, applied, createdPrintingIds, skipped };
 }
 
 export async function rejectSubmission(

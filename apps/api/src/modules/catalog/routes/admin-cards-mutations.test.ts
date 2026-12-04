@@ -10,7 +10,10 @@ import type { Variables } from "../../../types.js";
 import { finishPrintingAccepts } from "../../candidates/services/accept-candidate-printings.js";
 import { acceptFavoritePrintingsForCard } from "../../candidates/services/accept-favorite-printings.js";
 import { acceptFavoriteNewCard } from "../../candidates/services/accept-gallery.js";
-import { resolveCheckedSubmissions } from "../../candidates/services/card-submission-outcomes.js";
+import {
+  resolveCheckedSubmissions,
+  settleWhenDecided,
+} from "../../candidates/services/card-submission-outcomes.js";
 import { importErrata } from "../../candidates/services/import-errata.js";
 import { ingestCandidates } from "../../candidates/services/ingest-candidates.js";
 import {
@@ -57,6 +60,7 @@ vi.mock("../../candidates/services/relink-candidates.js", () => ({
 }));
 vi.mock("../../candidates/services/card-submission-outcomes.js", () => ({
   resolveCheckedSubmissions: vi.fn(async () => []),
+  settleWhenDecided: vi.fn(async () => null),
 }));
 
 vi.mock("@openrift/shared/fix-typography", async (importOriginal) => ({
@@ -434,10 +438,11 @@ describe("POST /cards/candidate-cards/uncheck-batch", () => {
 describe("POST /cards/candidate-values/dismiss", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.mocked(settleWhenDecided).mockResolvedValue(null);
   });
 
   it("records the dismissed value on the source row", async () => {
-    mockCandidateCards.dismissCandidateValue.mockResolvedValue(true);
+    mockCandidateCards.dismissCandidateValue.mockResolvedValue({ candidateCardId: "cc-1" });
 
     const res = await app.request("/api/admin/v1/cards/candidate-values/dismiss", {
       method: "POST",
@@ -462,7 +467,7 @@ describe("POST /cards/candidate-values/dismiss", () => {
   });
 
   it("records nothing for a missing source row", async () => {
-    mockCandidateCards.dismissCandidateValue.mockResolvedValue(false);
+    mockCandidateCards.dismissCandidateValue.mockResolvedValue(undefined);
 
     const res = await app.request("/api/admin/v1/cards/candidate-values/dismiss", {
       method: "POST",
@@ -472,6 +477,30 @@ describe("POST /cards/candidate-values/dismiss", () => {
 
     expect(res.status).toBe(404);
     expect(mockAdminEvents.insertMany).not.toHaveBeenCalled();
+  });
+
+  it("settles a contribution whose last open field was dismissed", async () => {
+    mockCandidateCards.dismissCandidateValue.mockResolvedValue({ candidateCardId: "cc-1" });
+    vi.mocked(settleWhenDecided).mockResolvedValue({ submissionId: "sub-1", status: "accepted" });
+
+    const res = await app.request("/api/admin/v1/cards/candidate-values/dismiss", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind: "printing",
+        candidateId: CP_ID,
+        field: "publicCode",
+        value: "RAD-R02c-P-EN",
+      }),
+    });
+
+    expect(res.status).toBe(204);
+    expect(settleWhenDecided).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({ candidateCardId: "cc-1", adminUserId: USER_ID }),
+    );
+    expect(mockNotifySubmitterOfCardAcceptance).toHaveBeenCalledWith(expect.anything(), "sub-1");
   });
 });
 

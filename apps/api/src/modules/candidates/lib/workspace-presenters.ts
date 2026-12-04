@@ -151,7 +151,9 @@ export function cardSourceDifferences(row: Pick<WorkspaceCardDifferenceRow, "can
 }
 
 export function linkedPrintingDifferences(
-  row: Pick<WorkspaceLinkedPrintingRow, "candidate" | "live" | "printedTotal">,
+  row: Pick<WorkspaceLinkedPrintingRow, "candidate" | "live" | "printedTotal"> & {
+    provider?: string;
+  },
   costKeywords: readonly string[],
 ): LinkedPrintingDifferences {
   const { imageUrl, imageFingerprint, dismissedValues, ...candidate } = row.candidate;
@@ -160,7 +162,8 @@ export function linkedPrintingDifferences(
     hasFieldValue(imageUrl) &&
     !isDismissedValue(dismissedValues, "imageUrl", imageUrl) &&
     !imageUrls.includes(imageUrl as string) &&
-    classifyAgainstLive(imageFingerprint, imageFingerprints) !== "same";
+    (row.provider === USER_SUBMISSION_PROVIDER ||
+      classifyAgainstLive(imageFingerprint, imageFingerprints) !== "same");
   const normalized = normalizeProvidedPrintingRecord(candidate, {
     costKeywords,
     printedTotal: row.printedTotal,

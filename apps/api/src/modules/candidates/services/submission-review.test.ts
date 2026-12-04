@@ -39,6 +39,14 @@ function createRepos(overrides: Record<string, unknown> = {}) {
       setResolutionMessage: vi.fn(),
       setCard: vi.fn(),
       candidatePrintingImageUrls: vi.fn().mockResolvedValue([]),
+      pendingByCandidateCardIds: vi.fn().mockResolvedValue([pendingSubmission]),
+      credit: vi.fn(),
+      resolvePending: vi.fn().mockResolvedValue(true),
+    },
+    workspaceQueue: {
+      uncheckedCardDifferences: vi.fn().mockResolvedValue([]),
+      uncheckedLinkedPrintings: vi.fn().mockResolvedValue([]),
+      newCandidatePrintings: vi.fn().mockResolvedValue([]),
     },
     candidateCards: {
       candidateCardById: vi.fn().mockResolvedValue(candidate),
@@ -564,6 +572,50 @@ describe("acceptSubmission", () => {
       acceptedCardId: null,
     });
     expect(repos.cardSubmissions.candidatePrintingImageUrls).toHaveBeenCalledWith("cc-1");
+  });
+
+  it("keeps the submission open after a single pick while another field is undecided", async () => {
+    const repos = createRepos();
+    vi.mocked(repos.workspaceQueue.newCandidatePrintings).mockResolvedValue([
+      { id: "cp-9" } as never,
+    ]);
+
+    const result = await acceptSubmission(transactOn(repos), repos, io, {
+      ...baseArgs,
+      ...noPicks,
+      cardFields: [{ field: "energy", value: 3 }],
+      untilDecided: true,
+    });
+
+    expect(result).toMatchObject({ status: "pending", applied: 1 });
+    expect(repos.cardSubmissions.credit).toHaveBeenCalledWith("sub-1", "card-1");
+    expect(repos.cardSubmissions.resolve).not.toHaveBeenCalled();
+    expect(repos.cardSubmissions.resolvePending).not.toHaveBeenCalled();
+    expect(repos.candidateCards.checkCandidateCard).not.toHaveBeenCalled();
+    expect(repos.candidateCards.checkCandidatePrintingsForCard).not.toHaveBeenCalled();
+    expect(repos.cardSubmissions.candidatePrintingImageUrls).not.toHaveBeenCalled();
+  });
+
+  it("settles a single pick as accepted when it was the last undecided field", async () => {
+    const repos = createRepos();
+    vi.mocked(repos.cardSubmissions.pendingByCandidateCardIds).mockResolvedValue([
+      { ...pendingSubmission, acceptedCardId: "card-1" } as never,
+    ]);
+
+    const result = await acceptSubmission(transactOn(repos), repos, io, {
+      ...baseArgs,
+      ...noPicks,
+      cardFields: [{ field: "energy", value: 3 }],
+      untilDecided: true,
+    });
+
+    expect(result).toMatchObject({ status: "accepted", applied: 1 });
+    expect(repos.cardSubmissions.resolvePending).toHaveBeenCalledWith("sub-1", {
+      status: "accepted",
+      resolvedAt: NOW,
+      resolvedByUserId: ADMIN_ID,
+      acceptedCardId: "card-1",
+    });
   });
 
   it("settles as accepted without a pick when the admin marks it applied", async () => {

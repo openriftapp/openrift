@@ -9,6 +9,7 @@ import { isSubmissionUploadUrl } from "@openrift/shared/contribute-schema";
 import type { Repos } from "../../../deps.js";
 import type { Io } from "../../../io.js";
 import { adoptedFields, computeProposedDiff } from "../lib/card-submission-diff.js";
+import { cardSourceDifferences, linkedPrintingDifferences } from "../lib/workspace-presenters.js";
 import { discardSubmissionUploads } from "./submission-uploads.js";
 
 export function outcomeForCheckedSubmission(
@@ -140,4 +141,63 @@ export async function reopenUnignoredSubmission(
     return;
   }
   await repos.cardSubmissions.reopen(submission.id);
+}
+
+/** An attached image counts as decided while it still awaits rehosting. */
+export async function hasUndecidedCandidateRows(
+  repos: Pick<Repos, "keywords" | "workspaceQueue" | "printingImages">,
+  candidateCardId: string,
+): Promise<boolean> {
+  const [cardRows, linkedRows, newRows, costKeywords] = await Promise.all([
+    repos.workspaceQueue.uncheckedCardDifferences(candidateCardId),
+    repos.workspaceQueue.uncheckedLinkedPrintings(candidateCardId),
+    repos.workspaceQueue.newCandidatePrintings(candidateCardId),
+    repos.keywords.listCostKeywords(),
+  ]);
+  if (newRows.length > 0 || cardRows.some((row) => cardSourceDifferences(row).length > 0)) {
+    return true;
+  }
+  const differences = linkedRows.map((row) => ({
+    imageUrl: row.candidate.imageUrl,
+    ...linkedPrintingDifferences(row, costKeywords),
+  }));
+  if (differences.some((row) => row.faceFields.length > 0 || row.printingFields.length > 0)) {
+    return true;
+  }
+  const newImages = differences.flatMap((row) =>
+    row.newImage && typeof row.imageUrl === "string" ? [row.imageUrl] : [],
+  );
+  const attached = await repos.printingImages.originalUrlsInUse(newImages);
+  return newImages.some((url) => !attached.has(url));
+}
+
+export async function settleWhenDecided(
+  repos: Repos,
+  io: Io,
+  args: { candidateCardId: string; adminUserId: string; now: Date },
+): Promise<{ submissionId: string; status: CardSubmissionStatus } | null> {
+  const { candidateCardId, adminUserId, now } = args;
+  const [submission] = await repos.cardSubmissions.pendingByCandidateCardIds([candidateCardId]);
+  if (submission === undefined) {
+    return null;
+  }
+  if (await hasUndecidedCandidateRows(repos, candidateCardId)) {
+    return { submissionId: submission.id, status: "pending" };
+  }
+  const status = submission.acceptedCardId === null ? "not_applied" : "accepted";
+  const settled = await repos.cardSubmissions.resolvePending(submission.id, {
+    status,
+    resolvedAt: now,
+    resolvedByUserId: adminUserId,
+    acceptedCardId: submission.acceptedCardId,
+  });
+  if (!settled) {
+    return null;
+  }
+  await repos.candidateCards.checkCandidateCard(candidateCardId);
+  await repos.candidateCards.checkCandidatePrintingsForCard(candidateCardId);
+  if (status !== "accepted") {
+    await discardSubmissionUploads(io, repos, candidateCardId);
+  }
+  return { submissionId: submission.id, status };
 }

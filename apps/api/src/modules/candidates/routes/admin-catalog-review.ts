@@ -46,6 +46,7 @@ export const adminCatalogReviewRouter = {
       newPrintings: input.newPrintings,
       images: input.images,
       markApplied: input.markApplied,
+      untilDecided: input.untilDecided,
       adminUserId: context.userId,
       scope,
       now: new Date(),

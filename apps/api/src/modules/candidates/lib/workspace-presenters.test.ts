@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  encodeFingerprint,
+  MARK_STORED_HEIGHT,
+  MARK_STORED_WIDTH,
+} from "../../../lib/image-fingerprint.js";
 import type { ComparablePrintingValues } from "../repositories/candidate-comparison-sql.js";
 import type { WorkspaceLinkedPrintingRow } from "../repositories/workspace-queue.js";
 import type { WorkspaceQueueSources } from "./workspace-presenters.js";
@@ -38,6 +43,13 @@ const LIVE_PRINTING: ComparablePrintingValues = {
   releasePrecision: "month",
   announcedAt: null,
 };
+
+function sameLookingFingerprint(): string {
+  const mark = new Uint8Array(MARK_STORED_WIDTH * MARK_STORED_HEIGHT).map(
+    (_, index) => index % 200,
+  );
+  return encodeFingerprint({ landscape: false, hash: new Uint8Array(8), mark });
+}
 
 function sources(over: Partial<WorkspaceQueueSources> = {}): WorkspaceQueueSources {
   return {
@@ -102,6 +114,23 @@ describe("linkedPrintingDifferences", () => {
   it("flags an image the face does not show yet", () => {
     const row = linked({}, { imageUrl: "https://img.example/new.png" });
     expect(linkedPrintingDifferences(row, []).newImage).toBe(true);
+  });
+
+  it("flags a contributed image even when it looks like one the face shows", () => {
+    const same = sameLookingFingerprint();
+    const provided = linked({}, {
+      imageUrl: "https://img.example/new.png",
+      imageFingerprint: same,
+    } as never);
+    provided.live.imageFingerprints = [same];
+    expect(linkedPrintingDifferences(provided, []).newImage).toBe(false);
+
+    const contributed = linked({ provider: "usersubmission" }, {
+      imageUrl: "https://img.example/new.png",
+      imageFingerprint: same,
+    } as never);
+    contributed.live.imageFingerprints = [same];
+    expect(linkedPrintingDifferences(contributed, []).newImage).toBe(true);
   });
 
   it("does not flag an image the face already shows", () => {

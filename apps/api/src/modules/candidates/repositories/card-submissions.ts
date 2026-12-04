@@ -278,6 +278,35 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         .execute();
     },
 
+    async credit(id: string, cardId: string): Promise<void> {
+      await db
+        .updateTable("cardSubmissions")
+        .set({ acceptedCardId: cardId })
+        .where("id", "=", id)
+        .where("status", "=", "pending")
+        .where("acceptedCardId", "is", null)
+        .execute();
+    },
+
+    async resolvePending(
+      id: string,
+      values: {
+        status: Exclude<CardSubmissionStatus, "pending">;
+        resolvedAt: Date;
+        resolvedByUserId: string;
+        acceptedCardId: string | null;
+      },
+    ): Promise<boolean> {
+      const rows = await db
+        .updateTable("cardSubmissions")
+        .set(values)
+        .where("id", "=", id)
+        .where("status", "=", "pending")
+        .returning("id")
+        .execute();
+      return rows.length > 0;
+    },
+
     async reopen(id: string): Promise<void> {
       await db
         .updateTable("cardSubmissions")

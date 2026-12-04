@@ -195,6 +195,20 @@ describe.skipIf(!ctx)("shared candidate filters (integration)", () => {
     expect(fromQueue.live).toEqual(fromMatching.live);
   });
 
+  it("reads the queue for one candidate alone", async () => {
+    const [cards, linked, unlinked, hidden] = await Promise.all([
+      queue.uncheckedCardDifferences(ids.visible),
+      queue.uncheckedLinkedPrintings(ids.visible),
+      queue.newCandidatePrintings(ids.visible),
+      queue.newCandidatePrintings(ids.hidden),
+    ]);
+
+    expect(cards.map((row) => row.id)).toEqual([ids.visible]);
+    expect(linked.map((row) => row.id)).toEqual([ids.visibleLinked]);
+    expect(unlinked.map((row) => row.id)).toEqual([ids.visibleNew]);
+    expect(hidden).toEqual([]);
+  });
+
   it("offers only unlinked printings of visible, unignored candidates for acceptance", async () => {
     const acceptable = await detail.acceptableCandidatePrintings([
       ids.visible,

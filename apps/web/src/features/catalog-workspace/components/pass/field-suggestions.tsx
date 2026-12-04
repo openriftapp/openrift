@@ -69,6 +69,7 @@ export function FieldSuggestions<S extends FieldSuggestion>({
           value={preview ?? value}
           pending={pending || decisions.markingApplied}
           onUse={() => onUse(suggestion)}
+          onDismiss={onDismiss && (() => onDismiss([suggestion]))}
           onReject={() => decisions.onReject(candidateCardId, "Correction")}
           onMove={onMove && (() => onMove(candidateCardId))}
           onMarkApplied={() => decisions.onMarkApplied(candidateCardId)}

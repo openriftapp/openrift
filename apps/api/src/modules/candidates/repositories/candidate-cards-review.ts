@@ -324,16 +324,25 @@ export function candidateReviewRepo(db: Kysely<Database>) {
       candidateId: string,
       field: string,
       value: unknown,
-    ): Promise<boolean> {
-      const rows = await db
-        .updateTable(kind === "card" ? "candidateCards" : "candidatePrintings")
+    ): Promise<{ candidateCardId: string } | undefined> {
+      if (kind === "card") {
+        return await db
+          .updateTable("candidateCards")
+          .set({
+            dismissedValues: sql`dismissed_values || jsonb_build_object(${field}::text, ${value ?? null}::jsonb)`,
+          })
+          .where("id", "=", candidateId)
+          .returning("id as candidateCardId")
+          .executeTakeFirst();
+      }
+      return await db
+        .updateTable("candidatePrintings")
         .set({
           dismissedValues: sql`dismissed_values || jsonb_build_object(${field}::text, ${value ?? null}::jsonb)`,
         })
         .where("id", "=", candidateId)
-        .returning("id")
-        .execute();
-      return rows.length > 0;
+        .returning("candidateCardId")
+        .executeTakeFirst();
     },
 
     async restoreCandidateValue(

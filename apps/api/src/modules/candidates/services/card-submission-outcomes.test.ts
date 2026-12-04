@@ -7,6 +7,7 @@ import {
   rejectIgnoredSubmission,
   reopenUnignoredSubmission,
   resolveCheckedSubmissions,
+  settleWhenDecided,
 } from "./card-submission-outcomes.js";
 
 const NOW = new Date("2026-08-13T12:00:00Z");
@@ -457,5 +458,182 @@ describe("reopenUnignoredSubmission", () => {
       externalId: "jinx--20260813-1200--u1",
     });
     expect(reopen).not.toHaveBeenCalled();
+  });
+});
+
+describe("settleWhenDecided", () => {
+  const live = {
+    shortCode: "RAD-R02c",
+    setId: "RAD",
+    rarity: "common",
+    artVariant: "normal",
+    isSigned: false,
+    isOvernumbered: false,
+    markerSlugs: ["promo"],
+    distributionChannelSlugs: [],
+    finish: "foil",
+    size: "standard",
+    artist: "Kudos Studio",
+    publicCode: "RAD-R02-P-EN",
+    printedRulesText: null,
+    printedEffectText: null,
+    flavorText: null,
+    language: "EN",
+    printedName: null,
+    printedYear: null,
+    releasedAt: null,
+    releasePrecision: null,
+    announcedAt: null,
+  };
+
+  function linkedRow(candidate: Record<string, unknown>) {
+    return {
+      id: "cp-1",
+      candidateCardId: "cc-1",
+      provider: "usersubmission",
+      createdAt: NOW,
+      printedTotal: null,
+      printingId: "printing-1",
+      faceId: "face-1",
+      side: 1,
+      cardSlug: "calm-rune",
+      cardName: "Calm Rune",
+      printingLabel: "RAD-R02c foil EN",
+      faceShortCode: "RAD-R02c",
+      candidate: {
+        ...live,
+        imageUrl: null,
+        imageFingerprint: null,
+        dismissedValues: {},
+        ...candidate,
+      },
+      live: { ...live, setReleasedAt: null, imageUrls: [], imageFingerprints: [] },
+    };
+  }
+
+  function settleRepos(options: {
+    acceptedCardId: string | null;
+    linked?: unknown[];
+    attachedUrls?: string[];
+  }) {
+    const repos = {
+      cardSubmissions: {
+        pendingByCandidateCardIds: vi.fn(async (): Promise<unknown[]> => [
+          { id: "sub-1", candidateCardId: "cc-1", acceptedCardId: options.acceptedCardId },
+        ]),
+        resolvePending: vi.fn(async () => true),
+        candidatePrintingImageUrls: vi.fn(async () => []),
+      },
+      printingImages: {
+        originalUrlsInUse: vi.fn(async () => new Set(options.attachedUrls)),
+      },
+      candidateCards: {
+        checkCandidateCard: vi.fn(),
+        checkCandidatePrintingsForCard: vi.fn(),
+      },
+      workspaceQueue: {
+        uncheckedCardDifferences: vi.fn(async () => []),
+        uncheckedLinkedPrintings: vi.fn(async () => options.linked ?? []),
+        newCandidatePrintings: vi.fn(async () => []),
+      },
+      keywords: { listCostKeywords: vi.fn(async () => []) },
+    };
+    return { repos, settle: repos as unknown as Repos };
+  }
+
+  const args = { candidateCardId: "cc-1", adminUserId: ADMIN_ID, now: NOW };
+
+  it("keeps the submission open while a proposed field still differs", async () => {
+    const { repos, settle } = settleRepos({
+      acceptedCardId: "card-1",
+      linked: [linkedRow({ publicCode: "RAD-R02c-P-EN" })],
+    });
+
+    expect(await settleWhenDecided(settle, mockIo, args)).toEqual({
+      submissionId: "sub-1",
+      status: "pending",
+    });
+    expect(repos.candidateCards.checkCandidateCard).not.toHaveBeenCalled();
+    expect(repos.candidateCards.checkCandidatePrintingsForCard).not.toHaveBeenCalled();
+    expect(repos.cardSubmissions.resolvePending).not.toHaveBeenCalled();
+    expect(repos.cardSubmissions.candidatePrintingImageUrls).not.toHaveBeenCalled();
+  });
+
+  it("settles as accepted once the rest is decided after an earlier accept", async () => {
+    const { repos, settle } = settleRepos({
+      acceptedCardId: "card-1",
+      linked: [
+        linkedRow({
+          publicCode: "RAD-R02c-P-EN",
+          dismissedValues: { publicCode: "RAD-R02c-P-EN" },
+        }),
+      ],
+    });
+
+    expect(await settleWhenDecided(settle, mockIo, args)).toEqual({
+      submissionId: "sub-1",
+      status: "accepted",
+    });
+    expect(repos.candidateCards.checkCandidateCard).toHaveBeenCalledWith("cc-1");
+    expect(repos.candidateCards.checkCandidatePrintingsForCard).toHaveBeenCalledWith("cc-1");
+    expect(repos.cardSubmissions.resolvePending).toHaveBeenCalledWith("sub-1", {
+      status: "accepted",
+      resolvedAt: NOW,
+      resolvedByUserId: ADMIN_ID,
+      acceptedCardId: "card-1",
+    });
+  });
+
+  it("settles as not_applied when every field was dismissed", async () => {
+    const { repos, settle } = settleRepos({ acceptedCardId: null });
+
+    expect(await settleWhenDecided(settle, mockIo, args)).toEqual({
+      submissionId: "sub-1",
+      status: "not_applied",
+    });
+    expect(repos.cardSubmissions.resolvePending).toHaveBeenCalledWith(
+      "sub-1",
+      expect.objectContaining({ status: "not_applied", acceptedCardId: null }),
+    );
+    expect(repos.cardSubmissions.candidatePrintingImageUrls).toHaveBeenCalledWith("cc-1");
+  });
+
+  it("does nothing for a candidate without an open submission", async () => {
+    const { repos, settle } = settleRepos({ acceptedCardId: null });
+    repos.cardSubmissions.pendingByCandidateCardIds.mockResolvedValue([]);
+
+    expect(await settleWhenDecided(settle, mockIo, args)).toBeNull();
+    expect(repos.candidateCards.checkCandidateCard).not.toHaveBeenCalled();
+  });
+
+  it("counts an attached image that still awaits rehosting as decided", async () => {
+    const { repos, settle } = settleRepos({
+      acceptedCardId: "card-1",
+      linked: [linkedRow({ imageUrl: "https://uploads.example/rune.png" })],
+      attachedUrls: ["https://uploads.example/rune.png"],
+    });
+
+    expect(await settleWhenDecided(settle, mockIo, args)).toMatchObject({ status: "accepted" });
+    expect(repos.printingImages.originalUrlsInUse).toHaveBeenCalledWith([
+      "https://uploads.example/rune.png",
+    ]);
+  });
+
+  it("keeps a contributed image nobody attached undecided", async () => {
+    const { repos, settle } = settleRepos({
+      acceptedCardId: "card-1",
+      linked: [linkedRow({ imageUrl: "https://uploads.example/rune.png" })],
+    });
+
+    expect(await settleWhenDecided(settle, mockIo, args)).toMatchObject({ status: "pending" });
+    expect(repos.cardSubmissions.resolvePending).not.toHaveBeenCalled();
+  });
+
+  it("reports nothing when a concurrent settle resolved the submission first", async () => {
+    const { repos, settle } = settleRepos({ acceptedCardId: "card-1" });
+    repos.cardSubmissions.resolvePending.mockResolvedValue(false);
+
+    expect(await settleWhenDecided(settle, mockIo, args)).toBeNull();
+    expect(repos.candidateCards.checkCandidateCard).not.toHaveBeenCalled();
   });
 });

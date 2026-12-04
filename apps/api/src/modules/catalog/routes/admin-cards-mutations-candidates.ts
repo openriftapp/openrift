@@ -13,7 +13,10 @@ import {
   assertCandidatePrintingsInScope,
   reviewableProviderScope,
 } from "../../candidates/lib/card-review-scope.js";
-import { resolveCheckedSubmissions } from "../../candidates/services/card-submission-outcomes.js";
+import {
+  resolveCheckedSubmissions,
+  settleWhenDecided,
+} from "../../candidates/services/card-submission-outcomes.js";
 import {
   checkCardCandidates,
   recordCandidateChecks,
@@ -159,6 +162,14 @@ export const adminCardMutationsCandidatesRouter = {
         throw errors.NOT_FOUND();
       }
       await recordDismissal(context, "dismiss-value", input);
+      const outcome = await settleWhenDecided(context.repos, context.io, {
+        candidateCardId: found.candidateCardId,
+        adminUserId: context.userId,
+        now: new Date(),
+      });
+      if (outcome?.status === "accepted") {
+        void context.services.notifySubmitterOfCardAcceptance(context.repos, outcome.submissionId);
+      }
     },
   ),
 

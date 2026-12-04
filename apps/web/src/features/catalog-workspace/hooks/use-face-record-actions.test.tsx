@@ -201,7 +201,7 @@ describe("useFaceSuggestionWrites", () => {
     expect(mocks.acceptPrintingFieldFn).toHaveBeenCalledWith({ data: revert, signal });
   });
 
-  it("settles a contributor proposal through the submission", async () => {
+  it("accepts a contributor proposal one value at a time, leaving the rest open", async () => {
     const { model, source, candidate } = setup({ contributor: true });
     const { result } = renderWrites(model);
     const [image, field] = chipsOf(model);
@@ -211,6 +211,7 @@ describe("useFaceSuggestionWrites", () => {
       {
         candidateCardId: source.id,
         images: [{ candidatePrintingId: candidate.id, printingId: "printing-1", faceId: "face-1" }],
+        untilDecided: true,
       },
       { signal: expect.any(AbortSignal) },
     );
@@ -228,6 +229,7 @@ describe("useFaceSuggestionWrites", () => {
             source: "provider",
           },
         ],
+        untilDecided: true,
       },
       { signal: expect.any(AbortSignal) },
     );

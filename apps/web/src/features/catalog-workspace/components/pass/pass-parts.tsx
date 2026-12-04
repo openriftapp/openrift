@@ -1,5 +1,4 @@
 import type { WorkspaceOwner } from "@openrift/shared/contracts/admin/catalog-workspace";
-import { pluralize } from "@openrift/shared/strings";
 import { useCanGoBack, useLocation, useRouter } from "@tanstack/react-router";
 import { EllipsisVerticalIcon } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
@@ -88,12 +87,14 @@ export function SourceUse({
 export function ContributionActions({
   pending,
   onUse,
+  onDismiss,
   onMarkApplied,
   onReject,
   onMove,
 }: {
   pending: boolean;
   onUse?: () => void;
+  onDismiss?: () => void;
   onMarkApplied: () => void;
   onReject: () => void;
   onMove?: () => void;
@@ -103,6 +104,17 @@ export function ContributionActions({
       {onUse && (
         <Button variant="outline" size="sm" disabled={pending} onClick={onUse}>
           Use
+        </Button>
+      )}
+      {onDismiss && (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          title="Leave this value unapplied and keep the rest of the contribution open"
+          onClick={onDismiss}
+        >
+          Don&apos;t use
         </Button>
       )}
       <Button variant="outline" size="sm" disabled={pending} onClick={onMarkApplied}>
@@ -168,9 +180,9 @@ export function ContributionBlock({
   name,
   note,
   value,
-  otherChanges = 0,
   pending,
   onUse,
+  onDismiss,
   onMarkApplied,
   onReject,
   onMove,
@@ -178,9 +190,9 @@ export function ContributionBlock({
   name: string;
   note: string | null;
   value: ReactNode;
-  otherChanges?: number;
   pending: boolean;
   onUse: () => void;
+  onDismiss?: () => void;
   onMarkApplied: () => void;
   onReject: () => void;
   onMove?: () => void;
@@ -193,15 +205,10 @@ export function ContributionBlock({
       value={value}
       className="col-span-full sm:col-span-2 sm:col-start-2"
     >
-      {otherChanges > 0 && (
-        <p className="text-muted-foreground text-sm">
-          Use closes the proposal. Its {otherChanges} other {pluralize(otherChanges, "change")}{" "}
-          {pluralize(otherChanges, "stays", "stay")} unapplied.
-        </p>
-      )}
       <ContributionActions
         pending={pending}
         onUse={onUse}
+        onDismiss={onDismiss}
         onMarkApplied={onMarkApplied}
         onReject={onReject}
         onMove={onMove}

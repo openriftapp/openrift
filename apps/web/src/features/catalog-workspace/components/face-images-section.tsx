@@ -129,6 +129,7 @@ export function FaceImagesSection({
     contributorName: (candidateCardId) =>
       passContributor(detail, submissions, candidateCardId).name,
   });
+  const dismissValue = useDismissSuggestion(cardRecordScope(cardSlug), face.expectedPrintingId);
 
   const side = sideOf(face);
   const printingIds = new Set(printings.map((printing) => printing.id));
@@ -252,8 +253,27 @@ export function FaceImagesSection({
                   landscape={landscape}
                 />
               }
-              pending={writes.pending}
+              pending={writes.pending || dismissValue.pending}
               onUse={() => void writes.apply({ kind: "image", key: image.candidate.id, image })}
+              onDismiss={
+                isAdmin
+                  ? () =>
+                      void dismissValue.run([
+                        {
+                          kind: "printing",
+                          candidateId: image.candidate.id,
+                          field: "imageUrl",
+                          value: image.candidate.imageUrl,
+                          label: "the image",
+                          source: passContributor(
+                            detail,
+                            submissions,
+                            image.candidate.candidateCardId,
+                          ).name,
+                        },
+                      ])
+                  : undefined
+              }
               onReject={() => decisions.onReject(image.candidate.candidateCardId, "Image")}
               onMove={
                 decisions.onMove && (() => decisions.onMove?.(image.candidate.candidateCardId))
