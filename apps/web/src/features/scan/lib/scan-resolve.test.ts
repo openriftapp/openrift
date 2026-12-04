@@ -444,6 +444,152 @@ describe("resolveLock", () => {
     expect(resolveLock(lock("img-a", true), index)).toEqual({ kind: "unknown" });
     expect(resolveLock(lock("img-a", false), index)).toEqual({ kind: "unknown" });
   });
+
+  describe("a printing without an image", () => {
+    const shared = { shortCode: "OGN-020", cardId: "card-20" };
+    const en = withImage(stubPrinting({ printingId: "p-en", language: "EN", ...shared }), "img-en");
+    const sc = withImage(stubPrinting({ printingId: "p-sc", language: "SC", ...shared }), "img-sc");
+    const fr = stubPrinting({ printingId: "p-fr", language: "FR", images: [], ...shared });
+    const bank = stubBank({ "img-en": "art-1", "img-sc": "art-1" });
+
+    it("is added for an unresolved lock", () => {
+      const index = buildScanPrintingIndex([en, sc, fr], bank);
+      const resolution = resolveLock(lock("img-en", false), index, "FR");
+      expect(resolution.kind).toBe("auto");
+      if (resolution.kind === "auto") {
+        expect(resolution.printing.printingId).toBe("p-fr");
+      }
+    });
+
+    it("replaces the engine's pick on a resolved lock", () => {
+      const index = buildScanPrintingIndex([en, sc, fr], bank);
+      const resolution = resolveLock(lock("img-en", true), index, "FR");
+      expect(resolution.kind).toBe("auto");
+      if (resolution.kind === "auto") {
+        expect(resolution.printing.printingId).toBe("p-fr");
+      }
+    });
+
+    it("is offered in the picker when more than the language separates the candidates", () => {
+      const alt = { shortCode: "ALT-020", cardId: "card-20" };
+      const enAlt = withImage(
+        stubPrinting({ printingId: "p-en-alt", language: "EN", ...alt }),
+        "img-en-alt",
+      );
+      const frAlt = stubPrinting({ printingId: "p-fr-alt", language: "FR", images: [], ...alt });
+      const index = buildScanPrintingIndex(
+        [en, enAlt, fr, frAlt],
+        stubBank({ "img-en": "art-1", "img-en-alt": "art-1" }),
+      );
+      const resolution = resolveLock(lock("img-en", false), index, "FR");
+      expect(resolution.kind).toBe("picker");
+      if (resolution.kind === "picker") {
+        expect(resolution.candidates.map((candidate) => candidate.printingId)).toEqual([
+          "p-en-alt",
+          "p-en",
+          "p-fr-alt",
+          "p-fr",
+        ]);
+      }
+    });
+
+    it("is offered in the picker when no language is stated", () => {
+      const index = buildScanPrintingIndex([en, sc, fr], bank);
+      const resolution = resolveLock(lock("img-en", false), index);
+      expect(resolution.kind).toBe("picker");
+      if (resolution.kind === "picker") {
+        expect(resolution.candidates.map((candidate) => candidate.printingId)).toEqual([
+          "p-en",
+          "p-fr",
+          "p-sc",
+        ]);
+      }
+    });
+
+    it("is found for a double-sided printing", () => {
+      const back = (faceId: string) => ({
+        faceId,
+        cardId: "card-21",
+        cardName: "Rune",
+        cardSlug: "rune",
+        shortCode: "OGN-021b",
+      });
+      const enFront = withImage(
+        stubPrinting({
+          printingId: "p-en-ds",
+          language: "EN",
+          shortCode: "OGN-021",
+          cardId: "card-21",
+          otherSide: back("face-en-back"),
+        }),
+        "img-en-ds",
+      );
+      const frFront = stubPrinting({
+        printingId: "p-fr-ds",
+        language: "FR",
+        shortCode: "OGN-021",
+        cardId: "card-21",
+        images: [],
+        otherSide: back("face-fr-back"),
+      });
+      const index = buildScanPrintingIndex([enFront, frFront], stubBank({ "img-en-ds": "art-1" }));
+      const resolution = resolveLock(lock("img-en-ds", true), index, "FR");
+      expect(resolution.kind).toBe("auto");
+      if (resolution.kind === "auto") {
+        expect(resolution.printing.printingId).toBe("p-fr-ds");
+      }
+    });
+
+    it("does not turn a plain scan into the only stamped one in that language", () => {
+      const promo = { id: "m-promo", slug: "promo", label: "Promo", description: null };
+      const enStamped = withImage(
+        stubPrinting({ printingId: "p-en-promo", language: "EN", markers: [promo], ...shared }),
+        "img-en",
+      );
+      const frStamped = stubPrinting({
+        printingId: "p-fr-promo",
+        language: "FR",
+        markers: [promo],
+        images: [],
+        ...shared,
+      });
+      const index = buildScanPrintingIndex(
+        [en, enStamped, frStamped],
+        stubBank({ "img-en": "art-1" }),
+      );
+      const resolution = resolveLock(lock("img-en", true), index, "FR");
+      expect(resolution.kind).toBe("auto");
+      if (resolution.kind === "auto") {
+        expect(resolution.printing.printingId).toBe("p-en");
+      }
+    });
+
+    it("is offered when a board read is unsure between cards", () => {
+      const other = withImage(
+        stubPrinting({ printingId: "p-other", shortCode: "OGN-022", cardId: "card-22" }),
+        "img-other",
+      );
+      const artKeys: Record<string, string> = { "img-en": "art-1", "img-other": "art-2" };
+      const index = buildScanPrintingIndex([en, fr, other], stubBank(artKeys));
+      const result = resolveBoardRead(
+        [{ key: "img-en", artKey: "art-1", resolved: false, alternatives: ["img-other"] }],
+        index,
+        (key) => artKeys[key] ?? key,
+      );
+      expect(
+        result.pickers[0]?.candidates.map((printing) => printing.printingId).toSorted(),
+      ).toEqual(["p-en", "p-fr", "p-other"]);
+    });
+
+    it("does not stop an add when no language is stated", () => {
+      const index = buildScanPrintingIndex([en, fr], stubBank({ "img-en": "art-1" }));
+      const resolution = resolveLock(lock("img-en", false), index);
+      expect(resolution.kind).toBe("auto");
+      if (resolution.kind === "auto") {
+        expect(resolution.printing.printingId).toBe("p-en");
+      }
+    });
+  });
 });
 
 describe("printingsByCardId", () => {

@@ -26,6 +26,7 @@ const BANK: ScanBankInfo = {
 const INDEX: ScanPrintingIndex = {
   byImageId: new Map([["k-sett", [sett]]]),
   keysByArtKey: new Map(),
+  byLanguageAgnosticKey: new Map(),
 };
 
 function mount(identifyNow: () => Promise<IdentifyAttempt>) {

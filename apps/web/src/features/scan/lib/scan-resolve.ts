@@ -11,6 +11,7 @@ export interface ScanPrintingIndex {
   byImageId: Map<string, Printing[]>;
   /** All bank keys belonging to one artwork, for unresolved locks. */
   keysByArtKey: Map<string, string[]>;
+  byLanguageAgnosticKey: Map<string, Printing[]>;
 }
 
 /** One unresolved lock waiting for the user to name its printing. */
@@ -45,7 +46,10 @@ export function buildScanPrintingIndex(
       keysByArtKey.set(artKey, [key]);
     }
   }
-  return { byImageId, keysByArtKey };
+  const byLanguageAgnosticKey = Map.groupBy(allPrintings, (printing) =>
+    languageAgnosticKeyOf(printing),
+  );
+  return { byImageId, keysByArtKey, byLanguageAgnosticKey };
 }
 
 /**
@@ -54,7 +58,7 @@ export function buildScanPrintingIndex(
  */
 function baseKeyOf(printing: Printing): string {
   return [
-    printing.otherSide?.faceId ?? "",
+    otherSideKeyOf(printing.otherSide),
     printing.shortCode,
     printing.artVariant,
     printing.size,
@@ -63,11 +67,30 @@ function baseKeyOf(printing: Printing): string {
   ].join("|");
 }
 
-export function markerKeyOf(printing: Printing): string {
-  return printing.markers
+function markerSlugsKey(markers: readonly { slug: string }[]): string {
+  return markers
     .map((marker) => marker.slug)
     .toSorted()
     .join("+");
+}
+
+export function markerKeyOf(printing: Printing): string {
+  return markerSlugsKey(printing.markers);
+}
+
+/** Faces are per language and finish, so the other face's id would split one physical card apart. */
+function otherSideKeyOf(otherSide: Printing["otherSide"]): string {
+  if (otherSide === undefined) {
+    return "";
+  }
+  return [
+    otherSide.cardId,
+    otherSide.shortCode,
+    otherSide.artVariant ?? "",
+    otherSide.isSigned ? "signed" : "",
+    otherSide.isOvernumbered ? "overnumbered" : "",
+    markerSlugsKey(otherSide.markers ?? []),
+  ].join("/");
 }
 
 /**
@@ -108,24 +131,47 @@ function withoutOversizedVariants(candidates: readonly Printing[]): readonly Pri
   return standard.length > 0 ? standard : candidates;
 }
 
+function languageSiblings(
+  candidates: readonly Printing[],
+  index: ScanPrintingIndex,
+  language?: string,
+): Printing[] {
+  const variants = new Set(candidates.map((printing) => languageAgnosticKeyOf(printing)));
+  return [...variants]
+    .flatMap((variant) => index.byLanguageAgnosticKey.get(variant) ?? [])
+    .filter((printing) => language === undefined || printing.language === language);
+}
+
 /**
  * Swaps within the same {@link languageAgnosticKeyOf} only; a card that does
  * not exist in the preferred language keeps the engine's answer.
  */
 function inPreferredLanguage(
   picked: readonly Printing[],
-  artwork: readonly Printing[],
+  index: ScanPrintingIndex,
   preferredLanguage: string,
 ): Printing[] {
   if (picked.some((printing) => printing.language === preferredLanguage)) {
     return [...picked];
   }
-  const variants = new Set(picked.map((printing) => languageAgnosticKeyOf(printing)));
-  const swapped = artwork.filter(
-    (printing) =>
-      printing.language === preferredLanguage && variants.has(languageAgnosticKeyOf(printing)),
+  const swapped = languageSiblings(
+    withoutMarkedVariants(withoutOversizedVariants(picked)),
+    index,
+    preferredLanguage,
   );
   return swapped.length > 0 ? swapped : [...picked];
+}
+
+function withLanguageSiblings(
+  candidates: readonly Printing[],
+  index: ScanPrintingIndex,
+  language?: string,
+): Printing[] {
+  const ids = new Set(candidates.map((printing) => printing.printingId));
+  const added = languageSiblings(candidates, index, language).filter(
+    (printing) => !ids.has(printing.printingId),
+  );
+  return [...candidates, ...added];
 }
 
 /** How the page should handle one lock. */
@@ -167,8 +213,10 @@ export function resolveLock(
   if (candidates.length === 0) {
     return { kind: "unknown" };
   }
-  if (lock.resolved && preferredLanguage !== undefined) {
-    candidates = inPreferredLanguage(candidates, printingsFor(artKeys), preferredLanguage);
+  if (preferredLanguage !== undefined) {
+    candidates = lock.resolved
+      ? inPreferredLanguage(candidates, index, preferredLanguage)
+      : withLanguageSiblings(candidates, index, preferredLanguage);
   }
   // Markers must narrow before language, or a card plain and stamped in
   // several languages would not settle both at once.
@@ -186,7 +234,7 @@ export function resolveLock(
   const groups = Map.groupBy(narrowed, variantKeyOf);
   const [group] = [...groups.values()];
   if (groups.size > 1 || group === undefined) {
-    return { kind: "picker", candidates: sortForPicker(candidates) };
+    return { kind: "picker", candidates: sortForPicker(withLanguageSiblings(candidates, index)) };
   }
   const printing = defaultOfFinishGroup(group);
   return {
@@ -247,7 +295,10 @@ export function resolveBoardRead(
         result.unknownKeys.push(card.key);
         continue;
       }
-      result.pickers.push({ artKey: card.artKey, candidates: sortForPicker(candidates) });
+      result.pickers.push({
+        artKey: card.artKey,
+        candidates: sortForPicker(withLanguageSiblings(candidates, index)),
+      });
       continue;
     }
     const resolution = resolveLock(card, index, preferredLanguage);

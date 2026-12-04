@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04
+
+### Other
+
+- fix(Collection): **Scanning printings without a picture** — the scanner no longer skips printings that have no picture yet, so a French card adds as French.
+
 ## 2026-12-03
 
 ### Other

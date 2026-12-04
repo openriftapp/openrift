@@ -22,6 +22,7 @@ const legend = stubPrinting({ card: { name: "Kingpin", types: ["legend"], tags: 
 const index: ScanPrintingIndex = {
   byImageId: new Map([["key-legend", [legend]]]),
   keysByArtKey: new Map(),
+  byLanguageAgnosticKey: new Map(),
 };
 
 describe("toIdentifyCandidates", () => {
