@@ -144,7 +144,7 @@ export async function reopenUnignoredSubmission(
 }
 
 /** An attached image counts as decided while it still awaits rehosting. */
-export async function hasUndecidedCandidateRows(
+async function hasUndecidedCandidateRows(
   repos: Pick<Repos, "keywords" | "workspaceQueue" | "printingImages">,
   candidateCardId: string,
 ): Promise<boolean> {
