@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Code } from "@/components/ui/code";
 import { RowListItem } from "@/components/ui/row-list";
 
-export function ApiKeyRow({
+export function ApiKeyListItem({
   name,
   prefix,
   subtitle,

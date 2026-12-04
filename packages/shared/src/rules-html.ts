@@ -2,7 +2,7 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { toHast } from "mdast-util-to-hast";
 
 import { linkCardMentions, splitRuleSections } from "./rule-examples.js";
-import type { HastNode, KeywordBadge, MdNode } from "./rules-markdown.js";
+import type { HastNode, KeywordStyle, MdNode } from "./rules-markdown.js";
 import {
   makeRemarkLinkifyTerms,
   penaltyKey,
@@ -28,7 +28,7 @@ export interface RuleHtmlOptions {
   termAnchors: ReadonlyMap<string, string>;
   ruleNumber: string;
   cardMentions?: CardMentions;
-  keywords?: ReadonlyMap<string, KeywordBadge>;
+  keywords?: ReadonlyMap<string, KeywordStyle>;
 }
 
 const FORMATTING_TAGS = new Set(["em", "strong", "code"]);
@@ -58,7 +58,7 @@ function addCardImages(
   }
 }
 const NO_BLOCK_TAGS: ReadonlySet<string> = new Set();
-const NO_KEYWORDS: ReadonlyMap<string, KeywordBadge> = new Map();
+const NO_KEYWORDS: ReadonlyMap<string, KeywordStyle> = new Map();
 const COMMENT_BLOCK_TAGS: ReadonlySet<string> = new Set([
   "p",
   "ul",

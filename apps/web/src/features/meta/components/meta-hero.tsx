@@ -8,7 +8,7 @@ import { deckGlowStyle } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 
 /** The crop is pulled toward the top third, where the character sits on every Riftbound legend. */
-export function MetaHeroArt({
+function MetaHeroArt({
   imageId,
   alt,
   fullWidthOnPhone = false,

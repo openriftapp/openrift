@@ -8,7 +8,6 @@ import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import { useEnumOrders } from "@/hooks/use-enums";
 
 export type {
-  DomainCount,
   DomainCombo,
   EnergyCostCount,
   PowerCount,

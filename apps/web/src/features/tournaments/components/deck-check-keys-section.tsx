@@ -4,7 +4,7 @@ import { PencilIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ApiKeyRow } from "@/components/api-key-row";
+import { ApiKeyListItem } from "@/components/api-key-list-item";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { MintedKeyDialog } from "@/components/minted-key-dialog";
@@ -204,7 +204,7 @@ export function DeckCheckKeyRow({
   }
 
   return (
-    <ApiKeyRow
+    <ApiKeyListItem
       name={apiKey.label ?? m.profile_deck_check_unnamed()}
       prefix={apiKey.tokenPrefix}
       subtitle={kindLabel}
@@ -267,7 +267,7 @@ export function DeckCheckKeyRow({
         isPending={actions.removePending}
         onConfirm={() => void handleRemove()}
       />
-    </ApiKeyRow>
+    </ApiKeyListItem>
   );
 }
 

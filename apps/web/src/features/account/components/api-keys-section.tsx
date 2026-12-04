@@ -7,7 +7,7 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ApiKeyRow } from "@/components/api-key-row";
+import { ApiKeyListItem } from "@/components/api-key-list-item";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { SettingsRow } from "@/components/layout/settings-row";
 import { SettingsSection } from "@/components/layout/settings-section";
@@ -167,7 +167,7 @@ function AccountKeyRow({ apiKey }: { apiKey: ApiKeyResponse }) {
   }
 
   return (
-    <ApiKeyRow
+    <ApiKeyListItem
       name={apiKey.name ?? m.profile_deck_check_unnamed()}
       prefix={apiKey.start}
       subtitle={scopeSummary(apiKey)}
@@ -193,7 +193,7 @@ function AccountKeyRow({ apiKey }: { apiKey: ApiKeyResponse }) {
         isPending={deleteKey.isPending}
         onConfirm={() => void handleRevoke()}
       />
-    </ApiKeyRow>
+    </ApiKeyListItem>
   );
 }
 

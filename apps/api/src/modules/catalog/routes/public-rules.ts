@@ -14,7 +14,7 @@ import type { CardMentions, RuleHtmlOptions } from "@openrift/shared/rules-html"
 import { renderCommentHtml, renderRuleHtml } from "@openrift/shared/rules-html";
 import type { RuleInfractionMarks } from "@openrift/shared/rules-infractions";
 import { findRuleInfractions } from "@openrift/shared/rules-infractions";
-import type { KeywordBadge } from "@openrift/shared/rules-markdown";
+import type { KeywordStyle } from "@openrift/shared/rules-markdown";
 import { escapeHtml } from "@openrift/shared/strings";
 import type {
   RuleChangeType,
@@ -136,7 +136,7 @@ async function loadCardMentions(
 async function loadKeywordBadges(
   repo: ApiContext["repos"]["rules"],
   language: RuleLanguage,
-): Promise<Map<string, KeywordBadge>> {
+): Promise<Map<string, KeywordStyle>> {
   const labels = await repo.listKeywordLabels(language);
   return new Map(
     labels.map(({ label, name, color, darkText }) => [

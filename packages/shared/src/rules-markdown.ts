@@ -169,7 +169,7 @@ function visitHastTextNodes(node: HastNode): void {
   node.children = rebuilt;
 }
 
-export interface KeywordBadge {
+export interface KeywordStyle {
   name: string;
   color: string;
   darkText: boolean;
@@ -180,7 +180,7 @@ const KEYWORD_AMOUNT_REGEX = /\s+\d+$/u;
 
 function splitTextOnKeywords(
   text: string,
-  keywords: ReadonlyMap<string, KeywordBadge>,
+  keywords: ReadonlyMap<string, KeywordStyle>,
 ): HastNode[] | null {
   const matches = [...text.matchAll(BRACKETED_REGEX)];
   const result: HastNode[] = [];
@@ -231,7 +231,7 @@ function splitTextOnKeywords(
   return result;
 }
 
-function visitHastForKeywords(node: HastNode, keywords: ReadonlyMap<string, KeywordBadge>): void {
+function visitHastForKeywords(node: HastNode, keywords: ReadonlyMap<string, KeywordStyle>): void {
   if (node.tagName === "a" || node.properties?.["data-penalty"] !== undefined || !node.children) {
     return;
   }
@@ -248,7 +248,7 @@ function visitHastForKeywords(node: HastNode, keywords: ReadonlyMap<string, Keyw
 }
 
 export const rehypeKeywordBadges =
-  (keywords: ReadonlyMap<string, KeywordBadge>) => (tree: HastNode) => {
+  (keywords: ReadonlyMap<string, KeywordStyle>) => (tree: HastNode) => {
     if (keywords.size > 0) {
       visitHastForKeywords(tree, keywords);
     }

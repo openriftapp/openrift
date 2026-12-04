@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 
 import { mergeFields, pickEnum } from "@/lib/persist-merge";
 
-export const TRADE_FINDER_VIEWS = ["person", "card"] as const;
+const TRADE_FINDER_VIEWS = ["person", "card"] as const;
 export type TradeFinderView = (typeof TRADE_FINDER_VIEWS)[number];
 
 export interface TradeFinderPick {

@@ -48,7 +48,7 @@ function promoMarkerLabel(printing: Printing): string | undefined {
   return printing.markers.find((marker) => marker.slug === WellKnown.marker.PROMO)?.label;
 }
 
-export const AFTER_BORDER =
+const AFTER_BORDER =
   "after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:border-card-edge after:border";
 
 const SHELL_INNER_CLASS = cn("relative", AFTER_BORDER, "hover:ring-primary/60 hover:ring-2");
