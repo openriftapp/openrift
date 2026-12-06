@@ -59,7 +59,7 @@ const PRINTING_ROW: CandidatePrintingRow = {
   extraData: null,
   checkedAt: new Date("2026-08-15T23:59:07.250Z"),
   dismissedValues: {},
-  otherFaceId: null,
+  pairId: null,
 };
 
 describe("formatCandidateCard", () => {
@@ -77,33 +77,83 @@ describe("formatCandidateCard", () => {
 
 describe("formatCandidatePrinting", () => {
   it("renders checkedAt as ISO 8601, swaps the fingerprint for the match verdict and passes every other column through", () => {
-    const { imageFingerprint: _fingerprint, otherFaceId: _otherFace, ...visible } = PRINTING_ROW;
+    const { imageFingerprint: _fingerprint, pairId: _pairId, ...visible } = PRINTING_ROW;
     expect(formatCandidatePrinting(PRINTING_ROW, "mark")).toEqual({
       ...visible,
       imageMatch: "mark",
       checkedAt: "2026-08-15T23:59:07.250Z",
-      otherSide: null,
+      pairedSide: null,
     });
   });
 
-  it("names the version a contributor gave for the other side", () => {
-    const formatted = formatCandidatePrinting(
+  it("presents the paired side, whether the catalog lists it or the contributor described it", () => {
+    const listed = formatCandidatePrinting(
       {
         ...PRINTING_ROW,
-        otherFaceId: "face-buff",
-        otherCardName: "Buff",
-        otherCardSlug: "buff",
-        otherPublicCode: "RAD-T03-EN",
+        pairId: "pair-1",
+        pairedId: "cp-buff",
+        pairedFaceId: "face-buff",
+        pairedCandidateName: "Buff",
+        pairedCardId: "card-buff",
+        pairedCardName: "Buff",
+        pairedCardSlug: "buff",
+        pairedPublicCode: "RAD-T03-EN",
+        pairedImageUrl: null,
+        pairedRulesText: null,
+        pairedArtist: "Some Artist",
+        pairedRarity: "common",
+        pairedPrintedName: "Buff",
+        pairedEffectText: null,
+        pairedFlavorText: null,
+        pairedArtVariant: "normal",
+        pairedIsSigned: false,
+        pairedIsOvernumbered: false,
+        pairedMarkerSlugs: ["promo"],
+        pairedPrintedYear: 2025,
       },
       null,
     );
-    expect(formatted.otherSide).toEqual({
+    expect(listed.pairedSide).toEqual({
+      candidatePrintingId: "cp-buff",
       faceId: "face-buff",
+      cardId: "card-buff",
       cardName: "Buff",
       cardSlug: "buff",
       publicCode: "RAD-T03-EN",
+      imageUrl: null,
+      printedRulesText: null,
+      artist: "Some Artist",
+      rarity: "common",
+      printedName: "Buff",
+      printedEffectText: null,
+      flavorText: null,
+      artVariant: "normal",
+      isSigned: false,
+      isOvernumbered: false,
+      markerSlugs: ["promo"],
+      printedYear: 2025,
     });
-    expect(formatted).not.toHaveProperty("otherCardName");
+    expect(listed).not.toHaveProperty("pairedId");
+    expect(listed).not.toHaveProperty("pairId");
+
+    const described = formatCandidatePrinting(
+      {
+        ...PRINTING_ROW,
+        pairedId: "cp-glory",
+        pairedFaceId: null,
+        pairedCandidateName: "Glory",
+        pairedCardId: null,
+        pairedCardName: null,
+        pairedCardSlug: null,
+        pairedPublicCode: "RAD-T07-EN",
+        pairedImageUrl: null,
+        pairedRulesText: "Shine.",
+        pairedArtist: null,
+        pairedRarity: null,
+      },
+      null,
+    );
+    expect(described.pairedSide).toMatchObject({ faceId: null, cardId: null, cardName: "Glory" });
   });
 
   it("keeps an unchecked printing's checkedAt null", () => {

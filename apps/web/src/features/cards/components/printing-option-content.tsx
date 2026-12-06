@@ -26,14 +26,14 @@ export function PrintingThumbnail({
       loading="lazy"
     />
   );
-  if (!printing.otherSide) {
+  if (!printing.pairedSide) {
     return thumb;
   }
   return (
     <span className="relative mr-1 inline-flex shrink-0">
       <CardArtThumb
         shape="strip"
-        imageId={printing.otherSide.imageId}
+        imageId={printing.pairedSide.imageId}
         className={cn(className ?? "h-10", "absolute -top-1 left-1 opacity-70")}
         loading="lazy"
       />
@@ -54,7 +54,7 @@ export function PreferredPrintingThumbnail({
   if (!printing) {
     return <CardArtThumb shape="strip" className={className ?? "h-10"} />;
   }
-  const { otherSide: _otherSide, ...cardPrinting } = printing;
+  const { pairedSide: _pairedSide, ...cardPrinting } = printing;
   return <PrintingThumbnail printing={cardPrinting} className={className} />;
 }
 

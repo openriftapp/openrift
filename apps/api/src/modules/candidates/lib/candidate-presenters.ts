@@ -10,6 +10,7 @@ import type {
   CandidatePrintingsTable,
 } from "../../../db/tables/candidates.js";
 import { isoOrNull } from "../../../lib/iso-date.js";
+import type { PairedSideColumns } from "../repositories/candidate-cards-detail.js";
 
 /**
  * Pure row → response mappers for the card-submission candidate surface. The
@@ -43,7 +44,6 @@ export type CandidateCardRow = Pick<
 
 export type CandidatePrintingRow = Pick<
   Selectable<CandidatePrintingsTable>,
-  | "otherFaceId"
   | "id"
   | "candidateCardId"
   | "printingId"
@@ -75,11 +75,9 @@ export type CandidatePrintingRow = Pick<
   | "extraData"
   | "checkedAt"
   | "dismissedValues"
-> & {
-  otherCardName?: string | null;
-  otherCardSlug?: string | null;
-  otherPublicCode?: string | null;
-};
+  | "pairId"
+> &
+  Partial<PairedSideColumns>;
 
 export function formatCandidateCard(row: CandidateCardRow): CandidateCardResponse {
   return {
@@ -91,10 +89,26 @@ export function formatCandidateCard(row: CandidateCardRow): CandidateCardRespons
 export function formatCandidatePrinting(
   {
     imageFingerprint: _fingerprint,
-    otherFaceId,
-    otherCardName,
-    otherCardSlug,
-    otherPublicCode,
+    pairId: _pairId,
+    pairedId,
+    pairedFaceId,
+    pairedCandidateName,
+    pairedCardId,
+    pairedCardName,
+    pairedCardSlug,
+    pairedPublicCode,
+    pairedImageUrl,
+    pairedRulesText,
+    pairedArtist,
+    pairedRarity,
+    pairedPrintedName,
+    pairedEffectText,
+    pairedFlavorText,
+    pairedArtVariant,
+    pairedIsSigned,
+    pairedIsOvernumbered,
+    pairedMarkerSlugs,
+    pairedPrintedYear,
     ...row
   }: CandidatePrintingRow,
   imageMatch: ImageMatch | null,
@@ -103,14 +117,28 @@ export function formatCandidatePrinting(
     ...row,
     imageMatch,
     checkedAt: isoOrNull(row.checkedAt),
-    otherSide:
-      otherFaceId === null
+    pairedSide:
+      pairedId === null || pairedId === undefined
         ? null
         : {
-            faceId: otherFaceId,
-            cardName: otherCardName ?? null,
-            cardSlug: otherCardSlug ?? null,
-            publicCode: otherPublicCode ?? null,
+            candidatePrintingId: pairedId,
+            faceId: pairedFaceId ?? null,
+            cardId: pairedCardId ?? null,
+            cardName: pairedCardName ?? pairedCandidateName ?? null,
+            cardSlug: pairedCardSlug ?? null,
+            publicCode: pairedPublicCode ?? null,
+            imageUrl: pairedImageUrl ?? null,
+            printedRulesText: pairedRulesText ?? null,
+            artist: pairedArtist ?? null,
+            rarity: pairedRarity ?? null,
+            printedName: pairedPrintedName ?? null,
+            printedEffectText: pairedEffectText ?? null,
+            flavorText: pairedFlavorText ?? null,
+            artVariant: pairedArtVariant ?? null,
+            isSigned: pairedIsSigned ?? null,
+            isOvernumbered: pairedIsOvernumbered ?? null,
+            markerSlugs: pairedMarkerSlugs ?? [],
+            printedYear: pairedPrintedYear ?? null,
           },
   };
 }

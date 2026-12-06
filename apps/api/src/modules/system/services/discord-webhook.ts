@@ -139,7 +139,7 @@ function eventCode(event: EnrichedPrintingEvent, shortCode: string): string {
   return printingCode({
     shortCode,
     side: 1,
-    otherSide: event.secondShortCode === null ? undefined : { shortCode: event.secondShortCode },
+    pairedSide: event.pairedShortCode === null ? undefined : { shortCode: event.pairedShortCode },
   });
 }
 

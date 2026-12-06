@@ -24,7 +24,7 @@ export type CatalogPrinting = Omit<
   side: 1 | 2;
   markers: Marker[];
   distributionChannels: PrintingDistributionChannel[];
-  otherSide?: { cardName: string; shortCode: string };
+  pairedSide?: { cardName: string; shortCode: string };
 };
 
 export interface EnumLabels extends VariantLabelEnumLabels, CardStatLabels {
@@ -70,8 +70,8 @@ export function buildSnapshot(
         const card = catalog.cards[cardId];
         return card ? legendDisplayName(card) : "";
       };
-      front.otherSide = { cardName: nameOf(back.cardId), shortCode: back.shortCode };
-      back.otherSide = { cardName: nameOf(front.cardId), shortCode: front.shortCode };
+      front.pairedSide = { cardName: nameOf(back.cardId), shortCode: back.shortCode };
+      back.pairedSide = { cardName: nameOf(front.cardId), shortCode: front.shortCode };
     }
     allSides.push(...sides);
   }

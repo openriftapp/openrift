@@ -41,7 +41,7 @@ import { useDistributionChannels } from "@/features/admin/hooks/use-distribution
 import { useMarkers } from "@/features/admin/hooks/use-markers";
 import {
   useDeskPrinting,
-  useRemoveDeskSecondSide,
+  useRemoveDeskPairedSide,
   useSetDeskImageFace,
 } from "@/features/admin/hooks/use-printing-desk";
 import { adminKeys, IMAGE_FILE_SCOPE } from "@/features/admin/lib/admin-query-keys";
@@ -205,7 +205,7 @@ function FaceCard({
   const { labels } = useEnumOrders();
   const languageLabels = useLanguageLabels();
   const { data: markerData } = useMarkers();
-  const removeFace = useRemoveDeskSecondSide();
+  const removeFace = useRemoveDeskPairedSide();
   const [editing, setEditing] = useState(false);
 
   const markerLabels = labelMap(markerData.markers);
@@ -459,7 +459,7 @@ function PrintingFieldsCard({
     <Card>
       <CardHeader>
         <CardTitle>Printing</CardTitle>
-        {printing.secondSide !== null && <CardDescription>Shared by both faces.</CardDescription>}
+        {printing.pairedSide !== null && <CardDescription>Shared by both faces.</CardDescription>}
         {canEdit && !editing && (
           <CardAction>
             <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>

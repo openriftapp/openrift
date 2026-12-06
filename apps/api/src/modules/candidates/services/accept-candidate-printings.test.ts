@@ -40,20 +40,20 @@ describe("acceptCandidateGroup", () => {
     ]);
 
     expect(outcome).toMatchObject({ printing: { printingId: "p-1" } });
-    expect(createNewPrinting).toHaveBeenCalledWith(
-      transact,
-      "card-1",
-      expect.objectContaining({ finish: "foil", publicCode: "OGN-027/298" }),
-      ["a", "b"],
-      { secondSide: null },
-    );
+    expect(createNewPrinting).toHaveBeenCalledWith(transact, "card-1", [
+      {
+        printingFields: expect.objectContaining({ finish: "foil", publicCode: "OGN-027/298" }),
+        candidatePrintingIds: ["a", "b"],
+      },
+    ]);
   });
 
-  it("pairs the printing with the other side the candidate names", async () => {
-    await acceptCandidateGroup(transact, "card-1", [cp("a", { otherFaceId: "face-buff" })]);
-    expect(createNewPrinting).toHaveBeenCalledWith(transact, "card-1", expect.anything(), ["a"], {
-      secondSide: { faceId: "face-buff" },
+  it("leaves either side of a contributor's pair to the submission accept", async () => {
+    const outcome = await acceptCandidateGroup(transact, "card-1", [cp("b", { pairId: "pair-1" })]);
+    expect(outcome).toEqual({
+      reason: "is one side of a contributor's printing; accept it from the submission",
     });
+    expect(createNewPrinting).not.toHaveBeenCalled();
   });
 
   it("refuses a group without a public code before touching the database", async () => {
@@ -107,7 +107,10 @@ describe("acceptCandidateGroups", () => {
     ]);
 
     expect(createNewPrinting).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(createNewPrinting).mock.calls[0]?.[3]).toEqual(["a", "b"]);
+    expect(vi.mocked(createNewPrinting).mock.calls[0]?.[2][0].candidatePrintingIds).toEqual([
+      "a",
+      "b",
+    ]);
     expect(result).toEqual({
       created: [{ printingId: "p-1", imageIds: ["img-1"] }],
       accepted: [

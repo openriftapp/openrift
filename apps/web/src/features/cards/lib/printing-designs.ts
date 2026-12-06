@@ -11,7 +11,7 @@ interface DesignMember {
   language: string;
   setId: string;
   shortCode: string;
-  otherSide?: { shortCode: string };
+  pairedSide?: { shortCode: string };
 }
 
 function designKey(printing: Printing): string {
@@ -24,12 +24,12 @@ function designKey(printing: Printing): string {
     printing.isSigned,
     printing.isOvernumbered,
     printing.markers.map((marker) => marker.id).toSorted(),
-    printing.otherSide?.cardId ?? "",
+    printing.pairedSide?.cardId ?? "",
   ].join("|");
 }
 
 function isSelfPaired(printing: Printing): boolean {
-  return printing.otherSide?.cardId === printing.cardId;
+  return printing.pairedSide?.cardId === printing.cardId;
 }
 
 function oneEntryPerSelfPairedPrinting(printings: readonly Printing[]): Printing[] {
@@ -48,7 +48,7 @@ function oneEntryPerSelfPairedPrinting(printings: readonly Printing[]): Printing
   );
 }
 
-export function otherSideOf<T extends Pick<Printing, "printingId" | "side">>(
+export function pairedSideOf<T extends Pick<Printing, "printingId" | "side">>(
   printing: T,
   candidates: readonly T[],
 ): T | undefined {
@@ -58,7 +58,7 @@ export function otherSideOf<T extends Pick<Printing, "printingId" | "side">>(
 }
 
 /** The card page's `?side=` for the other side: only a card on both sides needs one. */
-export function otherSideSearchSide(printing: Printing): 2 | undefined {
+export function pairedSideSearchSide(printing: Printing): 2 | undefined {
   return isSelfPaired(printing) && printing.side === 1 ? 2 : undefined;
 }
 
@@ -118,7 +118,7 @@ export function groupDesigns<T extends DesignMember>(
     (a, b) =>
       (setRank.get(a.lead.setId) ?? 0) - (setRank.get(b.lead.setId) ?? 0) ||
       a.lead.shortCode.localeCompare(b.lead.shortCode, "en", { numeric: true }) ||
-      (a.lead.otherSide?.shortCode ?? "").localeCompare(b.lead.otherSide?.shortCode ?? "", "en", {
+      (a.lead.pairedSide?.shortCode ?? "").localeCompare(b.lead.pairedSide?.shortCode ?? "", "en", {
         numeric: true,
       }),
   );

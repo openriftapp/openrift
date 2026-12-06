@@ -102,7 +102,7 @@ function toWireFace(printing: Printing) {
   const {
     printingId: _id,
     side: _side,
-    otherSide: _other,
+    pairedSide: _other,
     setSlug: _slug,
     setReleased: _released,
     card: _card,

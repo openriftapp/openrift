@@ -21,13 +21,13 @@ const empowered = {
 
 describe("printingPairName", () => {
   it("puts face 1's card first when this card is face 2", () => {
-    const printing = makeAdminPrinting({ side: 2, otherFace: empowered });
+    const printing = makeAdminPrinting({ side: 2, pairedFace: empowered });
 
     expect(printingPairName(printing, "Tentacle")).toBe("Empowered // Tentacle");
   });
 
   it("puts this card first when it is face 1", () => {
-    const printing = makeAdminPrinting({ side: 1, otherFace: empowered });
+    const printing = makeAdminPrinting({ side: 1, pairedFace: empowered });
 
     expect(printingPairName(printing, "Tentacle")).toBe("Tentacle // Empowered");
   });
@@ -39,7 +39,7 @@ describe("printingPairName", () => {
 
 describe("pairNamesByPrinting", () => {
   it("names only the double-faced printings", () => {
-    const pair = makeAdminPrinting({ id: "p1", side: 2, otherFace: empowered });
+    const pair = makeAdminPrinting({ id: "p1", side: 2, pairedFace: empowered });
     const single = makeAdminPrinting({ id: "p2" });
 
     expect(pairNamesByPrinting([pair, single], "Tentacle")).toEqual(

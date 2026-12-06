@@ -130,24 +130,24 @@ describe("CatalogPrintingVariantLine", () => {
     stubPrinting({ cardId: "jinx", shortCode: "OGN-001", markers: [PROMO], finish: "foil" }),
     stubPrinting({ cardId: "jinx", shortCode: "OGN-001", markers: [PROMO, JUDGE] }),
   ];
-  function otherSide(faceId: string, cardId: string, cardName: string, shortCode: string) {
+  function pairedSide(faceId: string, cardId: string, cardName: string, shortCode: string) {
     return { faceId, cardId, cardName, cardSlug: cardId, shortCode };
   }
   const RECRUIT = [
     stubPrinting({
       cardId: "recruit",
       shortCode: "OGN-271",
-      otherSide: otherSide("f1", "recruit", "Recruit", "OGN-271"),
+      pairedSide: pairedSide("f1", "recruit", "Recruit", "OGN-271"),
     }),
     stubPrinting({
       cardId: "recruit",
       shortCode: "OGN-271",
-      otherSide: otherSide("f2", "sprite", "Sprite", "OGN-272"),
+      pairedSide: pairedSide("f2", "sprite", "Sprite", "OGN-272"),
     }),
     stubPrinting({
       cardId: "recruit",
       shortCode: "OGN-271",
-      otherSide: otherSide("f3", "sprite", "Sprite", "OGN-273"),
+      pairedSide: pairedSide("f3", "sprite", "Sprite", "OGN-273"),
     }),
   ];
   const ALL = [...JINX, ...RECRUIT];

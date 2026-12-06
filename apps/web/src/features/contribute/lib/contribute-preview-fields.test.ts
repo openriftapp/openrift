@@ -18,7 +18,7 @@ describe("errorLabel", () => {
   });
 
   it("numbers a printing field from one", () => {
-    expect(errorLabel("printings[2].publicCode")).toBe("Printing 3: Code");
+    expect(errorLabel("printings[2].publicCode")).toBe("Version 3: Code");
   });
 
   it("falls back to the raw path when nothing maps", () => {

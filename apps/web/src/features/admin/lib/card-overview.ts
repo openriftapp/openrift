@@ -28,7 +28,7 @@ function adminDesignKey(printing: AdminPrintingResponse): string {
     adminFaceDesignKey(printing),
     printing.side,
     printing.size,
-    printing.otherFace?.cardSlug ?? "",
+    printing.pairedFace?.cardSlug ?? "",
   ].join("|");
 }
 

@@ -244,12 +244,12 @@ describe("formatPrintingVariantLabelParts", () => {
     const front = stub({
       shortCode: "RAD-T03",
       side: 1,
-      otherSide: { cardName: "Recruit", shortCode: "RAD-T07" },
+      pairedSide: { cardName: "Recruit", shortCode: "RAD-T07" },
     });
     const back = stub({
       shortCode: "RAD-T07",
       side: 2,
-      otherSide: { cardName: "Shield", shortCode: "RAD-T03" },
+      pairedSide: { cardName: "Shield", shortCode: "RAD-T03" },
     });
     expect(formatPrintingVariantLabelParts(front, [front], TEST_LABELS)).toMatchObject({
       code: "RAD-T03 // RAD-T07",
@@ -275,14 +275,14 @@ describe("formatPrintingVariantLabelParts", () => {
       artVariant: "altart",
       finish: "foil",
       cardId: "buff",
-      otherSide: { cardName: "Buff", shortCode: "OGN", cardId: "buff", finish: "normal" },
+      pairedSide: { cardName: "Buff", shortCode: "OGN", cardId: "buff", finish: "normal" },
     });
     expect(formatPrintingVariantLabel(p, [p], ENGLISH_LABELS)).toBe("Alt Art · Foil on one side");
   });
 
   it("marks a part only the other side has", () => {
     const p = stub({
-      otherSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "foil", isSigned: true },
+      pairedSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "foil", isSigned: true },
     });
     expect(formatPrintingVariantLabelParts(p, [p], TEST_LABELS).rest).toEqual([
       "Foil on one side",
@@ -293,7 +293,7 @@ describe("formatPrintingVariantLabelParts", () => {
   it("shows a part both sides share once, without the mark", () => {
     const p = stub({
       finish: "foil",
-      otherSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "foil" },
+      pairedSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "foil" },
     });
     expect(formatPrintingVariantLabelParts(p, undefined, TEST_LABELS).rest).toEqual(["Foil"]);
   });
@@ -301,7 +301,7 @@ describe("formatPrintingVariantLabelParts", () => {
   it("keeps a finish every sibling shares when the sides differ in it", () => {
     const p = stub({
       finish: "foil",
-      otherSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "normal" },
+      pairedSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "normal" },
     });
     const sibling = stub({ finish: "foil" });
     expect(formatPrintingVariantLabelParts(p, [p, sibling], TEST_LABELS).rest).toEqual([
@@ -314,7 +314,7 @@ describe("formatPrintingVariantLabelParts", () => {
     const p = stub({
       finish: "foil",
       markers: [promo],
-      otherSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "normal", markers: [] },
+      pairedSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "normal", markers: [] },
     });
     expect(formatPrintingVariantLabelParts(p, [p], TEST_LABELS).rest).toEqual([
       "Promo on one side",
@@ -325,7 +325,7 @@ describe("formatPrintingVariantLabelParts", () => {
   it("assumes the other side's markers when it does not list them", () => {
     const p = stub({
       markers: [{ slug: "promo", label: "Promo" }],
-      otherSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "normal" },
+      pairedSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "normal" },
     });
     expect(formatPrintingVariantLabelParts(p, undefined, TEST_LABELS).rest).toEqual(["Promo"]);
   });
@@ -333,7 +333,7 @@ describe("formatPrintingVariantLabelParts", () => {
   it("uses the given one-side wording", () => {
     const p = stub({
       finish: "foil",
-      otherSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "normal" },
+      pairedSide: { cardName: "Recruit", shortCode: "OGN-271", finish: "normal" },
     });
     const labels = { ...TEST_LABELS, onOneSide: (part: string) => `${part} d'un côté` };
     expect(formatPrintingVariantLabelParts(p, undefined, labels).rest).toEqual(["Foil d'un côté"]);
@@ -362,13 +362,13 @@ describe("variant sibling summaries", () => {
     stub({ shortCode: "OGN-001", size: "oversized" }),
   ];
   const RECRUIT = [
-    stub({ shortCode: "OGN-271", otherSide: { cardName: "Recruit", shortCode: "OGN-271" } }),
-    stub({ shortCode: "OGN-271", otherSide: { cardName: "Recruit", shortCode: "OGN-272" } }),
-    stub({ shortCode: "OGN-271", otherSide: { cardName: "Sprite", shortCode: "OGN-274" } }),
+    stub({ shortCode: "OGN-271", pairedSide: { cardName: "Recruit", shortCode: "OGN-271" } }),
+    stub({ shortCode: "OGN-271", pairedSide: { cardName: "Recruit", shortCode: "OGN-272" } }),
+    stub({ shortCode: "OGN-271", pairedSide: { cardName: "Sprite", shortCode: "OGN-274" } }),
     stub({
       shortCode: "OGN-275",
       cardId: "gold",
-      otherSide: { cardName: "Gold", shortCode: "OGN-275", cardId: "gold", finish: "foil" },
+      pairedSide: { cardName: "Gold", shortCode: "OGN-275", cardId: "gold", finish: "foil" },
     }),
   ];
   const SOLO = [stub({ shortCode: "SFD-010", finish: "foil", isSigned: true, markers: [PROMO] })];
@@ -513,7 +513,7 @@ describe("printingVariantPartsEnglish", () => {
     const p = stub({
       language: "SC",
       finish: "foil",
-      otherSide: { cardName: "Buff", shortCode: "OGN" },
+      pairedSide: { cardName: "Buff", shortCode: "OGN" },
     });
     expect(printingVariantPartsEnglish(p, undefined, ENGLISH_LABELS)).toEqual([
       "Simplified Chinese",
@@ -528,8 +528,8 @@ describe("printingCode", () => {
   });
 
   it("puts side 1 first", () => {
-    const otherSide = { shortCode: "RAD-T03" };
-    expect(printingCode({ shortCode: "RAD-T07", side: 2, otherSide })).toBe("RAD-T03 // RAD-T07");
+    const pairedSide = { shortCode: "RAD-T03" };
+    expect(printingCode({ shortCode: "RAD-T07", side: 2, pairedSide })).toBe("RAD-T03 // RAD-T07");
   });
 
   it("shows an unannounced code as Code TBA", () => {
@@ -538,7 +538,7 @@ describe("printingCode", () => {
 
   it("marks which part is the printing's own side", () => {
     expect(
-      printingCodeParts({ shortCode: "OGN-271", side: 2, otherSide: { shortCode: "OGN" } }),
+      printingCodeParts({ shortCode: "OGN-271", side: 2, pairedSide: { shortCode: "OGN" } }),
     ).toEqual([
       { code: "OGN", own: false },
       { code: "OGN-271", own: true },
@@ -549,13 +549,13 @@ describe("printingCode", () => {
     const parts = printingCodeParts({
       shortCode: "OGN-271",
       cardId: "buff",
-      otherSide: { shortCode: "OGN-272", cardId: "buff" },
+      pairedSide: { shortCode: "OGN-272", cardId: "buff" },
     });
     expect(parts.map((part) => part.own)).toEqual([true, true]);
   });
 
   it("keeps a side coded by set alone", () => {
-    expect(printingCode({ shortCode: "OGN-271", side: 2, otherSide: { shortCode: "OGN" } })).toBe(
+    expect(printingCode({ shortCode: "OGN-271", side: 2, pairedSide: { shortCode: "OGN" } })).toBe(
       "OGN // OGN-271",
     );
   });

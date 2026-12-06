@@ -34,7 +34,7 @@ export interface WorkspacePrintingRecordDbRow extends WorkspaceRecordBaseDbRow {
   faceCount: number;
   publicCode: string;
   isDoubleSided: boolean;
-  otherFace: { cardName: string; cardType: string; imageUrl: string | null } | null;
+  pairedFace: { cardName: string; cardType: string; imageUrl: string | null } | null;
   imageCount: number;
   markers: string[];
   channelLabel: string | null;
@@ -115,7 +115,7 @@ const printingStatus = sql<"announced" | "released" | null>`case
   when p.announced_at is not null or p.released_at is not null then 'announced'
 end`;
 
-const printingOtherFace = sql<WorkspacePrintingRecordDbRow["otherFace"]>`(
+const printingPairedFace = sql<WorkspacePrintingRecordDbRow["pairedFace"]>`(
   select jsonb_build_object(
     'cardName', c2.name,
     'cardType', ${primaryCardTypeSql("c2.id")},
@@ -321,7 +321,7 @@ export function workspaceRecordsRepo(db: Kysely<Database>) {
           imageUrlWithOriginal("imgf").as("imageUrl"),
           sql<number>`case when p.face2_id is null then 1 else 2 end`.as("faceCount"),
           sql<boolean>`p.face2_id is not null`.as("isDoubleSided"),
-          printingOtherFace.as("otherFace"),
+          printingPairedFace.as("pairedFace"),
           printingImageCount.as("imageCount"),
           printingMarkers.as("markers"),
           printingChannelLabel.as("channelLabel"),

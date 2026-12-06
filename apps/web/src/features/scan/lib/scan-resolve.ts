@@ -58,7 +58,7 @@ export function buildScanPrintingIndex(
  */
 function baseKeyOf(printing: Printing): string {
   return [
-    otherSideKeyOf(printing.otherSide),
+    pairedSideKeyOf(printing.pairedSide),
     printing.shortCode,
     printing.artVariant,
     printing.size,
@@ -78,18 +78,18 @@ export function markerKeyOf(printing: Printing): string {
   return markerSlugsKey(printing.markers);
 }
 
-/** Faces are per language and finish, so the other face's id would split one physical card apart. */
-function otherSideKeyOf(otherSide: Printing["otherSide"]): string {
-  if (otherSide === undefined) {
+/** Faces are per language and finish, so the paired face's id would split one physical card apart. */
+function pairedSideKeyOf(pairedSide: Printing["pairedSide"]): string {
+  if (pairedSide === undefined) {
     return "";
   }
   return [
-    otherSide.cardId,
-    otherSide.shortCode,
-    otherSide.artVariant ?? "",
-    otherSide.isSigned ? "signed" : "",
-    otherSide.isOvernumbered ? "overnumbered" : "",
-    markerSlugsKey(otherSide.markers ?? []),
+    pairedSide.cardId,
+    pairedSide.shortCode,
+    pairedSide.artVariant ?? "",
+    pairedSide.isSigned ? "signed" : "",
+    pairedSide.isOvernumbered ? "overnumbered" : "",
+    markerSlugsKey(pairedSide.markers ?? []),
   ].join("/");
 }
 

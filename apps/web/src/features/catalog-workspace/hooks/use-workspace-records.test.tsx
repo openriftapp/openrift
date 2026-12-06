@@ -207,7 +207,7 @@ describe("filterDeskTable", () => {
       language: "en",
       finish: "foil",
       imageCount: 1,
-      secondSide: null,
+      pairedSide: null,
       releasedAt: "2026-01-01",
       releasePrecision: "day",
       updatedAt: "2026-10-01T00:00:00.000Z",
@@ -221,7 +221,7 @@ describe("filterDeskTable", () => {
     deskRow({
       printingId: "c",
       shortCode: "UNL-T02",
-      secondSide: {
+      pairedSide: {
         cardName: "Brush",
         cardSlug: "brush",
         shortCode: "UNL-T03",

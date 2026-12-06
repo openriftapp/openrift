@@ -23,7 +23,7 @@ describe("ownedCopiesFromCounts", () => {
     const pair = stubPrinting({
       printingId: "pair",
       cardId: "bird",
-      otherSide: {
+      pairedSide: {
         faceId: "f",
         cardId: "gold",
         cardName: "Gold",

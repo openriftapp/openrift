@@ -341,11 +341,25 @@ export function referencedChannels(
   return decorations.channels.filter((channel) => keep.has(channel.id));
 }
 
-function presentOtherSide(
-  { markerSlugs, ...otherSide }: NonNullable<PrintingRow["otherSide"]>,
+function presentPairedSide(
+  { markerSlugs, ...pairedSide }: NonNullable<PrintingRow["pairedSide"]>,
   markerBySlug: ReadonlyMap<string, Marker>,
 ) {
-  return { ...otherSide, markers: resolveMarkers(markerSlugs, markerBySlug) };
+  return { ...pairedSide, markers: resolveMarkers(markerSlugs, markerBySlug) };
+}
+
+function sideRefs(
+  row: Pick<PrintingRow, "side" | "faceId" | "cardId" | "shortCode">,
+  paired: Pick<NonNullable<PrintingRow["pairedSide"]>, "faceId" | "cardId" | "shortCode">,
+): CatalogPrintingResponse["sides"] {
+  const own = { side: row.side, faceId: row.faceId, cardId: row.cardId, shortCode: row.shortCode };
+  const other = {
+    side: row.side === 1 ? (2 as const) : (1 as const),
+    faceId: paired.faceId,
+    cardId: paired.cardId,
+    shortCode: paired.shortCode,
+  };
+  return row.side === 1 ? [own, other] : [other, own];
 }
 
 export function buildPrintingsResponse(
@@ -357,8 +371,11 @@ export function buildPrintingsResponse(
   return printingRows.map((row) => ({
     printingId: row.printingId,
     side: row.side,
-    ...(row.otherSide
-      ? { otherSide: presentOtherSide(row.otherSide, decorations.markerBySlug) }
+    ...(row.pairedSide
+      ? {
+          otherSide: presentPairedSide(row.pairedSide, decorations.markerBySlug),
+          sides: sideRefs(row, row.pairedSide),
+        }
       : {}),
     ...(row.slug === undefined ? {} : { slug: row.slug }),
     ...presentSide(row, imagesBySide.get(sideImageKey(row)) ?? [], decorations.markerBySlug),

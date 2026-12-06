@@ -37,23 +37,23 @@ export function printingFaces(row: DeskPrintingRow): PrintingFace[] {
     markerSlugs: row.markerSlugs,
     sharedWith: row.sharedWith,
   };
-  const second = row.secondSide;
-  if (second === null) {
+  const paired = row.pairedSide;
+  if (paired === null) {
     return [{ ...own, position: 1, imageFace: "front" }];
   }
   const other = {
-    faceId: second.faceId,
-    cardName: second.cardName,
-    cardSlug: second.cardSlug,
-    setName: second.setName,
-    shortCode: second.shortCode,
-    publicCode: second.publicCode,
-    rarity: second.rarity,
-    finish: second.finish,
-    language: second.language,
-    artist: second.artist,
-    markerSlugs: second.markerSlugs,
-    sharedWith: second.sharedWith,
+    faceId: paired.faceId,
+    cardName: paired.cardName,
+    cardSlug: paired.cardSlug,
+    setName: paired.setName,
+    shortCode: paired.shortCode,
+    publicCode: paired.publicCode,
+    rarity: paired.rarity,
+    finish: paired.finish,
+    language: paired.language,
+    artist: paired.artist,
+    markerSlugs: paired.markerSlugs,
+    sharedWith: paired.sharedWith,
   };
   const [first, last] = row.side === 2 ? [other, own] : [own, other];
   return [

@@ -307,7 +307,7 @@ describe("buildCardDetail", () => {
     expect(result.printings[0]!.setId).toBe("origin");
     expect(result.printings[0]!.setName).toBe("Origin Set");
     expect(result.printings[0]!.expectedPrintingId).toBe("OGN-001::normal");
-    expect(result.printings[0]!.otherFace).toBeNull();
+    expect(result.printings[0]!.pairedFace).toBeNull();
   });
 
   it("names the other face of a double-faced printing", async () => {
@@ -354,7 +354,7 @@ describe("buildCardDetail", () => {
     const result = await buildCardDetail(repo, mpRepo(), "tentacle");
 
     expect(repo.facesOfPrintings).toHaveBeenCalledWith(["p-1"]);
-    expect(result.printings[0]!.otherFace).toEqual({
+    expect(result.printings[0]!.pairedFace).toEqual({
       faceId: "f-empowered",
       cardName: "Empowered",
       cardSlug: "empowered",

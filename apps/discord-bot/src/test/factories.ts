@@ -67,7 +67,7 @@ export function makeCatalogResponse(
     sets,
     cards: Object.fromEntries(cards.map(({ id, ...card }) => [id, card])),
     printings: Object.fromEntries(
-      printings.map(({ printingId: id, side: _side, otherSide: _other, ...printing }) => [
+      printings.map(({ printingId: id, side: _side, pairedSide: _paired, ...printing }) => [
         id,
         {
           ...printing,

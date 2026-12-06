@@ -5,8 +5,8 @@ import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { imageToDisplayScale } from "@/lib/straighten-quad";
 import { cn } from "@/lib/utils";
 
-const LOUPE_SIZE = 144;
-const LOUPE_ZOOM = 5;
+const LOUPE_SIZE = 224;
+const LOUPE_ZOOM = 3;
 
 export function StraightenLoupe({
   url,

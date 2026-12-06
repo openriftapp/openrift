@@ -71,7 +71,7 @@ describe("buildSnapshot", () => {
       side2: { ...sideFields, faceId: "face-azir" },
     } as never;
     const pair = buildSnapshot(catalog, makePricesResponse(), makeInitResponse());
-    expect(pair.printingsByCardId.get("bird")?.[0]?.otherSide?.cardName).toBe(
+    expect(pair.printingsByCardId.get("bird")?.[0]?.pairedSide?.cardName).toBe(
       "Azir, Emperor of the Sands",
     );
   });

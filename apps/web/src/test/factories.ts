@@ -355,7 +355,7 @@ export function makeAdminPrinting(
     id: nextId(),
     side: 1,
     faceId: "face-1",
-    otherFace: null,
+    pairedFace: null,
     cardId: nextId(),
     setId: "set-origins",
     setName: "Origins",
@@ -426,7 +426,7 @@ export function makeCandidatePrinting(
     announcedAt: null,
     checkedAt: null,
     dismissedValues: {},
-    otherSide: null,
+    pairedSide: null,
     ...overrides,
   };
 }

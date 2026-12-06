@@ -14,7 +14,7 @@ import {
   notReservedByTrade,
   joinPublicFaceImage,
   pairedCardName,
-  secondSideCard,
+  pairedSideCard,
   selectCopyWithCard,
 } from "../../../repositories/query-helpers.js";
 
@@ -741,7 +741,7 @@ export function copiesRepo(db: Kysely<Database>) {
           "c.name as name",
           cardTypesColumn(),
           "c.tags as tags",
-          secondSideCard(),
+          pairedSideCard(),
           "pimg.id as imageId",
           eb.cast<number>(eb.fn.countAll(), "integer").as("quantity"),
         ])

@@ -1,7 +1,7 @@
 import type {
   DeskImage,
   DeskPrintingRow,
-  DeskSecondSide,
+  DeskPairedSide,
 } from "@openrift/shared/contracts/admin/printing-desk";
 import type * as ReactQuery from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({
   canEdit: false,
   isAdmin: false,
   sections: [] as string[],
-  secondSide: null as DeskSecondSide | null,
+  pairedSide: null as DeskPairedSide | null,
   images: [] as DeskImage[],
   cardPrintings: [] as { id: string }[],
   editingImageIds: [] as string[],
@@ -66,8 +66,8 @@ vi.mock("@/features/admin/hooks/use-printing-desk", () => ({
   useDeskPrinting: () => ({ data: { printing: row(), images: state.images } }),
   useSetDeskImageFace: () => ({ mutate: vi.fn() }),
   useUpdateDeskImage: () => ({ mutateAsync: updateImage }),
-  useSetDeskSecondSide: () => ({ mutate: vi.fn(), isPending: false, error: null }),
-  useRemoveDeskSecondSide: () => ({ mutate: removeFace, isPending: false, error: null }),
+  useSetDeskPairedSide: () => ({ mutate: vi.fn(), isPending: false, error: null }),
+  useRemoveDeskPairedSide: () => ({ mutate: removeFace, isPending: false, error: null }),
 }));
 
 vi.mock("@/features/admin/hooks/use-admin-image-mutations", () => ({
@@ -150,7 +150,7 @@ function row(): DeskPrintingRow {
     imageCount: 0,
     faceId: "face-1",
     side: 1,
-    secondSide: state.secondSide,
+    pairedSide: state.pairedSide,
     sharedWith: [],
     activeImageFileId: null,
     activeImageUrl: null,
@@ -160,7 +160,7 @@ function row(): DeskPrintingRow {
   };
 }
 
-function secondFace(): DeskSecondSide {
+function pairedFace(): DeskPairedSide {
   return {
     faceId: "face-2",
     cardName: "Gold",
@@ -199,7 +199,7 @@ beforeEach(() => {
   state.canEdit = true;
   state.isAdmin = false;
   state.sections = ["printing-desk"];
-  state.secondSide = null;
+  state.pairedSide = null;
   state.images = [];
   state.cardPrintings = [];
   state.editingImageIds = [];
@@ -250,7 +250,7 @@ describe("PrintingPage card page preview", () => {
 
 describe("PrintingPage faces", () => {
   it("names a double-faced printing after both cards", () => {
-    state.secondSide = secondFace();
+    state.pairedSide = pairedFace();
     render(<PrintingPage printingId="p-1" />);
 
     expect(screen.getByRole("heading", { name: "Annie, Dark Child // Gold" })).toBeInTheDocument();
@@ -259,7 +259,7 @@ describe("PrintingPage faces", () => {
   });
 
   it("links the printings a face is also on", () => {
-    state.secondSide = secondFace();
+    state.pairedSide = pairedFace();
     render(<PrintingPage printingId="p-1" />);
 
     expect(screen.getByRole("link", { name: "OGN-T09" })).toHaveAttribute(
@@ -269,7 +269,7 @@ describe("PrintingPage faces", () => {
   });
 
   it("removes the chosen face", async () => {
-    state.secondSide = secondFace();
+    state.pairedSide = pairedFace();
     render(<PrintingPage printingId="p-1" />);
 
     const [, removeGold] = screen.getAllByRole("button", { name: "Remove this face" });
@@ -318,7 +318,7 @@ describe("PrintingPage images", () => {
   });
 
   it("shows each face only its own images", () => {
-    state.secondSide = secondFace();
+    state.pairedSide = pairedFace();
     state.images = [image(), image({ printingImageId: "pi-2", face: "back", isActive: false })];
     render(<PrintingPage printingId="p-1" />);
 

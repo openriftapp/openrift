@@ -61,6 +61,7 @@ const repos = {
     allCardNameAliases: vi.fn(),
     allPrintingKeys: vi.fn(),
     allPrintingLinkOverrides: vi.fn(),
+    pairedCards: vi.fn(),
   },
   adminEvents: { insert: vi.fn() },
 };
@@ -118,6 +119,7 @@ function resetDefaults(): void {
   repos.ingest.allCardNameAliases.mockResolvedValue([]);
   repos.ingest.allPrintingKeys.mockResolvedValue([]);
   repos.ingest.allPrintingLinkOverrides.mockResolvedValue([]);
+  repos.ingest.pairedCards.mockResolvedValue([]);
 }
 
 describe(`GET ${BASE}/review`, () => {

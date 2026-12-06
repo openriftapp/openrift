@@ -49,7 +49,7 @@ export function PrintingDeskPackOdds({
   if (!original) {
     return null;
   }
-  const otherFaceMarked = before.data.printings.some(
+  const pairedFaceMarked = before.data.printings.some(
     (p) => p.printingId === existing.printingId && p.side !== existing.side && p.markers.length > 0,
   );
   const fromBooster = boosterChannelSlugs(channelData.distributionChannels);
@@ -59,7 +59,7 @@ export function PrintingDeskPackOdds({
     language: draft.language,
     size: draft.size,
     ...(existing.side === 1 ? { finish: draft.finish } : {}),
-    hasMarker: draft.markerSlugs.length > 0 || otherFaceMarked,
+    hasMarker: draft.markerSlugs.length > 0 || pairedFaceMarked,
     hasChannel: draft.channelSlugs.some((slug) => !fromBooster.has(slug)),
     isPackExclusive: draft.channelSlugs.some((slug) => fromBooster.has(slug)),
   };

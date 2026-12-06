@@ -12,7 +12,7 @@ export interface CardCellProps {
   display: CardThumbnailDisplay;
   showImages: boolean;
   view?: "cards" | "printings";
-  otherSideInset?: boolean;
+  pairedSideInset?: boolean;
 
   onClick: (printing: Printing, event?: ReactMouseEvent) => void;
   onSiblingClick?: (printing: Printing) => void;
@@ -48,7 +48,7 @@ export function CardCell({
   display,
   showImages,
   view,
-  otherSideInset,
+  pairedSideInset,
   onClick,
   onSiblingClick,
   href,
@@ -83,7 +83,7 @@ export function CardCell({
       priority={ctx.priority}
       display={display}
       view={view}
-      otherSideInset={otherSideInset}
+      pairedSideInset={pairedSideInset}
       siblings={siblings}
       priceRange={priceRange}
       dimmed={dimmed}

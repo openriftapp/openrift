@@ -92,7 +92,7 @@ const dbPrinting = {
   printingId: PRINTING_ID,
   side: 1,
   faceId: PRINTING_ID,
-  otherSide: null,
+  pairedSide: null,
   slug: "en-ogn-202-foil-standard",
   shortCode: "OGN-202",
   setId: SET_ID,
@@ -265,7 +265,7 @@ describe("GET /api/v1/cards/:cardSlug", () => {
       faceId: TOKEN_PRINTING_ID,
       slug: "en-ogn-t05-normal-standard",
       shortCode: "OGN-T05",
-      otherSide: {
+      pairedSide: {
         faceId: FACE_2_ID,
         cardId: OTHER_CARD_ID,
         cardName: "Gold",
@@ -281,7 +281,7 @@ describe("GET /api/v1/cards/:cardSlug", () => {
       shortCode: "OGN-T06",
       cardId: OTHER_CARD_ID,
       markerSlugs: [],
-      otherSide: {
+      pairedSide: {
         faceId: TOKEN_PRINTING_ID,
         cardId: CARD_ID,
         cardName: "Jinx, Rebel",
@@ -322,7 +322,7 @@ describe("GET /api/v1/cards/:cardSlug", () => {
       slug: "en-ogn-t06-normal-standard",
       shortCode: "OGN-T06",
       markerSlugs: [],
-      otherSide: {
+      pairedSide: {
         faceId: TOKEN_PRINTING_ID,
         cardId: OTHER_CARD_ID,
         cardName: "Gold",
@@ -337,7 +337,7 @@ describe("GET /api/v1/cards/:cardSlug", () => {
       slug: undefined,
       shortCode: "OGN-T05",
       cardId: OTHER_CARD_ID,
-      otherSide: {
+      pairedSide: {
         faceId: FACE_2_ID,
         cardId: CARD_ID,
         cardName: "Jinx, Rebel",
@@ -360,7 +360,7 @@ describe("GET /api/v1/cards/:cardSlug", () => {
 
   it("keeps both faces of a printing that shows the card twice and ships no other card", async () => {
     mockHappyPath();
-    const otherSide = (faceId: string, shortCode: string) => ({
+    const pairedSide = (faceId: string, shortCode: string) => ({
       faceId,
       cardId: CARD_ID,
       cardName: "Jinx, Rebel",
@@ -372,14 +372,14 @@ describe("GET /api/v1/cards/:cardSlug", () => {
       printingId: TOKEN_PRINTING_ID,
       faceId: TOKEN_PRINTING_ID,
       shortCode: "OGN-T05",
-      otherSide: otherSide(FACE_2_ID, "OGN-T06"),
+      pairedSide: pairedSide(FACE_2_ID, "OGN-T06"),
     };
     const side2 = {
       ...side1,
       side: 2,
       faceId: FACE_2_ID,
       shortCode: "OGN-T06",
-      otherSide: otherSide(TOKEN_PRINTING_ID, "OGN-T05"),
+      pairedSide: pairedSide(TOKEN_PRINTING_ID, "OGN-T05"),
     };
     mockCatalogRepo.printingsByCardId.mockResolvedValue([side1, side2]);
     mockCatalogRepo.printingsByIds.mockResolvedValue([

@@ -123,7 +123,7 @@ function ExistingLabel({
         </span>
         {showLanguage && <LanguageChip code={printing.language} />}
       </span>
-      {printing.otherFace !== null && (
+      {printing.pairedFace !== null && (
         <span className="text-muted-foreground text-xs font-normal">
           {printingPairName(printing, cardName)}
         </span>

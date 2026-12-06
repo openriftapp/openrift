@@ -246,7 +246,7 @@ export const CollectionGridCell = memo(function CollectionGridCell({
             printing={displayPrinting}
             count={ownedCount}
             totalCount={totalInCollection}
-            otherSideName={displayPrinting.otherSide?.cardName}
+            pairedSideName={displayPrinting.pairedSide?.cardName}
             siblings={inCardsView ? siblings : undefined}
           />
         }

@@ -142,7 +142,7 @@ export function CardTextInput({
       {...link.props}
       className={cn(
         "flex flex-col gap-1.5",
-        link.active && "ring-primary/40 -m-1 rounded-md p-1 ring-2 transition-shadow",
+        link.active && "outline-primary/40 rounded-md outline-2 outline-offset-4",
       )}
     >
       <div className="flex items-center justify-between gap-2">

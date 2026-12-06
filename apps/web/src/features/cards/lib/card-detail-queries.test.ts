@@ -125,7 +125,7 @@ describe("cardDetailQueryOptions select (enrichCardDetail)", () => {
         setReleased: boolean;
         card: { id?: string; slug: string };
         markers: { slug: string }[];
-        otherSide?: { cardSlug: string };
+        pairedSide?: { cardSlug: string };
       }[];
       otherCardSides: { side: number; card: { slug: string } }[];
       productsByPrinting: ReadonlyMap<string, { slug: string; quantity: number }[]>;
@@ -255,7 +255,7 @@ describe("cardDetailQueryOptions select (enrichCardDetail)", () => {
       boosters: [],
     });
 
-    expect(result.printings.map((p) => [p.side, p.card.slug, p.otherSide?.cardSlug])).toEqual([
+    expect(result.printings.map((p) => [p.side, p.card.slug, p.pairedSide?.cardSlug])).toEqual([
       [1, "ezreal", "gold"],
     ]);
     expect(result.otherCardSides.map((p) => [p.side, p.card.slug])).toEqual([[2, "gold"]]);
@@ -278,7 +278,7 @@ describe("cardDetailQueryOptions select (enrichCardDetail)", () => {
       boosters: [],
     });
 
-    expect(result.printings.map((p) => [p.side, p.card.slug, p.otherSide?.cardSlug])).toEqual([
+    expect(result.printings.map((p) => [p.side, p.card.slug, p.pairedSide?.cardSlug])).toEqual([
       [2, "ezreal", "gold"],
     ]);
   });
@@ -295,7 +295,7 @@ describe("cardDetailQueryOptions select (enrichCardDetail)", () => {
       boosters: [],
     });
 
-    expect(result.printings.map((p) => [p.side, p.otherSide?.cardSlug])).toEqual([
+    expect(result.printings.map((p) => [p.side, p.pairedSide?.cardSlug])).toEqual([
       [1, "ezreal"],
       [2, "ezreal"],
     ]);

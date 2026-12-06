@@ -16,7 +16,7 @@ export function buildFaceRows(printings: readonly AdminPrintingResponse[]): Face
 }
 
 export function printingPairName(printing: AdminPrintingResponse, cardName: string): string {
-  const other = printing.otherFace;
+  const other = printing.pairedFace;
   if (other === null) {
     return cardName;
   }
@@ -30,7 +30,7 @@ export function adminCodedPrinting(printing: AdminPrintingResponse) {
     shortCode: printing.shortCode,
     side: printing.side,
     cardId: printing.cardId,
-    otherSide: printing.otherFace ?? undefined,
+    pairedSide: printing.pairedFace ?? undefined,
   };
 }
 
@@ -44,7 +44,7 @@ export function pairNamesByPrinting(
 ): Map<string, string> {
   return new Map(
     printings
-      .filter((printing) => printing.otherFace !== null)
+      .filter((printing) => printing.pairedFace !== null)
       .map((printing) => [printing.id, printingPairName(printing, cardName)]),
   );
 }

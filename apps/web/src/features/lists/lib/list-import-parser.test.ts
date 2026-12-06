@@ -53,7 +53,7 @@ const buffSprite = stubPrinting({
   shortCode: "OGN",
   publicCode: "OGN",
   card: { name: "Buff" },
-  otherSide: {
+  pairedSide: {
     faceId: "f-sprite",
     cardId: "sprite",
     cardName: "Sprite",
@@ -71,7 +71,7 @@ const buffRecruit = stubPrinting({
   shortCode: "OGN",
   publicCode: "OGN",
   card: { name: "Buff" },
-  otherSide: {
+  pairedSide: {
     faceId: "f-recruit",
     cardId: "recruit",
     cardName: "Recruit",

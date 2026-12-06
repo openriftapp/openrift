@@ -60,7 +60,7 @@ const printingFieldPickSchema = z.object({
   source: z.enum(["provider", "manual"]).default("provider"),
 });
 
-const newPrintingPickSchema = z.object({
+const newPrintingPickSchema = z.strictObject({
   candidatePrintingId: z.uuid(),
   printingFields: acceptPrintingFieldsSchema,
 });

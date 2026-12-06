@@ -186,8 +186,8 @@ export function filterDeskRows(rows: readonly DeskRow[], query: string | undefin
     matchesCardQuery(trimmed, [
       row.cardName,
       row.shortCode,
-      row.secondSide?.cardName,
-      row.secondSide?.shortCode,
+      row.pairedSide?.cardName,
+      row.pairedSide?.shortCode,
     ]),
   );
 }

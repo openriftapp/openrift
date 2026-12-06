@@ -7,6 +7,7 @@ import type {
   CandidatePrintingsTable,
 } from "../../../db/tables/candidates.js";
 import { lockKey } from "../../../repositories/query-helpers.js";
+import { isSubmissionOwnSide } from "./candidate-cards-shared.js";
 
 type Db = Kysely<Database>;
 
@@ -88,29 +89,114 @@ export function ingestRepo(db: Db) {
         .execute();
     },
 
-    candidatePrintingOtherFaces(ids: string[]): Promise<{ id: string; otherFaceId: string }[]> {
+    /** The rows paired with the given rows, each with `pairedWith` naming the given row. */
+    pairedRows(ids: string[]): Promise<
+      (Selectable<CandidatePrintingsTable> & {
+        pairedWith: string;
+        cardName: string;
+        normName: string;
+      })[]
+    > {
       if (ids.length === 0) {
         return Promise.resolve([]);
       }
       return db
-        .selectFrom("candidatePrintings")
-        .select(["id", "otherFaceId"])
-        .where("id", "in", ids)
-        .where("otherFaceId", "is not", null)
-        .$narrowType<{ otherFaceId: string }>()
+        .selectFrom("candidatePrintings as cp")
+        .innerJoin("candidatePrintings as own", (join) =>
+          join.onRef("own.pairId", "=", "cp.pairId").onRef("own.id", "<>", "cp.id"),
+        )
+        .innerJoin("candidateCards as cc", "cc.id", "cp.candidateCardId")
+        .selectAll("cp")
+        .select(["own.id as pairedWith", "cc.name as cardName", "cc.normName"])
+        .where("own.id", "in", ids)
         .execute();
     },
 
-    facesByIds(
-      ids: string[],
-    ): Promise<{ id: string; language: string; shortCode: string; setSlug: string }[]> {
+    /** The candidate cards holding the sides paired with a submission's own rows. */
+    pairedCards(
+      candidateCardId: string,
+    ): Promise<
+      { id: string; provider: string; externalId: string; normName: string; pairedWith: string }[]
+    > {
+      return db
+        .selectFrom("candidatePrintings as cp")
+        .innerJoin("candidatePrintings as own", (join) =>
+          join.onRef("own.pairId", "=", "cp.pairId").onRef("own.id", "<>", "cp.id"),
+        )
+        .innerJoin("candidateCards as cc", "cc.id", "cp.candidateCardId")
+        .select(["cc.id", "cc.provider", "cc.externalId", "cc.normName", "own.id as pairedWith"])
+        .where("own.candidateCardId", "=", candidateCardId)
+        .where("cp.candidateCardId", "<>", candidateCardId)
+        .execute();
+    },
+
+    facesByIds(ids: string[]): Promise<
+      {
+        id: string;
+        cardId: string;
+        cardName: string;
+        language: string;
+        shortCode: string;
+        publicCode: string;
+        finish: string;
+        setSlug: string;
+        setName: string;
+        rarity: string;
+        artVariant: string;
+        artist: string;
+        printedName: string | null;
+        printedRulesText: string | null;
+        printedEffectText: string | null;
+        flavorText: string | null;
+        printedYear: number | null;
+        size: string | null;
+        isSigned: boolean;
+        isOvernumbered: boolean;
+        markerSlugs: string[];
+      }[]
+    > {
       if (ids.length === 0) {
         return Promise.resolve([]);
       }
       return db
         .selectFrom("faces")
         .innerJoin("sets", "sets.id", "faces.setId")
-        .select(["faces.id", "faces.language", "faces.shortCode", "sets.slug as setSlug"])
+        .innerJoin("cards", "cards.id", "faces.cardId")
+        .select([
+          "faces.id",
+          "faces.cardId",
+          "cards.name as cardName",
+          "faces.language",
+          "faces.shortCode",
+          "faces.publicCode",
+          "faces.finish",
+          "sets.slug as setSlug",
+          "sets.name as setName",
+          "faces.rarity",
+          "faces.artVariant",
+          "faces.artist",
+          "faces.printedName",
+          "faces.printedRulesText",
+          "faces.printedEffectText",
+          "faces.flavorText",
+          "faces.printedYear",
+          "faces.isSigned",
+          "faces.isOvernumbered",
+          "faces.markerSlugs",
+          (eb) =>
+            eb
+              .selectFrom("printings")
+              .select("printings.size")
+              .where((w) =>
+                w.or([
+                  w("printings.face1Id", "=", w.ref("faces.id")),
+                  w("printings.face2Id", "=", w.ref("faces.id")),
+                ]),
+              )
+              .orderBy("printings.id")
+              .limit(1)
+              .as("size"),
+        ])
         .where("faces.id", "in", ids)
         .execute();
     },
@@ -226,7 +312,7 @@ export function ingestRepo(db: Db) {
           size: string | null;
           cardName: string;
           provider: string;
-          otherFaceId: string | null;
+          pairedFaceId: string | null;
         }
       | undefined
     > {
@@ -245,7 +331,13 @@ export function ingestRepo(db: Db) {
           "cp.externalId",
           "cc.name as cardName",
           "cc.provider",
-          "cp.otherFaceId",
+          (eb) =>
+            eb
+              .selectFrom("candidatePrintings as partner")
+              .select("partner.faceId")
+              .whereRef("partner.pairId", "=", "cp.pairId")
+              .whereRef("partner.id", "<>", "cp.id")
+              .as("pairedFaceId"),
         ])
         .where("cp.id", "=", id)
         .executeTakeFirst();
@@ -265,7 +357,7 @@ export function ingestRepo(db: Db) {
         size: string | null;
         cardName: string;
         provider: string;
-        otherFaceId: string | null;
+        pairedFaceId: string | null;
       }[]
     > {
       let query = db
@@ -282,9 +374,33 @@ export function ingestRepo(db: Db) {
           "cp.externalId",
           "cc.name as cardName",
           "cc.provider",
-          "cp.otherFaceId",
+          (eb) =>
+            eb
+              .selectFrom("candidatePrintings as partner")
+              .select("partner.faceId")
+              .whereRef("partner.pairId", "=", "cp.pairId")
+              .whereRef("partner.id", "<>", "cp.id")
+              .as("pairedFaceId"),
         ])
-        .where("cp.printingId", "is", null);
+        .where("cp.printingId", "is", null)
+        // A paired side links only through its submission's own side, and only when its
+        // partner is a face the catalog has: a described partner makes the pair new.
+        .where((eb) =>
+          eb.or([
+            eb("cp.pairId", "is", null),
+            eb.and([
+              isSubmissionOwnSide("cp"),
+              eb.exists(
+                eb
+                  .selectFrom("candidatePrintings as partner")
+                  .select("partner.id")
+                  .whereRef("partner.pairId", "=", "cp.pairId")
+                  .whereRef("partner.id", "<>", "cp.id")
+                  .where("partner.faceId", "is not", null),
+              ),
+            ]),
+          ]),
+        );
       if (normName !== undefined) {
         query = query.where("cc.normName", "=", normName);
       }
@@ -359,8 +475,13 @@ export function ingestRepo(db: Db) {
       await db.updateTable("candidatePrintings").set(updates).where("id", "=", id).execute();
     },
 
-    async insertCandidatePrinting(values: Insertable<CandidatePrintingsTable>): Promise<void> {
-      await db.insertInto("candidatePrintings").values(values).execute();
+    async insertCandidatePrinting(values: Insertable<CandidatePrintingsTable>): Promise<string> {
+      const inserted = await db
+        .insertInto("candidatePrintings")
+        .values(values)
+        .returning("id")
+        .executeTakeFirstOrThrow();
+      return inserted.id;
     },
 
     async deleteCandidateCards(ids: string[]): Promise<void> {

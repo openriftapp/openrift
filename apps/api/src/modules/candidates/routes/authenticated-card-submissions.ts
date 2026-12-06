@@ -115,7 +115,8 @@ export const cardSubmissionsRouter = {
     // errors so a mail failure never fails an already-committed submission.
     void context.services.notifyAdminsOfCardSubmission(context.repos, {
       submitterUserId: context.userId,
-      card,
+      cardName: card.name,
+      printings: result.printings,
       note: input.submissionNote ?? null,
       target: result.target,
     });

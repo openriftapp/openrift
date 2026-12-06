@@ -19,6 +19,14 @@ export function tbaPublicCode(setSlug: string): string {
   return `${setSlug}-${TBA_CODE}`;
 }
 
+/** A code as typed, spelled the way the catalog stores it: parts joined by hyphens, no spaces. */
+export function normalizePrintedCode(code: string): string {
+  return code
+    .trim()
+    .replaceAll(/\s*(?<sep>[/-])\s*/gu, "$<sep>")
+    .replaceAll(/\s+/gu, "-");
+}
+
 export function shortCodeFromPublicCode(publicCode: unknown): string | null {
   if (typeof publicCode !== "string") {
     return null;

@@ -11,9 +11,7 @@ export const Route = createFileRoute(
     loadContributeCardName(context.queryClient, params.cardSlug, params.printingId),
   head: ({ loaderData }) =>
     privateSeoHead(
-      loaderData
-        ? `Suggest a correction to a printing of ${loaderData.cardName}`
-        : "Suggest a printing correction",
+      loaderData ? `Contribute to a version of ${loaderData.cardName}` : "Contribute to a version",
     ),
   component: () => null,
   notFoundComponent: NotFoundFallback,

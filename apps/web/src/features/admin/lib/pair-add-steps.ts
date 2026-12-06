@@ -1,4 +1,4 @@
-import type { AcceptSecondSide } from "@openrift/shared/contracts/admin/card-mutations";
+import type { AcceptPairedSide } from "@openrift/shared/contracts/admin/card-mutations";
 import type { CandidatePrintingResponse } from "@openrift/shared/types/api/admin";
 
 import type {
@@ -9,17 +9,17 @@ import type {
 import {
   buildPrintingFieldsFromCandidate,
   missingPrintingFields,
-  secondSideFromCandidate,
+  pairedSideFromCandidate,
 } from "@/features/admin/lib/printing-fields";
 
-export type SecondPick = { faceId: string } | CandidateSidePick;
+export type PairedPick = { faceId: string } | CandidateSidePick;
 
 export interface PendingAdd {
   candidate: CandidatePrintingResponse;
-  second?: SecondPick;
-  stage: "first" | "second";
+  paired?: PairedPick;
+  stage: "own" | "paired";
   missing: RequiredPrintingField[];
-  firstOverrides?: PrintingFieldOverrides;
+  ownOverrides?: PrintingFieldOverrides;
 }
 
 export type AddStep =
@@ -28,58 +28,58 @@ export type AddStep =
       kind: "submit";
       candidate: CandidatePrintingResponse;
       overrides?: PrintingFieldOverrides;
-      secondSide?: AcceptSecondSide;
+      pairedSide?: AcceptPairedSide;
     };
 
-function secondSideOf(
-  second?: SecondPick,
+function pairedSideOf(
+  paired?: PairedPick,
   overrides?: PrintingFieldOverrides,
-): AcceptSecondSide | undefined {
-  if (second === undefined) {
+): AcceptPairedSide | undefined {
+  if (paired === undefined) {
     return undefined;
   }
-  return "faceId" in second
-    ? { faceId: second.faceId }
-    : secondSideFromCandidate(second, overrides);
+  return "faceId" in paired
+    ? { faceId: paired.faceId }
+    : pairedSideFromCandidate(paired, overrides);
 }
 
-export function secondSideMissing(second?: SecondPick): RequiredPrintingField[] {
-  return second === undefined || "faceId" in second
+export function pairedSideMissing(paired?: PairedPick): RequiredPrintingField[] {
+  return paired === undefined || "faceId" in paired
     ? []
-    : missingPrintingFields(buildPrintingFieldsFromCandidate(second.candidate));
+    : missingPrintingFields(buildPrintingFieldsFromCandidate(paired.candidate));
 }
 
-function stepAfterFirst(
+function stepAfterOwn(
   candidate: CandidatePrintingResponse,
-  second?: SecondPick,
-  firstOverrides?: PrintingFieldOverrides,
+  paired?: PairedPick,
+  ownOverrides?: PrintingFieldOverrides,
 ): AddStep {
-  const missing = secondSideMissing(second);
+  const missing = pairedSideMissing(paired);
   if (missing.length > 0) {
     return {
       kind: "ask",
-      pending: { candidate, second, stage: "second", missing, firstOverrides },
+      pending: { candidate, paired, stage: "paired", missing, ownOverrides },
     };
   }
-  return { kind: "submit", candidate, overrides: firstOverrides, secondSide: secondSideOf(second) };
+  return { kind: "submit", candidate, overrides: ownOverrides, pairedSide: pairedSideOf(paired) };
 }
 
-export function startAddStep(candidate: CandidatePrintingResponse, second?: SecondPick): AddStep {
+export function startAddStep(candidate: CandidatePrintingResponse, paired?: PairedPick): AddStep {
   const missing = missingPrintingFields(buildPrintingFieldsFromCandidate(candidate));
   if (missing.length > 0) {
-    return { kind: "ask", pending: { candidate, second, stage: "first", missing } };
+    return { kind: "ask", pending: { candidate, paired, stage: "own", missing } };
   }
-  return stepAfterFirst(candidate, second);
+  return stepAfterOwn(candidate, paired);
 }
 
 export function confirmAddStep(pending: PendingAdd, overrides: PrintingFieldOverrides): AddStep {
-  if (pending.stage === "first") {
-    return stepAfterFirst(pending.candidate, pending.second, overrides);
+  if (pending.stage === "own") {
+    return stepAfterOwn(pending.candidate, pending.paired, overrides);
   }
   return {
     kind: "submit",
     candidate: pending.candidate,
-    overrides: pending.firstOverrides,
-    secondSide: secondSideOf(pending.second, overrides),
+    overrides: pending.ownOverrides,
+    pairedSide: pairedSideOf(pending.paired, overrides),
   };
 }

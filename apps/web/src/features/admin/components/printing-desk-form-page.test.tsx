@@ -39,7 +39,7 @@ function row(): DeskPrintingRow {
     imageCount: 0,
     faceId: "f-1",
     side: 1,
-    secondSide: null,
+    pairedSide: null,
     sharedWith: [],
     activeImageFileId: null,
     activeImageUrl: null,

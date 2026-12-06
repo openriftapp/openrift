@@ -90,10 +90,10 @@ export function candidateAcceptKey(cp: KeyedCandidate): string {
   });
 }
 
-type GroupedCandidate = KeyedCandidate & Pick<CandidatePrintingRow, "otherFaceId">;
+type GroupedCandidate = KeyedCandidate & Pick<CandidatePrintingRow, "pairId">;
 
 export function candidateGroupKey(cp: GroupedCandidate): string {
-  return `${candidateAcceptKey(cp)}+${cp.otherFaceId ?? ""}`;
+  return `${candidateAcceptKey(cp)}+${cp.pairId ?? ""}`;
 }
 
 export function groupCandidatePrintings<T extends GroupedCandidate>(

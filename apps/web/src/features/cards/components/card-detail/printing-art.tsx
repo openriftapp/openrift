@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { DoubleSidedFlip } from "@/features/cards/components/double-sided-flip";
 import { useCards } from "@/features/cards/hooks/use-cards";
-import { otherSideOf } from "@/features/cards/lib/printing-designs";
+import { pairedSideOf } from "@/features/cards/lib/printing-designs";
 import { cn } from "@/lib/utils";
 
 import { CardDetailArt } from "./card-detail-art";
@@ -25,9 +25,9 @@ export function PrintingArt({
 }) {
   const { printingsByCardId } = useCards();
   const [showBack, setShowBack] = useState(false);
-  const other = printing.otherSide;
+  const other = printing.pairedSide;
   const backEntry = other
-    ? otherSideOf(printing, printingsByCardId.get(other.cardId) ?? [])
+    ? pairedSideOf(printing, printingsByCardId.get(other.cardId) ?? [])
     : undefined;
 
   const art = (shown: Printing) => (
@@ -52,7 +52,7 @@ export function PrintingArt({
   return (
     <DoubleSidedFlip
       key={String(showBack)}
-      otherSide={{ ...other, cardName: legendDisplayName(flipTarget.card) }}
+      pairedSide={{ ...other, cardName: legendDisplayName(flipTarget.card) }}
       back={showBack ? front : back}
       onFlip={() => setShowBack(!showBack)}
       compact={compactFlip}

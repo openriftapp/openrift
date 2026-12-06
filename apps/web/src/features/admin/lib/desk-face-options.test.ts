@@ -5,9 +5,9 @@ import { deskFaceOptions, deskPrintingCodes, deskPrintingName } from "./desk-fac
 
 function row(
   side: 1 | 2,
-  secondSide: { cardName: string; shortCode?: string } | null,
+  pairedSide: { cardName: string; shortCode?: string } | null,
 ): DeskPrintingRow {
-  return { cardName: "Bird", shortCode: "SGN-T01", side, secondSide } as DeskPrintingRow;
+  return { cardName: "Bird", shortCode: "SGN-T01", side, pairedSide } as DeskPrintingRow;
 }
 
 describe("deskPrintingCodes", () => {

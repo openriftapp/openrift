@@ -38,7 +38,7 @@ function row(overrides: Partial<DeskPrintingRow> = {}): DeskPrintingRow {
     imageCount: 0,
     faceId: "face-1",
     side: 1,
-    secondSide: null,
+    pairedSide: null,
     sharedWith: [],
     activeImageFileId: null,
     activeImageUrl: null,
@@ -72,7 +72,7 @@ describe("matchesDeskFilter", () => {
 
   it("matches the other side's name, slug and code", () => {
     const doubleSided = row({
-      secondSide: {
+      pairedSide: {
         faceId: "face-2",
         cardName: "Gold",
         cardSlug: "gold",

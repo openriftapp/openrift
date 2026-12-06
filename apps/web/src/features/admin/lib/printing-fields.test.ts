@@ -6,9 +6,9 @@ import {
   buildPrintingFieldsFromCandidate,
   candidateRowSummary,
   missingPrintingFields,
-  namedSecondSide,
+  pairedFace,
   printingAsAccepted,
-  secondSideFromCandidate,
+  pairedSideFromCandidate,
   summarizeCandidatePrinting,
   withExistingSideFields,
 } from "./printing-fields";
@@ -104,24 +104,57 @@ describe("missingPrintingFields", () => {
   });
 });
 
-describe("namedSecondSide", () => {
+describe("pairedFace", () => {
   it("takes the other side a candidate of the group names", () => {
     const plain = makeCandidatePrinting({ id: "a" });
     const paired = makeCandidatePrinting({
       id: "b",
-      otherSide: { faceId: "face-buff", cardName: "Buff", cardSlug: "buff", publicCode: "T03" },
+      pairedSide: {
+        candidatePrintingId: "cp-paired",
+        faceId: "face-buff",
+        cardId: null,
+        cardName: "Buff",
+        cardSlug: "buff",
+        publicCode: "T03",
+        imageUrl: null,
+        printedRulesText: null,
+        artist: null,
+        rarity: null,
+        printedName: null,
+        printedEffectText: null,
+        flavorText: null,
+        artVariant: null,
+        isSigned: null,
+        isOvernumbered: null,
+        markerSlugs: [],
+        printedYear: null,
+      },
     });
-    expect(namedSecondSide([plain, paired], ["a", "b"])).toEqual({ faceId: "face-buff" });
-    expect(namedSecondSide([plain, paired], ["a"])).toBeUndefined();
+    expect(pairedFace([plain, paired], ["a", "b"])).toEqual({ faceId: "face-buff" });
+    expect(pairedFace([plain, paired], ["a"])).toBeUndefined();
   });
 });
 
 describe("withExistingSideFields", () => {
-  const otherSide = {
+  const pairedSide = {
+    candidatePrintingId: "cp-paired",
     faceId: "face-buff",
+    cardId: null,
     cardName: "Buff",
     cardSlug: "buff",
     publicCode: "RAD-T03-EN",
+    imageUrl: null,
+    printedRulesText: null,
+    artist: null,
+    rarity: null,
+    printedName: null,
+    printedEffectText: null,
+    flavorText: null,
+    artVariant: null,
+    isSigned: null,
+    isOvernumbered: null,
+    markerSlugs: [],
+    printedYear: null,
   };
   const gold = makeAdminPrinting({
     shortCode: "RAD-T05",
@@ -140,7 +173,7 @@ describe("withExistingSideFields", () => {
       rarity: null,
       artist: null,
       finish: null,
-      otherSide,
+      pairedSide,
     });
     const filled = withExistingSideFields(candidate, [gold]);
     expect(missingPrintingFields(buildPrintingFieldsFromCandidate(filled))).toEqual([]);
@@ -160,7 +193,7 @@ describe("withExistingSideFields", () => {
       rarity: null,
       artist: "Other Artist",
       finish: "normal",
-      otherSide,
+      pairedSide,
     });
     expect(withExistingSideFields(candidate, [gold]).artist).toBe("Other Artist");
   });
@@ -170,13 +203,13 @@ describe("withExistingSideFields", () => {
       shortCode: "RAD-T05",
       publicCode: "RAD-T05",
       artist: null,
-      otherSide: null,
+      pairedSide: null,
     });
     const unknown = makeCandidatePrinting({
       shortCode: "RAD-T09",
       publicCode: "RAD-T09",
       artist: null,
-      otherSide,
+      pairedSide,
     });
     expect(withExistingSideFields(single, [gold])).toBe(single);
     expect(withExistingSideFields(unknown, [gold])).toBe(unknown);
@@ -188,7 +221,7 @@ describe("withExistingSideFields", () => {
       publicCode: "RAD-T05",
       language: "DE",
       artist: null,
-      otherSide,
+      pairedSide,
     });
     expect(withExistingSideFields(candidate, [gold])).toBe(candidate);
   });
@@ -233,7 +266,7 @@ describe("printingAsAccepted", () => {
   });
 });
 
-describe("secondSideFromCandidate", () => {
+describe("pairedSideFromCandidate", () => {
   it("keeps the side's printed fields and leaves size and channels to the printing", () => {
     const candidate = makeCandidatePrinting({
       shortCode: "RAD-T05",
@@ -245,7 +278,7 @@ describe("secondSideFromCandidate", () => {
       distributionChannelSlugs: ["worlds-2025"],
     });
 
-    const side = secondSideFromCandidate(
+    const side = pairedSideFromCandidate(
       { cardId: "gold", candidate, candidatePrintingIds: ["cp-1", "cp-2"] },
       { artist: "Kudos" },
     );

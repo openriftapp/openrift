@@ -15,7 +15,7 @@ export interface VariantLabelPrinting {
   shortCode?: string;
   side?: 1 | 2;
   cardId?: string;
-  otherSide?: {
+  pairedSide?: {
     cardName: string;
     shortCode: string;
     cardId?: string;
@@ -98,7 +98,7 @@ interface CodedPrinting {
   shortCode: string;
   side?: 1 | 2;
   cardId?: string;
-  otherSide?: { shortCode: string; cardId?: string };
+  pairedSide?: { shortCode: string; cardId?: string };
 }
 
 export interface PrintingCodePart {
@@ -108,11 +108,11 @@ export interface PrintingCodePart {
 
 export function printingCodeParts(printing: CodedPrinting): PrintingCodePart[] {
   const own = { code: formatPrintingCode(printing.shortCode), own: true };
-  const otherCode = printing.otherSide?.shortCode;
+  const otherCode = printing.pairedSide?.shortCode;
   if (otherCode === undefined) {
     return [own];
   }
-  const sameCard = printing.cardId !== undefined && printing.otherSide?.cardId === printing.cardId;
+  const sameCard = printing.cardId !== undefined && printing.pairedSide?.cardId === printing.cardId;
   const other = { code: formatPrintingCode(otherCode), own: sameCard };
   return printing.side === 2 ? [other, own] : [own, other];
 }
@@ -123,8 +123,8 @@ export function printingCode(printing: CodedPrinting): string {
     .join(" // ");
 }
 
-function otherFaceOf(printing: VariantLabelPrinting): VariantLabelPrinting | undefined {
-  const other = printing.otherSide;
+function pairedFaceOf(printing: VariantLabelPrinting): VariantLabelPrinting | undefined {
+  const other = printing.pairedSide;
   if (other?.finish === undefined) {
     return undefined;
   }
@@ -144,11 +144,11 @@ export function formatPrintingVariantLabelParts(
   labels: VariantLabelEnumLabels,
 ): PrintingVariantLabelParts {
   const summary = toVariantSiblingSummary(siblings);
-  const otherFace = otherFaceOf(printing);
+  const pairedFace = pairedFaceOf(printing);
   const allSame = <T>(values: readonly T[] | undefined, own: T) =>
     values ? values.every((value) => value === own) : false;
   const sidesDiffer = (fn: (c: VariantLabelPrinting) => unknown) =>
-    otherFace !== undefined && fn(otherFace) !== fn(printing);
+    pairedFace !== undefined && fn(pairedFace) !== fn(printing);
   const shown = <T>(values: readonly T[] | undefined, fn: (c: VariantLabelPrinting) => T) =>
     !allSame(values, fn(printing)) || sidesDiffer(fn);
 
@@ -180,7 +180,7 @@ export function formatPrintingVariantLabelParts(
   };
 
   const own = partsOf(printing);
-  const theirs = otherFace ? partsOf(otherFace) : own;
+  const theirs = pairedFace ? partsOf(pairedFace) : own;
   const onOneSide = labels.onOneSide ?? ((part: string) => `${part} on one side`);
   const rest = [
     ...own.map((part) => (theirs.includes(part) ? part : onOneSide(part))),
@@ -198,9 +198,9 @@ export function formatPrintingVariantLabelParts(
       : printingCode({
           shortCode: printing.shortCode,
           side: printing.side,
-          otherSide: printing.otherSide,
+          pairedSide: printing.pairedSide,
         });
-  return { language, rest, code, paired: printing.otherSide !== undefined };
+  return { language, rest, code, paired: printing.pairedSide !== undefined };
 }
 
 export function printingVariantPartsEnglish(

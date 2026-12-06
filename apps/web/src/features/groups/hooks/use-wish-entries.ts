@@ -18,7 +18,7 @@ export interface WishMembership {
   wishedQuantity: (cardId: string, printingId: string) => number;
 }
 
-type CopyPrinting = Pick<Printing, "cardId" | "printingId" | "otherSide">;
+type CopyPrinting = Pick<Printing, "cardId" | "printingId" | "pairedSide">;
 
 export function buildWishMembership(details: readonly ListDetailResponse[]): WishMembership {
   const byCardId = new Map<string, WishEntryFlat[]>();
@@ -66,7 +66,7 @@ export function buildWishMembership(details: readonly ListDetailResponse[]): Wis
   ];
   const entriesForCopy = (printing: CopyPrinting): WishEntryFlat[] => [
     ...(byCardId.get(printing.cardId) ?? []),
-    ...(printing.otherSide ? (byCardId.get(printing.otherSide.cardId) ?? []) : []),
+    ...(printing.pairedSide ? (byCardId.get(printing.pairedSide.cardId) ?? []) : []),
     ...(byPrintingId.get(printing.printingId) ?? []),
   ];
   return {

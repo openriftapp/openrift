@@ -294,7 +294,7 @@ describe("faceCompareCandidates", () => {
       shortCode: "UNL-T02",
       checkedAt: "2026-10-01T00:00:00.000Z",
     });
-    const otherFace = makeCandidatePrinting({
+    const pairedFace = makeCandidatePrinting({
       candidateCardId: shown.id,
       printingId: "p1",
       shortCode: "UNL-T03",
@@ -307,7 +307,7 @@ describe("faceCompareCandidates", () => {
     const detail = makeAdminCardDetail({
       sources: [shown, hidden],
       printings: [front, back],
-      candidatePrintings: [open, checked, otherFace, hiddenRow],
+      candidatePrintings: [open, checked, pairedFace, hiddenRow],
     });
 
     expect(

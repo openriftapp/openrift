@@ -1,7 +1,7 @@
 import { hasFieldValue } from "@openrift/shared/catalog-field-compare";
 import type {
   AcceptPrintingBody,
-  AcceptSecondSide,
+  AcceptPairedSide,
 } from "@openrift/shared/contracts/admin/card-mutations";
 import type { RequiredAcceptPrintingField } from "@openrift/shared/printing-accept";
 import { REQUIRED_ACCEPT_PRINTING_FIELDS, resolveFinish } from "@openrift/shared/printing-accept";
@@ -89,7 +89,7 @@ export function withExistingSideFields(
     "shortCode" | "publicCode" | "language" | "finish" | "rarity" | "artist"
   >[],
 ): CandidatePrintingResponse {
-  if (candidate.otherSide === null) {
+  if (candidate.pairedSide === null) {
     return candidate;
   }
   const fields = buildPrintingFieldsFromCandidate(candidate);
@@ -112,14 +112,15 @@ export function withExistingSideFields(
   };
 }
 
-export function namedSecondSide(
-  candidates: readonly Pick<CandidatePrintingResponse, "id" | "otherSide">[],
+/** The listed face a contributor paired one of these candidates with. */
+export function pairedFace(
+  candidates: readonly Pick<CandidatePrintingResponse, "id" | "pairedSide">[],
   candidatePrintingIds: readonly string[],
 ): { faceId: string } | undefined {
-  const named = candidates.find(
-    (candidate) => candidatePrintingIds.includes(candidate.id) && candidate.otherSide !== null,
-  )?.otherSide;
-  return named ? { faceId: named.faceId } : undefined;
+  const paired = candidates.find(
+    (candidate) => candidatePrintingIds.includes(candidate.id) && candidate.pairedSide !== null,
+  )?.pairedSide;
+  return paired?.faceId ? { faceId: paired.faceId } : undefined;
 }
 
 export interface CandidateSidePick {
@@ -129,10 +130,10 @@ export interface CandidateSidePick {
 }
 
 /** Size and distribution channels belong to the printing, so side one carries them. */
-export function secondSideFromCandidate(
+export function pairedSideFromCandidate(
   pick: CandidateSidePick,
   overrides: PrintingFieldOverrides = {},
-): Extract<AcceptSecondSide, { cardId: string }> {
+): Extract<AcceptPairedSide, { cardId: string }> {
   const {
     size: _size,
     distributionChannelSlugs: _channels,

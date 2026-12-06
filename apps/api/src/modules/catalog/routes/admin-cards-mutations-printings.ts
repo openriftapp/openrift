@@ -37,12 +37,9 @@ async function acceptPrintingGroups(
   if (scope !== null) {
     // Without candidate ids this is de-facto manual printing creation
     // (createPrinting), which the card-review section excludes.
-    const candidateIdLists = groups.flatMap((group) => [
-      group.candidatePrintingIds,
-      ...(group.secondSide !== undefined && "cardId" in group.secondSide
-        ? [group.secondSide.candidatePrintingIds]
-        : []),
-    ]);
+    const candidateIdLists = groups.flatMap(({ sides }) =>
+      sides.flatMap((side) => ("candidatePrintingIds" in side ? [side.candidatePrintingIds] : [])),
+    );
     if (candidateIdLists.some((ids) => ids.length === 0)) {
       throw forbidden("Forbidden");
     }
@@ -56,11 +53,7 @@ async function acceptPrintingGroups(
   const created = await createNewPrintings(
     context.transact,
     cardId,
-    groups.map((group) => ({
-      printingFields: group.printingFields,
-      candidatePrintingIds: group.candidatePrintingIds,
-      secondSide: group.secondSide ?? null,
-    })),
+    groups.map((group) => group.sides),
   );
 
   await recordAdminEvents(context.repos, context.userId, async () => {
@@ -71,13 +64,9 @@ async function acceptPrintingGroups(
         action: "printing.accept" as const,
         entityType: "printing" as const,
         entityId: printingId,
-        entityLabel: group?.printingFields.shortCode ?? null,
+        entityLabel: group?.sides[0].printingFields.shortCode ?? null,
         cardSlug: card?.slug ?? null,
-        newValues: {
-          printingFields: group?.printingFields,
-          candidatePrintingIds: group?.candidatePrintingIds,
-          secondSide: group?.secondSide,
-        },
+        newValues: { sides: group?.sides },
       };
     });
   });
@@ -220,7 +209,9 @@ export const adminCardMutationsPrintingsRouter = {
   createPrinting: os.createPrinting.handler(async ({ input, context }) => {
     const { cardId, ...printingFields } = input;
 
-    const created = await createNewPrinting(context.transact, cardId, printingFields, []);
+    const created = await createNewPrinting(context.transact, cardId, [
+      { printingFields, candidatePrintingIds: [] },
+    ]);
     const { printingId } = created;
 
     const card = await context.repos.catalogMutations.getCardById(cardId);

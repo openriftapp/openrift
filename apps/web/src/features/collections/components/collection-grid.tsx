@@ -17,7 +17,7 @@ import { useSelectAllHotkey } from "@/features/cards/hooks/use-select-all-hotkey
 import { ADD_STRIP_HEIGHT } from "@/features/cards/lib/card-grid-constants";
 import { tileSiblings } from "@/features/cards/lib/card-tiles";
 import { isCopiesOnlyGrouping } from "@/features/cards/lib/group-by-collection";
-import { OtherSideContext, otherSideLookup } from "@/features/cards/lib/other-side-context";
+import { PairedSideContext, pairedSideLookup } from "@/features/cards/lib/paired-side-context";
 import {
   CardRowActionsStoreContext,
   useOwnCardRowActionsStore,
@@ -432,7 +432,9 @@ function CollectionGridContent({
           ownedCountMax={ownedCountBound}
         >
           {topBarPortal}
-          <OtherSideContext value={mode === "select" ? null : otherSideLookup(printingsBySideKey)}>
+          <PairedSideContext
+            value={mode === "select" ? null : pairedSideLookup(printingsBySideKey)}
+          >
             <BrowserCardViewer
               items={items}
               totalItems={showLibrary ? allPrintings.length : totalCopies}
@@ -555,7 +557,7 @@ function CollectionGridContent({
                 onAdded={clearSelection}
               />
             </BrowserCardViewer>
-          </OtherSideContext>
+          </PairedSideContext>
 
           <VariantLocationsPopoverHost
             catalogPrintingsByCardId={catalogPrintingsByCardId}

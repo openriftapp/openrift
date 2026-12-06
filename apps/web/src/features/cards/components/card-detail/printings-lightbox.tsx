@@ -29,7 +29,7 @@ import {
   useOverlayHistoryEntry,
 } from "@/features/cards/hooks/use-overlay-history-entry";
 import { usePrintingVariantText } from "@/features/cards/hooks/use-printing-variant-text";
-import { otherSideName } from "@/features/cards/lib/card-meta";
+import { pairedSideName } from "@/features/cards/lib/card-meta";
 import { lightboxPrintingsInLanguage } from "@/features/cards/lib/lightbox-printings";
 import type { PrintingDesign } from "@/features/cards/lib/printing-designs";
 import {
@@ -474,7 +474,7 @@ function LightboxTile({
   stats?: CellStats;
 }) {
   const variantText = usePrintingVariantText();
-  const other = printing.otherSide;
+  const other = printing.pairedSide;
 
   return (
     <div
@@ -512,7 +512,7 @@ function LightboxTile({
         {design && <DesignDetails design={design} />}
         {other && other.cardId !== printing.cardId && (
           <p className="text-muted-foreground">
-            {m.card_detail_lightbox_back({ name: otherSideName(other) })}
+            {m.card_detail_lightbox_back({ name: pairedSideName(other) })}
           </p>
         )}
       </div>

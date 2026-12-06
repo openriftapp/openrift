@@ -6,6 +6,7 @@ vi.mock("@tanstack/react-start", async (importOriginal) => ({
     const chain = {
       handler: (fn: (...args: unknown[]) => unknown) => fn,
       validator: () => chain,
+      middleware: () => chain,
     };
     return chain;
   },
@@ -18,6 +19,8 @@ vi.mock("@/lib/server-cache", async () => {
 
 const { serverCache } = await import("@/lib/server-cache");
 const { publicSetDetailQueryOptions } = await import("./public-sets-queries");
+const { publicPromoListQueryOptions } = await import("./public-promos-queries");
+const { productDetailQueryOptions } = await import("./products-queries");
 
 describe("publicSetDetailQueryOptions", () => {
   beforeEach(() => {
@@ -48,5 +51,63 @@ describe("publicSetDetailQueryOptions", () => {
     const [first] = fetchMock.mock.calls[0] as [string | Request];
     const calledUrl = first instanceof Request ? first.url : String(first);
     expect(calledUrl).toBe("http://localhost:3000/api/v1/sets/missing");
+  });
+});
+
+describe("pages that join the wire's printing entries", () => {
+  const set = { id: "set-1", slug: "ogn", name: "Origins", releases: {} };
+  const cards = { "card-1": { name: "Gold", slug: "gold", bans: [] } };
+  const paired = {
+    faceId: "face-2",
+    cardId: "card-2",
+    cardName: "Buff",
+    cardSlug: "buff",
+    shortCode: "OGN-T02",
+  };
+  const entry = {
+    printingId: "p-1",
+    faceId: "face-1",
+    side: 1,
+    cardId: "card-1",
+    setId: "set-1",
+    language: "EN",
+    images: [],
+    otherSide: paired,
+  };
+
+  function pairedSideOf(printings: { pairedSide?: unknown }[]) {
+    return printings[0]?.pairedSide;
+  }
+
+  it("keeps a set page printing's paired side", () => {
+    const select = publicSetDetailQueryOptions("ogn").select!;
+    const detail = select({ set, cards, printings: [entry] } as never);
+    expect(pairedSideOf(detail.printings)).toEqual(paired);
+  });
+
+  it("keeps a promo page printing's paired side", () => {
+    const select = publicPromoListQueryOptions("EN").select!;
+    const list = select({
+      channels: [],
+      sets: [set],
+      cards,
+      printings: [entry],
+      languages: ["EN"],
+      languageCounts: {},
+    } as never);
+    expect(pairedSideOf(list.printings)).toEqual(paired);
+  });
+
+  it("keeps a product page printing's paired side", () => {
+    const select = productDetailQueryOptions("starter").select!;
+    const detail = select({
+      product: {},
+      contents: [],
+      sets: [set],
+      cards,
+      printings: [entry],
+      variantSiblings: [],
+    } as never);
+    expect(pairedSideOf(detail.printings)).toEqual(paired);
   });
 });

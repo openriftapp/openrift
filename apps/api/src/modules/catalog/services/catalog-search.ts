@@ -243,7 +243,7 @@ function pageResponse(
   const printingIds = page.map((printing) => printing.printingId);
   const cardIds = new Set(
     page.flatMap((printing) =>
-      printing.otherSide ? [printing.cardId, printing.otherSide.cardId] : [printing.cardId],
+      printing.pairedSide ? [printing.cardId, printing.pairedSide.cardId] : [printing.cardId],
     ),
   );
   const setIds = new Set(page.map((printing) => printing.setId));

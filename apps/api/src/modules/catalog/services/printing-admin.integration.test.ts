@@ -249,8 +249,9 @@ describe.skipIf(!ctx)("insertNewPrinting (integration)", () => {
 
   it("creates a second face that exists nowhere else together with the pair", async () => {
     const { printingId: pairId } = await transact((trx) =>
-      insertNewPrinting(trx, cardId, { ...fields, finish: "foil", language: "FR" }, [], {
-        secondSide: {
+      insertNewPrinting(trx, cardId, [
+        { printingFields: { ...fields, finish: "foil", language: "FR" }, candidatePrintingIds: [] },
+        {
           cardId: otherCardId,
           printingFields: {
             ...fields,
@@ -260,7 +261,7 @@ describe.skipIf(!ctx)("insertNewPrinting (integration)", () => {
           },
           candidatePrintingIds: [],
         },
-      }),
+      ]),
     );
 
     const printings = await db
@@ -280,7 +281,9 @@ describe.skipIf(!ctx)("insertNewPrinting (integration)", () => {
 
   it("drops a deleted printing's pending announcement", async () => {
     const { printingId: doomedId } = await transact((trx) =>
-      insertNewPrinting(trx, cardId, { ...fields, language: "SC" }, []),
+      insertNewPrinting(trx, cardId, [
+        { printingFields: { ...fields, language: "SC" }, candidatePrintingIds: [] },
+      ]),
     );
     await db.insertInto("printingEvents").values({ printingId: doomedId }).execute();
 
@@ -305,7 +308,9 @@ describe.skipIf(!ctx)("insertNewPrinting (integration)", () => {
   it("rejects a duplicate of an existing printing instead of overwriting it", async () => {
     await expect(
       transact((trx) =>
-        insertNewPrinting(trx, cardId, { ...fields, artist: "Overwriting Artist" }, []),
+        insertNewPrinting(trx, cardId, [
+          { printingFields: { ...fields, artist: "Overwriting Artist" }, candidatePrintingIds: [] },
+        ]),
       ),
     ).rejects.toThrow(`This card already has a printing with short code "${SHORT_CODE}"`);
 
@@ -319,7 +324,9 @@ describe.skipIf(!ctx)("insertNewPrinting (integration)", () => {
 
   it("allows a duplicate that differs in a field the identity covers", async () => {
     const { printingId: newId } = await transact((trx) =>
-      insertNewPrinting(trx, cardId, { ...fields, finish: "foil" }, []),
+      insertNewPrinting(trx, cardId, [
+        { printingFields: { ...fields, finish: "foil" }, candidatePrintingIds: [] },
+      ]),
     );
 
     expect(newId).not.toBe(printingId);
@@ -336,12 +343,12 @@ describe.skipIf(!ctx)("insertNewPrinting (integration)", () => {
   it("refuses another size whose printed fields differ from the shared face", async () => {
     await expect(
       transact((trx) =>
-        insertNewPrinting(
-          trx,
-          cardId,
-          { ...fields, size: "oversized", artist: "Other Artist" },
-          [],
-        ),
+        insertNewPrinting(trx, cardId, [
+          {
+            printingFields: { ...fields, size: "oversized", artist: "Other Artist" },
+            candidatePrintingIds: [],
+          },
+        ]),
       ),
     ).rejects.toThrow(`The existing ${SHORT_CODE} normal EN face differs in artist.`);
 
@@ -355,7 +362,9 @@ describe.skipIf(!ctx)("insertNewPrinting (integration)", () => {
 
   it("shares the existing face for another size with matching printed fields", async () => {
     const { printingId: oversizedId } = await transact((trx) =>
-      insertNewPrinting(trx, cardId, { ...fields, size: "oversized" }, []),
+      insertNewPrinting(trx, cardId, [
+        { printingFields: { ...fields, size: "oversized" }, candidatePrintingIds: [] },
+      ]),
     );
 
     const oversized = await db

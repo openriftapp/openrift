@@ -4,7 +4,7 @@ import type { Printing } from "@openrift/shared/types/catalog";
 
 /** One row per card, like the server: a double-sided copy counts for the card on each side. */
 function cardIdsOf(printing: Printing): string[] {
-  const other = printing.otherSide?.cardId;
+  const other = printing.pairedSide?.cardId;
   return other === undefined || other === printing.cardId
     ? [printing.cardId]
     : [printing.cardId, other];

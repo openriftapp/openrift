@@ -1,5 +1,3 @@
-import type { IngestCard } from "@openrift/shared/contracts/admin/card-mutations";
-
 import type { Repos } from "../../../deps.js";
 import { sendChannelEmail } from "../../../email.js";
 import type { EmailDeps } from "../../../email.js";
@@ -9,7 +7,8 @@ import type { SubmissionReviewTarget } from "./ingest-user-submission.js";
 
 export interface CardSubmissionAlert {
   submitterUserId: string;
-  card: IngestCard;
+  cardName: string;
+  printings: CardSubmissionPrintingLine[];
   note: string | null;
   target: SubmissionReviewTarget;
 }
@@ -32,15 +31,6 @@ export function submissionReviewUrl(
     return `${cards}/${encodeURIComponent(target.cardSlug)}`;
   }
   return `${cards}?queue=review&q=${name}`;
-}
-
-function printingLines(card: IngestCard): CardSubmissionPrintingLine[] {
-  return card.printings.map((printing) => ({
-    publicCode: printing.public_code,
-    setName: printing.set_name,
-    language: printing.language,
-    finish: printing.finish,
-  }));
 }
 
 /**
@@ -72,8 +62,7 @@ export async function notifyAdminsOfCardSubmission(
     }
 
     const submitter = await repos.users.getById(submission.submitterUserId);
-    const url = submissionReviewUrl(deps.appBaseUrl, submission.card.name, submission.target);
-    const printings = printingLines(submission.card);
+    const url = submissionReviewUrl(deps.appBaseUrl, submission.cardName, submission.target);
 
     for (const recipient of recipients) {
       await sendChannelEmail(deps, recipient, "cardSubmissions", ({ unsubscribeUrl }) =>
@@ -82,8 +71,8 @@ export async function notifyAdminsOfCardSubmission(
           submitterName: submitter?.name ?? null,
           submitterEmail: submitter?.email ?? submission.submitterUserId,
           kind: submission.target.kind,
-          cardName: submission.card.name,
-          printings,
+          cardName: submission.cardName,
+          printings: submission.printings,
           note: submission.note,
           workspaceUrl: url,
           unsubscribeUrl,

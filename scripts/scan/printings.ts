@@ -7,7 +7,7 @@ import type {
   Marker,
   Printing,
   PrintingImage,
-  PrintingOtherSide,
+  PrintingPairedSide,
 } from "../../packages/shared/src/types/catalog.js";
 import { CACHE_DIR } from "./lib";
 
@@ -69,7 +69,7 @@ type ScanFields = Pick<
   size: string;
   markers: Pick<Marker, "slug">[];
   images: Pick<PrintingImage, "imageId">[];
-  otherSide?: Pick<PrintingOtherSide, "faceId">;
+  pairedSide?: Pick<PrintingPairedSide, "faceId">;
 };
 
 export function loadPrintings(refresh = false): Printing[] {
@@ -92,7 +92,7 @@ export function loadPrintings(refresh = false): Printing[] {
       printingId: row.id,
       side: row.side,
       faceId: row.faceId,
-      ...(row.otherFaceId === null ? {} : { otherSide: { faceId: row.otherFaceId } }),
+      ...(row.otherFaceId === null ? {} : { pairedSide: { faceId: row.otherFaceId } }),
       cardId: row.cardId,
       shortCode: row.shortCode,
       setSlug: row.setSlug,

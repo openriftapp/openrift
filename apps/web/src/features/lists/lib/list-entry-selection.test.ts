@@ -135,7 +135,7 @@ describe("selectionDragFields", () => {
     const pair = stubPrinting({
       printingId: "pair",
       cardId: "bird",
-      otherSide: {
+      pairedSide: {
         faceId: "f",
         cardId: "gold",
         cardName: "Gold",

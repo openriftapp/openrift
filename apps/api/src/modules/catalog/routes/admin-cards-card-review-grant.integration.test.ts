@@ -431,9 +431,13 @@ describe.skipIf(!adminCtx || !grantCtx)("card-review grant (integration)", () =>
       for (const candidatePrintingIds of [[cpDeniedId], []]) {
         const res = await grantApp.fetch(
           adminReq("POST", `/cards/${card1Id}/accept-printing`, {
-            printingFields: { ...sideFields, shortCode: "CRG-001f" },
-            candidatePrintingIds: [cpAllowedUnlinked2Id],
-            secondSide: { cardId: card2Id, printingFields: sideFields, candidatePrintingIds },
+            sides: [
+              {
+                printingFields: { ...sideFields, shortCode: "CRG-001f" },
+                candidatePrintingIds: [cpAllowedUnlinked2Id],
+              },
+              { cardId: card2Id, printingFields: sideFields, candidatePrintingIds },
+            ],
           }),
         );
         expect(res.status).toBe(403);

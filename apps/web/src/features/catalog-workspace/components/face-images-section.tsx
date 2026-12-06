@@ -483,7 +483,7 @@ function StoredCandidate({
       throw new Error("The image was not deleted.");
     }
   }
-  const otherSide = face.side === 2 ? "front" : "back";
+  const pairedSide = face.side === 2 ? "front" : "back";
 
   const url = printingImageDisplayUrl(image);
   const decide = (
@@ -590,7 +590,7 @@ function StoredCandidate({
               }
             />
           )}
-          {isAdmin && face.otherFace !== null && (
+          {isAdmin && face.pairedFace !== null && (
             <DropdownMenuItem
               onClick={() =>
                 void queueWrite((signal) =>
@@ -598,7 +598,7 @@ function StoredCandidate({
                     {
                       printingImageId: image.id,
                       printingId: face.id,
-                      face: otherSide,
+                      face: pairedSide,
                     },
                     { signal },
                   ),
@@ -606,7 +606,7 @@ function StoredCandidate({
               }
             >
               <ArrowLeftRightIcon />
-              Move to {face.otherFace.cardName}
+              Move to {face.pairedFace.cardName}
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
@@ -740,7 +740,7 @@ function DeskWaitingImage({
         <DeskImageControls
           printingId={printing.printingId}
           image={image}
-          canMoveFace={printing.secondSide !== null}
+          canMoveFace={printing.pairedSide !== null}
           runWrite={queueWrite}
         />
       )}

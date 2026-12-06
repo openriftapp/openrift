@@ -1,4 +1,3 @@
-import type { IngestCard } from "@openrift/shared/contracts/admin/card-mutations";
 import type { Logger } from "@openrift/shared/logger";
 import { describe, expect, it, vi } from "vitest";
 
@@ -12,21 +11,15 @@ import {
 
 const ADMIN = { userId: "admin-1", email: "admin@example.com", name: "Riven" };
 
-const CARD = {
-  name: "Azir, Emperor of the Sands",
-  printings: [
-    {
-      public_code: "OGN-123/298",
-      set_name: "Origins",
-      language: "en",
-      finish: "foil",
-    },
-  ],
-} as unknown as IngestCard;
+const CARD_NAME = "Azir, Emperor of the Sands";
+const PRINTINGS = [
+  { publicCode: "OGN-123/298", setName: "Origins", language: "en", finish: "foil" },
+];
 
 const SUBMISSION: CardSubmissionAlert = {
   submitterUserId: "user-1",
-  card: CARD,
+  cardName: CARD_NAME,
+  printings: PRINTINGS,
   note: "The art is from the alternate printing",
   target: { kind: "correction", cardSlug: "azir-emperor-of-the-sands", printingId: null },
 };

@@ -58,7 +58,7 @@ function deskRow(overrides: Partial<DeskPrintingRow> = {}): DeskPrintingRow {
     imageCount: 1,
     faceId: "face-1",
     side: 1,
-    secondSide: null,
+    pairedSide: null,
     sharedWith: [],
     activeImageFileId: null,
     activeImageUrl: null,
@@ -96,7 +96,7 @@ function probe(overrides: Partial<DuplicateProbe> = {}): DuplicateProbe {
     size: "standard",
     markerSlugs: [],
     distributionChannelSlugs: ["organized-play", "regional"],
-    secondFaceId: null,
+    pairedFaceId: null,
     ...overrides,
   };
 }
@@ -150,11 +150,11 @@ describe("findDuplicateCandidates", () => {
       expect.objectContaining({ identical: false }),
     ]);
     expect(
-      findDuplicateCandidates(withBack, [probe({ language: "FR", secondFaceId: "face-gold" })]),
+      findDuplicateCandidates(withBack, [probe({ language: "FR", pairedFaceId: "face-gold" })]),
     ).toEqual([expect.objectContaining({ identical: true })]);
     expect(
       findDuplicateCandidates({ ...draft, faces: [...draft.faces, newBackFace()] }, [
-        probe({ language: "FR", secondFaceId: "face-gold" }),
+        probe({ language: "FR", pairedFaceId: "face-gold" }),
       ]),
     ).toEqual([expect.objectContaining({ identical: false })]);
   });
@@ -172,7 +172,7 @@ describe("findDuplicateCandidates", () => {
     ]);
     const hits = findDuplicateCandidates(
       { ...draft, faces: [...draft.faces, newBackFace()] },
-      [probe({ language: "FR", secondFaceId: "face-gold" })],
+      [probe({ language: "FR", pairedFaceId: "face-gold" })],
       [gold as ExistingDraftFace],
     );
 
@@ -306,7 +306,7 @@ describe("draftFromDeskPrinting", () => {
     const printing = deskRow({
       distributionChannelSlugs: ["regional"],
       comment: "One per player.",
-      secondSide: {
+      pairedSide: {
         faceId: "face-gold",
         cardName: "Gold",
         cardSlug: "gold",
@@ -367,8 +367,8 @@ describe("existingFacesFromDeskRows", () => {
       sharedWith: [],
     };
     const faces = existingFacesFromDeskRows([
-      deskRow({ printingId: "a", secondSide: gold }),
-      deskRow({ printingId: "b", secondSide: gold }),
+      deskRow({ printingId: "a", pairedSide: gold }),
+      deskRow({ printingId: "b", pairedSide: gold }),
     ]);
 
     expect(faces.map((face) => face.mode === "existing" && face.faceId)).toEqual([
@@ -394,7 +394,7 @@ describe("existingFacesFromDeskRows", () => {
       sharedWith: [],
     };
     const faces = existingFacesFromDeskRows([
-      deskRow({ printingId: "pair", faceId: "face-gold", cardSlug: "gold", secondSide: own }),
+      deskRow({ printingId: "pair", faceId: "face-gold", cardSlug: "gold", pairedSide: own }),
       deskRow({ printingId: "own" }),
     ]);
 
@@ -559,7 +559,7 @@ describe("toDeskCreateInput", () => {
       releasePrecision: "month",
       comment: "One per player.",
       basePrintingId: "p-1",
-      secondSide: undefined,
+      pairedSide: undefined,
     });
   });
 
@@ -590,7 +590,7 @@ describe("toDeskCreateInput", () => {
     expect(input).toMatchObject({
       shortCode: "OGN-066",
       basePrintingId: "p-base",
-      secondSide: { faceId: "face-gold" },
+      pairedSide: { faceId: "face-gold" },
     });
   });
 
@@ -598,7 +598,7 @@ describe("toDeskCreateInput", () => {
     const draft = promoDraft();
     const input = toDeskCreateInput({ ...draft, faces: [...draft.faces, newBackFace()] });
 
-    expect(input.secondSide).toEqual({
+    expect(input.pairedSide).toEqual({
       cardId: "card-gold",
       printingFields: {
         shortCode: "OGN-066b",
@@ -623,7 +623,7 @@ describe("toDeskCreateInput", () => {
       faces: [...draft.faces, newBackFace({ card: undefined })],
     });
 
-    expect(input.secondSide).toMatchObject({ cardId: CARD.id });
+    expect(input.pairedSide).toMatchObject({ cardId: CARD.id });
   });
 
   it("throws without an existing card", () => {
@@ -681,18 +681,22 @@ describe("toAcceptInput", () => {
 
     expect(toAcceptInput(draft)).toEqual({
       cardId: CARD.id,
-      candidatePrintingIds: ["cand-1"],
-      printingFields: expect.objectContaining({
-        shortCode: "OGN-066p",
-        publicCode: "OGN-066p",
-        setId: "OGN",
-        rarity: "rare",
-        finish: "foil",
-        size: "standard",
-        language: "FR",
-        distributionChannelSlugs: ["regional"],
-        imageUrl: "https://img.example/ahri.png",
-      }),
+      sides: [
+        {
+          candidatePrintingIds: ["cand-1"],
+          printingFields: expect.objectContaining({
+            shortCode: "OGN-066p",
+            publicCode: "OGN-066p",
+            setId: "OGN",
+            rarity: "rare",
+            finish: "foil",
+            size: "standard",
+            language: "FR",
+            distributionChannelSlugs: ["regional"],
+            imageUrl: "https://img.example/ahri.png",
+          }),
+        },
+      ],
     });
   });
 
@@ -701,7 +705,26 @@ describe("toAcceptInput", () => {
       { mode: "existing", ...CARD },
       {
         ...candidate,
-        otherSide: { faceId: "face-buff", cardName: "Buff", cardSlug: "buff", publicCode: "T03" },
+        pairedSide: {
+          candidatePrintingId: "cp-paired",
+          faceId: "face-buff",
+          cardId: null,
+          cardName: "Buff",
+          cardSlug: "buff",
+          publicCode: "T03",
+          imageUrl: null,
+          printedRulesText: null,
+          artist: null,
+          rarity: null,
+          printedName: null,
+          printedEffectText: null,
+          flavorText: null,
+          artVariant: null,
+          isSigned: null,
+          isOvernumbered: null,
+          markerSlugs: [],
+          printedYear: null,
+        },
       },
       "Provider A",
       {},
@@ -710,7 +733,64 @@ describe("toAcceptInput", () => {
 
     expect(draft.faces[1]).toMatchObject({ mode: "existing", faceId: "face-buff" });
     expect(validateDraft(draft)).toEqual([]);
-    expect(toAcceptInput(draft).secondSide).toEqual({ faceId: "face-buff" });
+    expect(toAcceptInput(draft).sides[1]).toEqual({ faceId: "face-buff" });
+  });
+
+  it("builds a side the contributor described as a new back face on its own card", () => {
+    const draft = draftFromCandidatePrinting(
+      { mode: "existing", ...CARD },
+      {
+        ...candidate,
+        pairedSide: {
+          candidatePrintingId: "cand-glory",
+          faceId: null,
+          cardId: "card-glory",
+          cardName: "Glory",
+          cardSlug: "glory",
+          publicCode: "OGN-T07",
+          imageUrl: "https://img.example/glory.png",
+          printedRulesText: "Shine.",
+          artist: "Some Artist",
+          rarity: null,
+          printedName: "Gloire",
+          printedEffectText: "Draw a card.",
+          flavorText: "Bright.",
+          artVariant: "altart",
+          isSigned: true,
+          isOvernumbered: false,
+          markerSlugs: ["promo"],
+          printedYear: 2025,
+        },
+      },
+      "Provider A",
+      {},
+      true,
+    );
+
+    expect(draft.faces[1]).toMatchObject({
+      mode: "new",
+      card: { id: "card-glory", slug: "glory" },
+      fields: {
+        shortCode: "OGN-T07",
+        artist: "Some Artist",
+        printedRulesText: "Shine.",
+        printedName: "Gloire",
+        printedEffectText: "Draw a card.",
+        flavorText: "Bright.",
+        artVariant: "altart",
+        isSigned: true,
+        markerSlugs: ["promo"],
+        printedYear: 2025,
+      },
+    });
+    expect(toAcceptInput(draft).sides[1]).toEqual({
+      cardId: "card-glory",
+      candidatePrintingIds: ["cand-glory"],
+      printingFields: expect.objectContaining({
+        shortCode: "OGN-T07",
+        imageUrl: "https://img.example/glory.png",
+      }),
+    });
   });
 
   it("fills a missing finish from the candidate's rarity", () => {
@@ -750,7 +830,7 @@ describe("toAcceptInput", () => {
     expect(faceImages(draft.faces[0])).toEqual([
       expect.objectContaining({ kind: "source", attached: false }),
     ]);
-    expect(toAcceptInput(draft).printingFields).not.toHaveProperty("imageUrl");
+    expect(toAcceptInput(draft).sides[0].printingFields).not.toHaveProperty("imageUrl");
     expect(plannedImageUploads(draft)).toEqual([]);
   });
 
@@ -770,7 +850,9 @@ describe("toAcceptInput", () => {
       ),
     });
 
-    expect(toAcceptInput(attached).printingFields.imageUrl).toBe("https://img.example/ahri.png");
+    expect(toAcceptInput(attached).sides[0].printingFields.imageUrl).toBe(
+      "https://img.example/ahri.png",
+    );
   });
 
   it("takes the id of a card created in the same step and the second face", () => {
@@ -788,7 +870,7 @@ describe("toAcceptInput", () => {
     );
 
     expect(input.cardId).toBe("new-id");
-    expect(input.secondSide).toEqual({ faceId: "face-gold" });
+    expect(input.sides[1]).toEqual({ faceId: "face-gold" });
   });
 
   it("puts a new second face on the card created in the same step", () => {
@@ -804,7 +886,7 @@ describe("toAcceptInput", () => {
       "new-id",
     );
 
-    expect(input.secondSide).toMatchObject({
+    expect(input.sides[1]).toMatchObject({
       cardId: "new-id",
       printingFields: { shortCode: "OGN-066b", language: candidate.language },
       candidatePrintingIds: [],
@@ -835,7 +917,7 @@ describe("toAcceptInput", () => {
         setReleaseYears,
         true,
       ),
-    ).printingFields;
+    ).sides[0].printingFields;
 
   it("sends the source's printed year and overnumbered flag", () => {
     const fields = acceptFields({ printedYear: 2024, isOvernumbered: true }, { "OGN|FR": 2026 });

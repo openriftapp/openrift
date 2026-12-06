@@ -441,7 +441,7 @@ export function toWorkspacePrintingRow(
     faceCount: row.faceCount,
     publicCode: row.publicCode,
     isDoubleSided: row.isDoubleSided,
-    otherFace: row.otherFace,
+    pairedFace: row.pairedFace,
     imageCount: row.imageCount,
     markers: row.markers,
     channelLabel: row.channelLabel,

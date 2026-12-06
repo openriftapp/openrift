@@ -38,7 +38,7 @@ describe("computeFilterCounts", () => {
   ];
 
   it("counts a double-sided printing once when both sides match", () => {
-    const otherSide = {
+    const pairedSide = {
       faceId: "f9",
       cardId: "c9",
       cardName: "Gold",
@@ -46,8 +46,8 @@ describe("computeFilterCounts", () => {
       shortCode: "T09",
     };
     const pair = [
-      makeFilterPrinting({ printingId: "p9", side: 1, cardId: "c8", rarity: "common", otherSide }),
-      makeFilterPrinting({ printingId: "p9", side: 2, cardId: "c9", rarity: "common", otherSide }),
+      makeFilterPrinting({ printingId: "p9", side: 1, cardId: "c8", rarity: "common", pairedSide }),
+      makeFilterPrinting({ printingId: "p9", side: 2, cardId: "c9", rarity: "common", pairedSide }),
     ];
     const counts = computeFilterCounts([...sample, ...pair], emptyFilters(), {
       countBy: "printing",

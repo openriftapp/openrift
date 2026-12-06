@@ -20,8 +20,22 @@ const OTHER_FACE_ID = "0199a000-0000-7000-8000-000000000005";
 const FRENCH_FACE_ID = "0199a000-0000-7000-8000-000000000006";
 const SAME_FACE_ID = "0199a000-0000-7000-8000-000000000007";
 const OTHER_SET_FACE_ID = "0199a000-0000-7000-8000-000000000008";
+const OWN_FACE_ID = "0199a000-0000-7000-8000-000000000009";
 
-function submission(overrides: Partial<CardSubmissionInput> = {}): CardSubmissionInput {
+type SubmittedPrinting = CardSubmissionInput["printings"][number];
+type SubmittedSide = SubmittedPrinting["sides"][number];
+/** One described side's fields, plus the printing id and the side it pairs with. */
+type FlatPrinting = Record<string, unknown> & { printing_id?: string; other?: SubmittedSide };
+
+function asPrinting({ printing_id, other, ...side }: FlatPrinting): SubmittedPrinting {
+  const sides = (other === undefined ? [side] : [side, other]) as SubmittedSide[];
+  return printing_id === undefined ? { sides } : { printing_id, sides };
+}
+
+function submission(
+  overrides: Omit<Partial<CardSubmissionInput>, "printings"> & { printings?: FlatPrinting[] } = {},
+): CardSubmissionInput {
+  const { printings, ...rest } = overrides;
   return {
     slug: "ahri-alluring",
     card: {
@@ -35,20 +49,30 @@ function submission(overrides: Partial<CardSubmissionInput> = {}): CardSubmissio
       might_bonus: null,
       tags: ["Ahri"],
     },
-    printings: [
-      {
-        public_code: "OGN-066/298",
-        set_id: "ogn",
-        set_name: "Origins",
-        rarity: "rare",
-        finish: "foil",
-        language: "EN",
-        printed_name: "Ahri, Alluring",
-      },
-    ],
+    printings: (
+      printings ?? [
+        {
+          public_code: "OGN-066/298",
+          set_id: "ogn",
+          set_name: "Origins",
+          rarity: "rare",
+          finish: "foil",
+          language: "EN",
+          printed_name: "Ahri, Alluring",
+        },
+      ]
+    ).map((printing) => asPrinting(printing)),
     submissionNote: null,
-    ...overrides,
+    ...rest,
   };
+}
+
+function describedSide(card: ReturnType<typeof buildUserSubmissionCard>, index: number) {
+  const side = card.printings[index]?.sides[0];
+  if (side === undefined || "face_id" in side) {
+    throw new Error("expected a described side");
+  }
+  return side.printing;
 }
 
 describe("submissionStamp", () => {
@@ -97,8 +121,8 @@ describe("buildUserSubmissionCard", () => {
     },
   ])("derives printing short_code: $name", ({ input, publicCode, shortCode }) => {
     const card = buildUserSubmissionCard(input, USER_ID, STAMP);
-    expect(card.printings[0]!.short_code).toBe(shortCode);
-    expect(card.printings[0]!.public_code).toBe(publicCode);
+    expect(describedSide(card, 0).short_code).toBe(shortCode);
+    expect(describedSide(card, 0).public_code).toBe(publicCode);
   });
 
   it.each([
@@ -107,53 +131,38 @@ describe("buildUserSubmissionCard", () => {
       printings: [{ public_code: "SGN-T07" }, { public_code: "SGN-T07-P" }],
     },
     {
-      name: "printings that differ only by finish",
+      name: "printings sharing a public code by printing id",
       printings: [
-        { public_code: "OGN-066/298", finish: "foil" },
-        { public_code: "OGN-066/298", finish: "normal" },
+        { public_code: "OGN-066/298", printing_id: BASE_ID },
+        { public_code: "OGN-066/298", printing_id: PROMO_ID },
       ],
     },
     {
-      name: "printings sharing a public code, finish and language by printing id",
+      name: "a two-sided printing and its single-sided first side",
       printings: [
-        { public_code: "OGN-066/298", finish: "foil", printing_id: BASE_ID },
-        { public_code: "OGN-066/298", finish: "foil", printing_id: PROMO_ID },
+        { public_code: "OGN-066/298" },
+        { public_code: "OGN-066/298", other: { face_id: OTHER_FACE_ID } },
       ],
     },
   ])("keeps apart $name", ({ printings }) => {
     const card = buildUserSubmissionCard(submission({ printings }), USER_ID, STAMP);
     expect(card.printings).toHaveLength(2);
-    expect(card.printings[0]!.external_id).not.toBe(card.printings[1]!.external_id);
+    expect(card.printings[0]!.key).not.toBe(card.printings[1]!.key);
   });
 
-  it("namespaces each printing external_id by slug, stamp, user, finish and language", () => {
+  it("namespaces each printing by slug, code, stamp and user", () => {
     const card = buildUserSubmissionCard(submission(), USER_ID, STAMP);
-    expect(card.printings[0]!.external_id).toBe(
-      `ahri-alluring:OGN-066--${STAMP}--${USER_ID}:foil:en`,
-    );
+    expect(card.printings[0]!.key).toBe(`ahri-alluring:OGN-066--${STAMP}--${USER_ID}`);
   });
 
-  it("falls back to normal finish and EN language in the external_id when omitted", () => {
+  it("keeps an omitted finish and language unset", () => {
     const card = buildUserSubmissionCard(
-      submission({
-        printings: [{ public_code: "OGN-001/298" }],
-      }),
+      submission({ printings: [{ public_code: "OGN-001/298" }] }),
       USER_ID,
       STAMP,
     );
-    expect(card.printings[0]!.external_id).toContain(":normal:en");
-    expect(card.printings[0]!.finish).toBeNull();
-    expect(card.printings[0]!.language).toBeNull();
-  });
-
-  it("uses the finish inferred from the rarity in the external_id", () => {
-    const card = buildUserSubmissionCard(
-      submission({ printings: [{ public_code: "OGN-066/298", rarity: "epic" }] }),
-      USER_ID,
-      STAMP,
-    );
-    expect(card.printings[0]!.external_id).toContain(":foil:en");
-    expect(card.printings[0]!.finish).toBeNull();
+    expect(describedSide(card, 0).finish).toBeNull();
+    expect(describedSide(card, 0).language).toBeNull();
   });
 
   it("carries the claimed printing id, null when none was sent", () => {
@@ -168,6 +177,28 @@ describe("buildUserSubmissionCard", () => {
       STAMP,
     );
     expect(card.printings.map((printing) => printing.printing_id)).toEqual([PROMO_ID, null]);
+  });
+
+  it("keeps a listed side as its face and a described side's own card", () => {
+    const card = buildUserSubmissionCard(
+      submission({
+        printings: [
+          {
+            public_code: "OGN-066/298",
+            other: { card: { name: "Glory" }, public_code: "OGN-068/298" },
+          },
+          { public_code: "OGN-066/298", other: { face_id: OTHER_FACE_ID } },
+        ],
+      }),
+      USER_ID,
+      STAMP,
+    );
+    expect(card.printings[0]!.sides[1]).toMatchObject({ card: { name: "Glory" } });
+    expect(card.printings[1]!.sides[1]).toEqual({
+      face_id: OTHER_FACE_ID,
+      image_url: null,
+      image_edit: null,
+    });
   });
 });
 
@@ -193,6 +224,7 @@ describe("inferSubmissionKind", () => {
             set_name: "Origins",
             image_url: "https://example.test/ahri.png",
             language: "EN",
+            printing_id: "0199a000-0000-7000-8000-0000000000aa",
           },
         ],
       }),
@@ -200,6 +232,18 @@ describe("inferSubmissionKind", () => {
       STAMP,
     );
     expect(inferSubmissionKind(card, true)).toBe("image");
+  });
+
+  it("calls a photographed version the contributor did not pick from the catalog a correction", () => {
+    const card = buildUserSubmissionCard(
+      submission({
+        card: { name: "Ahri, Alluring" },
+        printings: [{ public_code: "OGN-066/298", image_url: "https://example.test/ahri.png" }],
+      }),
+      USER_ID,
+      STAMP,
+    );
+    expect(inferSubmissionKind(card, true)).toBe("correction");
   });
 
   it("does not call it an image when only some printings carry one", () => {
@@ -256,12 +300,38 @@ describe("ingestUserSubmission printing links", () => {
     { printingId: OTHER_CARD_PRINTING_ID, cardId: "other-card-uuid" },
   ];
 
+  function catalogFace(id: string, over: Record<string, unknown>) {
+    return {
+      id,
+      cardId: "teemo-card",
+      cardName: "Teemo",
+      language: "EN",
+      shortCode: "OGN-067",
+      publicCode: "OGN-067/298",
+      finish: "normal",
+      setSlug: "OGN",
+      setName: "Origins",
+      rarity: "common",
+      artVariant: "normal",
+      artist: "Some Artist",
+      printedName: "Teemo",
+      isSigned: false,
+      isOvernumbered: false,
+      markerSlugs: [],
+      ...over,
+    };
+  }
+
   async function ingest(
-    printing: Record<string, unknown>,
+    printing: FlatPrinting | FlatPrinting[],
     cardName = "Ahri, Alluring",
     cardFields: Partial<CardSubmissionInput["card"]> = {},
   ) {
-    const insertCandidatePrinting = vi.fn().mockResolvedValue(undefined);
+    const insertCandidatePrinting = vi
+      .fn()
+      .mockResolvedValueOnce("first-cp-id")
+      .mockResolvedValue("second-cp-id");
+    const insertCandidateCard = vi.fn().mockResolvedValue("new-cc-id");
     const insertSubmission = vi.fn().mockResolvedValue("submission-id");
     const liveSnapshot = vi.fn().mockResolvedValue({
       snapshot: { card: null, printings: new Map(), printingsById: new Map() },
@@ -279,13 +349,29 @@ describe("ingestUserSubmission printing links", () => {
         ),
         facesByIds: vi.fn(async (ids: string[]) =>
           [
-            { id: OTHER_FACE_ID, language: "EN", shortCode: "OGN-067", setSlug: "OGN" },
-            { id: FRENCH_FACE_ID, language: "FR", shortCode: "OGN-067", setSlug: "OGN" },
-            { id: SAME_FACE_ID, language: "EN", shortCode: "OGN-066", setSlug: "OGN" },
-            { id: OTHER_SET_FACE_ID, language: "EN", shortCode: "SFD-067", setSlug: "SFD" },
+            catalogFace(OTHER_FACE_ID, {}),
+            catalogFace(FRENCH_FACE_ID, { language: "FR" }),
+            catalogFace(SAME_FACE_ID, { shortCode: "OGN-066", publicCode: "OGN-066/298" }),
+            catalogFace(OTHER_SET_FACE_ID, {
+              shortCode: "SFD-067",
+              publicCode: "SFD-067/221",
+              setSlug: "SFD",
+            }),
+            catalogFace(OWN_FACE_ID, {
+              cardId: CARD_ID,
+              cardName: "Ahri, Alluring",
+              shortCode: "OGN-066",
+              publicCode: "OGN-066/298",
+              printedName: "Ahri, Alluring",
+              printedRulesText: "Charm a unit.",
+              printedEffectText: null,
+              flavorText: "Trust me.",
+              printedYear: 2025,
+              size: "oversized",
+            }),
           ].filter((face) => ids.includes(face.id)),
         ),
-        insertCandidateCard: vi.fn().mockResolvedValue("new-cc-id"),
+        insertCandidateCard,
         insertCandidatePrinting,
       },
       cardSubmissions: {
@@ -299,7 +385,7 @@ describe("ingestUserSubmission printing links", () => {
     const card = buildUserSubmissionCard(
       submission({
         card: { name: cardName, ...cardFields },
-        printings: [{ ...imagePrinting, ...printing }],
+        printings: [printing].flat().map((entry) => ({ ...imagePrinting, ...entry })),
       }),
       USER_ID,
       STAMP,
@@ -313,7 +399,14 @@ describe("ingestUserSubmission printing links", () => {
     const linked = insertCandidatePrinting.mock.calls.map(
       (call) => (call[0] as { printingId: string | null }).printingId,
     );
-    return { result, linked, liveSnapshot, insertSubmission, insertCandidatePrinting };
+    return {
+      result,
+      linked,
+      liveSnapshot,
+      insertSubmission,
+      insertCandidateCard,
+      insertCandidatePrinting,
+    };
   }
 
   it.each([
@@ -384,29 +477,184 @@ describe("ingestUserSubmission printing links", () => {
     expect(linked).toEqual([BASE_ID]);
   });
 
-  it("stores the named other side and stays off a printing that lacks it", async () => {
-    const { result, linked, insertCandidatePrinting } = await ingest({
-      other_face_id: OTHER_FACE_ID,
+  it("stores both sides of a pair with a listed side and stays off a printing that lacks it", async () => {
+    const { result, insertCandidatePrinting } = await ingest({
+      other: { face_id: OTHER_FACE_ID },
     });
     expect(result.status).toBe("ok");
-    expect(linked).toEqual([null]);
-    expect(insertCandidatePrinting).toHaveBeenCalledWith(
-      expect.objectContaining({ otherFaceId: OTHER_FACE_ID }),
+    const [own, paired] = insertCandidatePrinting.mock.calls.map(
+      (call) => call[0] as { printingId: string | null; faceId: string | null; pairId: string },
     );
+    expect(own).toMatchObject({ printingId: null, faceId: null });
+    expect(paired).toMatchObject({
+      faceId: OTHER_FACE_ID,
+      shortCode: "OGN-067",
+      pairId: own!.pairId,
+    });
+    expect(own!.pairId).toEqual(expect.any(String));
   });
 
   it.each([
-    { name: "does not exist", printing: { other_face_id: "0199a000-0000-7000-8000-0000000000ff" } },
-    { name: "is in another language", printing: { other_face_id: FRENCH_FACE_ID } },
-    { name: "is from another set", printing: { other_face_id: OTHER_SET_FACE_ID } },
-    { name: "is the side being added", printing: { other_face_id: SAME_FACE_ID } },
+    {
+      name: "does not exist",
+      printing: {
+        other: { face_id: "0199a000-0000-7000-8000-0000000000ff" },
+      },
+    },
+    {
+      name: "is in another language",
+      printing: { other: { face_id: FRENCH_FACE_ID } },
+    },
+    {
+      name: "is from another set",
+      printing: { other: { face_id: OTHER_SET_FACE_ID } },
+    },
+    {
+      name: "is the side being added",
+      printing: { other: { face_id: SAME_FACE_ID } },
+    },
     {
       name: "sits on a claimed printing",
-      printing: { other_face_id: OTHER_FACE_ID, printing_id: PROMO_ID },
+      printing: { other: { face_id: OTHER_FACE_ID }, printing_id: PROMO_ID },
     },
   ])("refuses an other side that $name", async ({ printing }) => {
     const { result, insertCandidatePrinting } = await ingest(printing);
     expect(result.status).toBe("invalid");
+    expect(insertCandidatePrinting).not.toHaveBeenCalled();
+  });
+
+  it("keeps a photo of a listed side on that side's row", async () => {
+    const { result, insertCandidatePrinting } = await ingest({
+      other: { face_id: OTHER_FACE_ID, image_url: "https://example.com/teemo.jpg" },
+    });
+    expect(result.status).toBe("ok");
+    expect(insertCandidatePrinting).toHaveBeenCalledTimes(2);
+    expect(insertCandidatePrinting).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ faceId: null, pairId: expect.any(String) }),
+    );
+    expect(insertCandidatePrinting).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        faceId: OTHER_FACE_ID,
+        shortCode: "OGN-067",
+        publicCode: "OGN-067/298",
+        imageUrl: "https://example.com/teemo.jpg",
+        printingId: null,
+      }),
+    );
+  });
+
+  it("stores a described side under its own candidate card, paired with the submission's side", async () => {
+    const { result, linked, insertCandidatePrinting } = await ingest({
+      other: {
+        card: { name: "Glory", super_types: ["token"] },
+        public_code: "OGN-068/298",
+        set_id: "ogn",
+        printed_rules_text: "Shine.",
+      },
+    });
+    expect(result.status).toBe("ok");
+    expect(linked[0]).toBeNull();
+    expect(insertCandidatePrinting).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ faceId: null, pairId: expect.any(String) }),
+    );
+    expect(insertCandidatePrinting).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        faceId: null,
+        shortCode: "OGN-068",
+        printedRulesText: "Shine.",
+      }),
+    );
+  });
+
+  it("takes the side on the submission's card as its own when it is sent second", async () => {
+    const { result, insertCandidateCard, insertCandidatePrinting } = await ingest({
+      card: { name: "Glory" },
+      public_code: "OGN-068/298",
+      other: { public_code: "OGN-066/298", set_id: "ogn", finish: "foil", language: "EN" },
+    });
+    expect(result).toMatchObject({
+      status: "ok",
+      printings: [{ publicCode: "OGN-066/298", setName: null, language: "EN", finish: "foil" }],
+    });
+    expect(insertCandidatePrinting.mock.calls.map((call) => call[0].shortCode)).toEqual([
+      "OGN-066",
+      "OGN-068",
+    ]);
+    expect(insertCandidateCard).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: "Glory" }),
+    );
+  });
+
+  it("refuses a printing none of whose sides is the submission's card", async () => {
+    const { result, insertCandidatePrinting } = await ingest({
+      card: { name: "Glory" },
+      public_code: "OGN-068/298",
+    });
+    expect(result).toEqual({
+      status: "invalid",
+      errors: ["printings.0: no side is the card this submission is about"],
+    });
+    expect(insertCandidatePrinting).not.toHaveBeenCalled();
+  });
+
+  it("fills a listed own side's printed text, year and size from the catalog", async () => {
+    const { result, insertCandidatePrinting } = await ingest({
+      face_id: OWN_FACE_ID,
+      other: { card: { name: "Glory" }, public_code: "OGN-068/298", set_id: "ogn" },
+    });
+    expect(result.status).toBe("ok");
+    expect(insertCandidatePrinting).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        faceId: OWN_FACE_ID,
+        printedRulesText: "Charm a unit.",
+        flavorText: "Trust me.",
+        printedYear: 2025,
+        size: "oversized",
+      }),
+    );
+  });
+
+  it("keeps the printed year a described side sends", async () => {
+    const { insertCandidatePrinting } = await ingest({ printed_year: 2024 });
+    expect(insertCandidatePrinting).toHaveBeenCalledWith(
+      expect.objectContaining({ printedYear: 2024 }),
+    );
+  });
+
+  it("gives two pairs that share codes but differ in finish their own paired cards", async () => {
+    const back = { card: { name: "Glory" }, public_code: "OGN-068/298", set_id: "ogn" };
+    const { result, insertCandidateCard } = await ingest([
+      { finish: "foil", other: { ...back, finish: "foil" } },
+      { finish: "normal", other: { ...back, finish: "normal" } },
+    ]);
+    expect(result.status).toBe("ok");
+    const pairedIds = insertCandidateCard.mock.calls
+      .slice(1)
+      .map((call) => (call[0] as { externalId: string }).externalId);
+    expect(pairedIds).toHaveLength(2);
+    expect(new Set(pairedIds).size).toBe(2);
+  });
+
+  it("refuses a described side in another language", async () => {
+    const { result, insertCandidatePrinting } = await ingest({
+      other: {
+        card: { name: "Glory" },
+        public_code: "OGN-068/298",
+        set_id: "ogn",
+        language: "FR",
+      },
+    });
+    expect(result).toEqual(
+      expect.objectContaining({
+        status: "invalid",
+        errors: ["printings.0: both sides must be in the same language"],
+      }),
+    );
     expect(insertCandidatePrinting).not.toHaveBeenCalled();
   });
 });
@@ -417,6 +665,10 @@ describe("ingestUserSubmission duplicate printings", () => {
     const repos = {
       ingest: {
         lockCardAndMetaSubmissions: vi.fn().mockResolvedValue(undefined),
+        allCardNorms: vi.fn().mockResolvedValue([]),
+        allCardNameAliases: vi.fn().mockResolvedValue([]),
+        allPrintingKeys: vi.fn().mockResolvedValue([]),
+        allPrintingLinkOverrides: vi.fn().mockResolvedValue([]),
         insertCandidateCard,
       },
       cardSubmissions: {
@@ -529,7 +781,7 @@ describe("ingestUserSubmission image edits", () => {
 
     expect(result).toEqual({
       status: "invalid",
-      errors: ["printings.OGN-066.image_edit: only your own uploaded photo can be edited"],
+      errors: ["printings.0.sides.0.image_edit: only your own uploaded photo can be edited"],
     });
     expect(setEdit).not.toHaveBeenCalled();
   });
@@ -541,7 +793,7 @@ describe("ingestUserSubmission image edits", () => {
 
     expect(result).toEqual({
       status: "invalid",
-      errors: ["printings.OGN-066.image_edit: the corners must lie inside the photo"],
+      errors: ["printings.0.sides.0.image_edit: the corners must lie inside the photo"],
     });
     expect(setEdit).not.toHaveBeenCalled();
   });
@@ -555,7 +807,7 @@ describe("ingestUserSubmission image edits", () => {
 
     expect(result).toEqual({
       status: "invalid",
-      errors: ["printings.OGN-066.image_edit: the corners must outline the card"],
+      errors: ["printings.0.sides.0.image_edit: the corners must outline the card"],
     });
     expect(setEdit).not.toHaveBeenCalled();
   });

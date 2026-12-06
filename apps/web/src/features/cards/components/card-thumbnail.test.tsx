@@ -6,13 +6,13 @@ import type { StandardArtFallback } from "@openrift/shared/standard";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { PropsWithChildren, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { CardThumbnail } from "@/features/cards/components/card-thumbnail";
 import type { CardThumbnailDisplay } from "@/features/cards/hooks/use-card-thumbnail-display";
-import { OtherSideContext, otherSideLookup } from "@/features/cards/lib/other-side-context";
+import { PairedSideContext, pairedSideLookup } from "@/features/cards/lib/paired-side-context";
 import { initKeys } from "@/lib/query-keys";
 import { stubPrinting } from "@/test/factories";
 import { stubInitResponse } from "@/test/init-fixtures";
@@ -176,6 +176,39 @@ describe("CardThumbnail siblings", () => {
 
     expect(getByText("frame")).toBeDefined();
     expect(getByText("×3")).toBeDefined();
+  });
+
+  it("marks a single-choice tile as pressed", () => {
+    const { getByRole } = render(
+      <CardThumbnail
+        printing={makePrintingWithImage("RB1-001")}
+        onClick={() => {}}
+        showImages
+        selected
+        pressed
+        display={{ ...baseDisplay, coarsePointer: false }}
+      />,
+    );
+
+    expect(getByRole("button", { pressed: true })).toBeDefined();
+  });
+
+  it("leaves the image suggestion off a tile that opts out", () => {
+    const imageless = { ...makePrintingWithImage("RB1-001"), images: [] };
+    const tile = (suggestImage: boolean) => (
+      <CardThumbnail
+        printing={imageless}
+        onClick={() => {}}
+        showImages
+        suggestImage={suggestImage}
+        display={{ ...baseDisplay, coarsePointer: false }}
+      />
+    );
+
+    const options = { wrapper: makeWrapper() };
+    expect(render(tile(true), options).queryByText("(suggest image)")).not.toBeNull();
+    cleanup();
+    expect(render(tile(false), options).queryByText("(suggest image)")).toBeNull();
   });
 
   it("tints the tile and rings the image when selected, with no layer outside the tile", () => {
@@ -723,7 +756,7 @@ describe("CardThumbnail label", () => {
     const printing = stubPrinting({
       shortCode: "OGN",
       card: { name: "Buff" },
-      otherSide: {
+      pairedSide: {
         faceId: "face-recruit",
         cardId: "recruit",
         cardName: "Recruit",
@@ -761,7 +794,7 @@ describe("CardThumbnail label", () => {
       side: 2,
       shortCode: "OGN",
       card: { name: "Buff" },
-      otherSide: {
+      pairedSide: {
         faceId: "face-recruit",
         cardId: "recruit",
         cardName: "Recruit",
@@ -789,7 +822,7 @@ describe("CardThumbnail label", () => {
       language: "DE",
       printedName: "Vogel",
       card: { name: "Bird" },
-      otherSide: {
+      pairedSide: {
         faceId: "face-sprite",
         cardId: "sprite",
         cardName: "Sprite",
@@ -817,7 +850,7 @@ describe("CardThumbnail other side inset", () => {
     shortCode: "SGN-T02",
     card: { name: "Bird" },
     images: [{ imageId: "bird-image" }],
-    otherSide: {
+    pairedSide: {
       faceId: "face-sprite",
       cardId: "sprite",
       cardName: "Sprite",
@@ -860,7 +893,7 @@ describe("CardThumbnail other side inset", () => {
     const buffBuff = stubPrinting({
       cardId: "buff",
       card: { name: "Buff" },
-      otherSide: {
+      pairedSide: {
         faceId: "face-buff-2",
         cardId: "buff",
         cardName: "Buff",
@@ -905,9 +938,42 @@ describe("CardThumbnail other side inset", () => {
     expect(insetImage(container)).toBeNull();
   });
 
+  it("turns a landscape other side to fill the corner", () => {
+    const { container, rerender } = renderPair("printings");
+    expect(insetImage(container)?.parentElement?.style.transform).toBeFalsy();
+    rerender(
+      <CardThumbnail
+        printing={{ ...pair, pairedSide: { ...pair.pairedSide!, isLandscape: true } }}
+        onClick={() => {}}
+        showImages
+        display={baseDisplay}
+        view="printings"
+      />,
+    );
+    expect(insetImage(container)?.parentElement?.style.transform).toContain("rotate");
+  });
+
   it("draws no inset when images are hidden", () => {
     const { container } = renderPair("printings", false);
     expect(insetImage(container)).toBeNull();
+  });
+
+  it("shows one side alone, without the other side's image or name", () => {
+    const { container } = render(
+      <CardThumbnail
+        printing={pair}
+        onClick={() => {}}
+        showImages
+        display={baseDisplay}
+        view="printings"
+        sideOnly
+      />,
+      { wrapper: makeWrapper() },
+    );
+    expect(insetImage(container)).toBeNull();
+    expect(container.textContent).toContain("SGN-T02");
+    expect(container.textContent).not.toContain("SGN-T08");
+    expect(container.textContent).not.toContain("Sprite");
   });
 });
 
@@ -919,7 +985,7 @@ describe("CardThumbnail flip", () => {
     shortCode: "SGN-T02",
     card: { name: "Bird" },
     images: [{ imageId: "bird-image" }],
-    otherSide: {
+    pairedSide: {
       faceId: "face-sprite",
       cardId: "sprite",
       cardName: "Sprite",
@@ -935,7 +1001,7 @@ describe("CardThumbnail flip", () => {
     shortCode: "SGN-T08",
     card: { name: "Sprite" },
     images: [{ imageId: "sprite-image" }],
-    otherSide: {
+    pairedSide: {
       faceId: "face-bird",
       cardId: "bird",
       cardName: "Bird",
@@ -944,14 +1010,14 @@ describe("CardThumbnail flip", () => {
       imageId: "bird-image",
     },
   });
-  const lookup = otherSideLookup(indexBySideKey([bird, sprite]));
+  const lookup = pairedSideLookup(indexBySideKey([bird, sprite]));
 
   function flipWrapper() {
     const Base = makeWrapper();
     function Wrapper({ children }: PropsWithChildren) {
       return (
         <Base>
-          <OtherSideContext value={lookup}>{children}</OtherSideContext>
+          <PairedSideContext value={lookup}>{children}</PairedSideContext>
         </Base>
       );
     }

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict PdEaVuXafOnOdkIRgZMP9aIOKF0NHMm6tPERP81v7JP7vP2HWgiou82hCbZ1dn1
+\restrict eHzihHckU7GpXsqMp4KY1a5w94MUZT0VA4TXiaDgeknwgVihxMHYrcI4ntiXsJJ
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -1418,7 +1418,8 @@ CREATE TABLE public.candidate_printings (
     release_precision public.release_precision,
     announced_at date,
     dismissed_values jsonb DEFAULT '{}'::jsonb NOT NULL,
-    other_face_id uuid,
+    face_id uuid,
+    pair_id uuid,
     CONSTRAINT chk_candidate_printings_dismissed_values_shape CHECK ((jsonb_typeof(dismissed_values) = 'object'::text)),
     CONSTRAINT chk_candidate_printings_extra_data_shape CHECK (((extra_data IS NULL) OR (jsonb_typeof(extra_data) = 'object'::text))),
     CONSTRAINT chk_candidate_printings_no_empty_art_variant CHECK ((art_variant <> ''::text)),
@@ -7070,10 +7071,10 @@ CREATE INDEX idx_candidate_cards_unchecked ON public.candidate_cards USING btree
 
 
 --
--- Name: idx_candidate_printings_other_face_id; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_candidate_printings_pair_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_candidate_printings_other_face_id ON public.candidate_printings USING btree (other_face_id) WHERE (other_face_id IS NOT NULL);
+CREATE INDEX idx_candidate_printings_pair_id ON public.candidate_printings USING btree (pair_id) WHERE (pair_id IS NOT NULL);
 
 
 --
@@ -9752,11 +9753,11 @@ ALTER TABLE ONLY public.candidate_printings
 
 
 --
--- Name: candidate_printings fk_candidate_printings_other_face_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: candidate_printings fk_candidate_printings_face_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.candidate_printings
-    ADD CONSTRAINT fk_candidate_printings_other_face_id FOREIGN KEY (other_face_id) REFERENCES public.faces(id) ON DELETE SET NULL;
+    ADD CONSTRAINT fk_candidate_printings_face_id FOREIGN KEY (face_id) REFERENCES public.faces(id) ON DELETE SET NULL;
 
 
 --
@@ -11851,5 +11852,5 @@ ALTER TABLE ONLY public.uvsgames_format_mappings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict PdEaVuXafOnOdkIRgZMP9aIOKF0NHMm6tPERP81v7JP7vP2HWgiou82hCbZ1dn1
+\unrestrict eHzihHckU7GpXsqMp4KY1a5w94MUZT0VA4TXiaDgeknwgVihxMHYrcI4ntiXsJJ
 

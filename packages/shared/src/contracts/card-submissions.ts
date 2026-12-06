@@ -17,13 +17,31 @@ export const submissionImageEditSchema = z
   .object({ quad: imageQuadSchema.nullable(), rotation: imageRotationSchema })
   .strict();
 
-export const cardSubmissionPrintingSchema = contributionPrintingSchema
+const submissionSideFieldsSchema = contributionPrintingSchema
   .omit({ external_id: true })
-  .extend({
+  .extend({ image_edit: submissionImageEditSchema.optional() });
+
+/**
+ * One printed side. A side the catalog lists is named by its face; any other side is described,
+ * with its own card when it is not the card the submission is about.
+ */
+export const submissionSideSchema = z.union([
+  z
+    .object({
+      face_id: z.uuid(),
+      image_url: submissionSideFieldsSchema.shape.image_url,
+      image_edit: submissionImageEditSchema.optional(),
+    })
+    .strict(),
+  submissionSideFieldsSchema.extend({ card: cardSubmissionCardSchema.optional() }).strict(),
+]);
+
+export const cardSubmissionPrintingSchema = z
+  .object({
     printing_id: z.uuid().optional(),
-    image_edit: submissionImageEditSchema.optional(),
-    other_face_id: z.uuid().optional(),
-  });
+    sides: z.array(submissionSideSchema).min(1).max(2),
+  })
+  .strict();
 
 export const cardSubmissionSchema = z
   .object({
@@ -172,6 +190,7 @@ export const cardSubmissionsContract = {
 export type CardSubmissionsContract = typeof cardSubmissionsContract;
 export type CardSubmissionInput = z.infer<typeof cardSubmissionSchema>;
 export type SubmissionImageEdit = z.infer<typeof submissionImageEditSchema>;
+export type SubmissionSide = z.infer<typeof submissionSideSchema>;
 export type CardSubmissionImageUploadResponse = z.infer<
   typeof cardSubmissionImageUploadResponseSchema
 >;

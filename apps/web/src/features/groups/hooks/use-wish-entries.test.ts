@@ -87,7 +87,7 @@ describe("buildWishMembership", () => {
     const bird = {
       cardId: "bird",
       printingId: "pair",
-      otherSide: {
+      pairedSide: {
         faceId: "f",
         cardId: "gold",
         cardName: "Gold",
@@ -97,7 +97,7 @@ describe("buildWishMembership", () => {
     };
 
     expect(membership.entriesForCopy(bird).map((e) => e.entryId)).toEqual(["e-bird", "e-gold"]);
-    expect(membership.entriesForCopy({ ...bird, otherSide: undefined })).toHaveLength(1);
+    expect(membership.entriesForCopy({ ...bird, pairedSide: undefined })).toHaveLength(1);
   });
 
   it("matches a printing-kind wish only against the exact printing", () => {

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { otherSideOptions } from "@/features/contribute/lib/contribute-other-side";
+import {
+  compareSideCodes,
+  pairableSides,
+  sharesCode,
+} from "@/features/contribute/lib/contribute-paired-side";
 import { stubCard, stubPrinting } from "@/test/factories";
 
 const buff = { id: "card-buff", ...stubCard({ name: "Buff" }) };
@@ -11,14 +15,14 @@ function side(overrides: Parameters<typeof stubPrinting>[0]) {
   return stubPrinting({ setSlug: "RAD", language: "EN", finish: "normal", ...overrides });
 }
 
-describe("otherSideOptions", () => {
+describe("pairableSides", () => {
   it("lists each side in the set and language once, sorted by code", () => {
     const printings = [
       side({ faceId: "face-bomb", cardId: bomb.id, publicCode: "RAD-T02-EN" }),
       side({ faceId: "face-buff", cardId: buff.id, publicCode: "RAD-T03-EN" }),
       side({ faceId: "face-buff", cardId: buff.id, publicCode: "RAD-T03-EN" }),
     ];
-    expect(otherSideOptions(printings, cardsById, { setSlug: "RAD", language: "EN" })).toEqual([
+    expect(pairableSides(printings, cardsById, { setSlug: "RAD", language: "EN" })).toEqual([
       { faceId: "face-bomb", cardName: "Bomb", publicCode: "RAD-T02-EN", finish: "normal" },
       { faceId: "face-buff", cardName: "Buff", publicCode: "RAD-T03-EN", finish: "normal" },
     ]);
@@ -29,7 +33,7 @@ describe("otherSideOptions", () => {
       side({ faceId: "face-sc", cardId: buff.id, language: "SC" }),
       side({ faceId: "face-sfd", cardId: buff.id, setSlug: "SFD" }),
     ];
-    expect(otherSideOptions(printings, cardsById, { setSlug: "RAD", language: "EN" })).toEqual([]);
+    expect(pairableSides(printings, cardsById, { setSlug: "RAD", language: "EN" })).toEqual([]);
   });
 
   it("leaves out the side being added", () => {
@@ -47,7 +51,7 @@ describe("otherSideOptions", () => {
         publicCode: "RAD-T03-EN",
       }),
     ];
-    const options = otherSideOptions(printings, cardsById, {
+    const options = pairableSides(printings, cardsById, {
       setSlug: "RAD",
       language: "EN",
       publicCode: "rad-t05",
@@ -61,7 +65,7 @@ describe("otherSideOptions", () => {
       side({ faceId: "face-buff", cardId: buff.id }),
       side({ faceId: "face-sprite", cardId: token.id }),
     ];
-    const options = otherSideOptions(
+    const options = pairableSides(
       printings,
       { ...cardsById, [token.id]: token },
       { setSlug: "RAD", language: "EN", tokensOnly: true },
@@ -71,13 +75,35 @@ describe("otherSideOptions", () => {
 
   it("reads a missing language as English", () => {
     const printings = [side({ faceId: "face-buff", cardId: buff.id })];
-    expect(otherSideOptions(printings, cardsById, { setSlug: "RAD", language: null })).toHaveLength(
-      1,
-    );
+    expect(pairableSides(printings, cardsById, { setSlug: "RAD", language: null })).toHaveLength(1);
   });
 
   it("offers nothing until the set is known", () => {
     const printings = [side({ faceId: "face-buff", cardId: buff.id })];
-    expect(otherSideOptions(printings, cardsById, { setSlug: null, language: "EN" })).toEqual([]);
+    expect(pairableSides(printings, cardsById, { setSlug: null, language: "EN" })).toEqual([]);
+  });
+});
+
+describe("sharesCode", () => {
+  it("matches codes that differ only in the collector suffix and case", () => {
+    expect(sharesCode("RAD-T05-EN", "rad-t05-en")).toBe(true);
+    expect(sharesCode("OGN-066/298", "OGN-066")).toBe(true);
+  });
+
+  it("matches a code typed with spaces against the catalog's spelling", () => {
+    expect(sharesCode("OGN 066 / 298", "OGN-066")).toBe(true);
+  });
+
+  it("tells different codes and a missing code apart", () => {
+    expect(sharesCode("RAD-T05-EN", "RAD-T07-EN")).toBe(false);
+    expect(sharesCode(null, null)).toBe(false);
+  });
+});
+
+describe("compareSideCodes", () => {
+  it("orders sides by their short code, whatever the suffix or case", () => {
+    expect(compareSideCodes("rad-t07-en", "RAD-T05")).toBeGreaterThan(0);
+    expect(compareSideCodes("RAD-T05-EN", "rad-t07")).toBeLessThan(0);
+    expect(compareSideCodes("OGN-066/298", "ogn-066")).toBe(0);
   });
 });

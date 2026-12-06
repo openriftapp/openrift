@@ -56,7 +56,7 @@ export function ruleEntryCopyInputs(
 
 /** A printing with a different card on each side, so a card list has to be told which one. */
 export function hasTwoCards(printing: Printing | undefined): boolean {
-  return printing?.otherSide !== undefined && printing.otherSide.cardId !== printing.cardId;
+  return printing?.pairedSide !== undefined && printing.pairedSide.cardId !== printing.cardId;
 }
 
 /** The entry being moved; a `ListEntryDragData` satisfies it directly. */

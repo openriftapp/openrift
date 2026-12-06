@@ -359,7 +359,7 @@ function NewPrintingRow({
   onToggle: () => void;
 }) {
   const closest = group.closest;
-  const otherSide = group.candidate?.otherSide;
+  const pairedSide = group.candidate?.pairedSide;
   const checkboxId = `attention-${group.key}`;
   return (
     <li className="flex flex-col gap-3 rounded-md px-3 py-2">
@@ -401,10 +401,10 @@ function NewPrintingRow({
           </ImageZoom>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          {otherSide && (
+          {pairedSide && (
             <p className="text-sm">
-              Double-faced, with {otherSide.cardName ?? "a face"}
-              {otherSide.publicCode !== null && ` (${otherSide.publicCode})`} on the other face.
+              Double-faced, with {pairedSide.cardName ?? "a face"}
+              {pairedSide.publicCode !== null && ` (${pairedSide.publicCode})`} on the other face.
               Creating it pairs the two.
             </p>
           )}

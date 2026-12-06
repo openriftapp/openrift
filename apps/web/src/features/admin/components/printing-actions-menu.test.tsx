@@ -21,7 +21,7 @@ const printing = {
   printingId: "printing-1",
   cardSlug: "jinx",
   cardName: "Jinx",
-  secondSide: null,
+  pairedSide: null,
 } as unknown as DeskPrintingRow;
 
 async function deletePrinting(user: ReturnType<typeof userEvent.setup>) {

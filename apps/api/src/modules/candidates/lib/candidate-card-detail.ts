@@ -106,7 +106,7 @@ async function buildDetailResponse(
     printings.length > 0
       ? await repo.facesOfPrintings([...new Set(printings.map((p) => p.id))])
       : [];
-  const otherFaceOf = (printingId: string, side: 1 | 2) => {
+  const pairedFaceOf = (printingId: string, side: 1 | 2) => {
     const other = pairFaces.find((face) => face.printingId === printingId && face.side !== side);
     return other
       ? {
@@ -123,7 +123,7 @@ async function buildDetailResponse(
 
   const formattedPrintings = printings.map(({ setId, ...p }) => ({
     ...p,
-    otherFace: otherFaceOf(p.id, p.side),
+    pairedFace: pairedFaceOf(p.id, p.side),
     setId: setSlugMap.get(setId) ?? setId,
     setName: setNameMap.get(setId) ?? null,
     setSlug: setSlugMap.get(setId) ?? setId,

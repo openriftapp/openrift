@@ -268,12 +268,12 @@ export function ConnectedMoveEntryDialogBody({
       currentPrintingId={subject.printing.printingId}
       printings={cardPrintings}
       cardOptions={
-        subject.printing.otherSide
+        subject.printing.pairedSide
           ? [
               { cardId: subject.printing.cardId, name: legendDisplayName(subject.printing.card) },
               {
-                cardId: subject.printing.otherSide.cardId,
-                name: subject.printing.otherSide.cardName,
+                cardId: subject.printing.pairedSide.cardId,
+                name: subject.printing.pairedSide.cardName,
               },
             ]
           : []

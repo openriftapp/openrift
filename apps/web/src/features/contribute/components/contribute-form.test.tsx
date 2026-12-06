@@ -104,15 +104,15 @@ function renderForm(
 }
 
 async function openPrintingDetails(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: "Printing details" }));
+  await user.click(screen.getByRole("button", { name: "More details" }));
 }
 
 function cardNameInput(): HTMLElement {
-  return screen.getByLabelText("Name *");
+  return screen.getByLabelText("English name *");
 }
 
 function openPrintingNameInput(): HTMLElement {
-  return screen.getByLabelText("Name");
+  return screen.getByLabelText("Printed name");
 }
 
 function printingHeaderCodes(container: HTMLElement): string[] {
@@ -140,16 +140,16 @@ describe("ContributeForm", () => {
     renderForm(emptyFormState());
 
     expect(cardNameInput()).toHaveValue("");
-    expect(screen.getAllByRole("button", { name: "New printing" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "New version" })).toHaveLength(1);
   });
 
   it("adds a printing and expands it", async () => {
     const user = userEvent.setup();
     renderForm(emptyFormState());
 
-    await user.click(screen.getByRole("button", { name: "Add printing" }));
+    await user.click(screen.getByRole("button", { name: "Add version" }));
 
-    const toggles = screen.getAllByRole("button", { name: "New printing" });
+    const toggles = screen.getAllByRole("button", { name: "New version" });
     expect(toggles).toHaveLength(2);
     expect(toggles[0]).toHaveAttribute("aria-expanded", "false");
     expect(toggles[1]).toHaveAttribute("aria-expanded", "true");
@@ -188,7 +188,7 @@ describe("ContributeForm", () => {
     await openPrintingDetails(user);
     expect(openPrintingNameInput()).toHaveValue("Ahri");
 
-    await user.click(screen.getAllByRole("button", { name: "New printing" })[1]!);
+    await user.click(screen.getAllByRole("button", { name: "New version" })[1]!);
     await openPrintingDetails(user);
     expect(openPrintingNameInput()).toHaveValue("Different Name");
   });
@@ -250,7 +250,7 @@ describe("ContributeForm", () => {
     state.card.name = "Ahri, Alluring";
     renderForm(state, { lockedSlug: "ahri-alluring", scope: "printing" });
 
-    expect(screen.queryByRole("button", { name: "Add printing" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add version" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Copy" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Name *")).not.toBeInTheDocument();
     expect(screen.getByText("Ahri, Alluring")).toBeInTheDocument();
@@ -334,7 +334,7 @@ describe("ContributeForm", () => {
     renderForm(state);
 
     await user.click(screen.getByRole("button", { name: /Submit your contribution/u }));
-    await user.click(screen.getByRole("button", { name: "Printing 1: Code" }));
+    await user.click(screen.getByRole("button", { name: "Version 1: Code" }));
 
     await vi.waitFor(() => {
       expect(screen.getByLabelText("Code *")).toHaveFocus();
@@ -347,7 +347,7 @@ describe("ContributeForm", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Card name" }));
     expect(cardNameInput()).toHaveFocus();
-    await user.click(screen.getByRole("button", { name: "Add printing" }));
+    await user.click(screen.getByRole("button", { name: "Add version" }));
 
     await user.click(screen.getByRole("button", { name: "Add Card name" }));
     expect(cardNameInput()).toHaveFocus();
@@ -386,12 +386,12 @@ describe("ContributeForm", () => {
     renderForm(state);
 
     await user.click(screen.getByRole("button", { name: /Submit your contribution/u }));
-    const toggles = screen.getAllByRole("button", { name: /printing/iu });
+    const toggles = screen.getAllByRole("button", { name: /version/iu });
     const openToggle = toggles.find((toggle) => toggle.getAttribute("aria-expanded") === "true");
     if (openToggle) {
       await user.click(openToggle);
     }
-    await user.click(screen.getByRole("button", { name: "Printing 2: Code" }));
+    await user.click(screen.getByRole("button", { name: "Version 2: Code" }));
 
     expect(screen.getByLabelText("Code *")).toHaveFocus();
     expect(screen.getByLabelText("Code *")).toHaveValue("");
@@ -405,11 +405,11 @@ describe("ContributeForm", () => {
     renderForm(state);
 
     await user.click(screen.getByRole("button", { name: /Submit your contribution/u }));
-    await user.click(screen.getByRole("button", { name: "Printing 1: Code" }));
+    await user.click(screen.getByRole("button", { name: "Version 1: Code" }));
     expect(screen.getByLabelText("Code *")).toHaveFocus();
     await user.click(cardNameInput());
 
-    await user.click(screen.getByRole("button", { name: "Printing 1: Code" }));
+    await user.click(screen.getByRole("button", { name: "Version 1: Code" }));
     expect(screen.getByLabelText("Code *")).toHaveFocus();
   });
 

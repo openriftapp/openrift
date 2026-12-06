@@ -465,7 +465,7 @@ function FacePrintingLink({
   printing: AdminPrintingResponse;
   cardName: string;
 }) {
-  const other = printing.otherFace;
+  const other = printing.pairedFace;
   return (
     <Link
       to="/admin/printings/$printingId"

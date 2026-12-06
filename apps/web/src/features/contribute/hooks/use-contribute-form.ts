@@ -79,11 +79,16 @@ export function useContributeForm({ initial, lockedSlug }: UseContributeFormOpti
     dispatch({ type: "reset" });
   }
 
-  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+  /** Shows the form's errors and reports whether it may go on. */
+  function validate(): boolean {
     const result = validateContribution(state.form);
     dispatch({ type: "submitAttempt", result });
-    if (result.ok) {
+    return result.ok;
+  }
+
+  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (validate()) {
       submit.mutate(buildSubmissionPayload(state.form, state.note, state.baseline));
     }
   }
@@ -112,6 +117,7 @@ export function useContributeForm({ initial, lockedSlug }: UseContributeFormOpti
     setNote,
     prefillFromExisting,
     startAnother,
+    validate,
     handleSubmit,
     errorAt,
   };

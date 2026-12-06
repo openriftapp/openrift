@@ -11,7 +11,7 @@ const GRANTED: Record<string, string[]> = {
   "DELETE /custom-tag-categories/{id}": ["custom-tags"],
   "DELETE /custom-tags/{id}": ["custom-tags"],
   "DELETE /custom-tags/{id}/cards": ["custom-tags"],
-  "DELETE /printing-desk/printings/{printingId}/second-side": ["printing-desk"],
+  "DELETE /printing-desk/printings/{printingId}/paired-side": ["printing-desk"],
   "DELETE /printings/{printingId}/citations/{citationId}": ["printing-desk"],
   "DELETE /products/{id}": ["products"],
   "DELETE /tag-categories/{id}": ["card-tags"],
@@ -91,7 +91,7 @@ const GRANTED: Record<string, string[]> = {
   "PUT /card-tags/classification": ["card-tags"],
   "PUT /card-tags/translations": ["card-tags"],
   "PUT /cards/{id}/custom-tags": ["custom-tags"],
-  "PUT /printing-desk/printings/{printingId}/second-side": ["printing-desk"],
+  "PUT /printing-desk/printings/{printingId}/paired-side": ["printing-desk"],
   "PUT /products/{id}/contents": ["products"],
 };
 

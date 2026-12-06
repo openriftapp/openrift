@@ -260,7 +260,14 @@ export const catalogCardResponseSchema = z.object({
 
 export const printingSideSchema = z.union([z.literal(1), z.literal(2)]);
 
-export const printingOtherSideSchema = z.object({
+export const printingSideRefSchema = z.object({
+  side: printingSideSchema.meta({ examples: [2] }),
+  faceId: z.string().meta({ examples: ["019cfc3b-03d3-7dac-86c9-27900cd43727"] }),
+  cardId: z.string().meta({ examples: ["019cfc3b-0389-744b-837c-792fd586300e"] }),
+  shortCode: z.string().meta({ examples: ["UNL-T05"] }),
+});
+
+export const printingPairedSideSchema = z.object({
   faceId: z.string().meta({ examples: ["019cfc3b-03d3-7dac-86c9-27900cd43727"] }),
   cardId: z.string().meta({ examples: ["019cfc3b-0389-744b-837c-792fd586300e"] }),
   cardName: z.string().meta({ examples: ["Gold"] }),
@@ -281,6 +288,10 @@ export const printingOtherSideSchema = z.object({
     .boolean()
     .optional()
     .meta({ examples: [false] }),
+  isLandscape: z
+    .boolean()
+    .optional()
+    .meta({ examples: [true] }),
   markers: z.array(markerSchema).optional(),
 });
 
@@ -374,7 +385,14 @@ export const catalogPrintingResponseSchema = z
   .object({
     printingId: z.string().meta({ examples: ["019cfc3b-03d3-7dac-86c9-27900cd43727"] }),
     side: printingSideSchema.meta({ examples: [1] }),
-    otherSide: printingOtherSideSchema.optional(),
+    otherSide: printingPairedSideSchema.optional().meta({
+      deprecated: true,
+      description: "Deprecated, read `sides`. The other face of a double-sided printing.",
+    }),
+    sides: z.array(printingSideRefSchema).optional().meta({
+      description:
+        "Both faces of a double-sided printing in slot order; this entry's own face is the one at its `side`. Absent on single-sided printings.",
+    }),
   })
   .extend(catalogFaceFieldsSchema.shape)
   .extend(catalogPrintingFieldsSchema.shape);

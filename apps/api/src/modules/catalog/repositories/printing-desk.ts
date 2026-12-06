@@ -1,7 +1,7 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
 import type { ImageQuad } from "@openrift/shared/contracts/admin/card-images";
 import type {
-  DeskSecondSide,
+  DeskPairedSide,
   DeskSharedPrinting,
 } from "@openrift/shared/contracts/admin/printing-desk";
 import type { ReleasePrecision } from "@openrift/shared/set-release";
@@ -45,7 +45,7 @@ export interface DeskPrintingDbRow {
   imageCount: number;
   faceId: string;
   side: 1 | 2;
-  secondSide: DeskSecondSide | null;
+  pairedSide: DeskPairedSide | null;
   sharedWith: DeskSharedPrinting[];
   activeImageFileId: string | null;
   activeImageUrl: string | null;
@@ -121,8 +121,8 @@ export function printingDeskRepo(db: Kysely<Database>) {
     WHERE o.id <> p.id AND ${sql.ref(`p.${faceColumn}`)} IN (o.face1_id, o.face2_id)
   )`;
 
-  const secondSide = (otherColumn: "face1_id" | "face2_id") =>
-    sql<DeskSecondSide | null>`(
+  const pairedSide = (otherColumn: "face1_id" | "face2_id") =>
+    sql<DeskPairedSide | null>`(
     SELECT json_build_object(
       'faceId', f2.id, 'cardName', c2.name, 'cardSlug', c2.slug, 'setId', f2.set_id,
       'setName', s2.name, 'shortCode', f2.short_code, 'publicCode', f2.public_code,
@@ -131,9 +131,9 @@ export function printingDeskRepo(db: Kysely<Database>) {
     )
     FROM faces f2 JOIN cards c2 ON c2.id = f2.card_id JOIN sets s2 ON s2.id = f2.set_id
     WHERE f2.id = ${sql.ref(`p.${otherColumn}`)}
-  )`.as("secondSide");
+  )`.as("pairedSide");
 
-  /** `side` is the side the row presents; `secondSide` is then the other one. */
+  /** `side` is the side the row presents; `pairedSide` is then the other one. */
   function rowQuery(side: 1 | 2 = 1) {
     const ownColumn = side === 1 ? "face1_id" : "face2_id";
     const otherColumn = side === 1 ? "face2_id" : "face1_id";
@@ -181,7 +181,7 @@ export function printingDeskRepo(db: Kysely<Database>) {
         imageCount,
         "pf.id as faceId",
         sql<1 | 2>`${sql.lit(side)}::int`.as("side"),
-        secondSide(otherColumn),
+        pairedSide(otherColumn),
         sharedWith(ownColumn).as("sharedWith"),
         printingIsPromo.as("isPromo"),
       ])
@@ -241,12 +241,12 @@ export function printingDeskRepo(db: Kysely<Database>) {
     },
 
     async listDeskPrintingsForCard(cardId: string): Promise<DeskPrintingDbRow[]> {
-      const [first, second] = await Promise.all([
+      const [onSide1, onSide2] = await Promise.all([
         rowQuery(1).where("pf.cardId", "=", cardId).execute(),
         rowQuery(2).where("pf.cardId", "=", cardId).execute(),
       ]);
-      const onFirst = new Set(first.map((row) => row.printingId));
-      return [...first, ...second.filter((row) => !onFirst.has(row.printingId))].toSorted(
+      const onSide1Ids = new Set(onSide1.map((row) => row.printingId));
+      return [...onSide1, ...onSide2.filter((row) => !onSide1Ids.has(row.printingId))].toSorted(
         (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime(),
       );
     },
@@ -255,17 +255,17 @@ export function printingDeskRepo(db: Kysely<Database>) {
       printingId: string,
       cardId: string,
     ): Promise<FullPrintingRow | undefined> {
-      const second = await selectFullPrintings(db, 2)
+      const onSide2 = await selectFullPrintings(db, 2)
         .where("p.id", "=", printingId)
         .where("pf.cardId", "=", cardId)
         .executeTakeFirst();
-      const first = await selectFullPrintings(db, 1)
+      const onSide1 = await selectFullPrintings(db, 1)
         .where("p.id", "=", printingId)
         .executeTakeFirst();
-      if (first?.cardId === cardId) {
-        return first;
+      if (onSide1?.cardId === cardId) {
+        return onSide1;
       }
-      return second?.cardId === cardId ? second : undefined;
+      return onSide2?.cardId === cardId ? onSide2 : undefined;
     },
 
     getFaceLinks(
@@ -282,7 +282,7 @@ export function printingDeskRepo(db: Kysely<Database>) {
       return db.selectFrom("faces").select("id").where("id", "=", faceId).executeTakeFirst();
     },
 
-    async setSecondFace(printingId: string, faceId: string): Promise<void> {
+    async setPairedFace(printingId: string, faceId: string): Promise<void> {
       await db
         .updateTable("printings")
         .set({ face2Id: faceId })

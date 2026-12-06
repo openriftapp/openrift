@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { PrintingOtherSide } from "@openrift/shared/types/catalog";
+import type { PrintingPairedSide } from "@openrift/shared/types/catalog";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +9,7 @@ import { DoubleSidedFlip } from "./double-sided-flip";
 const reducedMotion = vi.hoisted(() => ({ value: false }));
 vi.mock("@/hooks/use-reduced-motion", () => ({ useReducedMotion: () => reducedMotion.value }));
 
-const otherSide: PrintingOtherSide = {
+const pairedSide: PrintingPairedSide = {
   faceId: "face-2",
   cardId: "card-2",
   cardName: "Recruit",
@@ -21,7 +21,7 @@ const otherSide: PrintingOtherSide = {
 function renderFlip(back: ReactNode = <span>Recruit placeholder</span>) {
   const onFlip = vi.fn();
   render(
-    <DoubleSidedFlip otherSide={otherSide} back={back} onFlip={onFlip}>
+    <DoubleSidedFlip pairedSide={pairedSide} back={back} onFlip={onFlip}>
       <span>Buff</span>
     </DoubleSidedFlip>,
   );
@@ -35,7 +35,7 @@ afterEach(() => {
 describe("DoubleSidedFlip", () => {
   it("drops the name from a compact pill but keeps it in the label", () => {
     render(
-      <DoubleSidedFlip otherSide={otherSide} onFlip={vi.fn()} compact>
+      <DoubleSidedFlip pairedSide={pairedSide} onFlip={vi.fn()} compact>
         <span>Buff</span>
       </DoubleSidedFlip>,
     );
@@ -88,7 +88,7 @@ describe("DoubleSidedFlip", () => {
     const onFlip = vi.fn();
     render(
       <DoubleSidedFlip
-        otherSide={otherSide}
+        pairedSide={pairedSide}
         back={<span>Recruit placeholder</span>}
         onFlip={onFlip}
         renderLink={({ children, ...pill }) => (

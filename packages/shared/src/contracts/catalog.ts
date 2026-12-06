@@ -39,7 +39,7 @@ export const catalogPrintingSide2Schema = catalogFaceFieldsSchema
 // The value carries side 1, whose `faceId` is omitted when it equals the printing id. A
 // double-sided printing adds its second side as `side2`.
 export const catalogPrintingResponseValueSchema = catalogPrintingResponseSchema
-  .omit({ printingId: true, side: true, otherSide: true })
+  .omit({ printingId: true, side: true, otherSide: true, sides: true })
   .extend({
     markers: catalogMarkerSlugsSchema,
     distributionChannels: z.array(catalogPrintingChannelRefSchema).meta({

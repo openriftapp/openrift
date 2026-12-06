@@ -30,7 +30,7 @@ vi.mock("@/features/cards/components/card-search-dropdown", () => ({
   ),
 }));
 
-import { CatalogCardPicker } from "./catalog-card-picker";
+import { CatalogCardPicker, CatalogCardSearchField } from "./catalog-card-picker";
 
 describe("CatalogCardPicker", () => {
   it("shows only the trigger until it is opened", () => {
@@ -63,5 +63,19 @@ describe("CatalogCardPicker", () => {
     await user.click(await screen.findByRole("button", { name: "pick missing" }));
 
     expect(onPick).not.toHaveBeenCalled();
+  });
+});
+
+describe("CatalogCardSearchField", () => {
+  it("searches without a trigger to open first", async () => {
+    catalog.cardsById = { "card-ahri": ahri };
+    const onPick = vi.fn();
+    const user = userEvent.setup();
+    render(<CatalogCardSearchField onPick={onPick} />);
+
+    await user.click(await screen.findByRole("button", { name: "pick ahri" }));
+
+    expect(onPick).toHaveBeenCalledWith(ahri, catalog, "card-ahri");
+    expect(await screen.findByRole("button", { name: "pick ahri" })).toBeInTheDocument();
   });
 });

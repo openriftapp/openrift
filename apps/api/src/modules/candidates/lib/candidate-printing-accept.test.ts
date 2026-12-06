@@ -77,14 +77,14 @@ describe("groupCandidatePrintings", () => {
     expect(groups.map((group) => group.map((row) => row.id))).toEqual([["a", "c"], ["b"]]);
   });
 
-  it("keeps candidates that name different other sides apart", () => {
+  it("keeps each contributor's paired side in a group of its own", () => {
     const groups = groupCandidatePrintings([
-      cp("a", { otherFaceId: "face-buff" }),
-      cp("b", { otherFaceId: "face-bomb" }),
+      cp("a", { pairId: "pair-1" }),
+      cp("b", { pairId: "pair-2" }),
       cp("c"),
-      cp("d", { otherFaceId: "face-buff" }),
+      cp("d"),
     ]);
-    expect(groups.map((group) => group.map((row) => row.id))).toEqual([["a", "d"], ["b"], ["c"]]);
+    expect(groups.map((group) => group.map((row) => row.id))).toEqual([["a"], ["b"], ["c", "d"]]);
   });
 });
 

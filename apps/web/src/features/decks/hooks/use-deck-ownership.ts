@@ -28,7 +28,7 @@ export function toOwnershipPrinting(printing: Printing): OwnershipPrinting {
     sideKey: sideKey(printing),
     language: printing.language,
     shortCode: printing.shortCode,
-    otherSide: printing.otherSide && { shortCode: printing.otherSide.shortCode },
+    pairedSide: printing.pairedSide && { shortCode: printing.pairedSide.shortCode },
     setId: printing.setId,
     rarity: printing.rarity,
     imageId: printing.images[0]?.imageId,

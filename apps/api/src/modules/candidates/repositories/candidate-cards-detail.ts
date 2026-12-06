@@ -19,7 +19,31 @@ import {
   notHiddenSource,
   notIgnoredCard,
   notIgnoredPrinting,
+  notAPairedSide,
+  notAPairedSideCard,
 } from "./candidate-cards-shared.js";
+
+export interface PairedSideColumns {
+  pairedId: string | null;
+  pairedFaceId: string | null;
+  pairedCandidateName: string | null;
+  pairedCardId: string | null;
+  pairedCardName: string | null;
+  pairedCardSlug: string | null;
+  pairedPublicCode: string | null;
+  pairedImageUrl: string | null;
+  pairedRulesText: string | null;
+  pairedArtist: string | null;
+  pairedRarity: string | null;
+  pairedPrintedName: string | null;
+  pairedEffectText: string | null;
+  pairedFlavorText: string | null;
+  pairedArtVariant: string | null;
+  pairedIsSigned: boolean | null;
+  pairedIsOvernumbered: boolean | null;
+  pairedMarkerSlugs: string[] | null;
+  pairedPrintedYear: number | null;
+}
 
 export function candidateCardDetailRepo(db: Kysely<Database>) {
   return {
@@ -167,7 +191,9 @@ export function candidateCardDetailRepo(db: Kysely<Database>) {
         .execute();
     },
 
-    async candidatePrintingsForDetail(candidateCardIds: string[]): Promise<
+    async candidatePrintingsForDetail(
+      candidateCardIds: string[],
+    ): Promise<
       (Pick<
         Selectable<CandidatePrintingsTable>,
         | "id"
@@ -201,12 +227,9 @@ export function candidateCardDetailRepo(db: Kysely<Database>) {
         | "extraData"
         | "checkedAt"
         | "dismissedValues"
-        | "otherFaceId"
-      > & {
-        otherCardName: string | null;
-        otherCardSlug: string | null;
-        otherPublicCode: string | null;
-      })[]
+        | "pairId"
+      > &
+        PairedSideColumns)[]
     > {
       if (candidateCardIds.length === 0) {
         return [];
@@ -218,8 +241,26 @@ export function candidateCardDetailRepo(db: Kysely<Database>) {
         .leftJoin("sets as s", "s.slug", "ps.setId")
         .leftJoin("finishes as f", "f.slug", "ps.finish")
         .leftJoin("cardSizes as sz", "sz.slug", "ps.size")
-        .leftJoin("faces as other_face", "other_face.id", "ps.otherFaceId")
-        .leftJoin("cards as other_card", "other_card.id", "other_face.cardId")
+        .leftJoin("candidatePrintings as partner", (join) =>
+          join.onRef("partner.pairId", "=", "ps.pairId").onRef("partner.id", "<>", "ps.id"),
+        )
+        .leftJoin("faces as partner_face", "partner_face.id", "partner.faceId")
+        .leftJoin(
+          "candidateCards as partner_candidate",
+          "partner_candidate.id",
+          "partner.candidateCardId",
+        )
+        .leftJoin("cards as partner_card", (join) =>
+          join.on((eb) =>
+            eb.or([
+              eb("partner_card.id", "=", eb.ref("partner_face.cardId")),
+              eb.and([
+                eb("partner_face.id", "is", null),
+                eb("partner_card.normName", "=", eb.ref("partner_candidate.normName")),
+              ]),
+            ]),
+          ),
+        )
         .select([
           "ps.id",
           "ps.candidateCardId",
@@ -252,12 +293,29 @@ export function candidateCardDetailRepo(db: Kysely<Database>) {
           "ps.extraData",
           "ps.checkedAt",
           "ps.dismissedValues",
-          "ps.otherFaceId",
-          "other_card.name as otherCardName",
-          "other_card.slug as otherCardSlug",
-          "other_face.publicCode as otherPublicCode",
+          "ps.pairId",
+          "partner.id as pairedId",
+          "partner.faceId as pairedFaceId",
+          "partner_candidate.name as pairedCandidateName",
+          "partner_card.id as pairedCardId",
+          "partner_card.name as pairedCardName",
+          "partner_card.slug as pairedCardSlug",
+          "partner.publicCode as pairedPublicCode",
+          "partner.imageUrl as pairedImageUrl",
+          "partner.printedRulesText as pairedRulesText",
+          "partner.artist as pairedArtist",
+          "partner.rarity as pairedRarity",
+          "partner.printedName as pairedPrintedName",
+          "partner.printedEffectText as pairedEffectText",
+          "partner.flavorText as pairedFlavorText",
+          "partner.artVariant as pairedArtVariant",
+          "partner.isSigned as pairedIsSigned",
+          "partner.isOvernumbered as pairedIsOvernumbered",
+          "partner.markerSlugs as pairedMarkerSlugs",
+          "partner.printedYear as pairedPrintedYear",
         ])
         .where("ps.candidateCardId", "in", candidateCardIds)
+        .where(notAPairedSide("ps"))
         .where(notIgnoredPrinting("ps", "cs_parent"))
         .where(notHiddenSource("cs_parent"));
       const rows = await CANONICAL_CANDIDATE_PRINTING_ORDER.reduce(
@@ -513,6 +571,7 @@ export function candidateCardDetailRepo(db: Kysely<Database>) {
         .where("candidateCards.normName", Array.isArray(normName) ? "in" : "=", normName)
         .where(notIgnoredCard("candidateCards"))
         .where(notHiddenSource("candidateCards"))
+        .where(notAPairedSideCard("candidateCards"))
         .orderBy("candidateCards.provider")
         .orderBy("candidateCards.shortCode")
         .execute();

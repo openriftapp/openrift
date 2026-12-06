@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { authedRoute } from "../_base.js";
 import { imageQuadSchema } from "./card-images.js";
-import { secondSidePrintingFieldsSchema } from "./card-mutations.js";
+import { sidePrintingFieldsSchema } from "./card-mutations.js";
 
 const TAG = "Admin - Printing Desk";
 
@@ -46,7 +46,7 @@ export const deskSharedPrintingSchema = z.object({
   publicCode: z.string(),
 });
 
-export const deskSecondSideSchema = z.object({
+export const deskPairedSideSchema = z.object({
   faceId: z.string(),
   cardName: z.string(),
   cardSlug: z.string(),
@@ -91,7 +91,7 @@ export const deskPrintingRowSchema = z.object({
   imageCount: z.number(),
   faceId: z.string(),
   side: z.union([z.literal(1), z.literal(2)]),
-  secondSide: deskSecondSideSchema.nullable(),
+  pairedSide: deskPairedSideSchema.nullable(),
   sharedWith: z.array(deskSharedPrintingSchema),
   activeImageFileId: z.string().nullable(),
   activeImageUrl: z.string().nullable(),
@@ -158,21 +158,21 @@ const deskCreateInputSchema = deskPrintingFieldsSchema.extend({
   isSigned: printingFieldRules.isSigned.optional(),
   isOvernumbered: printingFieldRules.isOvernumbered.optional(),
   publicCode: printingFieldRules.publicCode.optional(),
-  secondSide: z
+  pairedSide: z
     .union([
       z.strictObject({ faceId: z.uuid() }),
       z.strictObject({
         cardId: z.uuid(),
-        printingFields: secondSidePrintingFieldsSchema.omit({ id: true, imageUrl: true }),
+        printingFields: sidePrintingFieldsSchema.omit({ id: true, imageUrl: true }),
       }),
     ])
     .optional(),
 });
 const deskCreateOutputSchema = z.object({ printingId: z.string() });
 
-const deskSetSecondSideInputSchema = printingIdParam.extend({ faceId: z.uuid() }).strict();
+const deskPairedSideInputSchema = printingIdParam.extend({ faceId: z.uuid() }).strict();
 
-/** `side: 2` sends the printed fields to the second side; physical fields ignore it. */
+/** `side: 2` sends the printed fields to the face in slot 2; physical fields ignore it. */
 const deskUpdateInputSchema = printingIdParam
   .extend(deskPrintingFieldsSchema.partial().shape)
   .extend({ side: z.union([z.literal(1), z.literal(2)]).optional() })
@@ -229,10 +229,10 @@ export const adminPrintingDeskContract = {
     })
     .input(deskUpdateInputSchema),
 
-  setSecondSide: authedRoute
+  setPairedSide: authedRoute
     .route({
       method: "PUT",
-      path: `${BASE}/printings/{printingId}/second-side`,
+      path: `${BASE}/printings/{printingId}/paired-side`,
       tags: [TAG],
       successStatus: 204,
     })
@@ -243,12 +243,12 @@ export const adminPrintingDeskContract = {
       CONFLICT: { message: "Users hold or point at this printing" },
       FORBIDDEN: { message: "That printing is outside the desk" },
     })
-    .input(deskSetSecondSideInputSchema),
+    .input(deskPairedSideInputSchema),
 
-  removeSecondSide: authedRoute
+  removePairedSide: authedRoute
     .route({
       method: "DELETE",
-      path: `${BASE}/printings/{printingId}/second-side`,
+      path: `${BASE}/printings/{printingId}/paired-side`,
       tags: [TAG],
       successStatus: 204,
     })
@@ -259,7 +259,7 @@ export const adminPrintingDeskContract = {
       CONFLICT: { message: "Users hold or point at this printing" },
       FORBIDDEN: { message: "That printing is outside the desk" },
     })
-    .input(deskSetSecondSideInputSchema),
+    .input(deskPairedSideInputSchema),
 
   // Not ownership-gated: the credit belongs to the file, and any grant holder
   // may correct it. Omit a field to leave it unchanged; `null` clears it.
@@ -296,9 +296,9 @@ export type AdminPrintingDeskContract = typeof adminPrintingDeskContract;
 export type DeskReleasePrecision = z.infer<typeof deskReleasePrecisionSchema>;
 export type DeskPrintingFields = z.infer<typeof deskPrintingFieldsSchema>;
 export type DeskPrintingRow = z.infer<typeof deskPrintingRowSchema>;
-export type DeskSecondSide = z.infer<typeof deskSecondSideSchema>;
+export type DeskPairedSide = z.infer<typeof deskPairedSideSchema>;
 export type DeskSharedPrinting = z.infer<typeof deskSharedPrintingSchema>;
-export type DeskSetSecondSideInput = z.infer<typeof deskSetSecondSideInputSchema>;
+export type DeskPairedSideInput = z.infer<typeof deskPairedSideInputSchema>;
 export type DeskImage = z.infer<typeof deskImageSchema>;
 export type DeskCard = z.infer<typeof deskCardSchema>;
 export type DeskListInput = z.infer<typeof deskListInputSchema>;

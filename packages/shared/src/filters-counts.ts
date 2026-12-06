@@ -329,7 +329,7 @@ export function computeFilterCounts(
   const getPrice = options.getPrice;
   const byCard = options.countBy === "card";
   // Two entries of one double-sided printing count once, which needs the keyed counters.
-  const keyed = byCard || printings.some((printing) => printing.otherSide !== undefined);
+  const keyed = byCard || printings.some((printing) => printing.pairedSide !== undefined);
   const presence = filters.presence;
 
   const dimCounts: Map<string, number>[] = COUNTABLE_DIMENSIONS.map(() => new Map());

@@ -1,10 +1,13 @@
+import type { IngestCard } from "@openrift/shared/contracts/admin/card-mutations";
 import { USER_SUBMISSION_PROVIDER } from "@openrift/shared/contracts/card-submissions";
 import type { CardSubmissionInput } from "@openrift/shared/contracts/card-submissions";
 import { formatCompactUtcStamp } from "@openrift/shared/format-date";
+import { resolveFinish } from "@openrift/shared/printing-accept";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Repos, Transact } from "../../../deps.js";
 import { ingestCandidates } from "./ingest-candidates.js";
+import type { UserSubmissionCard } from "./ingest-user-submission.js";
 import { buildUserSubmissionCard, ingestUserSubmission } from "./ingest-user-submission.js";
 
 const USER_ID = "11111111-2222-3333-4444-555555555555";
@@ -36,13 +39,17 @@ function submission(printing: Record<string, unknown> = {}): CardSubmissionInput
     },
     printings: [
       {
-        public_code: "OGN-066/298",
-        set_id: "ogn",
-        set_name: "Origins",
-        rarity: "rare",
-        finish: "foil",
-        language: "EN",
-        ...printing,
+        sides: [
+          {
+            public_code: "OGN-066/298",
+            set_id: "ogn",
+            set_name: "Origins",
+            rarity: "rare",
+            finish: "foil",
+            language: "EN",
+            ...printing,
+          },
+        ],
       },
     ],
     submissionNote: null,
@@ -99,6 +106,23 @@ async function linkedPrintingIds(
   );
 }
 
+/** The same card as a provider upload: each printing's single described side, under the id ingest gives it. */
+function asProviderCard(card: UserSubmissionCard): IngestCard {
+  return {
+    ...card,
+    printings: card.printings.map((printing) => {
+      const [side] = printing.sides;
+      if (side === undefined || "face_id" in side) {
+        throw new Error("parity cases send one described side");
+      }
+      const finish = resolveFinish(side.printing.finish, side.printing.rarity) ?? "normal";
+      const language = (side.printing.language ?? "EN").toLowerCase();
+      const { image_edit: _edit, ...fields } = side.printing;
+      return { ...fields, external_id: `${printing.key}:${finish}:${language}` };
+    }),
+  };
+}
+
 async function bothPaths(input: CardSubmissionInput, catalog: Catalog = {}) {
   const card = buildUserSubmissionCard(input, USER_ID, formatCompactUtcStamp(NOW));
 
@@ -106,7 +130,9 @@ async function bothPaths(input: CardSubmissionInput, catalog: Catalog = {}) {
     linkedPrintingIds(catalog, (transact) =>
       ingestUserSubmission(transact, { userId: USER_ID, submissionNote: null, card, now: NOW }),
     ),
-    linkedPrintingIds(catalog, (transact) => ingestCandidates(transact, "provider", [card])),
+    linkedPrintingIds(catalog, (transact) =>
+      ingestCandidates(transact, "provider", [asProviderCard(card)]),
+    ),
   ]);
 
   expect(submissionIds).toHaveLength(1);
@@ -164,7 +190,7 @@ describe("candidate ingest link parity", () => {
     const { submission: fromSubmission, batch } = await bothPaths(submission(), {
       printings: [],
       linkOverrides: [USER_SUBMISSION_PROVIDER, "provider"].map((provider) => ({
-        externalId: built.printings[0]!.external_id,
+        externalId: asProviderCard(built).printings[0]!.external_id,
         finish: "foil",
         provider,
         printingId: "override-uuid",

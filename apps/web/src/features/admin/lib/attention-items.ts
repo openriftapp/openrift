@@ -305,7 +305,7 @@ function findClosestPrinting(
   accept: AcceptTransforms,
 ): ClosestPrinting | null {
   const incoming = buildPrintingFieldsFromCandidate(candidate) as Record<string, unknown>;
-  const sharesFace = candidate.otherSide !== null;
+  const sharesFace = candidate.pairedSide !== null;
   const ranked = printings
     .filter(
       (printing) =>
@@ -540,10 +540,14 @@ export function existingPrintingFor(
   const fields = buildPrintingFieldsFromCandidate(candidate);
   const language = fields.language ?? "EN";
   const size = fields.size ?? "standard";
-  const otherFaceId = candidate.otherSide?.faceId ?? null;
+  // A side the catalog lacks makes the pair new, whatever matches the submission's side.
+  if (candidate.pairedSide !== null && candidate.pairedSide.faceId === null) {
+    return undefined;
+  }
+  const pairedFaceId = candidate.pairedSide?.faceId ?? null;
   return printings.find(
     (printing) =>
-      (printing.otherFace?.faceId ?? null) === otherFaceId &&
+      (printing.pairedFace?.faceId ?? null) === pairedFaceId &&
       printing.shortCode === fields.shortCode &&
       printing.finish === fields.finish &&
       printing.language === language &&

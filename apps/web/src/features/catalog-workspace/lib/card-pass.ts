@@ -343,7 +343,7 @@ export function pendingWork(row: PassRow, cardName: string): string[] {
   const faceFields = [...new Set(fieldsByFace.flat())];
   const where = (field: string): string => {
     if (row.faces.length < 2) {
-      return row.entry.printing.otherFace === null ? "" : ` on ${cardName}'s face`;
+      return row.entry.printing.pairedFace === null ? "" : ` on ${cardName}'s face`;
     }
     const on = fieldsByFace.flatMap((fields, index) => (fields.includes(field) ? [index + 1] : []));
     return on.length === row.faces.length ? " on both faces" : ` on ${cardName}'s face ${on[0]}`;

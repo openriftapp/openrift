@@ -8,14 +8,14 @@ export interface DeskFaceOption {
 
 /** A double-faced printing names each image slot by the card on that face. */
 export function deskFaceOptions(printing: DeskPrintingRow): DeskFaceOption[] {
-  const second = printing.secondSide;
-  if (!second) {
+  const paired = printing.pairedSide;
+  if (!paired) {
     return [{ value: "front", label: "Images" }];
   }
   const [first, other] =
     printing.side === 2
-      ? [second.cardName, printing.cardName]
-      : [printing.cardName, second.cardName];
+      ? [paired.cardName, printing.cardName]
+      : [printing.cardName, paired.cardName];
   return [
     { value: "front", label: `${first}'s face` },
     { value: "back", label: `${other}'s face` },
@@ -24,19 +24,19 @@ export function deskFaceOptions(printing: DeskPrintingRow): DeskFaceOption[] {
 
 /** Both cards of a double-faced printing, face 1 first. */
 export function deskPrintingName(printing: DeskPrintingRow): string {
-  const second = printing.secondSide;
-  if (!second) {
+  const paired = printing.pairedSide;
+  if (!paired) {
     return printing.cardName;
   }
   return printing.side === 2
-    ? `${second.cardName} // ${printing.cardName}`
-    : `${printing.cardName} // ${second.cardName}`;
+    ? `${paired.cardName} // ${printing.cardName}`
+    : `${printing.cardName} // ${paired.cardName}`;
 }
 
 export function deskPrintingCodes(printing: DeskPrintingRow): string {
   return printingCode({
     shortCode: printing.shortCode,
     side: printing.side,
-    otherSide: printing.secondSide ?? undefined,
+    pairedSide: printing.pairedSide ?? undefined,
   });
 }

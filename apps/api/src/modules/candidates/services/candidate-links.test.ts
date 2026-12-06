@@ -210,8 +210,8 @@ describe("resolvePrintingLink", () => {
       { ...gold, id: "buff-gold", faceId: "face-gold" },
       { ...FIREBALL_PRINTING, id: "buff-gold", faceId: "face-buff", shortCode: "RAD-T03" },
     ];
-    const goldCandidate = (otherFaceId: string) =>
-      candidate({ shortCode: "RAD-T05", cardId: "gold-uuid", otherFaceId });
+    const goldCandidate = (pairedFaceId: string) =>
+      candidate({ shortCode: "RAD-T05", cardId: "gold-uuid", pairedFaceId });
 
     it("links only to the printing that carries both sides", () => {
       const index = makeIndex({ printings: pairs });

@@ -35,7 +35,7 @@ function deskRow(printingId: string): DeskPrintingRow {
     imageCount: 0,
     faceId: "face-1",
     side: 1,
-    secondSide: null,
+    pairedSide: null,
     sharedWith: [],
     activeImageFileId: null,
     activeImageUrl: null,

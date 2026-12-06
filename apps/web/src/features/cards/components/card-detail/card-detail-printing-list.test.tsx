@@ -132,7 +132,7 @@ describe("CardDetailPrintingList", () => {
       printingId: "p-buff",
       cardId: "buff",
       side: 1,
-      otherSide: {
+      pairedSide: {
         faceId: "face-2",
         cardId: "buff",
         cardName: "Buff",

@@ -353,6 +353,13 @@ describe("insertNewPrinting", () => {
       printingImages: {
         insertImage: vi.fn(async () => "pi-1"),
       },
+      ingest: {
+        pairedRows: vi.fn(
+          async (): Promise<
+            { pairedWith: string; faceId: string | null; imageUrl: string | null }[]
+          > => [],
+        ),
+      },
       enums: {
         all: vi.fn(async () => ({
           languages: ["EN", "DE"].map((slug) => ({ slug })),
@@ -429,12 +436,9 @@ describe("insertNewPrinting", () => {
   ])("$name", async ({ override, named, candidatePrintingIds }) => {
     const repos = trxRepos();
     await expect(
-      insertNewPrinting(
-        repos as any,
-        "card-uuid",
-        { ...FIELDS, ...override },
-        candidatePrintingIds,
-      ),
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: { ...FIELDS, ...override }, candidatePrintingIds },
+      ]),
     ).rejects.toMatchObject({ status: 400, message: expect.stringContaining(named) });
     expect(repos.catalogMutations!.insertPrinting).not.toHaveBeenCalled();
   });
@@ -442,12 +446,12 @@ describe("insertNewPrinting", () => {
   it("stores the short code and public code without outer whitespace", async () => {
     const repos = trxRepos();
 
-    await insertNewPrinting(
-      repos as any,
-      "card-uuid",
-      { ...FIELDS, shortCode: " OGN-001 ", publicCode: " 001 " },
-      [],
-    );
+    await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: { ...FIELDS, shortCode: " OGN-001 ", publicCode: " 001 " },
+        candidatePrintingIds: [],
+      },
+    ]);
 
     expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledWith(
       expect.objectContaining({ shortCode: "OGN-001", publicCode: "001" }),
@@ -482,12 +486,12 @@ describe("insertNewPrinting", () => {
     const repos = reusedFaceRepos();
 
     await expect(
-      insertNewPrinting(
-        repos as any,
-        "card-uuid",
-        { ...FIELDS, size: "oversized", artist: "B", flavorText: "Loud." },
-        [],
-      ),
+      insertNewPrinting(repos as any, "card-uuid", [
+        {
+          printingFields: { ...FIELDS, size: "oversized", artist: "B", flavorText: "Loud." },
+          candidatePrintingIds: [],
+        },
+      ]),
     ).rejects.toMatchObject({
       status: 409,
       message:
@@ -499,7 +503,9 @@ describe("insertNewPrinting", () => {
   it("reuses an existing side when every stated value matches it", async () => {
     const repos = reusedFaceRepos();
 
-    await insertNewPrinting(repos as any, "card-uuid", { ...FIELDS, size: "oversized" }, []);
+    await insertNewPrinting(repos as any, "card-uuid", [
+      { printingFields: { ...FIELDS, size: "oversized" }, candidatePrintingIds: [] },
+    ]);
 
     expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledOnce();
   });
@@ -507,12 +513,12 @@ describe("insertNewPrinting", () => {
   it("does not count unstated text or default flags as a difference", async () => {
     const repos = reusedFaceRepos({ artVariant: "altart", isSigned: true });
 
-    await insertNewPrinting(
-      repos as any,
-      "card-uuid",
-      { ...FIELDS, size: "oversized", flavorText: null, printedYear: null },
-      [],
-    );
+    await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: { ...FIELDS, size: "oversized", flavorText: null, printedYear: null },
+        candidatePrintingIds: [],
+      },
+    ]);
 
     expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledOnce();
   });
@@ -520,12 +526,12 @@ describe("insertNewPrinting", () => {
   it("ignores surrounding whitespace in the stored side's values", async () => {
     const repos = reusedFaceRepos({ artist: " A ", flavorText: "Quiet.\n" });
 
-    await insertNewPrinting(
-      repos as any,
-      "card-uuid",
-      { ...FIELDS, size: "oversized", flavorText: "Quiet." },
-      [],
-    );
+    await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: { ...FIELDS, size: "oversized", flavorText: "Quiet." },
+        candidatePrintingIds: [],
+      },
+    ]);
 
     expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledOnce();
   });
@@ -533,12 +539,12 @@ describe("insertNewPrinting", () => {
   it("compares text after the same typography fixes it would write", async () => {
     const repos = reusedFaceRepos({ flavorText: "It’s quiet." });
 
-    await insertNewPrinting(
-      repos as any,
-      "card-uuid",
-      { ...FIELDS, size: "oversized", flavorText: " It's quiet. " },
-      [],
-    );
+    await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: { ...FIELDS, size: "oversized", flavorText: " It's quiet. " },
+        candidatePrintingIds: [],
+      },
+    ]);
 
     expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledOnce();
   });
@@ -546,19 +552,19 @@ describe("insertNewPrinting", () => {
   it("trims printed text and stores whitespace-only text as null", async () => {
     const repos = trxRepos();
 
-    await insertNewPrinting(
-      repos as any,
-      "card-uuid",
+    await insertNewPrinting(repos as any, "card-uuid", [
       {
-        ...FIELDS,
-        artist: " Riot Games ",
-        printedRulesText: "  ",
-        printedEffectText: "\n",
-        flavorText: " A quiet line. ",
-        printedName: " ",
+        printingFields: {
+          ...FIELDS,
+          artist: " Riot Games ",
+          printedRulesText: "  ",
+          printedEffectText: "\n",
+          flavorText: " A quiet line. ",
+          printedName: " ",
+        },
+        candidatePrintingIds: [],
       },
-      [],
-    );
+    ]);
 
     expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -575,7 +581,9 @@ describe("insertNewPrinting", () => {
   it("keeps a stated finish over the one the rarity implies", async () => {
     const repos = trxRepos();
 
-    await insertNewPrinting(repos as any, "card-uuid", { ...FIELDS, finish: "foil" }, []);
+    await insertNewPrinting(repos as any, "card-uuid", [
+      { printingFields: { ...FIELDS, finish: "foil" }, candidatePrintingIds: [] },
+    ]);
 
     expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledWith(
       expect.objectContaining({ finish: "foil", rarity: "common" }),
@@ -595,7 +603,9 @@ describe("insertNewPrinting", () => {
     const repos = trxRepos();
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", { ...FIELDS, ...override }, []),
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: { ...FIELDS, ...override }, candidatePrintingIds: [] },
+      ]),
     ).rejects.toMatchObject({ status: 400, message: expect.stringContaining(named) });
     expect(repos.catalogMutations!.insertPrinting).not.toHaveBeenCalled();
   });
@@ -615,7 +625,9 @@ describe("insertNewPrinting", () => {
     });
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", { ...FIELDS, rarity: "epic" }, []),
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: { ...FIELDS, rarity: "epic" }, candidatePrintingIds: [] },
+      ]),
     ).rejects.toThrow('finish "foil"');
   });
 
@@ -625,9 +637,11 @@ describe("insertNewPrinting", () => {
         getPrintingCardIdByComposite: vi.fn(async () => ({ cardId: "other-card-uuid" })),
       },
     });
-    await expect(insertNewPrinting(repos as any, "card-uuid", FIELDS, ["cp-1"])).rejects.toThrow(
-      "already belongs to a different card",
-    );
+    await expect(
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: FIELDS, candidatePrintingIds: ["cp-1"] },
+      ]),
+    ).rejects.toThrow("already belongs to a different card");
   });
 
   it("throws CONFLICT when the card already has this printing identity, for every caller", async () => {
@@ -639,7 +653,9 @@ describe("insertNewPrinting", () => {
     });
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", FIELDS, ["cp-1"]),
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: FIELDS, candidatePrintingIds: ["cp-1"] },
+      ]),
     ).rejects.toMatchObject({
       status: 409,
       message: expect.stringContaining(
@@ -653,12 +669,18 @@ describe("insertNewPrinting", () => {
   it("matches the identity on finish, size, language and markers", async () => {
     const repos = trxRepos({});
 
-    await insertNewPrinting(
-      repos as any,
-      "card-uuid",
-      { ...FIELDS, finish: "foil", size: "oversized", language: "DE", markerSlugs: ["promo"] },
-      [],
-    );
+    await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: {
+          ...FIELDS,
+          finish: "foil",
+          size: "oversized",
+          language: "DE",
+          markerSlugs: ["promo"],
+        },
+        candidatePrintingIds: [],
+      },
+    ]);
 
     expect(repos.catalogMutations!.findPrintingIdByIdentity).toHaveBeenCalledWith(
       {
@@ -676,7 +698,9 @@ describe("insertNewPrinting", () => {
   it("infers an omitted finish from the rarity", async () => {
     const repos = trxRepos();
 
-    await insertNewPrinting(repos as any, "card-uuid", { ...FIELDS, rarity: "epic" }, []);
+    await insertNewPrinting(repos as any, "card-uuid", [
+      { printingFields: { ...FIELDS, rarity: "epic" }, candidatePrintingIds: [] },
+    ]);
 
     expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledWith(
       expect.objectContaining({ finish: "foil" }),
@@ -691,13 +715,19 @@ describe("insertNewPrinting", () => {
       },
     });
 
-    await insertNewPrinting(
-      repos as any,
-      "card-uuid",
-      { shortCode: "SGN-T01", setId: "sgn", rarity: "common", artist: "A", publicCode: "T01" },
-      ["cp-1"],
-      { secondSide: { faceId: "face-gold" } },
-    );
+    await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: {
+          shortCode: "SGN-T01",
+          setId: "sgn",
+          rarity: "common",
+          artist: "A",
+          publicCode: "T01",
+        },
+        candidatePrintingIds: ["cp-1"],
+      },
+      { faceId: "face-gold" },
+    ]);
 
     expect(repos.catalogMutations!.findPrintingIdByIdentity).toHaveBeenCalledWith(
       expect.objectContaining({ shortCode: "SGN-T01" }),
@@ -709,15 +739,80 @@ describe("insertNewPrinting", () => {
     );
   });
 
+  it("puts a contributor's photo of the side they named on that side", async () => {
+    const repos = trxRepos({
+      catalogMutations: {
+        findFaceIdByIdentity: vi.fn(async (): Promise<{ id: string } | undefined> => undefined),
+      },
+      ingest: {
+        pairedRows: vi.fn(async () => [
+          { pairedWith: "cp-1", faceId: "face-gold", imageUrl: "https://example.test/gold.jpg" },
+        ]),
+      },
+    });
+
+    const created = await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: {
+          shortCode: "SGN-T01",
+          setId: "sgn",
+          rarity: "common",
+          artist: "A",
+          publicCode: "T01",
+        },
+        candidatePrintingIds: ["cp-1"],
+      },
+      { faceId: "face-gold" },
+    ]);
+
+    expect(repos.printingImages!.insertImage).toHaveBeenCalledWith(
+      "p-uuid",
+      "https://example.test/gold.jpg",
+      "main",
+      expect.anything(),
+    );
+    expect(created.imageIds).toEqual(["pi-1"]);
+  });
+
+  it("leaves the photo out when the reviewer pairs a different side", async () => {
+    const repos = trxRepos({
+      catalogMutations: {
+        findFaceIdByIdentity: vi.fn(async (): Promise<{ id: string } | undefined> => undefined),
+      },
+      ingest: {
+        pairedRows: vi.fn(async () => [
+          { pairedWith: "cp-1", faceId: "face-gold", imageUrl: "https://example.test/gold.jpg" },
+        ]),
+      },
+    });
+
+    await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: {
+          shortCode: "SGN-T01",
+          setId: "sgn",
+          rarity: "common",
+          artist: "A",
+          publicCode: "T01",
+        },
+        candidatePrintingIds: ["cp-1"],
+      },
+      { faceId: "face-bomb" },
+    ]);
+
+    expect(repos.printingImages!.insertImage).not.toHaveBeenCalled();
+  });
+
   it("rejects a second face that is the printing's own side", async () => {
     const repos = trxRepos({
       catalogMutations: { findFaceIdByIdentity: vi.fn(async () => ({ id: "face-bird" })) },
     });
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", FIELDS, [], {
-        secondSide: { faceId: "face-bird" },
-      }),
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: FIELDS, candidatePrintingIds: [] },
+        { faceId: "face-bird" },
+      ]),
     ).rejects.toMatchObject({ status: 400 });
   });
 
@@ -729,9 +824,10 @@ describe("insertNewPrinting", () => {
     });
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", FIELDS, [], {
-        secondSide: { faceId: "face-x" },
-      }),
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: FIELDS, candidatePrintingIds: [] },
+        { faceId: "face-x" },
+      ]),
     ).rejects.toMatchObject({ status: 400 });
     expect(repos.catalogMutations!.insertPrinting).not.toHaveBeenCalled();
   });
@@ -740,9 +836,10 @@ describe("insertNewPrinting", () => {
     const repos = trxRepos({ catalogMutations: { findFaceById: vi.fn(async () => undefined) } });
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", FIELDS, [], {
-        secondSide: { faceId: "face-missing" },
-      }),
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: FIELDS, candidatePrintingIds: [] },
+        { faceId: "face-missing" },
+      ]),
     ).rejects.toMatchObject({ status: 404 });
   });
 
@@ -764,13 +861,13 @@ describe("insertNewPrinting", () => {
     const findOrInsertFace = vi.fn(async () => "face-gold");
     const repos = trxRepos({ catalogMutations: { findOrInsertFace } });
 
-    const result = await insertNewPrinting(
-      repos as any,
-      "card-uuid",
-      { ...FIELDS, language: "DE", imageUrl: "https://example.com/bomb.png" },
-      ["cp-1"],
-      { secondSide: GOLD_SIDE },
-    );
+    const result = await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: { ...FIELDS, language: "DE", imageUrl: "https://example.com/bomb.png" },
+        candidatePrintingIds: ["cp-1"],
+      },
+      GOLD_SIDE,
+    ]);
 
     expect(findOrInsertFace).toHaveBeenCalledWith(
       expect.objectContaining({ cardId: "gold-card", shortCode: "RAD-T05", language: "DE" }),
@@ -802,7 +899,10 @@ describe("insertNewPrinting", () => {
     const repos = trxRepos({ catalogMutations: { findOrInsertFace } });
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", FIELDS, [], { secondSide: GOLD_SIDE }),
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: FIELDS, candidatePrintingIds: [] },
+        GOLD_SIDE,
+      ]),
     ).rejects.toMatchObject({ status: 400 });
     expect(findOrInsertFace).not.toHaveBeenCalled();
   });
@@ -827,13 +927,13 @@ describe("insertNewPrinting", () => {
       },
     });
 
-    await insertNewPrinting(
-      repos as any,
-      "card-uuid",
-      { ...FIELDS, language: "DE", size: "oversized" },
-      [],
-      { secondSide: GOLD_SIDE },
-    );
+    await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: { ...FIELDS, language: "DE", size: "oversized" },
+        candidatePrintingIds: [],
+      },
+      GOLD_SIDE,
+    ]);
 
     expect(repos.candidateCards!.linkAndCheckCandidatePrintings).toHaveBeenCalledWith(
       ["cp-gold"],
@@ -852,9 +952,10 @@ describe("insertNewPrinting", () => {
     });
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", { ...FIELDS, language: "DE" }, [], {
-        secondSide: GOLD_SIDE,
-      }),
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: { ...FIELDS, language: "DE" }, candidatePrintingIds: [] },
+        GOLD_SIDE,
+      ]),
     ).rejects.toThrow('Printing "RAD-T05:normal:DE" already belongs to a different card');
     expect(findOrInsertFace).not.toHaveBeenCalled();
   });
@@ -863,28 +964,29 @@ describe("insertNewPrinting", () => {
     const repos = trxRepos({ catalogMutations: { findOrInsertFace: vi.fn() } });
 
     await expect(
-      insertNewPrinting(repos as any, "card-uuid", { ...FIELDS, language: "DE" }, [], {
-        secondSide: { ...GOLD_SIDE, printingFields: { ...GOLD_SIDE.printingFields, artist: "" } },
-      }),
+      insertNewPrinting(repos as any, "card-uuid", [
+        { printingFields: { ...FIELDS, language: "DE" }, candidatePrintingIds: [] },
+        { ...GOLD_SIDE, printingFields: { ...GOLD_SIDE.printingFields, artist: "" } },
+      ]),
     ).rejects.toThrow("artist");
   });
 
   it("creates a printing, syncs the channel join, attaches the image and links candidates", async () => {
     const repos = trxRepos();
 
-    const result = await insertNewPrinting(
-      repos as any,
-      "card-uuid",
+    const result = await insertNewPrinting(repos as any, "card-uuid", [
       {
-        ...FIELDS,
-        setName: "Origins",
-        rarity: "common",
-        imageUrl: "https://example.com/img.png",
-        markerSlugs: ["promo"],
-        distributionChannelSlugs: ["worlds-2025"],
+        printingFields: {
+          ...FIELDS,
+          setName: "Origins",
+          rarity: "common",
+          imageUrl: "https://example.com/img.png",
+          markerSlugs: ["promo"],
+          distributionChannelSlugs: ["worlds-2025"],
+        },
+        candidatePrintingIds: ["cp-1"],
       },
-      ["cp-1"],
-    );
+    ]);
 
     expect(result).toEqual({ printingId: "p-uuid", imageIds: ["pi-1"] });
     expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledWith(
@@ -931,7 +1033,9 @@ describe("insertNewPrinting", () => {
   it("pins a candidate accepted with an edited finish so later uploads keep the link", async () => {
     const repos = reposWithLinked({ finish: "foil" });
 
-    await insertNewPrinting(repos as any, "card-uuid", { ...FIELDS, finish: "normal" }, ["cp-1"]);
+    await insertNewPrinting(repos as any, "card-uuid", [
+      { printingFields: { ...FIELDS, finish: "normal" }, candidatePrintingIds: ["cp-1"] },
+    ]);
 
     expect(repos.candidateCards!.upsertPrintingLinkOverrides).toHaveBeenCalledWith(
       ["cp-1"],
@@ -942,7 +1046,9 @@ describe("insertNewPrinting", () => {
   it("pins a candidate accepted onto another card than its name resolves to", async () => {
     const repos = reposWithLinked({ liveCardId: "other-card-uuid" });
 
-    await insertNewPrinting(repos as any, "card-uuid", FIELDS, ["cp-1"]);
+    await insertNewPrinting(repos as any, "card-uuid", [
+      { printingFields: FIELDS, candidatePrintingIds: ["cp-1"] },
+    ]);
 
     expect(repos.candidateCards!.upsertPrintingLinkOverrides).toHaveBeenCalledWith(
       ["cp-1"],
@@ -953,7 +1059,9 @@ describe("insertNewPrinting", () => {
   it("does not pin a candidate whose own values resolve to the created printing", async () => {
     const repos = reposWithLinked({ shortCode: "ogn-001" });
 
-    await insertNewPrinting(repos as any, "card-uuid", FIELDS, ["cp-1"]);
+    await insertNewPrinting(repos as any, "card-uuid", [
+      { printingFields: FIELDS, candidatePrintingIds: ["cp-1"] },
+    ]);
 
     expect(repos.candidateCards!.linkAndCheckCandidatePrintings).toHaveBeenCalledOnce();
     expect(repos.candidateCards!.upsertPrintingLinkOverrides).not.toHaveBeenCalled();
@@ -962,7 +1070,9 @@ describe("insertNewPrinting", () => {
   it("links nothing for a manual entry", async () => {
     const repos = trxRepos();
 
-    await insertNewPrinting(repos as any, "card-uuid", FIELDS, []);
+    await insertNewPrinting(repos as any, "card-uuid", [
+      { printingFields: FIELDS, candidatePrintingIds: [] },
+    ]);
 
     expect(repos.catalogMutations!.insertPrinting).toHaveBeenCalledTimes(1);
     expect(repos.candidateCards!.linkAndCheckCandidatePrintings).not.toHaveBeenCalled();
@@ -971,13 +1081,13 @@ describe("insertNewPrinting", () => {
   it("puts the image on the accepted card's side when it sorts second", async () => {
     const repos = trxRepos({ catalogMutations: { sideOfFace: vi.fn(async () => 2) } });
 
-    await insertNewPrinting(
-      repos as any,
-      "card-uuid",
-      { ...FIELDS, imageUrl: "https://example.com/gold.png" },
-      [],
-      { secondSide: { faceId: "face-bird" } },
-    );
+    await insertNewPrinting(repos as any, "card-uuid", [
+      {
+        printingFields: { ...FIELDS, imageUrl: "https://example.com/gold.png" },
+        candidatePrintingIds: [],
+      },
+      { faceId: "face-bird" },
+    ]);
 
     expect(repos.catalogMutations!.sideOfFace).toHaveBeenCalledWith("p-uuid", "face-1");
     expect(repos.printingImages!.insertImage).toHaveBeenCalledWith(
@@ -991,7 +1101,9 @@ describe("insertNewPrinting", () => {
   it("inserts no image and returns no image ids when imageUrl is absent", async () => {
     const repos = trxRepos();
 
-    const result = await insertNewPrinting(repos as any, "card-uuid", FIELDS, ["cp-1"]);
+    const result = await insertNewPrinting(repos as any, "card-uuid", [
+      { printingFields: FIELDS, candidatePrintingIds: ["cp-1"] },
+    ]);
 
     expect(repos.printingImages!.insertImage).not.toHaveBeenCalled();
     expect(result.imageIds).toEqual([]);
@@ -1011,7 +1123,9 @@ describe("insertNewPrinting", () => {
     const transact = failingCommit(trxRepos(), uniqueViolation("uq_faces_identity"));
 
     await expect(
-      createNewPrinting(transact, "card-uuid", { ...FIELDS, finish: "foil" }, ["cp-1"]),
+      createNewPrinting(transact, "card-uuid", [
+        { printingFields: { ...FIELDS, finish: "foil" }, candidatePrintingIds: ["cp-1"] },
+      ]),
     ).rejects.toMatchObject({
       status: 409,
       message: expect.stringContaining(
@@ -1025,8 +1139,8 @@ describe("insertNewPrinting", () => {
     const transact = vi.fn(async (fn: (trx: unknown) => Promise<unknown>) => fn(repos));
 
     const created = await createNewPrintings(transact as unknown as Transact, "card-uuid", [
-      { printingFields: FIELDS, candidatePrintingIds: ["cp-1"] },
-      { printingFields: { ...FIELDS, finish: "foil" }, candidatePrintingIds: ["cp-2"] },
+      [{ printingFields: FIELDS, candidatePrintingIds: ["cp-1"] }],
+      [{ printingFields: { ...FIELDS, finish: "foil" }, candidatePrintingIds: ["cp-2"] }],
     ]);
 
     expect(transact).toHaveBeenCalledOnce();
@@ -1047,8 +1161,8 @@ describe("insertNewPrinting", () => {
 
     await expect(
       createNewPrintings(transact, "card-uuid", [
-        { printingFields: FIELDS, candidatePrintingIds: ["cp-1"] },
-        { printingFields: { ...FIELDS, shortCode: "OGN-002" }, candidatePrintingIds: ["cp-2"] },
+        [{ printingFields: FIELDS, candidatePrintingIds: ["cp-1"] }],
+        [{ printingFields: { ...FIELDS, shortCode: "OGN-002" }, candidatePrintingIds: ["cp-2"] }],
       ]),
     ).rejects.toMatchObject({
       status: 409,
@@ -1061,8 +1175,8 @@ describe("insertNewPrinting", () => {
 
     await expect(
       createNewPrintings(transact, "card-uuid", [
-        { printingFields: FIELDS, candidatePrintingIds: ["cp-1"] },
-        { printingFields: { ...FIELDS, shortCode: "OGN-002" }, candidatePrintingIds: ["cp-2"] },
+        [{ printingFields: FIELDS, candidatePrintingIds: ["cp-1"] }],
+        [{ printingFields: { ...FIELDS, shortCode: "OGN-002" }, candidatePrintingIds: ["cp-2"] }],
       ]),
     ).rejects.toMatchObject({
       status: 409,
@@ -1074,7 +1188,11 @@ describe("insertNewPrinting", () => {
     const error = uniqueViolation("uq_something_else");
     const transact = failingCommit(trxRepos(), error);
 
-    await expect(createNewPrinting(transact, "card-uuid", FIELDS, [])).rejects.toBe(error);
+    await expect(
+      createNewPrinting(transact, "card-uuid", [
+        { printingFields: FIELDS, candidatePrintingIds: [] },
+      ]),
+    ).rejects.toBe(error);
   });
 
   it("maps the duplicate for a transaction that creates printings among other writes", async () => {

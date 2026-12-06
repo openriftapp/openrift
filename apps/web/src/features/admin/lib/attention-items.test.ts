@@ -264,11 +264,25 @@ describe("buildAttentionSubmissions", () => {
           language: gold.language,
           finish: gold.finish,
           artist: null,
-          otherSide: {
+          pairedSide: {
+            candidatePrintingId: "cp-paired",
             faceId: "face-buff",
+            cardId: null,
             cardName: "Buff",
             cardSlug: "buff",
             publicCode: "RAD-T03-EN",
+            imageUrl: null,
+            printedRulesText: null,
+            artist: null,
+            rarity: null,
+            printedName: null,
+            printedEffectText: null,
+            flavorText: null,
+            artVariant: null,
+            isSigned: null,
+            isOvernumbered: null,
+            markerSlugs: [],
+            printedYear: null,
           },
         }),
       ],
@@ -380,10 +394,10 @@ describe("buildAttentionSubmissions", () => {
   it("compares a submission naming its other side with the printing whose face it reuses", () => {
     const source = makeCandidateCard({ name: "Gold" });
     const unrelated = makeAdminPrinting({ shortCode: "RAD-T09" });
-    const otherSide = makeAdminPrinting({
+    const pairedSide = makeAdminPrinting({
       shortCode: "RAD-T05",
       publicCode: "RAD-T05-EN",
-      otherFace: {
+      pairedFace: {
         faceId: "face-bomb",
         cardId: "bomb",
         cardName: "Bomb",
@@ -396,25 +410,39 @@ describe("buildAttentionSubmissions", () => {
     const detail = makeAdminCardDetail({
       card: makeAdminCard({ name: source.name }),
       sources: [source],
-      printings: [unrelated, otherSide],
+      printings: [unrelated, pairedSide],
       candidatePrintings: [
         makeCandidatePrinting({
           candidateCardId: source.id,
           printingId: null,
           shortCode: "RAD-T05",
           publicCode: "RAD-T05",
-          language: otherSide.language,
-          otherSide: {
+          language: pairedSide.language,
+          pairedSide: {
+            candidatePrintingId: "cp-paired",
             faceId: "face-buff",
+            cardId: null,
             cardName: "Buff",
             cardSlug: "buff",
             publicCode: "RAD-T03-EN",
+            imageUrl: null,
+            printedRulesText: null,
+            artist: null,
+            rarity: null,
+            printedName: null,
+            printedEffectText: null,
+            flavorText: null,
+            artVariant: null,
+            isSigned: null,
+            isOvernumbered: null,
+            markerSlugs: [],
+            printedYear: null,
           },
         }),
       ],
     });
     const closest = buildAttentionSubmissions(detail, [])[0]?.groups[0]?.closest;
-    expect(closest?.printing.id).toBe(otherSide.id);
+    expect(closest?.printing.id).toBe(pairedSide.id);
     expect(closest?.sharesFace).toBe(true);
   });
 
@@ -808,7 +836,7 @@ describe("existingPrintingFor", () => {
 
   it("misses a double-sided printing, which a single-sided accept never collides with", () => {
     const paired = makeAdminPrinting({
-      otherFace: {
+      pairedFace: {
         faceId: "f-2",
         cardId: "other-card",
         cardName: "Gold",
@@ -822,7 +850,7 @@ describe("existingPrintingFor", () => {
   });
 
   it("compares a candidate that names its other side with the pair, not the single side", () => {
-    const otherFace = {
+    const pairedFace = {
       faceId: "f-buff",
       cardId: "buff-card",
       cardName: "Buff",
@@ -832,11 +860,53 @@ describe("existingPrintingFor", () => {
       imageUrl: null,
     };
     const single = makeAdminPrinting();
-    const paired = makeAdminPrinting({ otherFace });
+    const paired = makeAdminPrinting({ pairedFace });
     const candidate = makeCandidatePrinting({
-      otherSide: { faceId: "f-buff", cardName: "Buff", cardSlug: "buff", publicCode: "T03" },
+      pairedSide: {
+        candidatePrintingId: "cp-paired",
+        faceId: "f-buff",
+        cardId: null,
+        cardName: "Buff",
+        cardSlug: "buff",
+        publicCode: "T03",
+        imageUrl: null,
+        printedRulesText: null,
+        artist: null,
+        rarity: null,
+        printedName: null,
+        printedEffectText: null,
+        flavorText: null,
+        artVariant: null,
+        isSigned: null,
+        isOvernumbered: null,
+        markerSlugs: [],
+        printedYear: null,
+      },
     });
     expect(existingPrintingFor(candidate, [single])).toBeUndefined();
     expect(existingPrintingFor(candidate, [single, paired])).toBe(paired);
+    const described = makeCandidatePrinting({
+      pairedSide: {
+        candidatePrintingId: "cp-glory",
+        faceId: null,
+        cardId: null,
+        cardName: "Glory",
+        cardSlug: null,
+        publicCode: "T07",
+        imageUrl: null,
+        printedRulesText: null,
+        artist: null,
+        rarity: null,
+        printedName: null,
+        printedEffectText: null,
+        flavorText: null,
+        artVariant: null,
+        isSigned: null,
+        isOvernumbered: null,
+        markerSlugs: [],
+        printedYear: null,
+      },
+    });
+    expect(existingPrintingFor(described, [single, paired])).toBeUndefined();
   });
 });

@@ -10,6 +10,8 @@ import type {
 import type { CardNameAliasesTable, CardsTable, FacesTable } from "../../../db/tables/catalog.js";
 import {
   CANONICAL_CANDIDATE_PRINTING_ORDER,
+  notAPairedSide,
+  notAPairedSideCard,
   notHiddenSource,
   notIgnoredCard,
   notIgnoredPrinting,
@@ -97,6 +99,7 @@ export function candidateSourceListRepo(db: Kysely<Database>) {
         .select(["id", "normName", "name", "provider", "checkedAt", "updatedAt"])
         .where(notIgnoredCard("candidateCards"))
         .where(notHiddenSource("candidateCards"))
+        .where(notAPairedSideCard("candidateCards"))
         .orderBy("name")
         .execute();
     },
@@ -179,7 +182,8 @@ export function candidateSourceListRepo(db: Kysely<Database>) {
           "ps.setId",
         ])
         .where(notIgnoredPrinting("ps", "cs"))
-        .where(notHiddenSource("cs"));
+        .where(notHiddenSource("cs"))
+        .where(notAPairedSide("ps"));
       return CANONICAL_CANDIDATE_PRINTING_ORDER.reduce((q, key) => q.orderBy(key), query).execute();
     },
 

@@ -17,7 +17,7 @@ import {
   createDeskPrinting,
   imagesDeletableBy,
   removeDeskSide,
-  setDeskSecondSide,
+  setDeskPairedSide,
   updateDeskPrinting,
 } from "../services/printing-desk.js";
 
@@ -91,11 +91,11 @@ export const adminPrintingDeskRouter = {
       throw forbidden("Only an admin sets the rarity.");
     }
     if (
-      input.secondSide !== undefined &&
-      "cardId" in input.secondSide &&
+      input.pairedSide !== undefined &&
+      "cardId" in input.pairedSide &&
       context.adminAccess?.isAdmin !== true
     ) {
-      throw forbidden("Only an admin adds a new second face.");
+      throw forbidden("Only an admin adds a new paired face.");
     }
     const created = await createDeskPrinting(
       context.transact,
@@ -117,8 +117,8 @@ export const adminPrintingDeskRouter = {
     );
   }),
 
-  setSecondSide: os.setSecondSide.handler(async ({ input, context }): Promise<void> => {
-    await setDeskSecondSide(
+  setPairedSide: os.setPairedSide.handler(async ({ input, context }): Promise<void> => {
+    await setDeskPairedSide(
       context.transact,
       context.repos,
       context.adminAccess,
@@ -127,7 +127,7 @@ export const adminPrintingDeskRouter = {
     );
   }),
 
-  removeSecondSide: os.removeSecondSide.handler(async ({ input, context }): Promise<void> => {
+  removePairedSide: os.removePairedSide.handler(async ({ input, context }): Promise<void> => {
     await removeDeskSide(
       context.transact,
       context.io,

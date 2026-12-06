@@ -6,7 +6,7 @@ import { cardBansFor, standardSetLegality } from "@openrift/shared/format-legali
 import { imageSrcSet, imageUrl } from "@openrift/shared/image-url";
 import { sideKey } from "@openrift/shared/printing-side";
 import type { StandardArtFallback } from "@openrift/shared/standard";
-import type { Printing, PrintingOtherSide } from "@openrift/shared/types/catalog";
+import type { Printing, PrintingPairedSide } from "@openrift/shared/types/catalog";
 import type { Domain, Rarity } from "@openrift/shared/types/enums";
 import { WellKnown, isBaseBanFormat, isFoilFinish } from "@openrift/shared/well-known";
 import { useRouter } from "@tanstack/react-router";
@@ -27,9 +27,9 @@ import {
   CARD_BORDER_RADIUS,
   LABEL_WRAPPER_MT_CLASS,
 } from "@/features/cards/lib/card-grid-constants";
-import { otherSideName, printingName } from "@/features/cards/lib/card-meta";
+import { pairedSideName, printingName } from "@/features/cards/lib/card-meta";
 import { isPlainPrimaryClick } from "@/features/cards/lib/card-row-interactions";
-import { OtherSideContext } from "@/features/cards/lib/other-side-context";
+import { PairedSideContext } from "@/features/cards/lib/paired-side-context";
 import { groupPrintingDesigns } from "@/features/cards/lib/printing-designs";
 import { NO_TILE_ART, tileArt } from "@/features/cards/lib/tile-art";
 import { useGridFocusStore } from "@/features/cards/stores/grid-focus-store";
@@ -275,34 +275,34 @@ function CardImageContent({
 }
 
 function doubleSidedHint(printing: Printing): string | undefined {
-  const other = printing.otherSide;
+  const other = printing.pairedSide;
   if (!other) {
     return undefined;
   }
   return other.cardId === printing.cardId
-    ? m.cards_printing_same_both_sides({ name: otherSideName(other) })
-    : m.cards_thumb_double_sided_with({ name: otherSideName(other) });
+    ? m.cards_printing_same_both_sides({ name: pairedSideName(other) })
+    : m.cards_thumb_double_sided_with({ name: pairedSideName(other) });
 }
 
 const INSET_CLASS =
   "bg-muted ring-background aspect-card absolute right-[5%] bottom-[4%] z-[11] flex w-[30%] items-center justify-center rounded-sm shadow-md ring-2";
 
-function OtherSideInset({
-  otherSide,
+function PairedSideInset({
+  pairedSide,
   showFoil,
   dimmed,
   rotated,
   onFlip,
 }: {
-  otherSide: PrintingOtherSide;
+  pairedSide: PrintingPairedSide;
   showFoil: boolean;
   dimmed?: boolean;
   rotated?: boolean;
   onFlip?: () => void;
 }) {
-  const image = otherSide.imageId ? (
+  const image = pairedSide.imageId ? (
     <img
-      src={imageUrl(otherSide.imageId, "240w")}
+      src={imageUrl(pairedSide.imageId, "240w")}
       alt=""
       loading="lazy"
       decoding="async"
@@ -321,7 +321,7 @@ function OtherSideInset({
     <>
       {art ?? (
         <span className="text-2xs text-muted-foreground px-0.5 text-center">
-          {otherSideName(otherSide)}
+          {pairedSideName(pairedSide)}
         </span>
       )}
       {showFoil && <FoilOverlay active dim />}
@@ -339,7 +339,7 @@ function OtherSideInset({
   }
   return (
     <Pressable
-      aria-label={m.cards_flip_to_other_side({ name: otherSideName(otherSide) })}
+      aria-label={m.cards_flip_to_other_side({ name: pairedSideName(pairedSide) })}
       className={cn(
         INSET_CLASS,
         "transition-transform before:absolute before:-inset-1 before:content-[''] hover:scale-105 pointer-coarse:before:-inset-3",
@@ -386,7 +386,8 @@ interface CardThumbnailProps {
   siblings?: Printing[];
   priceRange?: { min: number; max: number };
   view?: "cards" | "printings";
-  otherSideInset?: boolean;
+  pairedSideInset?: boolean;
+  sideOnly?: boolean;
   cardWidth?: number;
   /** Ignored when `cardWidth` is provided; the pixel-precise value wins. */
   sizes?: string;
@@ -406,6 +407,8 @@ interface CardThumbnailProps {
   checked?: boolean;
   focusRequested?: boolean;
   onFocused?: () => void;
+  pressed?: boolean;
+  suggestImage?: boolean;
 }
 
 interface ImageTargetProps {
@@ -417,6 +420,7 @@ interface ImageTargetProps {
   style: CSSProperties;
   children: ReactNode;
   checked?: boolean;
+  pressed?: boolean;
 }
 
 function ImageTarget({
@@ -428,6 +432,7 @@ function ImageTarget({
   children,
   draggable,
   checked,
+  pressed,
 }: ImageTargetProps) {
   if (href === undefined) {
     return (
@@ -438,6 +443,7 @@ function ImageTarget({
         onClick={onClick}
         role={checked === undefined ? undefined : "checkbox"}
         aria-checked={checked}
+        aria-pressed={checked === undefined ? pressed : undefined}
       >
         {children}
       </Pressable>
@@ -587,7 +593,8 @@ export const CardThumbnail = memo(function CardThumbnail({
   siblings,
   priceRange,
   view,
-  otherSideInset = true,
+  pairedSideInset: insetAllowed = true,
+  sideOnly = false,
   cardWidth,
   sizes: sizesOverride,
   priority,
@@ -605,6 +612,8 @@ export const CardThumbnail = memo(function CardThumbnail({
   checked,
   focusRequested = false,
   onFocused,
+  pressed,
+  suggestImage = true,
 }: CardThumbnailProps) {
   const focusTarget = useRef<HTMLElement | null>(null);
   const setFocusTarget = (node: HTMLElement | null) => {
@@ -618,12 +627,13 @@ export const CardThumbnail = memo(function CardThumbnail({
     }
   }, [focusRequested]);
 
-  const findOtherSide = use(OtherSideContext);
+  const findPairedSide = use(PairedSideContext);
   const [flip, setFlip] = useState<{ entryKey: string; flipped: boolean } | null>(null);
   const entryKey = sideKey(entry);
+  const pairedSideInset = insetAllowed && !sideOnly;
   const flipTarget =
-    findOtherSide && showImages && otherSideInset && view === "printings" && checked === undefined
-      ? findOtherSide(entry)
+    findPairedSide && showImages && pairedSideInset && view === "printings" && checked === undefined
+      ? findPairedSide(entry)
       : undefined;
   const flipped = flipTarget !== undefined && flip?.entryKey === entryKey && flip.flipped;
   const printing = flipped ? flipTarget : entry;
@@ -654,9 +664,9 @@ export const CardThumbnail = memo(function CardThumbnail({
   const favoritePrice = prices.get(printing.printingId, favoriteMarketplace);
   const isFoilCard = isFoilFinish(printing.finish);
   const finishTitle = enumLabel(finishLabels, printing.finish);
-  const pairOtherSide = view === "cards" ? undefined : printing.otherSide;
+  const labelPairedSide = view === "cards" || sideOnly ? undefined : printing.pairedSide;
   const insetSide =
-    showImages && otherSideInset && view === "printings" ? printing.otherSide : undefined;
+    showImages && pairedSideInset && view === "printings" ? printing.pairedSide : undefined;
   const pairHint = view === "cards" ? doubleSidedHint(printing) : undefined;
   const rarityTitle = enumLabel(rarityLabels, printing.rarity);
   const isOversized = printing.size !== WellKnown.cardSize.STANDARD;
@@ -794,6 +804,7 @@ export const CardThumbnail = memo(function CardThumbnail({
           draggable={dragData ? false : undefined}
           onClick={(event) => onClick(printing, event)}
           checked={checked}
+          pressed={pressed}
         >
           <CardImageContent
             thumbnailUrl={thumbnailUrl}
@@ -812,14 +823,11 @@ export const CardThumbnail = memo(function CardThumbnail({
           />
         </ImageTarget>
         {insetSide && (
-          <OtherSideInset
-            otherSide={insetSide}
+          <PairedSideInset
+            pairedSide={insetSide}
             showFoil={insetSide.finish === WellKnown.finish.FOIL && gridFoil}
             dimmed={dimmed}
-            rotated={
-              flipTarget !== undefined &&
-              needsCssRotation(getOrientation((flipped ? entry : flipTarget).card.types))
-            }
+            rotated={insetSide.isLandscape === true}
             onFlip={flipTarget ? toggleFlip : undefined}
           />
         )}
@@ -873,15 +881,15 @@ export const CardThumbnail = memo(function CardThumbnail({
       shortCode={printing.shortCode}
       name={displayName}
       pair={
-        pairOtherSide
+        labelPairedSide
           ? {
               side: printing.side,
               other: {
-                shortCode: pairOtherSide.shortCode,
-                name: otherSideName(pairOtherSide),
-                finish: pairOtherSide.finish,
-                finishTitle: pairOtherSide.finish
-                  ? enumLabel(finishLabels, pairOtherSide.finish)
+                shortCode: labelPairedSide.shortCode,
+                name: pairedSideName(labelPairedSide),
+                finish: labelPairedSide.finish,
+                finishTitle: labelPairedSide.finish
+                  ? enumLabel(finishLabels, labelPairedSide.finish)
                   : undefined,
               },
             }
@@ -944,7 +952,7 @@ export const CardThumbnail = memo(function CardThumbnail({
       {flashOverlay}
       {/* Outside the image target: interactive `aboveCard` strips must not nest in a button or link. */}
       {aboveCard}
-      {printing.images.length > 0 ? (
+      {printing.images.length > 0 || !suggestImage ? (
         imageSection
       ) : (
         <div className="relative">

@@ -1,4 +1,4 @@
-import type { Printing, PrintingOtherSide } from "@openrift/shared/types/catalog";
+import type { Printing, PrintingPairedSide } from "@openrift/shared/types/catalog";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { resetIdCounter, stubPrinting } from "@/test/factories";
@@ -19,7 +19,7 @@ function printing(shortCode: string, imageId: string | null, overrides: Partial<
   });
 }
 
-function back(cardId: string, cardName: string, imageId?: string): PrintingOtherSide {
+function back(cardId: string, cardName: string, imageId?: string): PrintingPairedSide {
   return {
     faceId: `face-${cardId}-${imageId ?? "none"}`,
     cardId,
@@ -74,8 +74,8 @@ describe("lightboxPrintingsInLanguage", () => {
   });
 
   it("keeps double-sided printings with different backs apart", () => {
-    const withGold = printing("UNL-T02", "img-bird", { otherSide: back("gold", "Gold", "img-g") });
-    const withBuff = printing("UNL-T02", "img-bird", { otherSide: back("buff", "Buff", "img-b") });
+    const withGold = printing("UNL-T02", "img-bird", { pairedSide: back("gold", "Gold", "img-g") });
+    const withBuff = printing("UNL-T02", "img-bird", { pairedSide: back("buff", "Buff", "img-b") });
 
     expect(lightboxPrintingsInLanguage([withGold, withBuff])).toHaveLength(2);
   });

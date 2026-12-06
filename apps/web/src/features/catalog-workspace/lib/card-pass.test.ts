@@ -23,7 +23,7 @@ import {
 } from "./card-pass";
 import type { PassRow } from "./card-pass";
 
-function otherFaceOf(face: ReturnType<typeof makeAdminPrinting>) {
+function pairedFaceOf(face: ReturnType<typeof makeAdminPrinting>) {
   return {
     faceId: face.faceId,
     cardId: "other-card",
@@ -259,8 +259,8 @@ describe("buildCardPass rows", () => {
     const back = makeAdminPrinting({ id: "printing-1", faceId: "f2", side: 2, shortCode: "B-1" });
     const detail = makeAdminCardDetail({
       printings: [
-        { ...front, otherFace: { ...otherFaceOf(back) } },
-        { ...back, otherFace: { ...otherFaceOf(front) } },
+        { ...front, pairedFace: { ...pairedFaceOf(back) } },
+        { ...back, pairedFace: { ...pairedFaceOf(front) } },
       ],
     });
 
@@ -275,7 +275,7 @@ describe("buildCardPass rows", () => {
       printings: [
         {
           ...back,
-          otherFace: {
+          pairedFace: {
             faceId: "f-gold",
             cardId: "other-card",
             cardName: "Gold",
@@ -315,7 +315,7 @@ describe("buildCardPass rows", () => {
           id: "printing-1",
           faceId: "f1",
           side: 1,
-          otherFace: {
+          pairedFace: {
             faceId: "other",
             cardId: "other-card",
             cardName: "Bird",
@@ -431,7 +431,7 @@ describe("pendingWork", () => {
     paired?: boolean;
   }): PassRow {
     const printing = makeAdminPrinting(
-      overrides.paired === true ? { otherFace: otherFaceOf(makeAdminPrinting()) } : {},
+      overrides.paired === true ? { pairedFace: pairedFaceOf(makeAdminPrinting()) } : {},
     );
     const faces = (overrides.faceFields ?? [[]]).map((fields, index) => ({
       face: printing,

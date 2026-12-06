@@ -51,7 +51,6 @@ function fullState(): ContributeFormState {
     printings: [
       {
         printingId: null,
-        otherFaceId: null,
         setId: "ogn",
         setName: "Origins",
         rarity: "rare",
@@ -302,8 +301,8 @@ describe("buildSubmissionPayload", () => {
     const payload = buildSubmissionPayload(fullState(), null);
     expect(payload.printings.length).toBeGreaterThan(0);
     for (const printing of payload.printings) {
-      expect(printing).not.toHaveProperty("external_id");
-      expect(printing).toHaveProperty("public_code");
+      expect(printing.sides[0]).not.toHaveProperty("external_id");
+      expect(printing.sides[0]).toHaveProperty("public_code");
     }
   });
 
@@ -326,24 +325,11 @@ describe("buildSubmissionPayload", () => {
     expect(payload.printings[1]).not.toHaveProperty("printing_id");
   });
 
-  it("sends the other side of a new double-sided printing in a shape the contract accepts", () => {
-    const otherFaceId = "0199a000-0000-7000-8000-0000000000b0";
-    const state = fullState();
-    state.printings = [
-      { ...state.printings[0]!, otherFaceId },
-      { ...state.printings[0]!, printingId: PROMO_PRINTING_ID, otherFaceId },
-    ];
-    const parsed = cardSubmissionSchema.parse(buildSubmissionPayload(state, null));
-    expect(parsed.printings[0]!.other_face_id).toBe(otherFaceId);
-    expect(parsed.printings[1]).not.toHaveProperty("other_face_id");
-  });
-
   it("produces an image payload the submission contract accepts with its printing id", () => {
     const parsed = cardSubmissionSchema.parse(buildSubmissionPayload(promoImageState(), null));
     expect(parsed.printings[0]).toMatchObject({
       printing_id: PROMO_PRINTING_ID,
-      marker_slugs: ["promo"],
-      public_code: "RAD-132/221",
+      sides: [{ marker_slugs: ["promo"], public_code: "RAD-132/221" }],
     });
   });
 
@@ -355,7 +341,7 @@ describe("buildSubmissionPayload", () => {
 
       const payload = buildSubmissionPayload(edited, null, baseline);
       expect(payload.printings).toHaveLength(1);
-      expect(payload.printings[0]!.artist).toBe("Someone New");
+      expect(payload.printings[0]!.sides[0]).toHaveProperty("artist", "Someone New");
     });
 
     it("sends nothing when only card fields changed", () => {
@@ -413,7 +399,19 @@ describe("buildSubmissionPayload", () => {
 
       const payload = buildSubmissionPayload(edited, null, baseline);
       expect(payload.printings).toHaveLength(1);
-      expect(payload.printings[0]!.public_code).toBe("OGN-067/298");
+      expect(payload.printings[0]!.sides[0]).toHaveProperty("public_code", "OGN-067/298");
+    });
+
+    it.each([
+      [" SGN-001/003 P  EN ", "SGN-001/003-P-EN"],
+      ["OGN-001 / 298", "OGN-001/298"],
+      ["OGN 001/298 - FR", "OGN-001/298-FR"],
+    ])("sends the code %j as %j", (typed, sent) => {
+      const state = fullState();
+      state.printings = [{ ...state.printings[0]!, publicCode: typed }];
+
+      const payload = buildSubmissionPayload(state, null);
+      expect(payload.printings[0]!.sides[0]).toHaveProperty("public_code", sent);
     });
 
     it("sends a printing whose identity was corrected", () => {
@@ -423,7 +421,7 @@ describe("buildSubmissionPayload", () => {
 
       const payload = buildSubmissionPayload(edited, null, baseline);
       expect(payload.printings).toHaveLength(1);
-      expect(payload.printings[0]!.finish).toBe("normal");
+      expect(payload.printings[0]!.sides[0]).toHaveProperty("finish", "normal");
     });
 
     it("does not treat a reordered slug list as an edit", () => {

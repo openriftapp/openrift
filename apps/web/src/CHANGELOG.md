@@ -19,6 +19,10 @@
 
 ## 2026-12-02
 
+### Highlights
+
+- feat(Contribute): **Step-by-step contributing** — contributing now starts from the card in your hand and asks one question per screen: which version you have, what differs, what is on the other side, and a photo for each side. A missing double-sided pair like Gold with Buff takes a few taps, and an other side we don't know yet can be described in the same submission.
+
 ### Other
 
 - fix(Decks): **New deck and variant dialog errors** — a failed save now shows its error in the dialog, and the new deck dialog gained a Cancel button.

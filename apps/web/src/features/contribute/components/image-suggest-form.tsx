@@ -1,34 +1,18 @@
-import type { ImageQuad, ImageRotation } from "@openrift/shared/contracts/admin/card-images";
-import type { CardSubmissionImageUploadResponse } from "@openrift/shared/contracts/card-submissions";
-import { imageUrl as cardImageUrl } from "@openrift/shared/image-url";
 import type { Card, Printing } from "@openrift/shared/types/catalog";
-import {
-  CameraIcon,
-  CheckCircle2Icon,
-  ImageUpIcon,
-  RotateCcwIcon,
-  RotateCwIcon,
-  SendIcon,
-  UndoIcon,
-} from "lucide-react";
+import { CheckCircle2Icon, SendIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Heading } from "@/components/heading";
-import { StraightenEditor } from "@/components/straighten-editor";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dropzone } from "@/components/ui/dropzone";
-import { FieldError } from "@/components/ui/field";
-import { ImgWithFallback } from "@/components/ui/img-with-fallback";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { PhotoLimitNotice } from "@/features/contribute/components/contribute-limit-notice";
+import { CardDetailArt } from "@/features/cards/components/card-detail/card-detail-art";
 import { MissingImagesList } from "@/features/contribute/components/missing-images-list";
+import { PhotoField } from "@/features/contribute/components/photo-field";
 import { useSubmitCard } from "@/features/contribute/hooks/use-card-submission";
 import { useCardSubmissionSummary } from "@/features/contribute/hooks/use-card-submission-summary";
 import { useMyMissingImages } from "@/features/contribute/hooks/use-missing-images";
-import { useUploadSubmissionImage } from "@/features/contribute/hooks/use-upload-submission-image";
 import type { ValidationError } from "@/features/contribute/lib/contribute-json";
 import {
   buildImagePatchState,
@@ -36,18 +20,14 @@ import {
   validateContribution,
 } from "@/features/contribute/lib/contribute-json";
 import { otherMissingImages } from "@/features/contribute/lib/missing-images";
+import { submissionsUsedUp } from "@/features/contribute/lib/submission-allowance";
+import type { PhotoDraft } from "@/features/contribute/lib/submission-image-edit";
 import {
-  photoFitsBudget,
-  photosUsedUp,
-  submissionsUsedUp,
-} from "@/features/contribute/lib/submission-allowance";
-import {
-  submissionImageEdit,
-  turnImage,
+  EMPTY_PHOTO_DRAFT,
+  photoFromDraft,
   withImageEdit,
 } from "@/features/contribute/lib/submission-image-edit";
 import { errorText } from "@/lib/error-text";
-import { fullImageQuad, isFullImageQuad } from "@/lib/straighten-quad";
 import { m } from "@/paraglide/messages.js";
 
 interface ImageSuggestFormProps {
@@ -58,62 +38,27 @@ interface ImageSuggestFormProps {
 }
 
 export function ImageSuggestForm({ card, printing, setSlug, setName }: ImageSuggestFormProps) {
-  const [imageUrl, setImageUrl] = useState("");
+  const [draft, setDraft] = useState<PhotoDraft>(EMPTY_PHOTO_DRAFT);
   const [note, setNote] = useState("");
-  const [uploaded, setUploaded] = useState<CardSubmissionImageUploadResponse | null>(null);
-  const [corners, setCorners] = useState<ImageQuad | null>(null);
-  const [rotation, setRotation] = useState<ImageRotation>(0);
-  const [overBudget, setOverBudget] = useState(false);
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const [submitted, setSubmitted] = useState(false);
 
-  const upload = useUploadSubmissionImage();
   const submit = useSubmitCard();
   const { data: summary } = useCardSubmissionSummary();
   const submissionsCapped = summary !== undefined && submissionsUsedUp(summary);
-  const photosCapped = summary !== undefined && photosUsedUp(summary);
 
   const currentImage = printing.images[0];
-  const uploadedUrl = uploaded?.url ?? null;
-  const chosenUrl = uploadedUrl ?? imageUrl.trim();
-  const urlError = submitted
-    ? chosenUrl === ""
+  const photo = photoFromDraft(draft);
+  const linkError = submitted
+    ? photo === null
       ? m.contribute_image_required()
       : errors.find((e) => e.path === "printings[0].imageUrl")?.message
     : undefined;
 
-  function handleFiles(files: File[]) {
-    const file = files[0];
-    if (file === undefined) {
-      return;
-    }
-    const fits = summary === undefined || photoFitsBudget(summary, file.size);
-    setOverBudget(!fits);
-    if (!fits) {
-      return;
-    }
-    upload.mutate(file, {
-      onSuccess: (photo) => {
-        setUploaded(photo);
-        setCorners(fullImageQuad(photo.width, photo.height));
-        setRotation(0);
-        setImageUrl("");
-      },
-    });
-  }
-
-  function handleUrlChange(value: string) {
-    setImageUrl(value);
-    if (value.trim() !== "") {
-      setUploaded(null);
-      setCorners(null);
-    }
-  }
-
   function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitted(true);
-    if (chosenUrl === "") {
+    if (photo === null) {
       return;
     }
     const state = buildImagePatchState({
@@ -122,18 +67,16 @@ export function ImageSuggestForm({ card, printing, setSlug, setName }: ImageSugg
       printing,
       setSlug,
       setName,
-      imageUrl: chosenUrl,
+      imageUrl: photo.url,
     });
     const result = validateContribution(state);
     setErrors(result.errors);
     if (!result.ok) {
       return;
     }
-    const edit =
-      uploaded !== null && corners !== null
-        ? submissionImageEdit(uploaded, corners, rotation)
-        : null;
-    submit.mutate(withImageEdit(buildSubmissionPayload(state, currentImage ? note : null), edit));
+    submit.mutate(
+      withImageEdit(buildSubmissionPayload(state, currentImage ? note : null), photo.edit),
+    );
   }
 
   if (submit.isSuccess) {
@@ -151,120 +94,39 @@ export function ImageSuggestForm({ card, printing, setSlug, setName }: ImageSugg
     );
   }
 
-  const dropzoneLabel = upload.isPending
-    ? m.contribute_image_dropzone_uploading()
-    : uploadedUrl === null
-      ? m.contribute_image_dropzone_take()
-      : m.contribute_image_dropzone_change();
-
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      {currentImage && (
+      {currentImage && draft.upload === null && (
         <figure className="flex flex-col gap-1.5">
           <figcaption className="text-sm font-medium">
             {m.contribute_image_current_label()}
           </figcaption>
-          <ImgWithFallback
-            fallback={null}
-            src={cardImageUrl(currentImage.imageId, "400w")}
-            alt={card.name}
-            className="ring-border max-h-80 w-fit rounded-lg object-contain ring-1"
-          />
+          <div className="w-full max-w-sm">
+            <CardDetailArt
+              printing={printing}
+              showImages
+              sizes="(min-width: 640px) 24rem, 100vw"
+              frame="native"
+            />
+          </div>
         </figure>
       )}
 
-      <div className="flex flex-col gap-3">
-        {uploaded !== null && corners !== null && (
-          <div className="flex flex-col gap-3">
-            <p className="text-muted-foreground text-sm">{m.contribute_image_edit_hint()}</p>
-            <StraightenEditor
-              url={uploaded.url}
-              width={uploaded.width}
-              height={uploaded.height}
-              corners={corners}
-              onCornersChange={setCorners}
-              previewQuad={
-                isFullImageQuad(corners, uploaded.width, uploaded.height) ? null : corners
-              }
-              rotation={rotation}
-            />
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setRotation(turnImage(rotation, "left"))}
-              >
-                <RotateCcwIcon className="size-4" />
-                {m.contribute_image_rotate_left()}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setRotation(turnImage(rotation, "right"))}
-              >
-                <RotateCwIcon className="size-4" />
-                {m.contribute_image_rotate_right()}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={
-                  rotation === 0 && isFullImageQuad(corners, uploaded.width, uploaded.height)
-                }
-                onClick={() => {
-                  setCorners(fullImageQuad(uploaded.width, uploaded.height));
-                  setRotation(0);
-                }}
-              >
-                <UndoIcon className="size-4" />
-                {m.contribute_image_edit_reset()}
-              </Button>
-            </div>
-          </div>
-        )}
-        {summary !== undefined && <PhotoLimitNotice summary={summary} />}
-        <Dropzone
-          accept="image/*"
-          disabled={upload.isPending || photosCapped || submissionsCapped}
-          icon={<ImageUpIcon className="text-muted-foreground size-5" />}
-          label={dropzoneLabel}
-          hint={m.contribute_image_dropzone_hint()}
-          cameraLabel={m.contribute_image_dropzone_camera()}
-          cameraIcon={<CameraIcon className="size-4" />}
-          onFiles={handleFiles}
-        />
-        {overBudget && (
-          <Alert variant="destructive">
-            <AlertDescription>{m.contribute_upload_error_rate_limited()}</AlertDescription>
-          </Alert>
-        )}
-        {upload.isError && (
-          <Alert variant="destructive">
-            <AlertDescription>
-              {errorText(upload.error, m.contribute_error_generic())}
-            </AlertDescription>
-          </Alert>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="image-url">{m.contribute_image_url_label()}</Label>
-        <Input
-          id="image-url"
-          type="url"
-          value={imageUrl}
-          onChange={(e) => handleUrlChange(e.target.value)}
-          placeholder="https://..."
-        />
-        {urlError ? (
-          <FieldError>{urlError}</FieldError>
-        ) : (
-          <p className="text-muted-foreground text-sm">{m.contribute_image_url_hint()}</p>
-        )}
-      </div>
+      <PhotoField
+        draft={draft}
+        onChange={setDraft}
+        linkError={linkError}
+        current={
+          currentImage && (
+            <figure className="w-40 shrink-0 space-y-1 sm:w-48">
+              <figcaption className="text-muted-foreground text-sm">
+                {m.contribute_image_current_label()}
+              </figcaption>
+              <CardDetailArt printing={printing} showImages sizes="12rem" frame="native" />
+            </figure>
+          )
+        }
+      />
 
       {currentImage && (
         <div className="flex flex-col gap-1.5">
@@ -288,17 +150,15 @@ export function ImageSuggestForm({ card, printing, setSlug, setName }: ImageSugg
         </Alert>
       )}
 
-      <div className="flex flex-col gap-2">
-        <Button
-          type="submit"
-          className="self-start"
-          pending={submit.isPending}
-          disabled={upload.isPending || submissionsCapped}
-        >
-          <SendIcon className="size-4" />
-          {m.contribute_image_submit()}
-        </Button>
-      </div>
+      <Button
+        type="submit"
+        className="self-start"
+        pending={submit.isPending}
+        disabled={submissionsCapped}
+      >
+        <SendIcon className="size-4" />
+        {m.contribute_image_submit()}
+      </Button>
     </form>
   );
 }

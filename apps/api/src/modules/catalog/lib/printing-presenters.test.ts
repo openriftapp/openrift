@@ -125,7 +125,7 @@ function printingRow(id: string, overrides: Record<string, unknown> = {}) {
     printingId: id,
     side: 1,
     faceId: id,
-    otherSide: null,
+    pairedSide: null,
     cardId: "card-1",
     setId: "set-1",
     shortCode: "OGN-202",
@@ -178,9 +178,15 @@ describe("buildPrintingsResponse", () => {
     expect(printing!.citations).toHaveLength(2);
   });
 
-  it("resolves the other side's markers", () => {
+  it("resolves the paired side's markers and lists both sides in slot order", () => {
     const row = printingRow("p-1", {
-      otherSide: { faceId: "face-2", finish: "normal", markerSlugs: ["promo", "gone"] },
+      pairedSide: {
+        faceId: "face-2",
+        cardId: "card-2",
+        shortCode: "OGN-002",
+        finish: "normal",
+        markerSlugs: ["promo", "gone"],
+      },
     });
 
     const [printing] = buildPrintingsResponse([row], [], {
@@ -190,11 +196,41 @@ describe("buildPrintingsResponse", () => {
       citationsByPrinting: new Map(),
     });
 
-    expect(printing!.otherSide).toEqual({ faceId: "face-2", finish: "normal", markers: [MARKER] });
+    expect(printing!.otherSide).toEqual({
+      faceId: "face-2",
+      cardId: "card-2",
+      shortCode: "OGN-002",
+      finish: "normal",
+      markers: [MARKER],
+    });
+    expect(printing!.sides?.map((side) => [side.side, side.faceId])).toEqual([
+      [1, "p-1"],
+      [2, "face-2"],
+    ]);
   });
 
-  it("leaves otherSide out for a row from a read that does not select it", () => {
-    const { otherSide: _otherSide, ...row } = printingRow("p-1") as Record<string, unknown>;
+  it("lists a side-2 row's paired side first", () => {
+    const row = printingRow("p-1", {
+      side: 2,
+      faceId: "face-2",
+      pairedSide: { faceId: "p-1", cardId: "card-2", shortCode: "OGN-001", markerSlugs: [] },
+    });
+
+    const [printing] = buildPrintingsResponse([row], [], {
+      channels: [],
+      markerBySlug: MARKERS,
+      channelsByPrinting: NO_CHANNELS,
+      citationsByPrinting: new Map(),
+    });
+
+    expect(printing!.sides?.map((side) => [side.side, side.faceId])).toEqual([
+      [1, "p-1"],
+      [2, "face-2"],
+    ]);
+  });
+
+  it("leaves the paired side out for a row from a read that does not select it", () => {
+    const { pairedSide: _pairedSide, ...row } = printingRow("p-1") as Record<string, unknown>;
 
     const [printing] = buildPrintingsResponse([row as never], [], {
       channels: [],
@@ -204,6 +240,7 @@ describe("buildPrintingsResponse", () => {
     });
 
     expect(printing).not.toHaveProperty("otherSide");
+    expect(printing).not.toHaveProperty("sides");
   });
 
   it("omits the key entirely for an uncited printing", () => {
@@ -349,7 +386,7 @@ describe("presentPrintingValues", () => {
   it("keeps faceId only when it differs from the printing id and nests side 2", () => {
     const values = presentPrintingValues(
       [
-        printingRow("p-2", { faceId: "face-1", otherSide: { faceId: "face-2" } }),
+        printingRow("p-2", { faceId: "face-1", pairedSide: { faceId: "face-2" } }),
         printingRow("p-2", { side: 2, faceId: "face-2", cardId: "card-2", markerSlugs: [] }),
       ],
       [],

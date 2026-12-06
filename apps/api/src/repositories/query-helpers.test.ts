@@ -379,7 +379,7 @@ describe("pairedCardName", () => {
         name: "Bird",
         types: [],
         tags: [],
-        secondSide: { name: "Gold", types: [], tags: [] },
+        pairedSide: { name: "Gold", types: [], tags: [] },
       }),
     ).toBe("Bird // Gold");
   });
@@ -390,12 +390,12 @@ describe("pairedCardName", () => {
         name: "Bird",
         types: [],
         tags: [],
-        secondSide: { name: "Emperor of the Sands", types: ["legend"], tags: ["Azir"] },
+        pairedSide: { name: "Emperor of the Sands", types: ["legend"], tags: ["Azir"] },
       }),
     ).toBe("Bird // Azir, Emperor of the Sands");
   });
 
   it("names a single-sided printing by its card alone", () => {
-    expect(pairedCardName({ name: "Bird", types: [], tags: [], secondSide: null })).toBe("Bird");
+    expect(pairedCardName({ name: "Bird", types: [], tags: [], pairedSide: null })).toBe("Bird");
   });
 });

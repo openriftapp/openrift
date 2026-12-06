@@ -12,13 +12,15 @@ import {
   createDeskPrinting,
   imagesDeletableBy,
   removeDeskSide,
-  setDeskSecondSide,
+  setDeskPairedSide,
   updateDeskPrinting,
 } from "./printing-desk.js";
 
 const NEW_PRINTING = { printingId: "new-printing", imageIds: [] };
 const createNewPrinting = vi.hoisted(() =>
-  vi.fn((..._args: unknown[]) => Promise.resolve({ printingId: "new-printing", imageIds: [] })),
+  vi.fn((_transact: unknown, _cardId: string, _sides: readonly Record<string, unknown>[]) =>
+    Promise.resolve({ printingId: "new-printing", imageIds: [] }),
+  ),
 );
 const updatePrintingMarkers = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 const updatePrintingDistributionChannels = vi.hoisted(() => vi.fn(() => Promise.resolve()));
@@ -94,7 +96,7 @@ function makeRepos() {
       getFaceLinks: vi.fn((id: string) =>
         Promise.resolve(FACE_LINKS[id] as { face1Id: string; face2Id: string | null } | undefined),
       ),
-      setSecondFace: vi.fn(() => Promise.resolve()),
+      setPairedFace: vi.fn(() => Promise.resolve()),
       printingIdsShowingFace: vi.fn((): Promise<string[]> => Promise.resolve([])),
       deckCoversShowingFace: vi.fn(() => Promise.resolve(0)),
       lockFaceLinks: vi.fn((id: string) =>
@@ -159,7 +161,7 @@ describe("createDeskPrinting", () => {
   it("derives a set-scoped TBA short code and leaves the public code unnumbered", async () => {
     await create(repos, { codeTba: true, shortCode: undefined });
 
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
       shortCode: "OGN-TBA-poro-snack",
       publicCode: "OGN-TBA",
     });
@@ -172,20 +174,20 @@ describe("createDeskPrinting", () => {
   it("leaves a real code alone and writes no public-code override", async () => {
     await create(repos);
 
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
       shortCode: "OGN-P01",
       publicCode: "OGN-P01",
     });
     expect(repos.catalogMutations.updateFaceById).not.toHaveBeenCalled();
   });
 
-  it("passes an existing second face through by id", async () => {
-    await create(repos, { secondSide: { faceId: "face-gold" } });
+  it("passes an existing paired face through by id", async () => {
+    await create(repos, { pairedSide: { faceId: "face-gold" } });
 
-    expect(createNewPrinting.mock.calls[0]?.[4]).toEqual({ secondSide: { faceId: "face-gold" } });
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[1]).toEqual({ faceId: "face-gold" });
   });
 
-  it("passes a new second face through with its card and no candidates", async () => {
+  it("passes a new paired face through with its card and no candidates", async () => {
     const printingFields = {
       shortCode: "OGN-P01b",
       publicCode: "OGN-P01b",
@@ -194,17 +196,19 @@ describe("createDeskPrinting", () => {
       artist: "Back Artist",
       language: "EN",
     };
-    await create(repos, { secondSide: { cardId: "card-2", printingFields } });
+    await create(repos, { pairedSide: { cardId: "card-2", printingFields } });
 
-    expect(createNewPrinting.mock.calls[0]?.[4]).toEqual({
-      secondSide: { cardId: "card-2", printingFields, candidatePrintingIds: [] },
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[1]).toEqual({
+      cardId: "card-2",
+      printingFields,
+      candidatePrintingIds: [],
     });
   });
 
-  it("404s a new second face in a set that does not exist", async () => {
+  it("404s a new paired face in a set that does not exist", async () => {
     await expect(
       create(repos, {
-        secondSide: {
+        pairedSide: {
           cardId: "card-2",
           printingFields: {
             shortCode: "X-1",
@@ -219,10 +223,10 @@ describe("createDeskPrinting", () => {
     expect(createNewPrinting).not.toHaveBeenCalled();
   });
 
-  it("creates a one-faced printing when no second side is given", async () => {
+  it("creates a one-faced printing when no paired side is given", async () => {
     await create(repos);
 
-    expect(createNewPrinting.mock.calls[0]?.[4]).toEqual({ secondSide: null });
+    expect(createNewPrinting.mock.calls[0]?.[2]).toHaveLength(1);
   });
 
   it("rejects a create with no code and no TBA flag", async () => {
@@ -232,7 +236,7 @@ describe("createDeskPrinting", () => {
   it("copies presentation fields off the base printing", async () => {
     await create(repos);
 
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
       artist: "Base Artist",
       rarity: "rare",
       printedRulesText: "Draw a card.",
@@ -245,7 +249,7 @@ describe("createDeskPrinting", () => {
 
   it("prefers given flavor text over the base printing's, trimmed", async () => {
     await create(repos, { flavorText: " Fresh from the oven. " });
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
       flavorText: "Fresh from the oven.",
     });
   });
@@ -253,7 +257,7 @@ describe("createDeskPrinting", () => {
   it("trims the given code and artist and stores a blank comment as null", async () => {
     await create(repos, { shortCode: " OGN-P01 ", artist: " Guest Artist ", comment: "  " });
 
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
       shortCode: "OGN-P01",
       artist: "Guest Artist",
     });
@@ -270,13 +274,17 @@ describe("createDeskPrinting", () => {
 
   it("prefers an explicitly given artist over the base printing's", async () => {
     await create(repos, { artist: "Guest Artist" });
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({ artist: "Guest Artist" });
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
+      artist: "Guest Artist",
+    });
   });
 
   it("takes the given rarity on a card with no printing to copy from", async () => {
     repos.printingDesk.getBasePrinting.mockResolvedValue(undefined as never);
     await create(repos, { artist: "Guest Artist", rarity: "epic" });
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({ rarity: "epic" });
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
+      rarity: "epic",
+    });
   });
 
   it("rejects a card with no base printing when no artist is given", async () => {
@@ -894,27 +902,27 @@ describe("assertDeskImageFileScope", () => {
   });
 });
 
-describe("setDeskSecondSide", () => {
+describe("setDeskPairedSide", () => {
   function pair(printingId: string, faceId: string, access = FULL_ADMIN) {
     const viaRepos = ((fn) => fn(repos as unknown as Repos)) as Transact;
-    return setDeskSecondSide(viaRepos, repos as unknown as Repos, access, "user-1", {
+    return setDeskPairedSide(viaRepos, repos as unknown as Repos, access, "user-1", {
       printingId,
       faceId,
     });
   }
 
-  it("puts the face on the second side", async () => {
+  it("puts the face on the paired side", async () => {
     await pair("bird", "face-gold");
-    expect(repos.printingDesk.setSecondFace).toHaveBeenCalledWith("bird", "face-gold");
+    expect(repos.printingDesk.setPairedFace).toHaveBeenCalledWith("bird", "face-gold");
     expect(repos.catalog.refreshCatalogViews).toHaveBeenCalled();
   });
 
   it("reuses a face that another double-sided printing already shows", async () => {
     await pair("gold", "face-bird");
-    expect(repos.printingDesk.setSecondFace).toHaveBeenCalledWith("gold", "face-bird");
+    expect(repos.printingDesk.setPairedFace).toHaveBeenCalledWith("gold", "face-bird");
   });
 
-  it("refuses a second side on a printing users already hold", async () => {
+  it("refuses a paired side on a printing users already hold", async () => {
     repos.printingDesk.userReferenceCounts.mockResolvedValue({
       copies: 1,
       listEntries: 0,
@@ -923,16 +931,16 @@ describe("setDeskSecondSide", () => {
       listings: 0,
     });
     await expect(pair("bird", "face-gold")).rejects.toMatchObject({ status: 409 });
-    expect(repos.printingDesk.setSecondFace).not.toHaveBeenCalled();
+    expect(repos.printingDesk.setPairedFace).not.toHaveBeenCalled();
   });
 
-  it("refuses to replace an existing second side", async () => {
+  it("refuses to replace an existing paired side", async () => {
     await expect(pair("paired", "face-brush")).rejects.toMatchObject({ status: 400 });
   });
 
   it("rejects the printing's own first side", async () => {
     await expect(pair("bird", "face-bird")).rejects.toMatchObject({ status: 400 });
-    expect(repos.printingDesk.setSecondFace).not.toHaveBeenCalled();
+    expect(repos.printingDesk.setPairedFace).not.toHaveBeenCalled();
   });
 
   it("404s an unknown face", async () => {
@@ -1040,7 +1048,7 @@ describe("createDeskPrinting duplicates", () => {
   it("keeps the plain defaults without a duplicate source", async () => {
     await create(repos);
 
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
       artVariant: "normal",
       isSigned: false,
       isOvernumbered: false,
@@ -1055,7 +1063,7 @@ describe("createDeskPrinting duplicates", () => {
 
     expect(repos.printingDesk.getFullPrintingForCard).toHaveBeenCalledWith("source-1", CARD.id);
     expect(repos.printingDesk.getBasePrinting).not.toHaveBeenCalled();
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
       rarity: "epic",
       artVariant: "altart",
       isSigned: true,
@@ -1069,7 +1077,9 @@ describe("createDeskPrinting duplicates", () => {
     repos.printingDesk.getFullPrintingForCard.mockResolvedValue(SOURCE as never);
     await create(repos, { duplicateFrom: "source-1", shortCode: "OGN-P02" });
 
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({ publicCode: "OGN-P02" });
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
+      publicCode: "OGN-P02",
+    });
   });
 
   it("prefers given values over the source's", async () => {
@@ -1082,7 +1092,7 @@ describe("createDeskPrinting duplicates", () => {
       publicCode: " OGN-P01/300 ",
     });
 
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
       artVariant: "normal",
       isSigned: false,
       isOvernumbered: false,
@@ -1093,7 +1103,7 @@ describe("createDeskPrinting duplicates", () => {
   it("keeps given values on a plain create", async () => {
     await create(repos, { artVariant: "altart", isSigned: true });
 
-    expect(createNewPrinting.mock.calls[0]?.[2]).toMatchObject({
+    expect(createNewPrinting.mock.calls[0]?.[2]?.[0]?.printingFields).toMatchObject({
       artVariant: "altart",
       isSigned: true,
     });

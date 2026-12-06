@@ -17,7 +17,7 @@ import { m } from "@/paraglide/messages.js";
 import { CardDetailArt } from "./card-detail-art";
 import { CardDetailHeading } from "./card-detail-heading";
 import { CardDetailLinks, CardPageButton } from "./card-detail-links";
-import { CardDetailOtherSide } from "./card-detail-other-side";
+import { CardDetailPairedSide } from "./card-detail-paired-side";
 import { CardDetailPrintingList } from "./card-detail-printing-list";
 import { CardDetailStats } from "./card-detail-stats";
 import { CardDetailText } from "./card-detail-text";
@@ -155,15 +155,15 @@ export function CardDetail({
       <CardDetailArt printing={printing} showImages={showImages} frame="native" />
     );
   const art =
-    printing.otherSide && onSelectPrinting ? (
-      <CardDetailOtherSide
+    printing.pairedSide && onSelectPrinting ? (
+      <CardDetailPairedSide
         printing={printing}
-        otherSide={printing.otherSide}
+        pairedSide={printing.pairedSide}
         showImages={showImages}
         onSelect={onSelectPrinting}
       >
         {cardArt}
-      </CardDetailOtherSide>
+      </CardDetailPairedSide>
     ) : (
       cardArt
     );

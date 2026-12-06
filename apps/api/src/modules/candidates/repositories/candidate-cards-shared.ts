@@ -97,3 +97,43 @@ export function visibleCandidatePrinting(cpAlias: string, ccAlias: string): Expr
 export function acceptableCandidatePrinting(cpAlias: string, ccAlias: string): Expression<SqlBool> {
   return sql<SqlBool>`(${sql.ref(`${cpAlias}.printingId`)} is null and ${visibleCandidatePrinting(cpAlias, ccAlias)})`;
 }
+
+/** The submission's own side of a pair: its candidate card is the one the submission is filed under. */
+export function isSubmissionOwnSide(alias: string): Expression<SqlBool> {
+  const eb = candidateFilterEb();
+  return eb.exists(
+    eb
+      .selectFrom("cardSubmissions as own_submission")
+      .select(sql.lit(1).as("x"))
+      .where(
+        "own_submission.candidateCardId",
+        "=",
+        sql<string>`${sql.ref(`${alias}.candidateCardId`)}`,
+      ),
+  );
+}
+
+/** A row reviewed on its own: not the paired side of somebody's submission. */
+export function notAPairedSide(alias: string): Expression<SqlBool> {
+  const eb = candidateFilterEb();
+  return eb.or([eb(sql.ref(`${alias}.pairId`), "is", null), isSubmissionOwnSide(alias)]);
+}
+
+/** A candidate card that only holds the paired side of somebody's submission, which is reviewed there. */
+export function notAPairedSideCard(alias: string): Expression<SqlBool> {
+  const eb = candidateFilterEb();
+  const filedAsSubmission = eb.exists(
+    eb
+      .selectFrom("cardSubmissions as card_submission")
+      .select(sql.lit(1).as("x"))
+      .where("card_submission.candidateCardId", "=", sql<string>`${sql.ref(`${alias}.id`)}`),
+  );
+  const holdsAPairedSide = eb.exists(
+    eb
+      .selectFrom("candidatePrintings as paired_row")
+      .select(sql.lit(1).as("x"))
+      .where("paired_row.candidateCardId", "=", sql<string>`${sql.ref(`${alias}.id`)}`)
+      .where("paired_row.pairId", "is not", null),
+  );
+  return eb.or([filedAsSubmission, eb.not(holdsAPairedSide)]);
+}

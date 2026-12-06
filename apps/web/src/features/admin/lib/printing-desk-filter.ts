@@ -17,7 +17,7 @@ export function matchesDeskFilter(row: DeskPrintingRow, filter: DeskFilter): boo
   if (filter.status !== "any" && deskPrintingStatus(row) !== filter.status) {
     return false;
   }
-  const back = row.secondSide;
+  const back = row.pairedSide;
   return matchesTextQuery(filter.query, [
     row.cardName,
     row.cardSlug,

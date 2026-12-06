@@ -252,13 +252,13 @@ export function cardTradeReadsRepo(db: Kysely<Database>) {
       viewerUserId: string,
     ): Promise<Map<string, number>> {
       const sideTotals = (viewerSide: "giverUserId" | "receiverUserId") => {
-        const otherSide = viewerSide === "giverUserId" ? "receiverUserId" : "giverUserId";
+        const pairedSide = viewerSide === "giverUserId" ? "receiverUserId" : "giverUserId";
         const viewerSync =
           viewerSide === "giverUserId" ? "giverSyncAppliedAt" : "receiverSyncAppliedAt";
         return db
           .selectFrom("cardTrades")
           .select((eb) => [
-            eb.ref(otherSide).as("userId"),
+            eb.ref(pairedSide).as("userId"),
             eb.cast<number>(eb.fn.sum(eb.ref("quantity")), "integer").as("total"),
           ])
           .where("groupId", "=", groupId)
@@ -269,7 +269,7 @@ export function cardTradeReadsRepo(db: Kysely<Database>) {
               eb.and([eb("status", "=", "reserved"), eb(viewerSync, "is not", null)]),
             ]),
           )
-          .groupBy(otherSide)
+          .groupBy(pairedSide)
           .execute();
       };
       const [given, received] = await Promise.all([

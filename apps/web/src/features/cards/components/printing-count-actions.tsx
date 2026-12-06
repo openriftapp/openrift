@@ -62,7 +62,7 @@ export function PrintingCountActions({
             printing={printing}
             count={ownedCount}
             totalCount={widerTotal}
-            otherSideName={printing.otherSide?.cardName}
+            pairedSideName={printing.pairedSide?.cardName}
             siblings={breakdownSiblings}
           />
         ) : undefined

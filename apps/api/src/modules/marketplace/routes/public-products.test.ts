@@ -65,7 +65,7 @@ const dbPrinting = {
   printingId: PRINTING_ID,
   side: 1,
   faceId: PRINTING_ID,
-  otherSide: null,
+  pairedSide: null,
   shortCode: "OGN-202",
   setId: SET_ID,
   rarity: "Epic",
@@ -99,7 +99,7 @@ const siblingRow = {
   finish: "foil",
   isSigned: false,
   markerSlugs: ["promo"],
-  otherSide: null,
+  pairedSide: null,
 };
 
 describe("GET /api/v1/products/:slug", () => {

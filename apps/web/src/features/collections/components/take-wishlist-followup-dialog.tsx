@@ -41,13 +41,13 @@ export function TakeWishlistFollowUpDialog({
   const isPending = removeEntry.isPending || updateEntry.isPending;
   const single = entries.length === 1;
   const spansCards =
-    printing?.otherSide !== undefined &&
+    printing?.pairedSide !== undefined &&
     new Set(entries.flatMap((entry) => (entry.cardId ? [entry.cardId] : []))).size > 1;
   const cardNameOf = (entry: WishEntryFlat): string | undefined =>
     printing && entry.cardId === printing.cardId
       ? legendDisplayName(printing.card)
-      : entry.cardId === printing?.otherSide?.cardId
-        ? printing?.otherSide?.cardName
+      : entry.cardId === printing?.pairedSide?.cardId
+        ? printing?.pairedSide?.cardName
         : undefined;
 
   const applyRemoval = async () => {

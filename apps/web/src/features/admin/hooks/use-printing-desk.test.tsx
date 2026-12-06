@@ -25,9 +25,9 @@ vi.mock("@/lib/server-fns/middleware", () => ({
 
 const {
   useCreateDeskPrinting,
-  useRemoveDeskSecondSide,
+  useRemoveDeskPairedSide,
   useSetDeskImageFace,
-  useSetDeskSecondSide,
+  useSetDeskPairedSide,
   useUpdateDeskImage,
   useUpdateDeskPrinting,
 } = await import("./use-printing-desk");
@@ -53,8 +53,8 @@ function invalidatedKeys(client: QueryClient): unknown[][] {
 describe.each([
   ["useCreateDeskPrinting", () => useCreateDeskPrinting()],
   ["useUpdateDeskPrinting", () => useUpdateDeskPrinting()],
-  ["useSetDeskSecondSide", () => useSetDeskSecondSide()],
-  ["useRemoveDeskSecondSide", () => useRemoveDeskSecondSide()],
+  ["useSetDeskPairedSide", () => useSetDeskPairedSide()],
+  ["useRemoveDeskPairedSide", () => useRemoveDeskPairedSide()],
   ["useUpdateDeskImage", () => useUpdateDeskImage()],
   ["useSetDeskImageFace", () => useSetDeskImageFace()],
 ] as const)("%s", (_name, useHook) => {

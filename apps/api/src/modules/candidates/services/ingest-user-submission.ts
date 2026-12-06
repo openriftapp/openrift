@@ -4,6 +4,7 @@ import type {
   CardSubmissionInput,
   CardSubmissionKind,
   SubmissionImageEdit,
+  SubmissionSide,
 } from "@openrift/shared/contracts/card-submissions";
 import { isSubmissionUploadUrl } from "@openrift/shared/contribute-schema";
 /**
@@ -22,6 +23,7 @@ import type { Insertable } from "kysely";
 
 import type { CandidateCardsTable } from "../../../db/tables/candidates.js";
 import type { Repos, Transact } from "../../../deps.js";
+import type { CardSubmissionPrintingLine } from "../../../emails/card-submission-emails.js";
 import {
   buildCandidateCardFields,
   buildCandidatePrintingFields,
@@ -40,80 +42,53 @@ import {
 } from "./candidate-links.js";
 
 type IngestRepo = ReturnType<typeof ingestRepo>;
+type CatalogFace = Awaited<ReturnType<IngestRepo["facesByIds"]>>[number];
+type CandidateCardInput = Omit<IngestCard, "printings">;
+type SubmittedCard = CardSubmissionInput["card"];
+type DescribedSide = Exclude<SubmissionSide, { face_id: string }>;
+type SideFields = Omit<DescribedSide, "card">;
 
-interface UserSubmissionPrinting extends IngestPrinting {
-  printing_id: string | null;
+interface SidePrinting extends Omit<IngestPrinting, "external_id"> {
   image_edit: SubmissionImageEdit | null;
-  other_face_id: string | null;
 }
 
-export interface UserSubmissionCard extends Omit<IngestCard, "printings"> {
+/** A side as sent: a face the catalog lists, or a description; `card: null` is the submission's card. */
+type SentSide =
+  | { face_id: string; image_url: string | null; image_edit: SubmissionImageEdit | null }
+  | { card: CandidateCardInput | null; printing: SidePrinting };
+
+interface UserSubmissionPrinting {
+  printing_id: string | null;
+  key: string;
+  sides: SentSide[];
+}
+
+export interface UserSubmissionCard extends CandidateCardInput {
   printings: UserSubmissionPrinting[];
 }
 
-/**
- * Map a validated user-submission payload to the candidate `IngestCard` shape,
- * generating the server-side external_ids. The card key is
- * `<slug>--<dateStamp>--<userId>`; printing keys extend it with a per-printing
- * disambiguator, finish and language so multiple printings in one submission
- * stay distinct.
- */
+/** A side with its fields filled in, from the payload or from the catalog face it names. */
+interface ResolvedSide {
+  card: CandidateCardInput | null;
+  printing: SidePrinting & { external_id: string };
+  faceId: string | null;
+}
+
+type FilledSide = Omit<ResolvedSide, "printing"> & { printing: SidePrinting };
+
+interface ResolvedPrinting {
+  index: number;
+  ownIndex: number;
+  printingId: string | null;
+  own: ResolvedSide;
+  paired: (ResolvedSide & { card: CandidateCardInput }) | null;
+}
+
 export function submissionStamp(now: Date): string {
   return `${formatCompactUtcStamp(now)}-${crypto.randomUUID().slice(0, 8)}`;
 }
 
-export function buildUserSubmissionCard(
-  input: CardSubmissionInput,
-  userId: string,
-  dateStamp: string,
-): UserSubmissionCard {
-  const { slug, card } = input;
-  const cardExternalId = `${slug}--${dateStamp}--${userId}`;
-
-  const printings: UserSubmissionPrinting[] = input.printings.map((printing, index) => {
-    const shortCode = shortCodeFromPublicCode(printing.public_code) ?? printing.public_code;
-    const finishForId = resolveFinish(printing.finish, printing.rarity) ?? WellKnown.finish.NORMAL;
-    const languageForId = (printing.language ?? WellKnown.language.EN).toLowerCase();
-    // Printings sharing a public code (marker variants, two-sided pairs) stay apart by printing id.
-    const codeKey = printing.public_code.split("/", 1)[0] || index.toString();
-    const disambiguator =
-      printing.printing_id ??
-      (printing.other_face_id === undefined ? codeKey : `${codeKey}+${printing.other_face_id}`);
-    const externalId = `${slug}:${disambiguator}--${dateStamp}--${userId}:${finishForId}:${languageForId}`;
-    return {
-      short_code: shortCode,
-      set_id: printing.set_id ?? null,
-      set_name: printing.set_name ?? null,
-      rarity: printing.rarity ?? null,
-      art_variant: printing.art_variant ?? null,
-      is_signed: printing.is_signed ?? false,
-      is_overnumbered: printing.is_overnumbered ?? false,
-      marker_slugs: printing.marker_slugs ?? [],
-      distribution_channel_slugs: printing.distribution_channel_slugs ?? [],
-      finish: printing.finish ?? null,
-      size: printing.size ?? null,
-      artist: printing.artist ?? null,
-      public_code: printing.public_code,
-      printed_rules_text: printing.printed_rules_text ?? null,
-      printed_effect_text: printing.printed_effect_text ?? null,
-      image_url: printing.image_url ?? null,
-      flavor_text: printing.flavor_text ?? null,
-      external_id: externalId,
-      extra_data: null,
-      language: printing.language ?? null,
-      printed_name: printing.printed_name ?? null,
-      // The contribution form doesn't ask for the printed year; only provider
-      // uploads carry it.
-      printed_year: null,
-      released_at: null,
-      release_precision: null,
-      announced_at: null,
-      printing_id: printing.printing_id ?? null,
-      image_edit: printing.image_edit ?? null,
-      other_face_id: printing.other_face_id ?? null,
-    };
-  });
-
+function toIngestCard(card: SubmittedCard, externalId: string): CandidateCardInput {
   return {
     name: card.name,
     types: card.types ?? (card.type ? [card.type] : []),
@@ -129,17 +104,101 @@ export function buildUserSubmissionCard(
     effect_text: null,
     tags: card.tags ?? [],
     short_code: null,
-    external_id: cardExternalId,
+    external_id: externalId,
     extra_data: null,
-    printings,
   };
 }
 
+function toSidePrinting(side: SideFields): SidePrinting {
+  return {
+    short_code: shortCodeFromPublicCode(side.public_code) ?? side.public_code,
+    set_id: side.set_id ?? null,
+    set_name: side.set_name ?? null,
+    rarity: side.rarity ?? null,
+    art_variant: side.art_variant ?? null,
+    is_signed: side.is_signed ?? false,
+    is_overnumbered: side.is_overnumbered ?? false,
+    marker_slugs: side.marker_slugs ?? [],
+    distribution_channel_slugs: side.distribution_channel_slugs ?? [],
+    finish: side.finish ?? null,
+    size: side.size ?? null,
+    artist: side.artist ?? null,
+    public_code: side.public_code,
+    printed_rules_text: side.printed_rules_text ?? null,
+    printed_effect_text: side.printed_effect_text ?? null,
+    image_url: side.image_url ?? null,
+    flavor_text: side.flavor_text ?? null,
+    extra_data: null,
+    language: side.language ?? null,
+    printed_name: side.printed_name ?? null,
+    printed_year: side.printed_year ?? null,
+    released_at: null,
+    release_precision: null,
+    announced_at: null,
+    image_edit: side.image_edit ?? null,
+  };
+}
+
+function toSentSide(side: SubmissionSide, cardExternalId: string): SentSide {
+  if ("face_id" in side) {
+    return {
+      face_id: side.face_id,
+      image_url: side.image_url ?? null,
+      image_edit: side.image_edit ?? null,
+    };
+  }
+  const { card, ...fields } = side;
+  return {
+    card: card === undefined ? null : toIngestCard(card, cardExternalId),
+    printing: toSidePrinting(fields),
+  };
+}
+
+function finishAndLanguageKey(printing: Pick<SidePrinting, "finish" | "rarity" | "language">) {
+  const finish = resolveFinish(printing.finish, printing.rarity) ?? WellKnown.finish.NORMAL;
+  const language = (printing.language ?? WellKnown.language.EN).toLowerCase();
+  return `${finish}:${language}`;
+}
+
 /**
- * Inferred from the payload, not the client: card-level data present means a
- * correction; its absence means the image flow (printing ID + URL only).
+ * The card key is `<slug>--<dateStamp>--<userId>`; each printing's rows extend a per-printing key
+ * with finish and language, so several printings in one submission stay distinct.
  */
-export function inferSubmissionKind(card: IngestCard, cardLinked: boolean): CardSubmissionKind {
+export function buildUserSubmissionCard(
+  input: CardSubmissionInput,
+  userId: string,
+  dateStamp: string,
+): UserSubmissionCard {
+  const { slug, card } = input;
+  const printings = input.printings.map((printing, index): UserSubmissionPrinting => {
+    // Printings sharing a code (marker variants, two-sided pairs) stay apart by printing id or sides.
+    const sideKeys = printing.sides.map((side) =>
+      "face_id" in side ? side.face_id : side.public_code.split("/", 1)[0] || index.toString(),
+    );
+    const key = `${slug}:${printing.printing_id ?? sideKeys.join("+")}--${dateStamp}--${userId}`;
+    return {
+      printing_id: printing.printing_id ?? null,
+      key,
+      sides: printing.sides.map((side, sideIndex) =>
+        toSentSide(side, `${key}:card-${sideIndex.toString()}`),
+      ),
+    };
+  });
+  return { ...toIngestCard(card, `${slug}--${dateStamp}--${userId}`), printings };
+}
+
+function sideImage(side: SentSide): string | null {
+  return "face_id" in side ? side.image_url : side.printing.image_url;
+}
+
+/**
+ * Inferred from the payload: card-level data, or a photo of a version not picked from the catalog,
+ * makes a correction; only listed versions with a photo each make an image submission.
+ */
+export function inferSubmissionKind(
+  card: UserSubmissionCard,
+  cardLinked: boolean,
+): CardSubmissionKind {
   if (!cardLinked) {
     return "new_card";
   }
@@ -153,11 +212,108 @@ export function inferSubmissionKind(card: IngestCard, cardLinked: boolean): Card
     card.power !== null ||
     card.might_bonus !== null;
   const everyPrintingCarriesAnImage =
-    card.printings.length > 0 && card.printings.every((printing) => printing.image_url !== null);
+    card.printings.length > 0 &&
+    card.printings.every(
+      (printing) =>
+        printing.printing_id !== null &&
+        printing.sides.length === 1 &&
+        printing.sides.every((side) => sideImage(side) !== null),
+    );
   if (!hasCardData && everyPrintingCarriesAnImage) {
     return "image";
   }
   return "correction";
+}
+
+function faceSide(
+  side: Extract<SentSide, { face_id: string }>,
+  face: CatalogFace,
+  ownCardId: string | null,
+): FilledSide {
+  return {
+    card: face.cardId === ownCardId ? null : toIngestCard({ name: face.cardName }, ""),
+    faceId: face.id,
+    printing: {
+      ...toSidePrinting({
+        public_code: face.publicCode,
+        set_id: face.setSlug,
+        set_name: face.setName,
+        rarity: face.rarity,
+        art_variant: face.artVariant,
+        is_signed: face.isSigned,
+        is_overnumbered: face.isOvernumbered,
+        marker_slugs: face.markerSlugs,
+        finish: face.finish,
+        artist: face.artist,
+        language: face.language,
+        printed_name: face.printedName,
+        printed_rules_text: face.printedRulesText,
+        printed_effect_text: face.printedEffectText,
+        flavor_text: face.flavorText,
+        printed_year: face.printedYear,
+        size: face.size,
+        image_url: side.image_url,
+      }),
+      image_edit: side.image_edit,
+    },
+  };
+}
+
+/**
+ * Fills in each side and picks the submission's own: the first side on the submission's card. The
+ * other side keeps its card, or gets one named after the submission's card when both sides share it.
+ */
+function resolvePrinting(
+  index: number,
+  printing: UserSubmissionPrinting,
+  card: UserSubmissionCard,
+  faceById: Map<string, CatalogFace>,
+  ownCardId: string | null,
+): ResolvedPrinting | { error: string } {
+  const filled: FilledSide[] = [];
+  for (const side of printing.sides) {
+    if ("face_id" in side) {
+      const face = faceById.get(side.face_id);
+      if (face === undefined) {
+        return { error: "no such version" };
+      }
+      filled.push(faceSide(side, face, ownCardId));
+    } else {
+      const ownCard = side.card === null || side.card.name === card.name;
+      filled.push({ card: ownCard ? null : side.card, faceId: null, printing: side.printing });
+    }
+  }
+  const ownIndex = filled.findIndex((side) => side.card === null);
+  const own = filled[ownIndex];
+  if (own === undefined) {
+    return { error: "no side is the card this submission is about" };
+  }
+  const ownSide: ResolvedSide = {
+    ...own,
+    printing: {
+      ...own.printing,
+      external_id: `${printing.key}:${finishAndLanguageKey(own.printing)}`,
+    },
+  };
+  const other = filled.find((_side, sideIndex) => sideIndex !== ownIndex);
+  if (other === undefined) {
+    return { index, ownIndex, printingId: printing.printing_id, own: ownSide, paired: null };
+  }
+  const pairedCard = other.card ?? toIngestCard({ name: card.name }, "");
+  return {
+    index,
+    ownIndex,
+    printingId: printing.printing_id,
+    own: ownSide,
+    paired: {
+      card: { ...pairedCard, external_id: `${ownSide.printing.external_id}:pair` },
+      faceId: other.faceId,
+      printing: {
+        ...other.printing,
+        external_id: `${ownSide.printing.external_id}:pair:${finishAndLanguageKey(other.printing)}`,
+      },
+    },
+  };
 }
 
 /**
@@ -166,10 +322,10 @@ export function inferSubmissionKind(card: IngestCard, cardLinked: boolean): Card
  */
 async function ownedClaimedPrintingIds(
   repo: Pick<IngestRepo, "printingSideCards">,
-  printings: UserSubmissionPrinting[],
+  printings: ResolvedPrinting[],
   liveCardId: string | null,
 ): Promise<Set<string>> {
-  const claimedIds = printings.flatMap((printing) => printing.printing_id ?? []);
+  const claimedIds = printings.flatMap((printing) => printing.printingId ?? []);
   if (liveCardId === null || claimedIds.length === 0) {
     return new Set();
   }
@@ -196,6 +352,10 @@ function editProblem(
   return null;
 }
 
+function printingPath(printing: ResolvedPrinting): string {
+  return `printings.${printing.index.toString()}`;
+}
+
 /**
  * An edit is accepted only on the submitter's own upload. It is fixed once sent, so a later
  * submission of the same photo cannot change what a pending one shows.
@@ -203,12 +363,20 @@ function editProblem(
 async function checkImageEdits(
   uploads: Pick<Repos["submissionUploads"], "ownedByUser">,
   userId: string,
-  printings: UserSubmissionPrinting[],
+  printings: ResolvedPrinting[],
 ): Promise<{ edits: { url: string; edit: SubmissionImageEdit }[]; errors: string[] }> {
   const edited = printings.flatMap((printing) =>
-    printing.image_edit === null
-      ? []
-      : [{ shortCode: printing.short_code, url: printing.image_url, edit: printing.image_edit }],
+    [printing.own, printing.paired].flatMap((side, slot) =>
+      side?.printing.image_edit
+        ? [
+            {
+              path: `${printingPath(printing)}.sides.${(slot === 0 ? printing.ownIndex : 1 - printing.ownIndex).toString()}.image_edit`,
+              url: side.printing.image_url,
+              edit: side.printing.image_edit,
+            },
+          ]
+        : [],
+    ),
   );
   if (edited.length === 0) {
     return { edits: [], errors: [] };
@@ -218,14 +386,14 @@ async function checkImageEdits(
   const owned = new Map(ownedRows.map((upload) => [upload.url, upload]));
   const edits: { url: string; edit: SubmissionImageEdit }[] = [];
   const errors: string[] = [];
-  for (const { shortCode, url, edit } of edited) {
+  for (const { path, url, edit } of edited) {
     const upload = url === null ? undefined : owned.get(url);
     const problem =
       upload === undefined
         ? "only your own uploaded photo can be edited"
         : editProblem(upload, edit);
     if (problem !== null || upload === undefined) {
-      errors.push(`printings.${shortCode}.image_edit: ${problem}`);
+      errors.push(`${path}: ${problem}`);
     } else {
       edits.push({ url: upload.url, edit });
     }
@@ -233,37 +401,41 @@ async function checkImageEdits(
   return { edits, errors };
 }
 
-async function checkOtherSides(
-  repo: Pick<IngestRepo, "facesByIds">,
-  printings: UserSubmissionPrinting[],
-): Promise<string[]> {
-  const paired = printings.filter((printing) => printing.other_face_id !== null);
-  if (paired.length === 0) {
-    return [];
+function sideSetSlug(printing: Pick<IngestPrinting, "set_id" | "short_code">): string | null {
+  return printing.set_id ?? setSlugFromShortCode(printing.short_code);
+}
+
+/** Both sides of one printing share language and set and differ in code. */
+function pairProblem(own: SidePrinting, paired: SidePrinting): string | null {
+  const language = (side: SidePrinting) => (side.language ?? WellKnown.language.EN).toUpperCase();
+  if (language(own) !== language(paired)) {
+    return "both sides must be in the same language";
   }
-  const faces = await repo.facesByIds([...new Set(paired.map((p) => p.other_face_id ?? ""))]);
-  const faceById = new Map(faces.map((face) => [face.id, face]));
-  return paired.flatMap((printing) => {
-    const path = `printings.${printing.short_code}.other_face_id`;
-    const face = faceById.get(printing.other_face_id ?? "");
-    if (printing.printing_id !== null) {
-      return [`${path}: only a new printing can name its other side`];
-    }
-    if (face === undefined) {
-      return [`${path}: no such version`];
-    }
-    if (face.language !== (printing.language ?? WellKnown.language.EN)) {
-      return [`${path}: both sides must be in the same language`];
-    }
-    const setSlug = printing.set_id ?? setSlugFromShortCode(printing.short_code);
-    if (setSlug !== null && face.setSlug.toUpperCase() !== setSlug.toUpperCase()) {
-      return [`${path}: both sides must be from the same set`];
-    }
-    if (face.shortCode.toUpperCase() === printing.short_code.toUpperCase()) {
-      return [`${path}: the other side must be a different card or code`];
-    }
-    return [];
-  });
+  const ownSet = sideSetSlug(own);
+  const pairedSet = sideSetSlug(paired);
+  if (ownSet !== null && pairedSet !== null && ownSet.toUpperCase() !== pairedSet.toUpperCase()) {
+    return "both sides must be from the same set";
+  }
+  if (own.short_code.toUpperCase() === paired.short_code.toUpperCase()) {
+    return "the two sides must be different cards or codes";
+  }
+  return null;
+}
+
+function validationErrors(path: string, side: ResolvedSide, withCard: boolean): string[] {
+  const cardIssues =
+    withCard && side.card !== null
+      ? (candidateCardValidator.safeParse(
+          candidateCardValidatorInput({ ...side.card, printings: [] }),
+        ).error?.issues ?? [])
+      : [];
+  const printingIssues =
+    candidatePrintingValidator.safeParse(candidatePrintingValidatorInput(side.printing)).error
+      ?.issues ?? [];
+  return [
+    ...cardIssues.map((issue) => `${path}.card.${issue.path.join(".")}: ${issue.message}`),
+    ...printingIssues.map((issue) => `${path}.${issue.path.join(".")}: ${issue.message}`),
+  ];
 }
 
 export interface SubmissionReviewTarget {
@@ -278,7 +450,12 @@ export interface SubmissionReviewTarget {
  */
 
 export type UserSubmissionResult =
-  | { status: "ok"; candidateCardId: string; target: SubmissionReviewTarget }
+  | {
+      status: "ok";
+      candidateCardId: string;
+      target: SubmissionReviewTarget;
+      printings: CardSubmissionPrintingLine[];
+    }
   | { status: "rate_limited"; limit: number }
   | { status: "invalid"; errors: string[] };
 
@@ -291,9 +468,8 @@ interface IngestUserSubmissionArgs {
 }
 
 /**
- * Insert one user-submitted candidate card and its printings under the
- * `usersubmission` provider. Enforces the per-user daily cap and resolves
- * live card/printing links so corrections land in the admin Updates tab.
+ * Inserts a submission under the `usersubmission` provider, within the daily cap. A paired
+ * side gets a candidate card of its own that is no submission; both rows share a `pair_id`.
  */
 export function ingestUserSubmission(
   transact: Transact,
@@ -319,44 +495,61 @@ export function ingestUserSubmission(
       return { status: "rate_limited", limit };
     }
 
-    const errors: string[] = [];
-    const cardValidation = candidateCardValidator.safeParse(candidateCardValidatorInput(card));
-    if (!cardValidation.success) {
-      errors.push(
-        ...cardValidation.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`),
-      );
-    }
-    for (const printing of card.printings) {
-      const printingValidation = candidatePrintingValidator.safeParse(
-        candidatePrintingValidatorInput(printing),
-      );
-      if (!printingValidation.success) {
-        errors.push(
-          ...printingValidation.error.issues.map(
-            (issue) => `printings.${printing.short_code}.${issue.path.join(".")}: ${issue.message}`,
-          ),
-        );
-      }
-    }
-    const externalIds = card.printings.map((printing) => printing.external_id);
-    if (new Set(externalIds).size !== externalIds.length) {
-      errors.push("printings: two printings have the same code, finish and language");
-    }
-    const imageEdits = await checkImageEdits(trxRepos.submissionUploads, userId, card.printings);
-    errors.push(...imageEdits.errors, ...(await checkOtherSides(repo, card.printings)));
-    if (errors.length > 0) {
-      return { status: "invalid", errors };
-    }
-
     // Same link index and same gate as the batch ingest, so a submission links
     // exactly where a provider upload of the same card would.
     const linkIndex = await loadCandidateLinkIndex(repo);
     const liveCardId = resolveCardIdByName(linkIndex, card.name);
     const cardLinked = liveCardId !== null;
 
-    const ownedClaims = await ownedClaimedPrintingIds(repo, card.printings, liveCardId);
+    const faceIds = card.printings.flatMap((printing) =>
+      printing.sides.flatMap((side) => ("face_id" in side ? [side.face_id] : [])),
+    );
+    const faces = faceIds.length === 0 ? [] : await repo.facesByIds([...new Set(faceIds)]);
+    const faceById = new Map(faces.map((face) => [face.id, face]));
 
-    const candidateCardFields = buildCandidateCardFields(card);
+    const errors: string[] = [];
+    const cardValidation = candidateCardValidator.safeParse(
+      candidateCardValidatorInput({ ...card, printings: [] }),
+    );
+    if (!cardValidation.success) {
+      errors.push(
+        ...cardValidation.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`),
+      );
+    }
+    const printings: ResolvedPrinting[] = [];
+    for (const [index, sent] of card.printings.entries()) {
+      const resolved = resolvePrinting(index, sent, card, faceById, liveCardId);
+      if ("error" in resolved) {
+        errors.push(`printings.${index.toString()}: ${resolved.error}`);
+        continue;
+      }
+      printings.push(resolved);
+      const path = printingPath(resolved);
+      errors.push(...validationErrors(path, resolved.own, false));
+      if (resolved.paired !== null) {
+        errors.push(...validationErrors(`${path}.paired`, resolved.paired, true));
+        if (resolved.printingId !== null) {
+          errors.push(`${path}: only a new printing can have two sides`);
+        }
+        const problem = pairProblem(resolved.own.printing, resolved.paired.printing);
+        if (problem !== null) {
+          errors.push(`${path}: ${problem}`);
+        }
+      }
+    }
+    const externalIds = printings.map((printing) => printing.own.printing.external_id);
+    if (new Set(externalIds).size !== externalIds.length) {
+      errors.push("printings: two printings have the same code, finish and language");
+    }
+    const imageEdits = await checkImageEdits(trxRepos.submissionUploads, userId, printings);
+    errors.push(...imageEdits.errors);
+    if (errors.length > 0) {
+      return { status: "invalid", errors };
+    }
+
+    const ownedClaims = await ownedClaimedPrintingIds(repo, printings, liveCardId);
+
+    const candidateCardFields = buildCandidateCardFields({ ...card, printings: [] });
     const cardInsert: Insertable<CandidateCardsTable> = {
       provider: USER_SUBMISSION_PROVIDER,
       ...candidateCardFields,
@@ -365,28 +558,60 @@ export function ingestUserSubmission(
     };
     const candidateCardId = await repo.insertCandidateCard(cardInsert);
 
-    const printingEntries = card.printings.map((printing) => ({
-      fields: buildCandidatePrintingFields(printing),
-      otherFaceId: printing.other_face_id,
-      printingId: resolvePrintingLink(linkIndex, {
+    const entries = printings.map((printing) => {
+      const own = printing.own.printing;
+      const paired = printing.paired;
+      return {
+        printing,
+        fields: buildCandidatePrintingFields(own),
+        // A side paired with a side the catalog lacks is a new printing, whatever matches it.
+        printingId:
+          paired !== null && paired.faceId === null
+            ? null
+            : resolvePrintingLink(linkIndex, {
+                provider: USER_SUBMISSION_PROVIDER,
+                externalId: own.external_id,
+                shortCode: own.short_code,
+                finish: own.finish,
+                rarity: own.rarity,
+                markerSlugs: own.marker_slugs,
+                language: own.language,
+                size: own.size,
+                cardId: liveCardId,
+                pairedFaceId: paired?.faceId ?? null,
+                claimedPrintingId:
+                  printing.printingId !== null && ownedClaims.has(printing.printingId)
+                    ? printing.printingId
+                    : null,
+              }),
+      };
+    });
+    for (const entry of entries) {
+      const { own, paired } = entry.printing;
+      const pairId = paired === null ? null : crypto.randomUUID();
+      await repo.insertCandidatePrinting({
+        candidateCardId,
+        printingId: entry.printingId,
+        faceId: own.faceId,
+        pairId,
+        ...entry.fields,
+      });
+      if (paired === null) {
+        continue;
+      }
+      const pairedCardId = await repo.insertCandidateCard({
         provider: USER_SUBMISSION_PROVIDER,
-        externalId: printing.external_id,
-        shortCode: printing.short_code,
-        finish: printing.finish,
-        rarity: printing.rarity,
-        markerSlugs: printing.marker_slugs,
-        language: printing.language,
-        size: printing.size,
-        cardId: liveCardId,
-        otherFaceId: printing.other_face_id,
-        claimedPrintingId:
-          printing.printing_id !== null && ownedClaims.has(printing.printing_id)
-            ? printing.printing_id
-            : null,
-      }),
-    }));
-    for (const { fields, printingId, otherFaceId } of printingEntries) {
-      await repo.insertCandidatePrinting({ candidateCardId, printingId, otherFaceId, ...fields });
+        ...buildCandidateCardFields({ ...paired.card, printings: [] }),
+        submittedByUserId: userId,
+        submissionNote: null,
+      });
+      await repo.insertCandidatePrinting({
+        candidateCardId: pairedCardId,
+        printingId: null,
+        faceId: paired.faceId,
+        pairId,
+        ...buildCandidatePrintingFields(paired.printing),
+      });
     }
     for (const { url, edit } of imageEdits.edits) {
       await trxRepos.submissionUploads.setEdit(url, edit);
@@ -394,16 +619,16 @@ export function ingestUserSubmission(
 
     // A submission that changes nothing against the live catalog records an empty diff and resolves as already_correct, not an accept.
     const { snapshot, cardSlug } = await submissions.liveSnapshot(liveCardId, {
-      shortCodes: card.printings.map((printing) => printing.short_code),
-      printingIds: printingEntries.flatMap((entry) => entry.printingId ?? []),
+      shortCodes: entries.map((entry) => entry.printing.own.printing.short_code),
+      printingIds: entries.flatMap((entry) => entry.printingId ?? []),
     });
     const proposedDiff = computeProposedDiff(
       {
         card: candidateCardFields,
-        printings: printingEntries.map((entry) => ({
+        printings: entries.map((entry) => ({
           ...entry.fields,
           printingId: entry.printingId,
-          otherFaceId: entry.otherFaceId,
+          paired: entry.printing.paired !== null,
         })),
       },
       snapshot,
@@ -424,10 +649,16 @@ export function ingestUserSubmission(
     return {
       status: "ok",
       candidateCardId,
+      printings: printings.map(({ own }) => ({
+        publicCode: own.printing.public_code,
+        setName: own.printing.set_name,
+        language: own.printing.language,
+        finish: own.printing.finish,
+      })),
       target: {
         kind,
         cardSlug,
-        printingId: printingEntries.length === 1 ? (printingEntries[0]?.printingId ?? null) : null,
+        printingId: entries.length === 1 ? (entries[0]?.printingId ?? null) : null,
       },
     };
   });

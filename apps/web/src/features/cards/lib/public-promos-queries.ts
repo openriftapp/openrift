@@ -1,4 +1,4 @@
-import { joinCatalogCards } from "@openrift/shared/catalog-join";
+import { joinCatalogCards, printingFromEntry } from "@openrift/shared/catalog-join";
 import { promosContract } from "@openrift/shared/contracts/promos";
 import { MINUTE_MS } from "@openrift/shared/format-date";
 import type { PromosListResponse } from "@openrift/shared/types/api/catalog";
@@ -34,7 +34,9 @@ function enrichPromoList(response: PromosListResponse): EnrichedPromoList {
   const cards = joinCatalogCards(response.cards);
   const printings: Printing[] = response.printings.flatMap((p) => {
     const card = cards[p.cardId];
-    return card ? [{ ...p, setSlug: setSlugById.get(p.setId) ?? "", setReleased: true, card }] : [];
+    return card
+      ? [printingFromEntry(p, { setSlug: setSlugById.get(p.setId) ?? "", setReleased: true, card })]
+      : [];
   });
   return {
     channels: response.channels,

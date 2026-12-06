@@ -179,13 +179,13 @@ function PostComposer({
     queries: printingIds.map((printingId) => deskPrintingQueryOptions(printingId)),
   });
   const pairIds = printingIds.filter(
-    (_printingId, position) => results[position]?.data.printing.secondSide,
+    (_printingId, position) => results[position]?.data.printing.pairedSide,
   );
-  const secondSides = useSuspenseQueries({
+  const pairedSides = useSuspenseQueries({
     queries: pairIds.map((printingId) => deskPrintingQueryOptions(printingId, 2)),
   });
-  const secondSideByPrinting = new Map(
-    pairIds.map((printingId, position) => [printingId, secondSides[position]?.data.printing]),
+  const pairedSideByPrinting = new Map(
+    pairIds.map((printingId, position) => [printingId, pairedSides[position]?.data.printing]),
   );
 
   const [selected, setSelected] = useState(0);
@@ -211,7 +211,7 @@ function PostComposer({
         slide,
         printing:
           image?.face === "back"
-            ? (secondSideByPrinting.get(slide.printingId) ?? data.printing)
+            ? (pairedSideByPrinting.get(slide.printingId) ?? data.printing)
             : data.printing,
         image: image ?? null,
       },
@@ -474,7 +474,7 @@ function PostComposer({
                               </span>
                               <span className="text-muted-foreground block truncate text-xs">
                                 {[
-                                  candidate.printing.secondSide
+                                  candidate.printing.pairedSide
                                     ? deskFaceOptions(candidate.printing).find(
                                         (option) => option.value === candidate.image.face,
                                       )?.label

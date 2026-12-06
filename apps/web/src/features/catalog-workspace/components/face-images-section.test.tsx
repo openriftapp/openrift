@@ -119,7 +119,7 @@ const face = {
   expectedPrintingId: "OGN-001",
   fallbackArtMode: "auto",
   fallbackImageFileId: null,
-  otherFace: null,
+  pairedFace: null,
 } as unknown as AdminPrintingResponse;
 
 const inactive = {

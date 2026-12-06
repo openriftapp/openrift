@@ -27,7 +27,7 @@ export interface ProposedCard {
 /** The proposed printing values, in the shape `candidate_printings` stores them. */
 export interface ProposedPrinting {
   printingId?: string | null;
-  otherFaceId?: string | null;
+  paired?: boolean;
   shortCode: string;
   /** Part of the printing's identity, not a compared field. */
   finish?: string | null;
@@ -239,7 +239,7 @@ export function candidateReviewRepo(db: Kysely<Database>) {
         .selectFrom("candidatePrintings")
         .select([
           "printingId",
-          "otherFaceId",
+          sql<boolean>`pair_id is not null`.as("paired"),
           "shortCode",
           // Identity, not compared: a short code alone does not distinguish a
           // card's finishes and languages from one another.

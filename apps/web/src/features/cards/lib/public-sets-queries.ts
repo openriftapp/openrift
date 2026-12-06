@@ -1,4 +1,4 @@
-import { joinCatalogCards } from "@openrift/shared/catalog-join";
+import { joinCatalogCards, printingFromEntry } from "@openrift/shared/catalog-join";
 import { setsContract } from "@openrift/shared/contracts/sets";
 import { todayUtc, MINUTE_MS } from "@openrift/shared/format-date";
 import { isReleasedIn } from "@openrift/shared/set-release";
@@ -42,12 +42,11 @@ function enrichSetDetail(response: SetDetailResponse): EnrichedSetDetail {
     const card = cards[p.cardId];
     return card
       ? [
-          {
-            ...p,
+          printingFromEntry(p, {
             setSlug: response.set.slug,
             setReleased: isReleasedIn(response.set.releases, p.language, today),
             card,
-          },
+          }),
         ]
       : [];
   });

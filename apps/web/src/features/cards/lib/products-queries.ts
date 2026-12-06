@@ -1,4 +1,4 @@
-import { joinCatalogCards } from "@openrift/shared/catalog-join";
+import { joinCatalogCards, printingFromEntry } from "@openrift/shared/catalog-join";
 import type {
   ProductDetailResponse,
   ProductsListResponse,
@@ -61,12 +61,13 @@ function enrichProductDetail(response: ProductDetailResponse): EnrichedProductDe
     if (!set || !card) {
       continue;
     }
-    printings.push({
-      ...wire,
-      setSlug: set.slug,
-      setReleased: isReleasedIn(set.releases, wire.language, today),
-      card,
-    });
+    printings.push(
+      printingFromEntry(wire, {
+        setSlug: set.slug,
+        setReleased: isReleasedIn(set.releases, wire.language, today),
+        card,
+      }),
+    );
   }
   const printingsById: Record<string, Printing> = {};
   for (const printing of printings) {

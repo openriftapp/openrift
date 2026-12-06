@@ -9,14 +9,26 @@ const bird = stubPrinting({
   side: 1,
   cardId: "bird",
   card: { name: "Bird", slug: "bird", types: ["unit"] },
-  otherSide: { faceId: "f", cardId: "gold", cardName: "Gold", cardSlug: "gold", shortCode: "T-05" },
+  pairedSide: {
+    faceId: "f",
+    cardId: "gold",
+    cardName: "Gold",
+    cardSlug: "gold",
+    shortCode: "T-05",
+  },
 });
 const gold = stubPrinting({
   printingId: "pair",
   side: 2,
   cardId: "gold",
   card: { name: "Gold", slug: "gold", types: ["unit"] },
-  otherSide: { faceId: "f", cardId: "bird", cardName: "Bird", cardSlug: "bird", shortCode: "T-01" },
+  pairedSide: {
+    faceId: "f",
+    cardId: "bird",
+    cardName: "Bird",
+    cardSlug: "bird",
+    shortCode: "T-01",
+  },
 });
 
 function compute(countMode: "cards" | "copies") {

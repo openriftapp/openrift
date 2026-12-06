@@ -123,7 +123,7 @@ export interface PrintingImage {
 
 export type PrintingSide = 1 | 2;
 
-export interface PrintingOtherSide {
+export interface PrintingPairedSide {
   faceId: string;
   cardId: string;
   cardName: string;
@@ -135,6 +135,7 @@ export interface PrintingOtherSide {
   artVariant?: string;
   isSigned?: boolean;
   isOvernumbered?: boolean;
+  isLandscape?: boolean;
   markers?: Marker[];
 }
 
@@ -144,7 +145,7 @@ export interface Printing {
   side: PrintingSide;
   faceId: string;
   /** Present exactly when the printing is double-sided. */
-  otherSide?: PrintingOtherSide;
+  pairedSide?: PrintingPairedSide;
   cardId: string;
   /** Permalink segment, on the card detail payload only. See the wire schema. */
   slug?: string;

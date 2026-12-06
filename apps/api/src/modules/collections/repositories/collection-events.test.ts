@@ -17,7 +17,7 @@ describe("collectionEventsRepo", () => {
         cardName: "Bird",
         cardTypes: ["unit"],
         tags: [],
-        secondSide: { name: "Emperor of the Sands", types: ["legend"], tags: ["Azir"] },
+        pairedSide: { name: "Emperor of the Sands", types: ["legend"], tags: ["Azir"] },
       },
     ]);
     const repo = collectionEventsRepo(db);

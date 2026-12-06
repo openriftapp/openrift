@@ -58,8 +58,8 @@ describe("placePrintingGhosts", () => {
       imageUrl: null,
     });
     const pairs = [
-      makeAdminPrinting({ id: "with-buff", side: 2, language: "TC", otherFace: partner("buff") }),
-      makeAdminPrinting({ id: "with-mech", side: 2, language: "TC", otherFace: partner("mech") }),
+      makeAdminPrinting({ id: "with-buff", side: 2, language: "TC", pairedFace: partner("buff") }),
+      makeAdminPrinting({ id: "with-mech", side: 2, language: "TC", pairedFace: partner("mech") }),
     ];
 
     const { ghosts, occupiedIds } = placePrintingGhosts(

@@ -1,5 +1,4 @@
 import { labelMap } from "@openrift/shared/enum-label";
-import { shortCodeFromPublicCode } from "@openrift/shared/printing-code";
 import type { VariantLabelPrinting } from "@openrift/shared/printing-label";
 import type { SetListResponse } from "@openrift/shared/types/api/catalog";
 import type { EnumOrders } from "@openrift/shared/types/enums";
@@ -19,7 +18,6 @@ import type { PlaceholderField } from "@/features/cards/lib/card-placeholder-reg
 import { CardTextInput } from "@/features/contribute/components/card-text-input";
 import type { FieldFocusRequest } from "@/features/contribute/components/contribute-field-focus";
 import { FIELD_CONTROL } from "@/features/contribute/components/contribute-field-focus";
-import { OtherSideField } from "@/features/contribute/components/contribute-other-side-field";
 import type { LabelledControlProps } from "@/features/contribute/components/form-fields";
 import {
   FieldRow,
@@ -57,7 +55,8 @@ interface PrintingCardProps {
   onRemove?: () => void;
   collapsible?: boolean;
   reveal?: FieldFocusRequest | null;
-  doubleSided?: boolean;
+  showImageUrl?: boolean;
+  inheritsSide?: boolean;
 }
 
 const PRINTING_DETAIL_FIELDS = new Set<PlaceholderField>([
@@ -88,7 +87,8 @@ export function PrintingCard({
   onRemove,
   collapsible = true,
   reveal,
-  doubleSided = false,
+  showImageUrl = true,
+  inheritsSide = false,
 }: PrintingCardProps) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [lastReveal, setLastReveal] = useState(reveal ?? null);
@@ -102,40 +102,13 @@ export function PrintingCard({
   const resolvedSet = resolveSetFromPublicCode(printing.publicCode, setOptions);
   const codeEntered = (printing.publicCode ?? "").trim() !== "";
 
-  const canPair = printing.printingId === null;
-  const otherSide = canPair && (
-    <OtherSideField
-      value={printing.otherFaceId}
-      setSlug={printing.setId}
-      language={printing.language}
-      publicCode={printing.publicCode}
-      tokensOnly={doubleSided}
-      finishLabels={labels.finishes}
-      onChange={(faceId) => onChange("otherFaceId", faceId)}
-    />
-  );
-
-  const clearOtherSideUnless = (setSlug: string | null) => {
-    if (printing.otherFaceId !== null && setSlug !== printing.setId) {
-      onChange("otherFaceId", null);
-    }
-  };
-
   const handleSetChange = (slug: string | null) => {
-    clearOtherSideUnless(slug);
     onChange("setId", slug);
     const matched = sets.find((s) => s.slug === slug);
     onChange("setName", matched?.name ?? null);
   };
 
   const handleCodeChange = (next: string) => {
-    if (
-      printing.otherFaceId !== null &&
-      shortCodeFromPublicCode(next.trim()) !==
-        shortCodeFromPublicCode(printing.publicCode?.trim() ?? "")
-    ) {
-      onChange("otherFaceId", null);
-    }
     onChange("publicCode", next || null);
     const matched = resolveSetFromPublicCode(next, setOptions);
     onChange("setId", matched?.slug ?? null);
@@ -198,6 +171,7 @@ export function PrintingCard({
             <div className="grid gap-4 sm:grid-cols-2">
               <FieldRow
                 label={m.contribute_field_code()}
+                hint={m.contribute_hint_code()}
                 required
                 field="printing.publicCode"
                 error={errorAt(`printings[${index.toString()}].publicCode`)}
@@ -209,19 +183,22 @@ export function PrintingCard({
                   placeholder="OGN-066/298"
                 />
               </FieldRow>
-              <FieldRow
-                label={m.contribute_field_image_url()}
-                hint={m.contribute_hint_image_url()}
-                error={errorAt(`printings[${index.toString()}].imageUrl`)}
-              >
-                <ImageUrlInput
-                  value={printing.imageUrl ?? ""}
-                  onChange={(next) => onChange("imageUrl", next || null)}
-                />
-              </FieldRow>
+              {showImageUrl && (
+                <FieldRow
+                  label={m.contribute_field_image_url()}
+                  hint={m.contribute_hint_image_url()}
+                  error={errorAt(`printings[${index.toString()}].imageUrl`)}
+                >
+                  <ImageUrlInput
+                    value={printing.imageUrl ?? ""}
+                    onChange={(next) => onChange("imageUrl", next || null)}
+                  />
+                </FieldRow>
+              )}
             </div>
 
             {codeEntered &&
+              !inheritsSide &&
               (resolvedSet ? (
                 <p className="text-muted-foreground text-sm">
                   {m.contribute_printing_set_resolved({ name: resolvedSet.name })}
@@ -242,7 +219,6 @@ export function PrintingCard({
                   </FieldRow>
                 </div>
               ))}
-            {doubleSided && otherSide}
           </div>
 
           <Disclosure
@@ -253,35 +229,35 @@ export function PrintingCard({
             contentClassName="pt-6 flex flex-col gap-8"
           >
             <div className="flex flex-col gap-4">
-              <FieldRow label={m.contribute_field_name()} hint={m.contribute_hint_printed_name()}>
+              <FieldRow
+                label={m.contribute_field_printed_name()}
+                hint={m.contribute_hint_printed_name()}
+              >
                 <Input
                   value={printing.printedName}
                   onChange={(e) => onChange("printedName", e.target.value)}
                 />
               </FieldRow>
               <div className="grid gap-4 sm:grid-cols-3">
-                <FieldRow
-                  label={m.contribute_field_language()}
-                  error={errorAt(`printings[${index.toString()}].language`)}
-                >
-                  <SingleSelect
-                    value={printing.language}
-                    onChange={(v) => {
-                      if (v !== printing.language && printing.otherFaceId !== null) {
-                        onChange("otherFaceId", null);
-                      }
-                      onChange("language", v);
-                    }}
-                    options={languages.map((language) => language.code)}
-                    labels={labelMap(
-                      languages.map((language) => ({
-                        slug: language.code,
-                        label: language.name,
-                      })),
-                    )}
-                    placeholder={m.contribute_placeholder_language()}
-                  />
-                </FieldRow>
+                {!inheritsSide && (
+                  <FieldRow
+                    label={m.contribute_field_language()}
+                    error={errorAt(`printings[${index.toString()}].language`)}
+                  >
+                    <SingleSelect
+                      value={printing.language}
+                      onChange={(v) => onChange("language", v)}
+                      options={languages.map((language) => language.code)}
+                      labels={labelMap(
+                        languages.map((language) => ({
+                          slug: language.code,
+                          label: language.name,
+                        })),
+                      )}
+                      placeholder={m.contribute_placeholder_language()}
+                    />
+                  </FieldRow>
+                )}
                 <FieldRow label={m.contribute_field_rarity()} field="printing.rarity">
                   <SingleSelect
                     {...FIELD_CONTROL}
@@ -292,15 +268,17 @@ export function PrintingCard({
                     placeholder={m.contribute_placeholder_rarity()}
                   />
                 </FieldRow>
-                <FieldRow label={m.contribute_field_finish()}>
-                  <SingleSelect
-                    value={printing.finish}
-                    onChange={(v) => onChange("finish", v)}
-                    options={orders.finishes}
-                    labels={labels.finishes}
-                    placeholder={m.contribute_placeholder_finish()}
-                  />
-                </FieldRow>
+                {!inheritsSide && (
+                  <FieldRow label={m.contribute_field_finish()}>
+                    <SingleSelect
+                      value={printing.finish}
+                      onChange={(v) => onChange("finish", v)}
+                      options={orders.finishes}
+                      labels={labels.finishes}
+                      placeholder={m.contribute_placeholder_finish()}
+                    />
+                  </FieldRow>
+                )}
               </div>
               <div className="grid gap-4 sm:grid-cols-3">
                 <FieldRow label={m.contribute_field_art_variant()}>
@@ -319,6 +297,16 @@ export function PrintingCard({
                     onChange={(e) => onChange("artist", e.target.value || null)}
                   />
                 </FieldRow>
+                <FieldRow
+                  label={m.contribute_field_year()}
+                  hint={m.contribute_hint_year()}
+                  error={errorAt(`printings[${index.toString()}].printedYear`)}
+                >
+                  <NumberInput
+                    value={printing.printedYear}
+                    onChange={(v) => onChange("printedYear", v)}
+                  />
+                </FieldRow>
               </div>
               <div className="grid gap-4 sm:grid-cols-3">
                 <FieldRow label={m.contribute_field_signed()}>
@@ -333,6 +321,18 @@ export function PrintingCard({
                     checked={printing.isOvernumbered}
                     onCheckedChange={(checked) => onChange("isOvernumbered", checked)}
                     className="mt-1"
+                  />
+                </FieldRow>
+                <FieldRow
+                  label={m.contribute_field_markers_labelled()}
+                  hint={m.contribute_hint_markers()}
+                >
+                  <MultiSelectDropdown
+                    value={printing.markerSlugs}
+                    onChange={(v) => onChange("markerSlugs", v)}
+                    options={markers}
+                    placeholder={m.contribute_none()}
+                    searchPlaceholder={m.contribute_placeholder_markers_search()}
                   />
                 </FieldRow>
               </div>
@@ -364,7 +364,6 @@ export function PrintingCard({
               title={m.contribute_printing_rarely_needed()}
               contentClassName="pt-6 grid gap-4 sm:grid-cols-2"
             >
-              {!doubleSided && otherSide}
               <FieldRow label={m.contribute_field_size()}>
                 <SingleSelect
                   value={printing.size}
@@ -372,28 +371,6 @@ export function PrintingCard({
                   options={orders.cardSizes}
                   labels={labels.cardSizes}
                   placeholder={m.contribute_placeholder_size()}
-                />
-              </FieldRow>
-              <FieldRow
-                label={m.contribute_field_year()}
-                hint={m.contribute_hint_year()}
-                error={errorAt(`printings[${index.toString()}].printedYear`)}
-              >
-                <NumberInput
-                  value={printing.printedYear}
-                  onChange={(v) => onChange("printedYear", v)}
-                />
-              </FieldRow>
-              <FieldRow
-                label={m.contribute_field_markers_labelled()}
-                hint={m.contribute_hint_markers()}
-              >
-                <MultiSelectDropdown
-                  value={printing.markerSlugs}
-                  onChange={(v) => onChange("markerSlugs", v)}
-                  options={markers}
-                  placeholder={m.contribute_none()}
-                  searchPlaceholder={m.contribute_placeholder_markers_search()}
                 />
               </FieldRow>
               <FieldRow label={m.contribute_field_channels()} hint={m.contribute_hint_channels()}>

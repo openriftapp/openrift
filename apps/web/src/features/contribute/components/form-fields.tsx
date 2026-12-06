@@ -56,7 +56,7 @@ export function FieldRow({
     <Field
       data-invalid={error ? true : undefined}
       {...link.props}
-      className={cn(link.active && "ring-primary/40 -m-1 rounded-md p-1 ring-2 transition-shadow")}
+      className={cn(link.active && "outline-primary/40 rounded-md outline-2 outline-offset-4")}
     >
       <div className="flex items-center gap-1">
         <FieldLabel id={labelId} htmlFor={controlId}>

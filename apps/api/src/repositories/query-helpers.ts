@@ -313,8 +313,8 @@ export function cardTypesColumn() {
   return sql<CardType[]>`coalesce(mca.types, '{}')`.as("types");
 }
 
-/** Requires `printings as p` joined through its first side; null on a single-sided printing. */
-export function secondSideCard() {
+/** Requires `printings as p` joined through its side-1 face; null on a single-sided printing. */
+export function pairedSideCard() {
   return sql<(CardNameParts & { shortCode: string }) | null>`(
     SELECT json_build_object(
       'name', sc.name,
@@ -326,7 +326,7 @@ export function secondSideCard() {
       )
     )
     FROM faces sf JOIN cards sc ON sc.id = sf.card_id WHERE sf.id = p.face2_id
-  )`.as("secondSide");
+  )`.as("pairedSide");
 }
 
 /** `cardName` with " // <second card>" when the printing under `printings` is double-sided. */
@@ -337,9 +337,9 @@ export function pairedCardNameSql(cardName: string, printings = "p") {
   ), '')`;
 }
 
-export function pairedCardName(row: CardNameParts & { secondSide: CardNameParts | null }): string {
+export function pairedCardName(row: CardNameParts & { pairedSide: CardNameParts | null }): string {
   const name = legendDisplayName(row);
-  return row.secondSide === null ? name : `${name} // ${legendDisplayName(row.secondSide)}`;
+  return row.pairedSide === null ? name : `${name} // ${legendDisplayName(row.pairedSide)}`;
 }
 
 export function selectCopyWithCard(db: Kysely<Database>) {
@@ -379,7 +379,7 @@ export async function printingDetailsByIds(
       "card.name as name",
       cardTypesColumn(),
       "card.tags as tags",
-      secondSideCard(),
+      pairedSideCard(),
       "pf.setId",
       "pf.rarity",
       "pf.finish",

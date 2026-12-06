@@ -73,7 +73,7 @@ describe("adminPrintingLabel", () => {
       ...PLAIN,
       shortCode: "RAD-T07",
       side: 2,
-      otherFace: {
+      pairedFace: {
         faceId: "face-2",
         cardId: "other-card",
         cardName: "Shield",

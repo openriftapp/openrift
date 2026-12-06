@@ -1,9 +1,9 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 
-import { ContributeAddPrintingPage } from "@/features/contribute/components/contribute-add-printing-page";
+import { ContributeNewVersionPage } from "@/features/contribute/components/contribute-new-version-page";
 
 export const Route = createLazyFileRoute(
   "/_app/_authenticated/contribute_/card_/$cardSlug_/printing",
 )({
-  component: ContributeAddPrintingPage,
+  component: ContributeNewVersionPage,
 });

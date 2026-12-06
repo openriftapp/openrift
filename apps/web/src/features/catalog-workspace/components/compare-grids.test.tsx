@@ -82,7 +82,7 @@ const face = {
   size: "standard",
   markerSlugs: [],
   expectedPrintingId: "OGN-001",
-  otherFace: null,
+  pairedFace: null,
 } as unknown as AdminPrintingResponse;
 
 const otherPrinting = {

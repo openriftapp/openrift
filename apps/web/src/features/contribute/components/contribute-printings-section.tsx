@@ -1,5 +1,4 @@
 import { labelMap } from "@openrift/shared/enum-label";
-import { WellKnown } from "@openrift/shared/well-known";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 
@@ -61,8 +60,7 @@ export function ContributePrintingsSection({
   const markerLabels = labelMap(markerOptions);
   const printingVariants = form.printings.map((p) => toVariantLabelPrinting(p, markerLabels));
 
-  const single = scope === "printing";
-  const isToken = form.card.superTypes.includes(WellKnown.superType.TOKEN);
+  const single = scope !== "card";
 
   const list = (
     <div className="flex flex-col gap-4">
@@ -78,7 +76,8 @@ export function ContributePrintingsSection({
           onToggle={() => setActivePrinting(index === activePrinting ? null : index)}
           collapsible={!single}
           reveal={reveal}
-          doubleSided={isToken}
+          showImageUrl={scope === "card" || scope === "printing"}
+          inheritsSide={scope === "paired-side"}
           errorAt={errorAt}
           sets={setListData.sets}
           languages={languages}

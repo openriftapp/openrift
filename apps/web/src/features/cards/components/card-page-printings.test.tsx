@@ -121,7 +121,7 @@ describe("CardPagePrintings", () => {
       shortCode: "OGN-2",
       language: "EN",
       side: 1,
-      otherSide: {
+      pairedSide: {
         faceId: "face-2",
         cardId: "back-card",
         cardName: "Back Card",

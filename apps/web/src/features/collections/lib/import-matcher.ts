@@ -134,9 +134,9 @@ function narrowToPair(candidates: Printing[], entry: ImportEntry): Printing[] {
   }
   const pairs = candidates.filter(
     (printing) =>
-      printing.otherSide !== undefined &&
+      printing.pairedSide !== undefined &&
       sameName(entry.cardName, legendDisplayName(printing.card)) &&
-      sameName(paired, printing.otherSide.cardName),
+      sameName(paired, printing.pairedSide.cardName),
   );
   return pairs.length > 0 ? pairs : candidates;
 }

@@ -27,7 +27,7 @@ function submission(slug: string, note: string | null, name?: string): CardSubmi
       might_bonus: null,
       tags: [],
     },
-    printings: [{ public_code: "US-001/100", finish: "normal", language: "EN" }],
+    printings: [{ sides: [{ public_code: "US-001/100", finish: "normal", language: "EN" }] }],
     submissionNote: note,
   };
 }
@@ -216,7 +216,17 @@ describe.skipIf(!ctx)("ingestUserSubmission integration", () => {
       return {
         ...input,
         printings: [
-          { ...input.printings[0]!, image_url: url, image_edit: { quad: null, rotation: 90 } },
+          {
+            sides: [
+              {
+                public_code: "US-001/100",
+                finish: "normal",
+                language: "EN",
+                image_url: url,
+                image_edit: { quad: null, rotation: 90 },
+              },
+            ],
+          },
         ],
       };
     };

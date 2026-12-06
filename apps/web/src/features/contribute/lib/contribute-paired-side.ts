@@ -1,15 +1,15 @@
-import { shortCodeFromPublicCode } from "@openrift/shared/printing-code";
+import { normalizePrintedCode, shortCodeFromPublicCode } from "@openrift/shared/printing-code";
 import type { Card, Printing } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
 
-export interface OtherSideOption {
+export interface PairableSide {
   faceId: string;
   cardName: string;
   publicCode: string;
   finish: string;
 }
 
-export function otherSideOptions(
+export function pairableSides(
   printings: readonly Printing[],
   cardsById: Readonly<Record<string, Card>>,
   scope: {
@@ -18,13 +18,13 @@ export function otherSideOptions(
     publicCode?: string | null;
     tokensOnly?: boolean;
   },
-): OtherSideOption[] {
+): PairableSide[] {
   if (scope.setSlug === null) {
     return [];
   }
   const language = scope.language ?? "EN";
-  const ownCode = (shortCodeFromPublicCode(scope.publicCode?.trim() ?? "") ?? "").toUpperCase();
-  const byFace = new Map<string, OtherSideOption>();
+  const ownCode = comparableCode(scope.publicCode ?? null);
+  const byFace = new Map<string, PairableSide>();
   for (const printing of printings) {
     const card = cardsById[printing.cardId];
     if (
@@ -50,4 +50,19 @@ export function otherSideOptions(
       a.cardName.localeCompare(b.cardName) ||
       a.finish.localeCompare(b.finish),
   );
+}
+
+/** The server refuses a pair whose sides share a code, so the wizard catches it first. */
+export function sharesCode(first: string | null, other: string | null): boolean {
+  return comparableCode(first) !== "" && comparableCode(first) === comparableCode(other);
+}
+
+/** Side 1 is the face whose code sorts first. */
+export function compareSideCodes(first: string | null, other: string | null): number {
+  return comparableCode(first).localeCompare(comparableCode(other));
+}
+
+function comparableCode(value: string | null): string {
+  const printed = normalizePrintedCode(value ?? "");
+  return (shortCodeFromPublicCode(printed) ?? printed).toUpperCase();
 }

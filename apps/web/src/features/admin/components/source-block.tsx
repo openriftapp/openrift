@@ -1,5 +1,5 @@
 import { getOrientation } from "@openrift/shared/card-orientation";
-import type { AcceptSecondSide } from "@openrift/shared/contracts/admin/card-mutations";
+import type { AcceptPairedSide } from "@openrift/shared/contracts/admin/card-mutations";
 import { pluralize } from "@openrift/shared/strings";
 import type {
   AdminCardDetailResponse,
@@ -32,10 +32,10 @@ import {
   unlinkedCandidatesForSource,
   unlinkedGroupCandidates,
 } from "@/features/admin/lib/candidate-groups";
-import type { AddStep, PendingAdd, SecondPick } from "@/features/admin/lib/pair-add-steps";
+import type { AddStep, PendingAdd, PairedPick } from "@/features/admin/lib/pair-add-steps";
 import {
   confirmAddStep,
-  secondSideMissing,
+  pairedSideMissing,
   startAddStep,
 } from "@/features/admin/lib/pair-add-steps";
 import type { PrintingFieldOverrides } from "@/features/admin/lib/printing-fields";
@@ -117,16 +117,18 @@ export function SourceBlock({
   function addPrinting(
     candidate: CandidatePrintingResponse,
     overrides?: PrintingFieldOverrides,
-    secondSide?: AcceptSecondSide,
+    pairedSide?: AcceptPairedSide,
   ) {
     if (cardId === undefined) {
       return;
     }
-    acceptPrintingGroup.mutate({
-      cardId,
+    const own = {
       printingFields: buildPrintingFieldsFromCandidate(candidate, overrides),
       candidatePrintingIds: unlinkedGroupCandidates(detail, candidate.id).map((entry) => entry.id),
-      secondSide,
+    };
+    acceptPrintingGroup.mutate({
+      cardId,
+      sides: pairedSide === undefined ? [own] : [own, pairedSide],
     });
   }
 
@@ -142,12 +144,12 @@ export function SourceBlock({
       setPendingAdd(step.pending);
       return;
     }
-    addPrinting(step.candidate, step.overrides, step.secondSide);
+    addPrinting(step.candidate, step.overrides, step.pairedSide);
   }
 
-  function startAdd(candidate: CandidatePrintingResponse, second?: SecondPick) {
+  function startAdd(candidate: CandidatePrintingResponse, paired?: PairedPick) {
     setPairingId(null);
-    runStep(startAddStep(candidate, second));
+    runStep(startAddStep(candidate, paired));
   }
 
   function confirmMissing(overrides: PrintingFieldOverrides) {
@@ -289,12 +291,12 @@ export function SourceBlock({
         }}
         sourceLabel={block.provider}
         title={
-          pendingAdd?.stage === "second" && pendingAdd.second && "candidate" in pendingAdd.second
-            ? `Add the other face, ${pendingAdd.second.candidate.shortCode}`
+          pendingAdd?.stage === "paired" && pendingAdd.paired && "candidate" in pendingAdd.paired
+            ? `Add the other face, ${pendingAdd.paired.candidate.shortCode}`
             : undefined
         }
         confirmLabel={
-          pendingAdd?.stage === "first" && secondSideMissing(pendingAdd.second).length > 0
+          pendingAdd?.stage === "own" && pairedSideMissing(pendingAdd.paired).length > 0
             ? "Next"
             : undefined
         }

@@ -1,7 +1,8 @@
 import { hasFieldValue } from "@openrift/shared/catalog-field-compare";
 import type {
+  AcceptPairedSide,
   AcceptPrintingBody,
-  AcceptSecondSide,
+  AcceptPrintingGroup,
 } from "@openrift/shared/contracts/admin/card-mutations";
 import type {
   DeskCreateInput,
@@ -61,7 +62,13 @@ interface DraftFaceCard {
 }
 
 export type DraftFace =
-  | { mode: "new"; fields: DraftFaceFields; images: DraftImage[]; card?: DraftFaceCard }
+  | {
+      mode: "new";
+      fields: DraftFaceFields;
+      images: DraftImage[];
+      card?: DraftFaceCard;
+      candidatePrintingIds?: string[];
+    }
   | {
       mode: "existing";
       faceId: string;
@@ -117,7 +124,7 @@ export interface DuplicateProbe {
   size: string;
   markerSlugs: readonly string[];
   distributionChannelSlugs: readonly string[];
-  secondFaceId: string | null;
+  pairedFaceId: string | null;
 }
 
 export interface DuplicateCandidate {
@@ -213,25 +220,25 @@ export function existingFacesFromDeskRows(rows: readonly DeskPrintingRow[]): Exi
     }
   }
   for (const row of rows) {
-    const second = row.secondSide;
-    if (second && !faces.has(second.faceId)) {
+    const paired = row.pairedSide;
+    if (paired && !faces.has(paired.faceId)) {
       const fields = emptyFaceFields({
-        shortCode: second.shortCode,
-        codeTba: isTbaCode(second.publicCode),
-        publicCode: second.publicCode,
-        setId: second.setId,
-        setName: second.setName,
-        language: second.language,
-        finish: second.finish,
-        rarity: second.rarity,
-        artist: second.artist,
-        markerSlugs: [...second.markerSlugs],
+        shortCode: paired.shortCode,
+        codeTba: isTbaCode(paired.publicCode),
+        publicCode: paired.publicCode,
+        setId: paired.setId,
+        setName: paired.setName,
+        language: paired.language,
+        finish: paired.finish,
+        rarity: paired.rarity,
+        artist: paired.artist,
+        markerSlugs: [...paired.markerSlugs],
       });
-      faces.set(second.faceId, {
+      faces.set(paired.faceId, {
         mode: "existing",
-        faceId: second.faceId,
-        cardName: second.cardName,
-        cardSlug: second.cardSlug,
+        faceId: paired.faceId,
+        cardName: paired.cardName,
+        cardSlug: paired.cardSlug,
         cardType: null,
         printingId: row.printingId,
         imageUrl: null,
@@ -311,13 +318,13 @@ export function draftFromDeskPrinting(
   printing: DeskPrintingRow,
 ): CreationDraft {
   const faces: DraftFace[] = [existingFaceFromDeskRow(printing)];
-  const second = printing.secondSide;
-  if (second) {
-    const secondFace = existingFacesFromDeskRows([printing]).find(
-      (face) => face.faceId === second.faceId,
+  const paired = printing.pairedSide;
+  if (paired) {
+    const pairedFace = existingFacesFromDeskRows([printing]).find(
+      (face) => face.faceId === paired.faceId,
     );
-    if (secondFace) {
-      faces.push(secondFace);
+    if (pairedFace) {
+      faces.push(pairedFace);
     }
   }
   return {
@@ -370,16 +377,66 @@ function faceFieldsFromCandidate(
   });
 }
 
-function otherSideFace(
-  otherSide: NonNullable<CandidatePrintingResponse["otherSide"]>,
+type CandidatePairedSide = NonNullable<CandidatePrintingResponse["pairedSide"]>;
+
+function describedSideFace(
+  paired: CandidatePairedSide,
+  own: CandidatePrintingResponse,
+  sourceLabel: string,
+): DraftFace {
+  const publicCode = paired.publicCode ?? "";
+  const card =
+    paired.cardId && paired.cardSlug
+      ? { id: paired.cardId, slug: paired.cardSlug, name: paired.cardName ?? "" }
+      : undefined;
+  return {
+    mode: "new",
+    ...(card === undefined ? {} : { card }),
+    candidatePrintingIds: [paired.candidatePrintingId],
+    fields: emptyFaceFields({
+      shortCode: shortCodeFromPublicCode(publicCode) ?? publicCode,
+      publicCode,
+      setSlug: own.setId ?? "",
+      setName: own.setName,
+      language: own.language ?? "",
+      finish: own.finish ?? "",
+      rarity: paired.rarity ?? own.rarity ?? "",
+      artVariant: paired.artVariant ?? "",
+      isSigned: paired.isSigned ?? false,
+      isOvernumbered: paired.isOvernumbered ?? false,
+      artist: paired.artist ?? "",
+      markerSlugs: [...paired.markerSlugs],
+      printedYear: paired.printedYear,
+      printedName: paired.printedName,
+      printedRulesText: paired.printedRulesText,
+      printedEffectText: paired.printedEffectText,
+      flavorText: paired.flavorText,
+    }),
+    images: paired.imageUrl
+      ? [
+          {
+            kind: "source",
+            key: `source:${paired.candidatePrintingId}`,
+            url: paired.imageUrl,
+            label: `${sourceLabel} scan`,
+            attached: true,
+          },
+        ]
+      : [],
+  };
+}
+
+function listedSideFace(
+  paired: CandidatePairedSide,
+  faceId: string,
   language: string,
 ): ExistingDraftFace {
-  const publicCode = otherSide.publicCode ?? "";
+  const publicCode = paired.publicCode ?? "";
   return {
     mode: "existing",
-    faceId: otherSide.faceId,
-    cardName: otherSide.cardName ?? "",
-    cardSlug: otherSide.cardSlug ?? "",
+    faceId,
+    cardName: paired.cardName ?? "",
+    cardSlug: paired.cardSlug ?? "",
     cardType: null,
     printingId: "",
     imageUrl: null,
@@ -412,8 +469,13 @@ export function draftFromCandidatePrinting(
   const faces: DraftFace[] = [
     { mode: "new", fields: faceFieldsFromCandidate(candidate, setReleaseYears), images },
   ];
-  if (candidate.otherSide !== null) {
-    faces.push(otherSideFace(candidate.otherSide, candidate.language ?? ""));
+  const paired = candidate.pairedSide;
+  if (paired !== null) {
+    faces.push(
+      paired.faceId === null
+        ? describedSideFace(paired, candidate, sourceLabel)
+        : listedSideFace(paired, paired.faceId, candidate.language ?? ""),
+    );
   }
   return {
     target: "accept",
@@ -506,15 +568,15 @@ export function validateDraft(draft: CreationDraft): DraftIssue[] {
   if (draft.faces.length > 2) {
     issues.push({ path: "faces", message: "A printing has at most two faces." });
   }
-  const [first, second] = draft.faces;
-  if (first?.mode === "existing" && second?.mode === "existing" && first.faceId === second.faceId) {
+  const [first, paired] = draft.faces;
+  if (first?.mode === "existing" && paired?.mode === "existing" && first.faceId === paired.faceId) {
     issues.push({ path: "faces.1", message: "The two faces must be different." });
   }
   if (
-    second?.mode === "existing" &&
-    second.fields.language !== "" &&
+    paired?.mode === "existing" &&
+    paired.fields.language !== "" &&
     first !== undefined &&
-    second.fields.language !== first.fields.language
+    paired.fields.language !== first.fields.language
   ) {
     issues.push({ path: "faces.1", message: "Pick a back face in the front face's language." });
   }
@@ -551,7 +613,7 @@ export function duplicateProbeFromDeskRow(row: DeskPrintingRow): DuplicateProbe 
     size: row.size,
     markerSlugs: row.markerSlugs,
     distributionChannelSlugs: row.distributionChannelSlugs,
-    secondFaceId: row.secondSide?.faceId ?? null,
+    pairedFaceId: row.pairedSide?.faceId ?? null,
   };
 }
 
@@ -567,7 +629,7 @@ export function duplicateProbeFromAdminPrinting(printing: AdminPrintingResponse)
     size: printing.size,
     markerSlugs: printing.markerSlugs,
     distributionChannelSlugs: printing.distributionChannelSlugs,
-    secondFaceId: printing.otherFace?.faceId ?? null,
+    pairedFaceId: printing.pairedFace?.faceId ?? null,
   };
 }
 
@@ -578,7 +640,7 @@ function sameBack(
 ): boolean {
   const back = draft.faces.at(1);
   if (back === undefined) {
-    return probe.secondFaceId === null;
+    return probe.pairedFaceId === null;
   }
   const faceId =
     back.mode === "existing"
@@ -587,7 +649,7 @@ function sameBack(
           { ...back.fields, language: draft.faces.at(0)?.fields.language ?? "" },
           knownFaces.filter((face) => face.cardSlug === (back.card?.slug ?? face.cardSlug)),
         )?.faceId;
-  return faceId !== undefined && faceId === probe.secondFaceId;
+  return faceId !== undefined && faceId === probe.pairedFaceId;
 }
 
 /**
@@ -670,7 +732,7 @@ function requireFirstFace(draft: CreationDraft): DraftFace {
   return face;
 }
 
-type SidePrintingFields = Extract<AcceptSecondSide, { cardId: string }>["printingFields"];
+type SidePrintingFields = Extract<AcceptPairedSide, { cardId: string }>["printingFields"];
 
 function sidePrintingFields(fields: DraftFaceFields, language: string): SidePrintingFields {
   const shortCode = fields.shortCode.trim();
@@ -710,20 +772,25 @@ function sidePrintingFields(fields: DraftFaceFields, language: string): SidePrin
   return printingFields;
 }
 
-/** The back takes the front's language: the server refuses a printing with two. */
-function secondSide(draft: CreationDraft, cardId: string): AcceptSecondSide | undefined {
-  const second = draft.faces.at(1);
-  if (!second) {
+/** The paired side takes the own side's language: the server refuses a printing with two. */
+function pairedSide(draft: CreationDraft, cardId: string): AcceptPairedSide | undefined {
+  const paired = draft.faces.at(1);
+  if (!paired) {
     return undefined;
   }
-  if (second.mode === "existing") {
-    return { faceId: second.faceId };
+  if (paired.mode === "existing") {
+    return { faceId: paired.faceId };
   }
   const language = requireFirstFace(draft).fields.language;
+  const printingFields = sidePrintingFields(paired.fields, language);
+  const sourceImage = paired.images.find((image) => image.kind === "source" && image.attached);
+  if (sourceImage?.kind === "source") {
+    printingFields.imageUrl = sourceImage.url;
+  }
   return {
-    cardId: second.card?.id ?? cardId,
-    printingFields: sidePrintingFields(second.fields, language),
-    candidatePrintingIds: [],
+    cardId: paired.card?.id ?? cardId,
+    printingFields,
+    candidatePrintingIds: paired.candidatePrintingIds ?? [],
   };
 }
 
@@ -734,7 +801,7 @@ export function toDeskCreateInput(draft: CreationDraft): DeskCreateInput {
   const face = requireFirstFace(draft);
   const { fields } = face;
   const basePrintingId = face.mode === "existing" ? face.printingId : draft.basePrintingId;
-  const second = secondSide(draft, draft.card.id);
+  const paired = pairedSide(draft, draft.card.id);
   return {
     cardId: draft.card.id,
     ...deskCreateFields({
@@ -749,18 +816,15 @@ export function toDeskCreateInput(draft: CreationDraft): DeskCreateInput {
     basePrintingId,
     duplicateFrom: draft.duplicateFrom,
     ...(picksRarity(draft) ? { rarity: fields.rarity } : {}),
-    secondSide:
-      second === undefined || "faceId" in second
-        ? second
-        : { cardId: second.cardId, printingFields: second.printingFields },
+    pairedSide:
+      paired === undefined || "faceId" in paired
+        ? paired
+        : { cardId: paired.cardId, printingFields: paired.printingFields },
   };
 }
 
-export interface AcceptInput {
+export interface AcceptInput extends AcceptPrintingGroup {
   cardId: string;
-  printingFields: AcceptPrintingBody["printingFields"];
-  candidatePrintingIds: string[];
-  secondSide?: AcceptSecondSide;
 }
 
 export function toAcceptInput(draft: CreationDraft, cardId?: string): AcceptInput {
@@ -780,13 +844,9 @@ export function toAcceptInput(draft: CreationDraft, cardId?: string): AcceptInpu
   if (sourceImage?.kind === "source") {
     printingFields.imageUrl = sourceImage.url;
   }
-  const second = secondSide(draft, resolvedCardId);
-  return {
-    cardId: resolvedCardId,
-    printingFields,
-    candidatePrintingIds: [...draft.candidatePrintingIds],
-    ...(second === undefined ? {} : { secondSide: second }),
-  };
+  const own = { printingFields, candidatePrintingIds: [...draft.candidatePrintingIds] };
+  const paired = pairedSide(draft, resolvedCardId);
+  return { cardId: resolvedCardId, sides: paired === undefined ? [own] : [own, paired] };
 }
 
 /** The accept path does not write dates or the note; these go through a desk update after it. */

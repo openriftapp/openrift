@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-import { privateSeoHead } from "@/lib/seo";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_app/_authenticated/contribute_/image")({
-  head: () => privateSeoHead("Add a missing image"),
+  beforeLoad: () => {
+    throw redirect({ to: "/contribute", replace: true, statusCode: 301 });
+  },
 });

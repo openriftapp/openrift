@@ -13,7 +13,7 @@ import {
 import { prefillFromCard } from "@/features/contribute/lib/contribute-json";
 import { m } from "@/paraglide/messages.js";
 
-const routeApi = getRouteApi("/_app/_authenticated/contribute_/card_/$cardSlug");
+const routeApi = getRouteApi("/_app/_authenticated/contribute_/card_/$cardSlug_/fix");
 
 export function ContributeCorrectionPage() {
   const { cardSlug } = routeApi.useParams();

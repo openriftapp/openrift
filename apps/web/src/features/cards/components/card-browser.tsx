@@ -33,7 +33,7 @@ import { selectionFindBy, tileSiblings } from "@/features/cards/lib/card-tiles";
 import { fromWireFacets, fromWireFilterCounts } from "@/features/cards/lib/cards-facets";
 import type { UseCardsResult } from "@/features/cards/lib/catalog-queries";
 import { filterPrintingsByLanguages } from "@/features/cards/lib/filter-printings-by-languages";
-import { OtherSideContext, otherSideLookup } from "@/features/cards/lib/other-side-context";
+import { PairedSideContext, pairedSideLookup } from "@/features/cards/lib/paired-side-context";
 import {
   CardRowActionsStoreContext,
   useOwnCardRowActionsStore,
@@ -448,7 +448,7 @@ export function CardBrowser() {
         hiddenSections={hiddenFilterSections}
         ownedCountMax={live ? ownedCountBound : undefined}
       >
-        <OtherSideContext value={otherSideLookup(printingsBySideKey)}>
+        <PairedSideContext value={pairedSideLookup(printingsBySideKey)}>
           <BrowserCardViewer
             items={items}
             totalItems={allPrintings.length}
@@ -479,7 +479,7 @@ export function CardBrowser() {
               actions={detailActions}
             />
           </BrowserCardViewer>
-        </OtherSideContext>
+        </PairedSideContext>
 
         {/* Variant×collection popover. Self-subscribes to the add-mode store so
           opening it never re-renders this grid. */}

@@ -69,8 +69,7 @@ describe("useAcceptPrintingGroup", () => {
     await act(async () => {
       await result.current.mutateAsync({
         cardId: "019cfc3b-0388-743b-8b2e-7e64f56850c3",
-        printingFields: {} as never,
-        candidatePrintingIds: [],
+        sides: [{ printingFields: {} as never, candidatePrintingIds: [] }],
       });
     });
 

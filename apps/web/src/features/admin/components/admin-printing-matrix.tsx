@@ -65,7 +65,7 @@ export function AdminPrintingMatrix({
   const { languages } = groupAdminPrintingDesigns(ordered);
   const sets = [...Map.groupBy(ordered, (printing) => printing.setId).values()];
   const columns: MatrixColumns = printings === undefined ? "flow" : "printing";
-  const paired = printings?.some((printing) => printing.otherFace !== null) === true;
+  const paired = printings?.some((printing) => printing.pairedFace !== null) === true;
 
   return (
     <div className="flex flex-col gap-3">
@@ -246,8 +246,8 @@ function PrintingCell({
     (candidate) => candidate.isActive,
   );
   const url = image === undefined ? null : printingImageDisplayUrl(image);
-  const pairs = bothFaces && printing.otherFace !== null;
-  const otherUrl = printing.otherFace?.imageUrl ?? null;
+  const pairs = bothFaces && printing.pairedFace !== null;
+  const otherUrl = printing.pairedFace?.imageUrl ?? null;
   const [previewOther, setPreviewOther] = useState(false);
   const hover = usePrintingHoverStore();
   const active = usePrintingHoverState((state) => state.printingId === printing.id);
@@ -341,7 +341,7 @@ function DesignInfo({
   isNew: boolean;
 }) {
   const printing = design.lead;
-  const pairNames = printing.otherFace !== null && (
+  const pairNames = printing.pairedFace !== null && (
     <p className="text-muted-foreground text-xs">{printingPairName(printing, cardName)}</p>
   );
   const { labels } = useEnumOrders();

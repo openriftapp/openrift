@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { CardDetailArt } from "@/features/cards/components/card-detail/card-detail-art";
 import { DoubleSidedFlip } from "@/features/cards/components/double-sided-flip";
-import { otherSideOf, otherSideSearchSide } from "@/features/cards/lib/printing-designs";
+import { pairedSideOf, pairedSideSearchSide } from "@/features/cards/lib/printing-designs";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useDisplayStore } from "@/stores/display-store";
 
@@ -29,9 +29,9 @@ export function CardPageHero({
   const prefersImages = useDisplayStore((state) => state.showImages);
   // The server cannot see the persisted preference, so the first client render matches it.
   const showImages = !hydrated || prefersImages;
-  const otherSide = printing.otherSide;
-  const otherSidePrinting = otherSide
-    ? otherSideOf(printing, [...siblings, ...otherCardSides])
+  const pairedSide = printing.pairedSide;
+  const pairedSidePrinting = pairedSide
+    ? pairedSideOf(printing, [...siblings, ...otherCardSides])
     : undefined;
   const heroArt = (
     <CardDetailArt printing={printing} showImages={showImages} sizes={HERO_SIZES} frame="native" />
@@ -40,14 +40,14 @@ export function CardPageHero({
   return (
     <div className="flex shrink-0 flex-col gap-3 md:w-80">
       {top}
-      {otherSide ? (
+      {pairedSide ? (
         <DoubleSidedFlip
           key={sideKey(printing)}
-          otherSide={otherSide}
+          pairedSide={pairedSide}
           back={
-            otherSidePrinting && (
+            pairedSidePrinting && (
               <CardDetailArt
-                printing={otherSidePrinting}
+                printing={pairedSidePrinting}
                 showImages={showImages}
                 sizes={HERO_SIZES}
                 loading="lazy"
@@ -58,15 +58,15 @@ export function CardPageHero({
           onFlip={() =>
             void navigate({
               to: "/cards/$cardSlug/{-$printingSlug}",
-              params: { cardSlug: otherSide.cardSlug, printingSlug: printing.slug },
-              search: { side: otherSideSearchSide(printing) },
+              params: { cardSlug: pairedSide.cardSlug, printingSlug: printing.slug },
+              search: { side: pairedSideSearchSide(printing) },
             })
           }
           renderLink={(pill) => (
             <Link
               to="/cards/$cardSlug/{-$printingSlug}"
-              params={{ cardSlug: otherSide.cardSlug, printingSlug: printing.slug }}
-              search={{ side: otherSideSearchSide(printing) }}
+              params={{ cardSlug: pairedSide.cardSlug, printingSlug: printing.slug }}
+              search={{ side: pairedSideSearchSide(printing) }}
               {...pill}
             />
           )}

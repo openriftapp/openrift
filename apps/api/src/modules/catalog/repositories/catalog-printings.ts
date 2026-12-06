@@ -1,9 +1,9 @@
-import type { PrintingOtherSide, PrintingSide } from "@openrift/shared/types/catalog";
+import type { PrintingPairedSide, PrintingSide } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
 import type { Kysely, Selectable } from "kysely";
 import { sql } from "kysely";
 
-import { primaryCardTypeSql } from "../../../db/helpers.js";
+import { cardHasType, primaryCardTypeSql } from "../../../db/helpers.js";
 import type { Database } from "../../../db/tables.js";
 import type { FacesTable, PrintingsTable } from "../../../db/tables/catalog.js";
 import type { PrintingSidesOrderedView } from "../../../db/tables/views.js";
@@ -91,10 +91,10 @@ type CatalogPrintingRow = Pick<
   fallbackImageId: string | null;
 };
 
-type OtherSideRow = Omit<PrintingOtherSide, "markers"> & { markerSlugs: string[] };
+type PairedSideRow = Omit<PrintingPairedSide, "markers"> & { markerSlugs: string[] };
 
 /** Reads that return a subset of sides carry the other side's card, since its row may be missing. */
-type CatalogPrintingSubsetRow = CatalogPrintingRow & { otherSide: OtherSideRow | null };
+type CatalogPrintingSubsetRow = CatalogPrintingRow & { pairedSide: PairedSideRow | null };
 
 export type VariantSiblingRow = Pick<
   PrintingSidesOrderedView,
@@ -135,7 +135,7 @@ const SIDE_COLUMNS = [
 
 // `uq_face_images_active` allows one active image per face, so `imageId` equals the
 // other side's `images[0]`, which `joinCatalog` reads for the same field.
-const OTHER_SIDE = sql<OtherSideRow | null>`(
+const PAIRED_SIDE = sql<PairedSideRow | null>`(
   SELECT json_strip_nulls(json_build_object(
     'faceId', ofc.id,
     'cardId', oc.id,
@@ -148,6 +148,7 @@ const OTHER_SIDE = sql<OtherSideRow | null>`(
     'artVariant', ofc.art_variant,
     'isSigned', ofc.is_signed,
     'isOvernumbered', ofc.is_overnumbered,
+    'isLandscape', NULLIF(${cardHasType("oc.id", WellKnown.cardType.BATTLEFIELD)}, false),
     'markerSlugs', ofc.marker_slugs
   ))
   FROM printings op
@@ -155,14 +156,14 @@ const OTHER_SIDE = sql<OtherSideRow | null>`(
   JOIN cards oc ON oc.id = ofc.card_id
   ${publicFaceImageJoinSql("ofc.id", "oif")}
   WHERE op.id = s.printing_id
-)`.as("otherSide");
+)`.as("pairedSide");
 
 function selectSides(db: Kysely<Database>) {
   return db.selectFrom("printingSidesOrdered as s").select(SIDE_COLUMNS).orderBy("s.canonicalRank");
 }
 
 function selectSideSubset(db: Kysely<Database>) {
-  return selectSides(db).select(OTHER_SIDE);
+  return selectSides(db).select(PAIRED_SIDE);
 }
 
 function selectPrintingImages(db: Kysely<Database>) {
@@ -220,7 +221,7 @@ export function catalogPrintingsRepo(db: Kysely<Database>) {
         .innerJoin("languages as l", "l.code", "s.language")
         .select([
           ...SIDE_COLUMNS.filter((column) => column !== "s.canonicalRank"),
-          OTHER_SIDE,
+          PAIRED_SIDE,
           "s.slug",
           sql<number>`(row_number() OVER (
             ORDER BY

@@ -4,7 +4,11 @@ import { sql } from "kysely";
 
 import type { Database } from "../../../db/tables.js";
 import { isNewCardName, liveCardForNorm } from "../../../repositories/candidate-card-sql.js";
-import { visibleCandidateCard, visibleCandidatePrinting } from "./candidate-cards-shared.js";
+import {
+  notAPairedSide,
+  visibleCandidateCard,
+  visibleCandidatePrinting,
+} from "./candidate-cards-shared.js";
 import type {
   CandidatePrintingComparison,
   CandidateCardComparison,
@@ -94,6 +98,7 @@ const cardForCandidate = liveCardForNorm(sql.ref("cc.norm_name"));
 
 const newPrintingVisible = sql<boolean>`(
   cp.printing_id is null
+  and ${notAPairedSide("cp")}
   and ${reviewableProvider}
   and ${visibleCandidatePrinting("cp", "cc")}
 )`;

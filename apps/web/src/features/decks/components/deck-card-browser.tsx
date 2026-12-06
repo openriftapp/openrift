@@ -891,7 +891,7 @@ function DeckCardBrowserInner({
         display={display}
         showImages={showImages}
         view={view}
-        otherSideInset={false}
+        pairedSideInset={false}
         onClick={isMobile ? handleQuickAdd : handleCardClick}
         priceRange={priceRangeByCardId?.get(cardId)}
         dimmed={highlightOwned && ownedCount === 0 && deckQty === 0}

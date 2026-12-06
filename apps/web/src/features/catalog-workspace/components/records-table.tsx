@@ -218,7 +218,7 @@ function PrintingNameCell({ row }: AdminCellSlotProps<WorkspaceRecordRow>) {
   if (!row) {
     return null;
   }
-  const other = row.otherFace ?? null;
+  const other = row.pairedFace ?? null;
   return (
     <span className="flex items-center gap-2">
       <span className="flex shrink-0 gap-0.5">

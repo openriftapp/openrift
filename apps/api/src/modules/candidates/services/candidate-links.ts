@@ -155,7 +155,7 @@ export function resolvePrintingLink(
     language: string | null;
     size?: string | null;
     cardId: string | null;
-    otherFaceId?: string | null;
+    pairedFaceId?: string | null;
     /** Trusted as-is: the caller must verify it belongs to the linked card. */
     claimedPrintingId?: string | null;
   },
@@ -180,9 +180,9 @@ export function resolvePrintingLink(
     language: candidate.language,
     size: candidate.size ?? null,
   };
-  if (candidate.otherFaceId) {
-    const withOther = index.printingIdsByFaceId.get(candidate.otherFaceId) ?? new Set<string>();
-    const pairsUnder = (ids?: Set<string>) => [...(ids ?? [])].filter((id) => withOther.has(id));
+  if (candidate.pairedFaceId) {
+    const withPaired = index.printingIdsByFaceId.get(candidate.pairedFaceId) ?? new Set<string>();
+    const pairsUnder = (ids?: Set<string>) => [...(ids ?? [])].filter((id) => withPaired.has(id));
     const sizedPairs = pairsUnder(
       index.printingIdsBySizedKey.get(
         cardScoped(candidate.cardId, buildSizedPrintingLinkKey(identity)),

@@ -15,7 +15,7 @@ vi.mock("@/hooks/use-enums", () => ({
 
 import { usePrintingVariantText } from "./use-printing-variant-text";
 
-function otherSide(shortCode: string) {
+function pairedSide(shortCode: string) {
   return {
     faceId: `face-${shortCode}`,
     cardId: "recruit",
@@ -40,8 +40,8 @@ describe("usePrintingVariantText", () => {
   });
 
   it("tells two tokens apart by their other side's code", () => {
-    const first = stubPrinting({ shortCode: "OGN", otherSide: otherSide("OGN-271") });
-    const second = stubPrinting({ shortCode: "OGN", otherSide: otherSide("OGN-272") });
+    const first = stubPrinting({ shortCode: "OGN", pairedSide: pairedSide("OGN-271") });
+    const second = stubPrinting({ shortCode: "OGN", pairedSide: pairedSide("OGN-272") });
     const { result } = renderHook(() => usePrintingVariantText());
 
     expect(result.current(second, [first, second])).toBe("OGN // OGN-272");

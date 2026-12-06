@@ -31,7 +31,7 @@ export function ContributeCardSummary({ card, cardSlug }: ContributeCardSummaryP
         {cardSlug !== undefined && (
           <CardAction>
             <Link
-              to="/contribute/card/$cardSlug"
+              to="/contribute/card/$cardSlug/fix"
               params={{ cardSlug }}
               className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
             >

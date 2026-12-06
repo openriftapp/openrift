@@ -1,4 +1,3 @@
-import type { IngestCard } from "@openrift/shared/contracts/admin/card-mutations";
 import { createLogger } from "@openrift/shared/logger";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -20,10 +19,8 @@ const ALL_USER_IDS = [
   UNVERIFIED_ADMIN_ID,
 ];
 
-const CARD = {
-  name: "Integration Submission Card",
-  printings: [{ public_code: "OGN-001/298", set_name: "Origins", finish: null, language: "en" }],
-} as unknown as IngestCard;
+const CARD_NAME = "Integration Submission Card";
+const PRINTINGS = [{ publicCode: "OGN-001/298", setName: "Origins", language: "en", finish: null }];
 
 const ctx = createDbContext(SUBMITTER_ID);
 
@@ -85,7 +82,8 @@ describe.skipIf(!ctx)("card submission admin notifications (integration)", () =>
       repos,
       {
         submitterUserId: SUBMITTER_ID,
-        card: CARD,
+        cardName: CARD_NAME,
+        printings: PRINTINGS,
         note: "Spotted in a promo pack",
         target: { kind: "new_card", cardSlug: null, printingId: null },
       },

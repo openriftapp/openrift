@@ -94,7 +94,7 @@ describe("relinkCandidatePrintings", () => {
     });
     const { repos, linkCandidatePrintings } = makeRepos({
       unlinked: [
-        makeUnlinked({ shortCode: "RAD-T05", cardName: "Gold", otherFaceId: "face-buff" }),
+        makeUnlinked({ shortCode: "RAD-T05", cardName: "Gold", pairedFaceId: "face-buff" }),
       ],
       cardNorms: [{ id: "card-gold", normName: "gold" }],
       printingKeys: [

@@ -7,7 +7,7 @@ import type { Database } from "../../../db/tables.js";
 import {
   joinPublicFaceImage,
   pairedCardName,
-  secondSideCard,
+  pairedSideCard,
   withFace1,
 } from "../../../repositories/query-helpers.js";
 
@@ -22,7 +22,7 @@ export interface EnrichedPrintingEvent {
   printingSlug: string;
   setName: string | null;
   shortCode: string | null;
-  secondShortCode: string | null;
+  pairedShortCode: string | null;
   rarity: string | null;
   finish: string | null;
   finishLabel: string | null;
@@ -62,7 +62,7 @@ export function printingEventsRepo(db: Kysely<Database>) {
       "c.name",
       "c.tags",
       sql<CardType[]>`coalesce(${cardTypes("c.id")}, '{}')`.as("types"),
-      secondSideCard(),
+      pairedSideCard(),
       "c.slug as cardSlug",
       "p.slug as printingSlug",
       "s.name as setName",
@@ -82,17 +82,17 @@ export function printingEventsRepo(db: Kysely<Database>) {
     ]);
 
   function withPairedName<
-    T extends Parameters<typeof pairedCardName>[0] & { secondSide: { shortCode: string } | null },
+    T extends Parameters<typeof pairedCardName>[0] & { pairedSide: { shortCode: string } | null },
   >(
     rows: T[],
-  ): (Omit<T, "name" | "tags" | "types" | "secondSide"> & {
+  ): (Omit<T, "name" | "tags" | "types" | "pairedSide"> & {
     cardName: string;
-    secondShortCode: string | null;
+    pairedShortCode: string | null;
   })[] {
-    return rows.map(({ name, tags, types, secondSide, ...row }) => ({
+    return rows.map(({ name, tags, types, pairedSide, ...row }) => ({
       ...row,
-      cardName: pairedCardName({ name, tags, types, secondSide }),
-      secondShortCode: secondSide?.shortCode ?? null,
+      cardName: pairedCardName({ name, tags, types, pairedSide }),
+      pairedShortCode: pairedSide?.shortCode ?? null,
     }));
   }
 

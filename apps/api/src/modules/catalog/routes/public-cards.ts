@@ -37,10 +37,10 @@ export const cardsRouter = {
     const cardRows = await catalog.printingsByCardId(card.id);
     const printingIds = [...new Set(cardRows.map((p) => p.printingId))];
     const doubleSidedIds = [
-      ...new Set(cardRows.filter((p) => p.otherSide !== null).map((p) => p.printingId)),
+      ...new Set(cardRows.filter((p) => p.pairedSide !== null).map((p) => p.printingId)),
     ];
     const slugByPrinting = new Map(cardRows.map((p) => [p.printingId, p.slug]));
-    const [otherSideRows, imageRows, products, decorations, boosters] = await Promise.all([
+    const [pairedSideRows, imageRows, products, decorations, boosters] = await Promise.all([
       catalog.printingsByIds(doubleSidedIds),
       catalog.printingImagesByPrintingIds(printingIds),
       repos.products.productsForCard(card.id),
@@ -50,7 +50,7 @@ export const cardsRouter = {
     const seenFaces = new Set(cardRows.map((p) => p.faceId));
     const printingRows = [
       ...cardRows,
-      ...otherSideRows
+      ...pairedSideRows
         .filter((row) => !seenFaces.has(row.faceId))
         .map((row) => ({ ...row, slug: slugByPrinting.get(row.printingId) })),
     ];

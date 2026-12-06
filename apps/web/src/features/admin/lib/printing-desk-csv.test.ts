@@ -33,7 +33,7 @@ function row(overrides: Partial<DeskPrintingRow> = {}): DeskPrintingRow {
     imageCount: 2,
     faceId: "face-1",
     side: 1,
-    secondSide: null,
+    pairedSide: null,
     sharedWith: [],
     activeImageFileId: "img-1",
     activeImageUrl: "https://openrift.app/media/img-1.webp",

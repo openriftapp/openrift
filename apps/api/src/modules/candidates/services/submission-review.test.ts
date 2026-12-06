@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Repos, Transact } from "../../../deps.js";
 import { AppError } from "../../../errors.js";
 import type { Io } from "../../../io.js";
+import { candidatePrintingRow } from "../../../test/candidate-printing-row.js";
 import { insertNewPrinting } from "../../catalog/services/printing-admin.js";
 import { acceptSubmission, moveSubmission, rejectSubmission } from "./submission-review.js";
 
@@ -89,7 +90,8 @@ function createRepos(overrides: Record<string, unknown> = {}) {
       allCardNameAliases: vi.fn().mockResolvedValue([]),
       allPrintingKeys: vi.fn().mockResolvedValue([]),
       allPrintingLinkOverrides: vi.fn().mockResolvedValue([]),
-      candidatePrintingOtherFaces: vi.fn().mockResolvedValue([]),
+      pairedRows: vi.fn().mockResolvedValue([]),
+      pairedCards: vi.fn().mockResolvedValue([]),
     },
     adminEvents: { insert: vi.fn() },
     enums: {
@@ -284,8 +286,13 @@ describe("acceptSubmission", () => {
 
   it("checks a pick with a named other side against the two-sided printing", async () => {
     const repos = createRepos();
-    vi.mocked(repos.ingest.candidatePrintingOtherFaces).mockResolvedValue([
-      { id: "cp-1", otherFaceId: "face-buff" },
+    vi.mocked(repos.ingest.pairedRows).mockResolvedValue([
+      {
+        ...candidatePrintingRow("cp-buff", { faceId: "face-buff", pairId: "pair-1" }),
+        pairedWith: "cp-1",
+        cardName: "Buff",
+        normName: "buff",
+      },
     ]);
     Object.assign(repos.catalogMutations, {
       getPrintingCardIdByComposite: vi.fn().mockResolvedValue({ cardId: "card-1" }),
@@ -320,8 +327,13 @@ describe("acceptSubmission", () => {
 
   it("creates a pick with a named other side as a two-sided printing", async () => {
     const repos = createRepos();
-    vi.mocked(repos.ingest.candidatePrintingOtherFaces).mockResolvedValue([
-      { id: "cp-1", otherFaceId: "face-buff" },
+    vi.mocked(repos.ingest.pairedRows).mockResolvedValue([
+      {
+        ...candidatePrintingRow("cp-buff", { faceId: "face-buff", pairId: "pair-1" }),
+        pairedWith: "cp-1",
+        cardName: "Buff",
+        normName: "buff",
+      },
     ]);
     vi.mocked(insertNewPrinting).mockResolvedValue({ printingId: "p-buff-gold", imageIds: [] });
     Object.assign(repos, { printingEvents: { recordNew: vi.fn() } });
@@ -345,14 +357,120 @@ describe("acceptSubmission", () => {
       newPrintings: [{ candidatePrintingId: "cp-1", printingFields }],
     });
 
-    expect(insertNewPrinting).toHaveBeenCalledWith(
-      expect.anything(),
-      "card-1",
-      printingFields,
-      ["cp-1"],
-      { secondSide: { faceId: "face-buff" } },
-    );
+    expect(insertNewPrinting).toHaveBeenCalledWith(expect.anything(), "card-1", [
+      { printingFields, candidatePrintingIds: ["cp-1"] },
+      { faceId: "face-buff" },
+    ]);
     expect(result.createdPrintingIds).toEqual(["p-buff-gold"]);
+  });
+
+  describe("a paired side the contributor sent", () => {
+    const printingFields = {
+      shortCode: "RAD-T05",
+      setId: "rad",
+      artist: "Some Artist",
+      rarity: "common",
+      finish: "normal",
+      publicCode: "RAD-T05-EN",
+      markerSlugs: [],
+      distributionChannelSlugs: [],
+    };
+    const described = {
+      ...candidatePrintingRow("cp-2", {
+        shortCode: "RAD-T07",
+        publicCode: "RAD-T07-EN",
+        setId: null,
+        rarity: null,
+        finish: null,
+        artist: "Other Artist",
+        pairId: "pair-1",
+      }),
+      pairedWith: "cp-1",
+      cardName: "Glory",
+      normName: "glory",
+    };
+
+    function reposWithPairedSide(row: typeof described) {
+      const repos = createRepos();
+      vi.mocked(repos.ingest.pairedRows).mockResolvedValue([row]);
+      vi.mocked(insertNewPrinting).mockResolvedValue({ printingId: "p-new", imageIds: [] });
+      Object.assign(repos, { printingEvents: { recordNew: vi.fn() } });
+      Object.assign(repos.catalogMutations, {
+        getPrintingCardIdByComposite: vi.fn().mockResolvedValue(undefined),
+        findPrintingIdByIdentity: vi.fn().mockResolvedValue(undefined),
+        findFaceIdByIdentity: vi.fn().mockResolvedValue(undefined),
+      });
+      return repos;
+    }
+
+    it("creates a described side on its card, filling set, rarity and finish from the first side", async () => {
+      const repos = reposWithPairedSide(described);
+      vi.mocked(repos.cardSubmissions.liveCardByNormName).mockImplementation(async (normName) =>
+        normName === "glory" ? { id: "card-glory", slug: "glory" } : { id: "card-1", slug: "jinx" },
+      );
+
+      await acceptSubmission(transactOn(repos), repos, io, {
+        ...baseArgs,
+        ...noPicks,
+        newPrintings: [{ candidatePrintingId: "cp-1", printingFields }],
+      });
+
+      expect(insertNewPrinting).toHaveBeenCalledWith(expect.anything(), "card-1", [
+        { printingFields, candidatePrintingIds: ["cp-1"] },
+        {
+          cardId: "card-glory",
+          printingFields: expect.objectContaining({
+            shortCode: "RAD-T07",
+            setId: "rad",
+            rarity: "common",
+            finish: "normal",
+            artist: "Other Artist",
+          }),
+          candidatePrintingIds: ["cp-2"],
+        },
+      ]);
+    });
+
+    it("skips a described side whose card is not in the catalog yet", async () => {
+      const repos = reposWithPairedSide(described);
+      vi.mocked(repos.cardSubmissions.liveCardByNormName).mockImplementation(async (normName) =>
+        normName === "glory" ? null : { id: "card-1", slug: "jinx" },
+      );
+
+      const result = await acceptSubmission(transactOn(repos), repos, io, {
+        ...baseArgs,
+        ...noPicks,
+        cardFields: [{ field: "energy", value: 3 }],
+        newPrintings: [{ candidatePrintingId: "cp-1", printingFields }],
+      });
+
+      expect(insertNewPrinting).not.toHaveBeenCalled();
+      expect(result.skipped).toEqual([
+        {
+          candidatePrintingId: "cp-1",
+          reason: 'the other side\'s card "Glory" is not in the catalog yet',
+        },
+      ]);
+    });
+
+    it("pairs a photographed existing side by its face, not as a described one", async () => {
+      const repos = reposWithPairedSide({
+        ...described,
+        faceId: "face-buff",
+        imageUrl: "https://example.com/buff.jpg",
+      });
+
+      await acceptSubmission(transactOn(repos), repos, io, {
+        ...baseArgs,
+        ...noPicks,
+        newPrintings: [{ candidatePrintingId: "cp-1", printingFields }],
+      });
+
+      expect(insertNewPrinting).toHaveBeenCalledWith(expect.anything(), "card-1", [
+        { printingFields, candidatePrintingIds: ["cp-1"] },
+        { faceId: "face-buff" },
+      ]);
+    });
   });
 
   it("links a colliding pick to the existing printing in the same request", async () => {
@@ -387,7 +505,8 @@ describe("acceptSubmission", () => {
           },
         ]),
         allPrintingLinkOverrides: vi.fn().mockResolvedValue([]),
-        candidatePrintingOtherFaces: vi.fn().mockResolvedValue([]),
+        pairedRows: vi.fn().mockResolvedValue([]),
+        pairedCards: vi.fn().mockResolvedValue([]),
       },
     });
     Object.assign(repos.candidateCards, { linkCandidatePrintings });
@@ -940,6 +1059,32 @@ describe("moveSubmission", () => {
     expect(repos.adminEvents.insert).toHaveBeenCalledWith(
       expect.objectContaining({ action: "card-submission.move", cardSlug: "ekko" }),
     );
+  });
+
+  it("moves a paired side named after the submitted card along with it", async () => {
+    const repos = createRepos();
+    vi.mocked(repos.catalogMutations.getFullCardById).mockResolvedValue(ekko as never);
+    vi.mocked(repos.ingest.pairedCards).mockResolvedValue([
+      {
+        id: "cc-2",
+        provider: "usersubmission",
+        externalId: "x",
+        normName: "jinx",
+        pairedWith: "p",
+      },
+      {
+        id: "cc-3",
+        provider: "usersubmission",
+        externalId: "y",
+        normName: "gold",
+        pairedWith: "p",
+      },
+    ]);
+
+    await moveSubmission(transactOn(repos), repos, { ...baseArgs, cardId: "card-9" });
+
+    const moved = vi.mocked(repos.candidateCards.moveCandidateCardToCard).mock.calls;
+    expect(moved.map(([id]) => id)).toEqual(["cc-1", "cc-2"]);
   });
 
   it("refuses to move a submission onto the card it already belongs to", async () => {

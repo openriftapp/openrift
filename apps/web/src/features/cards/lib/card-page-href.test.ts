@@ -34,7 +34,7 @@ describe("cardPageHref", () => {
       cardId: "card-1",
       side: 2,
       card: { slug: "annie-fiery" },
-      otherSide: {
+      pairedSide: {
         faceId: "face-1",
         cardId: "card-1",
         cardName: "Annie, Fiery",
@@ -53,7 +53,7 @@ describe("cardPageHref", () => {
       cardId: "card-2",
       side: 2,
       card: { slug: "jinx-rebel" },
-      otherSide: {
+      pairedSide: {
         faceId: "face-1",
         cardId: "card-1",
         cardName: "Annie, Fiery",

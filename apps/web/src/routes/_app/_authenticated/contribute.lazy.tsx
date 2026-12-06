@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 
-import { ContributeChooser } from "@/features/contribute/components/contribute-chooser";
+import { ContributeStartPage } from "@/features/contribute/components/contribute-start-page";
 
 export const Route = createLazyFileRoute("/_app/_authenticated/contribute")({
-  component: ContributeChooser,
+  component: ContributeStartPage,
 });

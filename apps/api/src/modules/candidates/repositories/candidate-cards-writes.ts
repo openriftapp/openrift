@@ -17,11 +17,35 @@ export function candidateCardWritesRepo(db: Kysely<Database>) {
         .executeTakeFirst();
     },
 
+    /** Both sides of a contributor's pair go together, and so do cards they leave empty. */
     async deleteCandidatePrinting(id: string): Promise<boolean> {
+      const sides = await db
+        .selectFrom("candidatePrintings as cp")
+        .innerJoin("candidatePrintings as own", "own.pairId", "cp.pairId")
+        .select(["cp.id", "cp.candidateCardId"])
+        .where("own.id", "=", id)
+        .where("cp.id", "<>", id)
+        .execute();
       const result = await db
         .deleteFrom("candidatePrintings")
-        .where("id", "=", id)
+        .where("id", "in", [id, ...sides.map((side) => side.id)])
         .executeTakeFirst();
+      const cardIds = sides.map((side) => side.candidateCardId);
+      if (cardIds.length > 0) {
+        await db
+          .deleteFrom("candidateCards")
+          .where("id", "in", cardIds)
+          .where(({ not, exists, selectFrom }) =>
+            not(
+              exists(
+                selectFrom("candidatePrintings as left_over")
+                  .select("left_over.id")
+                  .whereRef("left_over.candidateCardId", "=", "candidateCards.id"),
+              ),
+            ),
+          )
+          .execute();
+      }
       return result.numDeletedRows > 0n;
     },
 

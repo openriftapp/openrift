@@ -48,14 +48,13 @@ export async function acceptCandidateGroup(
     return { reason: `missing: ${accepted.missing.join(", ")}` };
   }
   const { fields } = accepted;
+  if (group.some((cp) => cp.pairId !== null)) {
+    return { reason: "is one side of a contributor's printing; accept it from the submission" };
+  }
   try {
-    const printing = await createNewPrinting(
-      transact,
-      cardId,
-      fields,
-      group.map((cp) => cp.id),
-      { secondSide: first.otherFaceId === null ? null : { faceId: first.otherFaceId } },
-    );
+    const printing = await createNewPrinting(transact, cardId, [
+      { printingFields: fields, candidatePrintingIds: group.map((cp) => cp.id) },
+    ]);
     return { printing, fields };
   } catch (error) {
     if (error instanceof AppError) {

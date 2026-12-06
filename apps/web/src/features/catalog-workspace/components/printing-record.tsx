@@ -22,8 +22,8 @@ import { useAdminAccess } from "@/features/admin/hooks/use-admin";
 import { useAdminCardDetail } from "@/features/admin/hooks/use-admin-card-queries";
 import {
   useDeskPrinting,
-  useRemoveDeskSecondSide,
-  useSetDeskSecondSide,
+  useRemoveDeskPairedSide,
+  useSetDeskPairedSide,
 } from "@/features/admin/hooks/use-printing-desk";
 import type { AdminCardDetail } from "@/features/admin/lib/admin-card-queries";
 import { adminKeys } from "@/features/admin/lib/admin-query-keys";
@@ -76,7 +76,7 @@ import {
   sourcesReportPrintingFields,
 } from "@/features/catalog-workspace/lib/printing-suggestion-rows";
 import { cardRecordScope } from "@/features/catalog-workspace/lib/record-scopes";
-import { replaceSecondFace } from "@/features/catalog-workspace/lib/replace-second-face";
+import { replacePairedFace } from "@/features/catalog-workspace/lib/replace-paired-face";
 import { variantExtras } from "@/features/catalog-workspace/lib/variant-facts";
 import { useCostKeywords } from "@/hooks/use-keyword-styles";
 import { PERSISTENT_ERROR_TOAST } from "@/lib/toast";
@@ -507,8 +507,8 @@ function FaceSummary({
   isAdmin: boolean;
 }) {
   const queueWrite = useQueueWorkspaceWrite();
-  const removeFace = useRemoveDeskSecondSide();
-  const setFace = useSetDeskSecondSide();
+  const removeFace = useRemoveDeskPairedSide();
+  const setFace = useSetDeskPairedSide();
   const [replacing, setReplacing] = useState(false);
 
   const sideImages = images.filter((image) => image.face === face.imageFace);
@@ -516,9 +516,9 @@ function FaceSummary({
   const canChange = printing.canEdit && faceCount > 1;
 
   const replace = async (faceId: string) => {
-    let outcome: Awaited<ReturnType<typeof replaceSecondFace>> | undefined;
+    let outcome: Awaited<ReturnType<typeof replacePairedFace>> | undefined;
     await queueWrite(async (signal) => {
-      outcome = await replaceSecondFace({
+      outcome = await replacePairedFace({
         remove: (input) => removeFace.mutateAsync(input, { signal }),
         set: (input) => setFace.mutateAsync(input, { signal }),
         printingId: printing.printingId,

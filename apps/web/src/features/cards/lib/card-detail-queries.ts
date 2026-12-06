@@ -41,7 +41,7 @@ export function ownFaces<T extends { cardId: string }>(rows: readonly T[], cardI
   return rows.filter((row) => row.cardId === cardId);
 }
 
-interface EnrichedCardDetail {
+export interface EnrichedCardDetail {
   card: Card & { id: string };
   printings: Printing[];
   otherCardSides: Printing[];

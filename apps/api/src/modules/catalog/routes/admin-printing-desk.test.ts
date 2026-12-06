@@ -327,7 +327,7 @@ describe("POST /printing-desk/printings", () => {
         releasedAt: null,
         releasePrecision: null,
         comment: null,
-        secondSide: {
+        pairedSide: {
           cardId: "d0000000-0002-4000-a000-000000000002",
           printingFields: {
             shortCode: "OGN-P01b",

@@ -2,7 +2,7 @@ import type {
   DeskCreateInput,
   DeskCreateOutput,
   DeskSetImageFaceInput,
-  DeskSetSecondSideInput,
+  DeskPairedSideInput,
   DeskUpdateImageInput,
   DeskUpdateInput,
 } from "@openrift/shared/contracts/admin/printing-desk";
@@ -74,31 +74,31 @@ export function useUpdateDeskPrinting(meta?: MutationMeta) {
   });
 }
 
-const setDeskSecondSideFn = createServerFn({ method: "POST" })
-  .validator((input: DeskSetSecondSideInput) => input)
+const setDeskPairedSideFn = createServerFn({ method: "POST" })
+  .validator((input: DeskPairedSideInput) => input)
   .middleware([withCookies])
   .handler(async ({ context, data }) => {
-    await apiOrpcClient(adminPrintingDeskContract, context.cookie).setSecondSide(data);
+    await apiOrpcClient(adminPrintingDeskContract, context.cookie).setPairedSide(data);
   });
 
-export function useSetDeskSecondSide(meta?: MutationMeta) {
-  return useMutationWithInvalidation<void, DeskSetSecondSideInput>({
+export function useSetDeskPairedSide(meta?: MutationMeta) {
+  return useMutationWithInvalidation<void, DeskPairedSideInput>({
     meta,
-    mutationFn: (vars, signal) => setDeskSecondSideFn({ data: vars, signal }),
+    mutationFn: (vars, signal) => setDeskPairedSideFn({ data: vars, signal }),
     invalidates: [adminKeys.printingDesk.all, ...PUBLIC_CATALOG_KEYS],
   });
 }
 
-const removeDeskSecondSideFn = createServerFn({ method: "POST" })
-  .validator((input: DeskSetSecondSideInput) => input)
+const removeDeskPairedSideFn = createServerFn({ method: "POST" })
+  .validator((input: DeskPairedSideInput) => input)
   .middleware([withCookies])
   .handler(async ({ context, data }) => {
-    await apiOrpcClient(adminPrintingDeskContract, context.cookie).removeSecondSide(data);
+    await apiOrpcClient(adminPrintingDeskContract, context.cookie).removePairedSide(data);
   });
 
-export function useRemoveDeskSecondSide() {
-  return useMutationWithInvalidation<void, DeskSetSecondSideInput>({
-    mutationFn: (vars, signal) => removeDeskSecondSideFn({ data: vars, signal }),
+export function useRemoveDeskPairedSide() {
+  return useMutationWithInvalidation<void, DeskPairedSideInput>({
+    mutationFn: (vars, signal) => removeDeskPairedSideFn({ data: vars, signal }),
     invalidates: [adminKeys.printingDesk.all, ...PUBLIC_CATALOG_KEYS],
   });
 }

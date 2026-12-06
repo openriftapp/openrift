@@ -4,7 +4,7 @@ import type {
   CardSubmissionStatus,
   MissingImagePrinting,
 } from "@openrift/shared/contracts/card-submissions";
-import type { Kysely, Selectable } from "kysely";
+import type { Expression, ExpressionBuilder, Kysely, Selectable, SqlBool } from "kysely";
 import { sql } from "kysely";
 
 import { primaryCardTypeSql } from "../../../db/helpers.js";
@@ -20,6 +20,28 @@ import {
 import { notHiddenSource, notIgnoredCard, notIgnoredPrinting } from "./candidate-cards-shared.js";
 
 export type CardSubmissionRow = Selectable<CardSubmissionsTable>;
+
+function ofSubmission(
+  eb: ExpressionBuilder<Database, "candidatePrintings">,
+  candidateCardId: string,
+): Expression<SqlBool> {
+  // Never NULL, so a caller can negate it: `pair_id IN (...)` is NULL on an unpaired row.
+  return eb.or([
+    eb("candidatePrintings.candidateCardId", "=", candidateCardId),
+    eb.and([
+      eb("candidatePrintings.pairId", "is not", null),
+      eb(
+        "candidatePrintings.pairId",
+        "in",
+        eb
+          .selectFrom("candidatePrintings as own")
+          .select("own.pairId")
+          .where("own.candidateCardId", "=", candidateCardId)
+          .where("own.pairId", "is not", null),
+      ),
+    ]),
+  ]);
+}
 
 export interface PendingReviewQueueRow {
   id: string;
@@ -547,11 +569,12 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
       return [...byFace.values()];
     },
 
+    /** Photos of a submission: its own printings and the sides paired with them. */
     async candidatePrintingImageUrls(candidateCardId: string): Promise<string[]> {
       const rows = await db
         .selectFrom("candidatePrintings")
         .select("imageUrl")
-        .where("candidateCardId", "=", candidateCardId)
+        .where((eb) => ofSubmission(eb, candidateCardId))
         .where("imageUrl", "is not", null)
         .execute();
       return rows.map((row) => row.imageUrl as string);
@@ -569,7 +592,7 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         .select("imageUrl")
         .where("imageUrl", "in", imageUrls)
         .$if(exceptCandidateCardId !== undefined, (qb) =>
-          qb.where("candidateCardId", "!=", exceptCandidateCardId ?? ""),
+          qb.where((eb) => eb.not(ofSubmission(eb, exceptCandidateCardId ?? ""))),
         )
         .execute();
       return new Set(rows.map((row) => row.imageUrl as string));

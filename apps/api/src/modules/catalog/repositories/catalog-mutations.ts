@@ -190,7 +190,7 @@ export function catalogMutationsRepo(db: Kysely<Database>) {
   /** Matches the pair in either order: the display-order trigger may have swapped it. */
   function findPrintingIdByFaces(
     faceId: string,
-    secondFaceId: string | null,
+    pairedFaceId: string | null,
     size: string,
   ): Promise<{ id: string } | undefined> {
     return db
@@ -198,11 +198,11 @@ export function catalogMutationsRepo(db: Kysely<Database>) {
       .select("id")
       .where("size", "=", size)
       .where((eb) =>
-        secondFaceId === null
+        pairedFaceId === null
           ? eb.and([eb("face1Id", "=", faceId), eb("face2Id", "is", null)])
           : eb.or([
-              eb.and([eb("face1Id", "=", faceId), eb("face2Id", "=", secondFaceId)]),
-              eb.and([eb("face1Id", "=", secondFaceId), eb("face2Id", "=", faceId)]),
+              eb.and([eb("face1Id", "=", faceId), eb("face2Id", "=", pairedFaceId)]),
+              eb.and([eb("face1Id", "=", pairedFaceId), eb("face2Id", "=", faceId)]),
             ]),
       )
       .executeTakeFirst();
@@ -210,13 +210,13 @@ export function catalogMutationsRepo(db: Kysely<Database>) {
 
   async function findPrintingIdByIdentity(
     identity: PrintingIdentityKey,
-    secondFaceId: string | null = null,
+    pairedFaceId: string | null = null,
   ): Promise<{ id: string } | undefined> {
     const face = await findFaceIdByIdentity(identity);
     if (!face) {
       return undefined;
     }
-    return findPrintingIdByFaces(face.id, secondFaceId, identity.size);
+    return findPrintingIdByFaces(face.id, pairedFaceId, identity.size);
   }
 
   function updatePrintingById(id: string, updates: PrintingUpdate): Promise<void> {
@@ -758,7 +758,7 @@ export function catalogMutationsRepo(db: Kysely<Database>) {
 
     async insertPrinting(
       values: NewFaceValues & { size: CardSize },
-      secondFaceId: string | null = null,
+      pairedFaceId: string | null = null,
     ): Promise<string> {
       const { size, ...faceValues } = values;
       const existingFace = await findFaceIdByIdentity(values);
@@ -771,14 +771,14 @@ export function catalogMutationsRepo(db: Kysely<Database>) {
         // `/catalog` omits side 1's `faceId` when it equals the printing id.
         const result = await db
           .insertInto("printings")
-          .values({ id: inserted.id, face1Id: inserted.id, face2Id: secondFaceId, size })
+          .values({ id: inserted.id, face1Id: inserted.id, face2Id: pairedFaceId, size })
           .returning("id")
           .executeTakeFirstOrThrow();
         return result.id;
       }
       const result = await db
         .insertInto("printings")
-        .values({ face1Id: existingFace.id, face2Id: secondFaceId, size })
+        .values({ face1Id: existingFace.id, face2Id: pairedFaceId, size })
         .returning("id")
         .executeTakeFirstOrThrow();
       return result.id;

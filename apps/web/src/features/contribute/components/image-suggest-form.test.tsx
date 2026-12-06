@@ -68,6 +68,12 @@ import { MISSING_IMAGE_ENUMS, stubInitResponse } from "@/test/init-fixtures";
 
 const UPLOADED_URL = "/media/submissions/11111111-2222-3333-4444-555555555555.jpg";
 const UPLOADED = { url: UPLOADED_URL, width: 600, height: 840 };
+const WHOLE_PHOTO = [
+  { x: 0, y: 0 },
+  { x: 600, y: 0 },
+  { x: 600, y: 840 },
+  { x: 0, y: 840 },
+];
 
 const printing = stubPrinting({
   printingId: "printing-1",
@@ -146,9 +152,9 @@ describe("ImageSuggestForm", () => {
 
     expect(submitState.mutate).toHaveBeenCalledTimes(1);
     const [sent] = submitState.mutate.mock.calls[0]![0].printings;
-    expect(sent.image_url).toBe(UPLOADED_URL);
     expect(sent.printing_id).toBe("printing-1");
-    expect(sent.image_edit).toBeUndefined();
+    expect(sent.sides[0].image_url).toBe(UPLOADED_URL);
+    expect(sent.sides[0].image_edit).toEqual({ quad: WHOLE_PHOTO, rotation: 0 });
   });
 
   it("sends the turn the contributor picked with the photo", async () => {
@@ -160,8 +166,8 @@ describe("ImageSuggestForm", () => {
     await user.click(await screen.findByRole("button", { name: "Rotate right" }));
     await user.click(screen.getByRole("button", { name: /Submit image suggestion/u }));
 
-    expect(submitState.mutate.mock.calls[0]![0].printings[0].image_edit).toEqual({
-      quad: null,
+    expect(submitState.mutate.mock.calls[0]![0].printings[0].sides[0].image_edit).toEqual({
+      quad: WHOLE_PHOTO,
       rotation: 90,
     });
   });
@@ -176,7 +182,10 @@ describe("ImageSuggestForm", () => {
     await user.click(screen.getByRole("button", { name: "Reset" }));
     await user.click(screen.getByRole("button", { name: /Submit image suggestion/u }));
 
-    expect(submitState.mutate.mock.calls[0]![0].printings[0].image_edit).toBeUndefined();
+    expect(submitState.mutate.mock.calls[0]![0].printings[0].sides[0].image_edit).toEqual({
+      quad: WHOLE_PHOTO,
+      rotation: 0,
+    });
   });
 
   it("explains the photo limit and turns the photo picker off once it is used up", () => {
@@ -227,7 +236,7 @@ describe("ImageSuggestForm", () => {
     );
     await user.click(screen.getByRole("button", { name: /Submit image suggestion/u }));
 
-    expect(submitState.mutate.mock.calls[0]![0].printings[0].image_url).toBe(
+    expect(submitState.mutate.mock.calls[0]![0].printings[0].sides[0].image_url).toBe(
       "https://example.test/card.png",
     );
   });

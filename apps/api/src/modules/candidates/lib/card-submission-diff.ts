@@ -128,7 +128,7 @@ export function computeProposedDiff(
         language: printing.language ?? null,
       };
       key = buildPrintingLinkKey(identity);
-      livePrinting = printing.otherFaceId
+      livePrinting = printing.paired
         ? undefined
         : live.printings.get(
             buildSizedPrintingLinkKey({ ...identity, size: printing.size ?? null }),

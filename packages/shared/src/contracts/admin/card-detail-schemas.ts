@@ -112,12 +112,26 @@ export const candidatePrintingResponseSchema = z.object({
   announcedAt: z.string().nullable(),
   checkedAt: z.string().nullable(),
   dismissedValues: dismissedValuesSchema,
-  otherSide: z
+  pairedSide: z
     .object({
-      faceId: z.string(),
+      candidatePrintingId: z.string(),
+      faceId: z.string().nullable(),
+      cardId: z.string().nullable(),
       cardName: z.string().nullable(),
       cardSlug: z.string().nullable(),
       publicCode: z.string().nullable(),
+      imageUrl: z.string().nullable(),
+      printedRulesText: z.string().nullable(),
+      artist: z.string().nullable(),
+      rarity: z.string().nullable(),
+      printedName: z.string().nullable(),
+      printedEffectText: z.string().nullable(),
+      flavorText: z.string().nullable(),
+      artVariant: z.string().nullable(),
+      isSigned: z.boolean().nullable(),
+      isOvernumbered: z.boolean().nullable(),
+      markerSlugs: z.array(z.string()),
+      printedYear: z.number().nullable(),
     })
     .nullable(),
 });
@@ -158,7 +172,7 @@ export const adminPrintingDistributionChannelResponseSchema = z.object({
   distributionNote: z.string().nullable(),
 });
 
-export const adminPrintingOtherFaceSchema = z.object({
+export const adminPrintingPairedFaceSchema = z.object({
   faceId: z.string(),
   cardId: z.string(),
   cardName: z.string(),
@@ -172,7 +186,7 @@ export const adminPrintingResponseSchema = z.object({
   id: z.string(),
   side: printingSideSchema,
   faceId: z.string(),
-  otherFace: adminPrintingOtherFaceSchema.nullable(),
+  pairedFace: adminPrintingPairedFaceSchema.nullable(),
   cardId: z.string(),
   setId: z.string(),
   setName: z.string().nullable(),

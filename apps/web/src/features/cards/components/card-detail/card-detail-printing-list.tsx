@@ -102,7 +102,7 @@ export function CardDetailPrintingList({
             printing={p}
             count={owned?.totals[p.printingId] ?? 0}
             totalCount={owned?.allTotals[p.printingId] ?? 0}
-            otherSideName={p.otherSide?.cardName}
+            pairedSideName={p.pairedSide?.cardName}
           />
         )}
         details={rowNote && ((design) => rowNote(design.lead))}

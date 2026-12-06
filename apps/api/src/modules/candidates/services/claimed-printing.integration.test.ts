@@ -64,12 +64,18 @@ describe.skipIf(!ctx)("claimed printings on user submissions (integration)", () 
       card: { name: cardName },
       printings: [
         {
-          set_id: "cps-test",
-          set_name: "CPS Test Set",
-          finish: "foil",
-          language: "EN",
-          image_url: `https://example.com/${printing.printing_id}.png`,
-          ...printing,
+          printing_id: printing.printing_id,
+          sides: [
+            {
+              set_id: "cps-test",
+              set_name: "CPS Test Set",
+              finish: "foil",
+              language: "EN",
+              image_url: `https://example.com/${printing.printing_id}.png`,
+              public_code: printing.public_code,
+              marker_slugs: printing.marker_slugs,
+            },
+          ],
         },
       ],
       submissionNote: null,

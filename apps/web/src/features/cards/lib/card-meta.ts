@@ -8,7 +8,7 @@ import { imageUrl } from "@openrift/shared/image-url";
 import { preferredPrinting } from "@openrift/shared/printing-select";
 import type { CardDetailResponse } from "@openrift/shared/types/api/catalog";
 import type { Currency } from "@openrift/shared/types/api/trade-preferences";
-import type { Printing, PrintingOtherSide } from "@openrift/shared/types/catalog";
+import type { Printing, PrintingPairedSide } from "@openrift/shared/types/catalog";
 
 import { formatterForCurrency } from "@/lib/format";
 
@@ -131,21 +131,23 @@ export function printingName(
     : legendDisplayName(card);
 }
 
-export function otherSideName(other: Pick<PrintingOtherSide, "cardName" | "printedName">): string {
+export function pairedSideName(
+  other: Pick<PrintingPairedSide, "cardName" | "printedName">,
+): string {
   return other.printedName ?? other.cardName;
 }
 
 /** A double-sided printing is named by both of its cards, side 1 first. */
 export function printingDisplayName(
-  printing: Pick<Printing, "card" | "side" | "otherSide">,
+  printing: Pick<Printing, "card" | "side" | "pairedSide">,
 ): string {
   const name = legendDisplayName(printing.card);
-  if (!printing.otherSide) {
+  if (!printing.pairedSide) {
     return name;
   }
   return printing.side === 2
-    ? `${printing.otherSide.cardName} // ${name}`
-    : `${name} // ${printing.otherSide.cardName}`;
+    ? `${printing.pairedSide.cardName} // ${name}`
+    : `${name} // ${printing.pairedSide.cardName}`;
 }
 
 export function printingArt(printing: Printing | undefined): PrintingArt {

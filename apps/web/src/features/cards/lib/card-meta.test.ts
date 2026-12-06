@@ -339,7 +339,7 @@ describe("printingDisplayName", () => {
   it("names a double-sided printing by both cards", () => {
     const bird = stubPrinting({
       card: { name: "Bird" },
-      otherSide: {
+      pairedSide: {
         faceId: "f",
         cardId: "gold",
         cardName: "Gold",
@@ -348,14 +348,14 @@ describe("printingDisplayName", () => {
       },
     });
     expect(printingDisplayName(bird)).toBe("Bird // Gold");
-    expect(printingDisplayName({ ...bird, otherSide: undefined })).toBe("Bird");
+    expect(printingDisplayName({ ...bird, pairedSide: undefined })).toBe("Bird");
   });
 
   it("puts side 1's card first when shown from side 2", () => {
     const gold = stubPrinting({
       side: 2,
       card: { name: "Gold" },
-      otherSide: {
+      pairedSide: {
         faceId: "f",
         cardId: "bird",
         cardName: "Bird",

@@ -2,7 +2,7 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import type { RegisteredRouter } from "@tanstack/react-router";
 import { linkOptions } from "@tanstack/react-router";
 
-type CardPagePrinting = Pick<Printing, "printingId" | "cardId" | "side" | "otherSide"> & {
+type CardPagePrinting = Pick<Printing, "printingId" | "cardId" | "side" | "pairedSide"> & {
   card: Pick<Printing["card"], "slug">;
 };
 
@@ -10,7 +10,7 @@ type CardPagePrinting = Pick<Printing, "printingId" | "cardId" | "side" | "other
 export function cardPageSearch(printing: Omit<CardPagePrinting, "card">) {
   return {
     printingId: printing.printingId,
-    side: printing.side === 2 && printing.otherSide?.cardId === printing.cardId ? 2 : undefined,
+    side: printing.side === 2 && printing.pairedSide?.cardId === printing.cardId ? 2 : undefined,
   } as const;
 }
 

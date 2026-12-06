@@ -1,7 +1,7 @@
 import type { DeskPrintingRow } from "@openrift/shared/contracts/admin/printing-desk";
 
 import { SideSearch } from "@/features/admin/components/side-search";
-import { useSetDeskSecondSide } from "@/features/admin/hooks/use-printing-desk";
+import { useSetDeskPairedSide } from "@/features/admin/hooks/use-printing-desk";
 import type { RunWrite } from "@/features/admin/lib/run-write";
 import { runWriteDirectly } from "@/features/admin/lib/run-write";
 import { errorText } from "@/lib/error-text";
@@ -13,7 +13,7 @@ export function AddFacePicker({
   printing: Pick<DeskPrintingRow, "printingId" | "faceId">;
   runWrite?: RunWrite;
 }) {
-  const setFace = useSetDeskSecondSide({ inlineError: true });
+  const setFace = useSetDeskPairedSide({ inlineError: true });
 
   return (
     <div className="space-y-2">

@@ -74,7 +74,7 @@ describe("PrintingVariantLabel", () => {
   it("shows both sides' codes in place of the fallback", () => {
     const printing = stubPrinting({
       shortCode: "OGN-271",
-      otherSide: {
+      pairedSide: {
         faceId: "face-buff",
         cardId: "buff",
         cardName: "Buff",
@@ -92,7 +92,7 @@ describe("PrintingVariantLabel", () => {
     const printing = stubPrinting({
       shortCode: "OGN-272",
       side: 2,
-      otherSide: {
+      pairedSide: {
         faceId: "face-buff",
         cardId: "buff",
         cardName: "Buff",
@@ -111,7 +111,7 @@ describe("PrintingVariantLabel", () => {
       shortCode: "OGN-271",
       cardId: "buff",
       finish: "foil",
-      otherSide: {
+      pairedSide: {
         faceId: "face-buff-2",
         cardId: "buff",
         cardName: "Buff",

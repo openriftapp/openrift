@@ -289,26 +289,35 @@ const MAX_ACCEPT_PRINTING_GROUPS = 100;
 
 const candidatePrintingIdsSchema = z.array(z.uuid()).max(MAX_BATCH_CHECK_IDS);
 
-export const secondSidePrintingFieldsSchema = acceptPrintingFieldsSchema.omit({
+/** A side's own printed fields; size and channels belong to the printing, on its own side. */
+export const sidePrintingFieldsSchema = acceptPrintingFieldsSchema.omit({
   size: true,
   distributionChannelSlugs: true,
 });
 
-const acceptSecondSideSchema = z.union([
+const acceptOwnSideSchema = z.strictObject({
+  printingFields: acceptPrintingFieldsSchema,
+  candidatePrintingIds: candidatePrintingIdsSchema,
+});
+
+/** A face the catalog lists, or a new face on any card. */
+export const acceptPairedSideSchema = z.union([
   z.strictObject({ faceId: z.uuid() }),
   z.strictObject({
     cardId: z.uuid(),
-    printingFields: secondSidePrintingFieldsSchema,
+    printingFields: sidePrintingFieldsSchema,
     candidatePrintingIds: candidatePrintingIdsSchema,
   }),
 ]);
 
-export type AcceptSecondSide = z.infer<typeof acceptSecondSideSchema>;
+export type AcceptPairedSide = z.infer<typeof acceptPairedSideSchema>;
 
+/** The side on the card being accepted comes first; a two-sided printing adds the side paired with it. */
 const acceptPrintingGroupSchema = z.strictObject({
-  printingFields: acceptPrintingFieldsSchema,
-  candidatePrintingIds: candidatePrintingIdsSchema,
-  secondSide: acceptSecondSideSchema.optional(),
+  sides: z.union([
+    z.tuple([acceptOwnSideSchema]),
+    z.tuple([acceptOwnSideSchema, acceptPairedSideSchema]),
+  ]),
 });
 
 export type AcceptPrintingGroup = z.infer<typeof acceptPrintingGroupSchema>;

@@ -220,6 +220,7 @@ type NewPrintingRepos = Pick<
   | "cardTokens"
   | "distributionChannels"
   | "enums"
+  | "ingest"
   | "keywords"
   | "printingImages"
   | "sets"
@@ -459,13 +460,13 @@ async function otherCardOwnerConflict(
 export async function newPrintingConflict(
   repos: Pick<Repos, "catalogMutations">,
   identity: PrintingIdentityKey,
-  secondFaceId: string | null = null,
+  pairedFaceId: string | null = null,
 ): Promise<string | null> {
   const ownerConflict = await otherCardOwnerConflict(repos, identity);
   if (ownerConflict) {
     return ownerConflict;
   }
-  const identical = await repos.catalogMutations.findPrintingIdByIdentity(identity, secondFaceId);
+  const identical = await repos.catalogMutations.findPrintingIdByIdentity(identity, pairedFaceId);
   return identical ? existingPrintingMessage(identity) : null;
 }
 
@@ -508,13 +509,9 @@ export function withPrintingIdentityConflicts(transact: Transact): Transact {
 export async function createNewPrinting(
   transact: Transact,
   cardId: string,
-  printingFields: NewPrintingFields,
-  candidatePrintingIds: readonly string[],
-  options: { secondSide?: NewSecondSide | null } = {},
+  sides: NewSides,
 ): Promise<NewPrinting> {
-  const [created] = await createNewPrintings(transact, cardId, [
-    { printingFields, candidatePrintingIds, secondSide: options.secondSide },
-  ]);
+  const [created] = await createNewPrintings(transact, cardId, [sides]);
   if (!created) {
     throw new Error("createNewPrintings returned no printing");
   }
@@ -526,23 +523,15 @@ export async function createNewPrinting(
 export async function createNewPrintings(
   transact: Transact,
   cardId: string,
-  groups: readonly {
-    printingFields: NewPrintingFields;
-    candidatePrintingIds: readonly string[];
-    secondSide?: NewSecondSide | null;
-  }[],
+  groups: readonly NewSides[],
 ): Promise<NewPrinting[]> {
   let current: NewPrintingFields | undefined;
   try {
     return await transact(async (trx) => {
       const created: NewPrinting[] = [];
-      for (const group of groups) {
-        current = group.printingFields;
-        created.push(
-          await insertNewPrinting(trx, cardId, group.printingFields, group.candidatePrintingIds, {
-            secondSide: group.secondSide ?? null,
-          }),
-        );
+      for (const sides of groups) {
+        current = sides[0].printingFields;
+        created.push(await insertNewPrinting(trx, cardId, sides));
       }
       if (groups.length > 1) {
         current = undefined;
@@ -577,9 +566,18 @@ async function pinEditedCandidateLinks(
   }
 }
 
-export type NewSecondSide =
+/** The side on the printing's own card; it carries the printing-level fields too. */
+export interface NewOwnSide {
+  printingFields: NewPrintingFields;
+  candidatePrintingIds: readonly string[];
+}
+
+/** The side paired with it: a face the catalog lists, or a new face on any card. */
+export type NewPairedSide =
   | { faceId: string }
   | { cardId: string; printingFields: NewPrintingFields; candidatePrintingIds: readonly string[] };
+
+export type NewSides = readonly [NewOwnSide] | readonly [NewOwnSide, NewPairedSide];
 
 interface CheckedFace {
   cardId: string;
@@ -678,6 +676,35 @@ async function attachFaceImage(
   );
 }
 
+/** A contributor's photo of a listed side, attached only when that side is the one paired. */
+async function attachPairedPhotos(
+  trx: NewPrintingRepos,
+  printingId: string,
+  pairedFaceId: string,
+  candidatePrintingIds: readonly string[],
+): Promise<string[]> {
+  if (candidatePrintingIds.length === 0) {
+    return [];
+  }
+  const paired = await trx.ingest.pairedRows([...candidatePrintingIds]);
+  const imageIds: string[] = [];
+  for (const row of paired) {
+    if (row.imageUrl === null || row.faceId !== pairedFaceId) {
+      continue;
+    }
+    const imageId = await trx.printingImages.insertImage(
+      printingId,
+      row.imageUrl,
+      "main",
+      await faceForNewImage(trx, printingId, { faceId: pairedFaceId }),
+    );
+    if (imageId) {
+      imageIds.push(imageId);
+    }
+  }
+  return imageIds;
+}
+
 async function linkFaceCandidates(
   trx: NewPrintingRepos,
   printing: { id: string; size: CardSize },
@@ -705,54 +732,53 @@ async function linkFaceCandidates(
 export async function insertNewPrinting(
   trx: NewPrintingRepos,
   cardId: string,
-  providedFields: NewPrintingFields,
-  candidatePrintingIds: readonly string[],
-  options: { secondSide?: NewSecondSide | null } = {},
+  sides: NewSides,
 ): Promise<NewPrinting> {
   const mut = trx.catalogMutations;
-  const first = await checkFaceFields(trx, cardId, providedFields);
-  const secondSide = options.secondSide ?? null;
-  const newSecond =
-    secondSide !== null && "cardId" in secondSide
-      ? await checkFaceFields(trx, secondSide.cardId, secondSide.printingFields)
+  const [ownSide, pairedSide] = sides;
+  const { candidatePrintingIds } = ownSide;
+  const own = await checkFaceFields(trx, cardId, ownSide.printingFields);
+  const newPaired =
+    pairedSide !== undefined && "cardId" in pairedSide
+      ? await checkFaceFields(trx, pairedSide.cardId, pairedSide.printingFields)
       : null;
-  if (newSecond !== null && newSecond.faceIdentity.language !== first.faceIdentity.language) {
+  if (newPaired !== null && newPaired.faceIdentity.language !== own.faceIdentity.language) {
     throw badRequest("Both sides of a printing must be in the same language");
   }
 
-  let secondFaceId: string | null = null;
-  if (secondSide !== null && "faceId" in secondSide) {
-    const existing = await mut.findFaceById(secondSide.faceId);
-    assertFound(existing, "Second face not found");
-    if (existing.language !== first.faceIdentity.language) {
+  let pairedFaceId: string | null = null;
+  if (pairedSide !== undefined && "faceId" in pairedSide) {
+    const existing = await mut.findFaceById(pairedSide.faceId);
+    assertFound(existing, "Paired face not found");
+    if (existing.language !== own.faceIdentity.language) {
       throw badRequest("Both sides of a printing must be in the same language");
     }
-    secondFaceId = secondSide.faceId;
-  } else if (newSecond !== null) {
-    const ownerConflict = await otherCardOwnerConflict(trx, newSecond.faceIdentity);
+    pairedFaceId = pairedSide.faceId;
+  } else if (newPaired !== null) {
+    const ownerConflict = await otherCardOwnerConflict(trx, newPaired.faceIdentity);
     if (ownerConflict) {
       throw conflict(ownerConflict);
     }
-    secondFaceId = await mut.findOrInsertFace(await faceInsertValues(trx, newSecond));
+    pairedFaceId = await mut.findOrInsertFace(await faceInsertValues(trx, newPaired));
   }
-  if (secondFaceId !== null) {
-    const firstFace = await mut.findFaceIdByIdentity(first.faceIdentity);
-    if (firstFace?.id === secondFaceId) {
+  if (pairedFaceId !== null) {
+    const ownFace = await mut.findFaceIdByIdentity(own.faceIdentity);
+    if (ownFace?.id === pairedFaceId) {
       throw badRequest("The two faces must be different");
     }
   }
 
-  const identityConflict = await newPrintingConflict(trx, first.identity, secondFaceId);
+  const identityConflict = await newPrintingConflict(trx, own.identity, pairedFaceId);
   if (identityConflict) {
     throw conflict(identityConflict);
   }
 
   const channelRows = await trx.distributionChannels.listBySlugs(
-    first.fields.distributionChannelSlugs ?? [],
+    own.fields.distributionChannelSlugs ?? [],
   );
   const printingId = await mut.insertPrinting(
-    { ...(await faceInsertValues(trx, first)), size: first.identity.size },
-    secondFaceId,
+    { ...(await faceInsertValues(trx, own)), size: own.identity.size },
+    pairedFaceId,
   );
   await trx.distributionChannels.setForPrinting(
     printingId,
@@ -763,17 +789,23 @@ export async function insertNewPrinting(
   await trx.cardTokens.recomputeForPrintingCard(printingId);
 
   const imageIds: string[] = [];
-  for (const face of newSecond === null ? [first] : [first, newSecond]) {
+  for (const face of newPaired === null ? [own] : [own, newPaired]) {
     const imageId = await attachFaceImage(trx, printingId, face);
     if (imageId) {
       imageIds.push(imageId);
     }
   }
 
-  const printing = { id: printingId, size: first.identity.size };
-  await linkFaceCandidates(trx, printing, first, candidatePrintingIds);
-  if (newSecond !== null && secondSide !== null && "cardId" in secondSide) {
-    await linkFaceCandidates(trx, printing, newSecond, secondSide.candidatePrintingIds);
+  if (pairedFaceId !== null && pairedSide !== undefined && "faceId" in pairedSide) {
+    imageIds.push(
+      ...(await attachPairedPhotos(trx, printingId, pairedFaceId, candidatePrintingIds)),
+    );
+  }
+
+  const printing = { id: printingId, size: own.identity.size };
+  await linkFaceCandidates(trx, printing, own, candidatePrintingIds);
+  if (newPaired !== null && pairedSide !== undefined && "cardId" in pairedSide) {
+    await linkFaceCandidates(trx, printing, newPaired, pairedSide.candidatePrintingIds);
   }
 
   return { printingId, imageIds };

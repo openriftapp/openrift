@@ -40,7 +40,7 @@ import { useSearchAndCloseDetail } from "@/features/cards/hooks/use-search-and-c
 import { buildGroups } from "@/features/cards/lib/card-groups";
 import { CatalogLanguagesContext } from "@/features/cards/lib/catalog-languages-context";
 import { groupByOptionsFor } from "@/features/cards/lib/group-by-field";
-import { OtherSideContext, otherSideLookup } from "@/features/cards/lib/other-side-context";
+import { PairedSideContext, pairedSideLookup } from "@/features/cards/lib/paired-side-context";
 import {
   buildPromoTreeFromMatches,
   withCatalogPrintedNames,
@@ -333,7 +333,7 @@ function PromosBrowser() {
               )
             }
             gridSlot={
-              <OtherSideContext value={otherSideLookup(indexBySideKey(activePrintings))}>
+              <PairedSideContext value={pairedSideLookup(indexBySideKey(activePrintings))}>
                 <PromoSectionsContent
                   grouping={grouping}
                   channelRenderItems={channelRenderItems}
@@ -348,7 +348,7 @@ function PromosBrowser() {
                   sortPrintings={sortPrintings}
                   setNameBySlug={setSlugToName}
                 />
-              </OtherSideContext>
+              </PairedSideContext>
             }
           >
             <SelectionDetailOverlays

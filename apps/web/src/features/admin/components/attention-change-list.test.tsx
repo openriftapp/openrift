@@ -282,7 +282,7 @@ describe("AttentionChangeList", () => {
           ...newPrintingGroup,
           candidate: {
             id: "cp1",
-            otherSide: {
+            pairedSide: {
               faceId: "face-buff",
               cardName: "Buff",
               cardSlug: "buff",

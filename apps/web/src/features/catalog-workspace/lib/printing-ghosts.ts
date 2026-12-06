@@ -73,7 +73,7 @@ function ghostPrinting(
     id: `ghost:${source.key}`,
     side: 1,
     faceId: "",
-    otherFace: null,
+    pairedFace: null,
     cardId,
     setId: set?.setId ?? `new-set:${setSlug.toLowerCase()}`,
     setName: set?.setName ?? fields.setName,

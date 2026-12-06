@@ -131,7 +131,7 @@ function computeForCards(
       unpricedMissing++;
       continue;
     }
-    const other = cheapestPrinting?.otherSide?.cardSlug;
+    const other = cheapestPrinting?.pairedSide?.cardSlug;
     const coversOther =
       other !== undefined &&
       allCardSlugs.has(other) &&
@@ -264,7 +264,7 @@ function computeForCopies(
       unpricedMissing += missing;
     } else {
       const art = printingArt(cheapestPrinting);
-      const other = cheapestPrinting?.otherSide?.cardSlug;
+      const other = cheapestPrinting?.pairedSide?.cardSlug;
       const covered = other === undefined ? 0 : Math.min(missing, stillNeeded(other));
       if (other !== undefined && covered > 0) {
         freeCopies.set(other, (freeCopies.get(other) ?? 0) + covered);

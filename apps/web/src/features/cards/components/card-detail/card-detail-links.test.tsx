@@ -69,10 +69,11 @@ describe("CardDetailLinks", () => {
     await openCorrectionMenu();
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
       "Card details",
+      "My version isn't listed",
     ]);
     expect(screen.getByRole("menuitem", { name: "Card details" })).toHaveAttribute(
       "href",
-      "/contribute/card/yasuo",
+      "/contribute/card/yasuo/fix",
     );
   });
 
@@ -111,7 +112,7 @@ describe("CardDetailLinks", () => {
 
     expect(screen.getByRole("menuitem", { name: "Printing details" })).toHaveAttribute(
       "href",
-      "/contribute/card/yasuo/printing/p1",
+      "/contribute/card/yasuo/printing/p1/fix",
     );
     expect(screen.getByRole("menuitem", { name: "Card image" })).toHaveAttribute(
       "href",
@@ -131,6 +132,7 @@ describe("CardDetailLinks", () => {
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
       "Card details",
       "Printing details",
+      "My version isn't listed",
     ]);
   });
 

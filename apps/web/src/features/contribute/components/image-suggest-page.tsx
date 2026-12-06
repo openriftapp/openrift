@@ -4,7 +4,6 @@ import { WellKnown } from "@openrift/shared/well-known";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { notFound, getRouteApi } from "@tanstack/react-router";
 
-import { LanguageChip } from "@/components/language-chip";
 import { cardDetailQueryOptions } from "@/features/cards/lib/card-detail-queries";
 import { printingName } from "@/features/cards/lib/card-meta";
 import {
@@ -12,7 +11,7 @@ import {
   ContributeFormFrame,
 } from "@/features/contribute/components/contribute-form-frame";
 import { ImageSuggestForm } from "@/features/contribute/components/image-suggest-form";
-import { useEnumOrders } from "@/hooks/use-enums";
+import { useEnumOrders, useLanguageLabels } from "@/hooks/use-enums";
 import { m } from "@/paraglide/messages.js";
 
 const routeApi = getRouteApi(
@@ -24,6 +23,7 @@ export function ImageSuggestPage() {
   const { side } = routeApi.useSearch();
   const { data } = useSuspenseQuery(cardDetailQueryOptions(cardSlug));
   const { labels } = useEnumOrders();
+  const languageLabels = useLanguageLabels();
   const printing = printingOnSide(data.printings, printingId, side);
   if (!printing) {
     throw notFound();
@@ -44,13 +44,19 @@ export function ImageSuggestPage() {
         <>
           {m.contribute_page_suggest_image_for()}{" "}
           <span className="text-foreground font-medium">{printingName(printing, data.card)}</span> ·{" "}
-          {setName} · {enumLabel(labels.finishes, printing.finish)}
-          {printing.language && printing.language !== WellKnown.language.EN && (
-            <>
-              {" "}
-              <LanguageChip code={printing.language} className="align-middle" />
-            </>
-          )}
+          {[
+            printing.publicCode,
+            setName,
+            enumLabel(languageLabels, printing.language),
+            enumLabel(labels.finishes, printing.finish),
+            printing.artVariant === WellKnown.artVariant.NORMAL
+              ? null
+              : enumLabel(labels.artVariants, printing.artVariant),
+            ...printing.markers.map((marker) => marker.label),
+            printing.isSigned ? m.contribute_field_signed() : null,
+          ]
+            .filter((fact) => fact !== null && fact !== "")
+            .join(" · ")}
         </>
       }
     >

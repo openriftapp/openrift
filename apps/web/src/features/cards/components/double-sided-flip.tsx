@@ -1,10 +1,10 @@
-import type { PrintingOtherSide } from "@openrift/shared/types/catalog";
+import type { PrintingPairedSide } from "@openrift/shared/types/catalog";
 import { RefreshCwIcon } from "lucide-react";
 import { useState } from "react";
 import type { MouseEvent, ReactElement, ReactNode, TransitionEvent } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { otherSideName } from "@/features/cards/lib/card-meta";
+import { pairedSideName } from "@/features/cards/lib/card-meta";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
@@ -25,14 +25,14 @@ const COMPACT_PILL_CLASS = "absolute right-1 bottom-0 z-10 translate-y-1/2 round
  * `compact` drops the name from the pill for thumbnails too narrow to hold it.
  */
 export function DoubleSidedFlip({
-  otherSide,
+  pairedSide,
   back,
   onFlip,
   renderLink,
   compact,
   children,
 }: {
-  otherSide: PrintingOtherSide;
+  pairedSide: PrintingPairedSide;
   back?: ReactNode;
   onFlip: () => void;
   renderLink?: (pill: PillProps) => ReactElement;
@@ -41,11 +41,11 @@ export function DoubleSidedFlip({
 }) {
   const [flipped, setFlipped] = useState(false);
   const reducedMotion = useReducedMotion();
-  const pillLabel = m.cards_flip_to_other_side({ name: otherSideName(otherSide) });
+  const pillLabel = m.cards_flip_to_other_side({ name: pairedSideName(pairedSide) });
   const pillContent = (
     <>
       <RefreshCwIcon aria-hidden="true" />
-      {!compact && otherSideName(otherSide)}
+      {!compact && pairedSideName(pairedSide)}
     </>
   );
   const pillSize = compact ? "icon-sm" : "default";

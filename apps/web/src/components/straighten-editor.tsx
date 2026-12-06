@@ -1,6 +1,7 @@
 import type { ImageQuad, ImageRotation } from "@openrift/shared/contracts/admin/card-images";
 import type { Point } from "@openrift/shared/scan/types";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { ArrowRightIcon } from "lucide-react";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 
 import { StraightenLoupe } from "@/components/straighten-loupe";
@@ -17,8 +18,8 @@ const HANDLE_HIT_RADIUS = 24;
 const STROKE_WIDTH = 2;
 
 /**
- * Drag four corners onto a card in a photo, beside a live preview of the stored result.
- * `previewQuad` defaults to the corners; null previews the whole photo uncropped.
+ * Drag four corners onto a card in a photo, beside a live preview of the stored result. A null
+ * `previewQuad` previews the whole photo uncropped; `before` goes left of the preview, above the photo.
  */
 export function StraightenEditor({
   url,
@@ -28,6 +29,7 @@ export function StraightenEditor({
   onCornersChange,
   previewQuad = corners,
   rotation = 0,
+  before,
 }: {
   url: string;
   width: number;
@@ -36,6 +38,7 @@ export function StraightenEditor({
   onCornersChange: (next: ImageQuad) => void;
   previewQuad?: ImageQuad | null;
   rotation?: ImageRotation;
+  before?: ReactNode;
 }) {
   const [displayWidth, setDisplayWidth] = useState(0);
   const [pointer, setPointer] = useState<Point | null>(null);
@@ -97,8 +100,33 @@ export function StraightenEditor({
     );
   }
 
+  const result = (
+    <div className={cn("shrink-0 space-y-1", before === undefined ? "w-36" : "w-40 sm:w-48")}>
+      <p className="text-muted-foreground text-sm">{m.straighten_result_label()}</p>
+      {previewUnreadable ? (
+        <p className="text-muted-foreground text-sm">{m.straighten_preview_unavailable()}</p>
+      ) : (
+        <canvas ref={previewRef} className="bg-muted h-auto w-full rounded-md" />
+      )}
+    </div>
+  );
+
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start sm:justify-center">
+    <div
+      className={cn(
+        "flex gap-4",
+        before === undefined
+          ? "flex-col items-center sm:flex-row sm:items-start sm:justify-center"
+          : "flex-col items-start",
+      )}
+    >
+      {before !== undefined && (
+        <div className="flex items-center gap-3">
+          {before}
+          <ArrowRightIcon className="text-muted-foreground size-6 shrink-0" aria-hidden />
+          {result}
+        </div>
+      )}
       <div className="relative inline-block max-w-full">
         <ImgWithFallback
           fallback={
@@ -165,14 +193,7 @@ export function StraightenEditor({
           />
         )}
       </div>
-      <div className="w-36 shrink-0 space-y-1">
-        <p className="text-muted-foreground text-sm">{m.straighten_result_label()}</p>
-        {previewUnreadable ? (
-          <p className="text-muted-foreground text-sm">{m.straighten_preview_unavailable()}</p>
-        ) : (
-          <canvas ref={previewRef} className="bg-muted h-auto w-full rounded-md" />
-        )}
-      </div>
+      {before === undefined && result}
     </div>
   );
 }

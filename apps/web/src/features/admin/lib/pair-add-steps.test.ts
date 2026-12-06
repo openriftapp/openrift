@@ -38,14 +38,14 @@ describe("pair add steps", () => {
     expect(step).toMatchObject({
       kind: "submit",
       candidate: front,
-      secondSide: { cardId: "gold", candidatePrintingIds: ["cp-b"] },
+      pairedSide: { cardId: "gold", candidatePrintingIds: ["cp-b"] },
     });
   });
 
   it("submits an existing face without asking about it", () => {
     expect(startAddStep(complete(), { faceId: "face-gold" })).toMatchObject({
       kind: "submit",
-      secondSide: { faceId: "face-gold" },
+      pairedSide: { faceId: "face-gold" },
     });
   });
 
@@ -54,7 +54,7 @@ describe("pair add steps", () => {
     const back = { cardId: "gold", candidate: noArtist("RAD-T05"), candidatePrintingIds: [] };
 
     const first = startAddStep(front, back);
-    expect(first).toMatchObject({ kind: "ask", pending: { stage: "first", missing: ["artist"] } });
+    expect(first).toMatchObject({ kind: "ask", pending: { stage: "own", missing: ["artist"] } });
     if (first.kind !== "ask") {
       throw new Error("expected a question");
     }
@@ -62,7 +62,7 @@ describe("pair add steps", () => {
     const second = confirmAddStep(first.pending, { artist: "Front Artist" });
     expect(second).toMatchObject({
       kind: "ask",
-      pending: { stage: "second", missing: ["artist"], firstOverrides: { artist: "Front Artist" } },
+      pending: { stage: "paired", missing: ["artist"], ownOverrides: { artist: "Front Artist" } },
     });
     if (second.kind !== "ask") {
       throw new Error("expected a question");
@@ -72,7 +72,7 @@ describe("pair add steps", () => {
       kind: "submit",
       candidate: front,
       overrides: { artist: "Front Artist" },
-      secondSide: { cardId: "gold", printingFields: { artist: "Back Artist" } },
+      pairedSide: { cardId: "gold", printingFields: { artist: "Back Artist" } },
     });
   });
 
@@ -81,7 +81,7 @@ describe("pair add steps", () => {
 
     expect(startAddStep(complete(), back)).toMatchObject({
       kind: "ask",
-      pending: { stage: "second", missing: ["artist"], firstOverrides: undefined },
+      pending: { stage: "paired", missing: ["artist"], ownOverrides: undefined },
     });
   });
 });

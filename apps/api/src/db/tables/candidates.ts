@@ -42,7 +42,8 @@ export interface CandidatePrintingsTable {
   id: Generated<string>;
   candidateCardId: string;
   printingId: string | null;
-  otherFaceId: string | null;
+  faceId: string | null;
+  pairId: string | null;
   shortCode: string;
   setId: string | null;
   setName: string | null;

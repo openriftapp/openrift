@@ -12,7 +12,7 @@ describe("PrintingCode", () => {
           shortCode: "UNL-T05",
           side: 1,
           cardId: "buff",
-          otherSide: { shortCode: "UNL-T06", cardId: "buff" },
+          pairedSide: { shortCode: "UNL-T06", cardId: "buff" },
         }}
       />,
     );

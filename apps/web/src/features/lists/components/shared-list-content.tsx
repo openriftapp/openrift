@@ -384,7 +384,7 @@ function SharedListGrid({
             printing={item.printing}
             count={ownedCount}
             align="start"
-            otherSideName={item.printing.otherSide?.cardName}
+            pairedSideName={item.printing.pairedSide?.cardName}
           />
         ) : undefined;
       const wishEntries = wish.entriesForCopy(item.printing);

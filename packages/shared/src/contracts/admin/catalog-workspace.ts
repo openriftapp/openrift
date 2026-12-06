@@ -128,7 +128,7 @@ export const workspaceRecordRowSchema = z.object({
   imageCount: z.number().int().min(0).optional(),
   markers: z.array(z.string()).optional(),
   isDoubleSided: z.boolean().optional(),
-  otherFace: z
+  pairedFace: z
     .object({ cardName: z.string(), cardType: z.string(), imageUrl: z.string().nullable() })
     .nullable()
     .optional(),

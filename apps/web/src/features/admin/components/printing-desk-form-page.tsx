@@ -194,7 +194,7 @@ function usePrintingDeskFormState({
   );
   const [comment, setComment] = useState(existing?.comment ?? "");
   const [flavorText, setFlavorText] = useState(existing?.flavorText ?? "");
-  const [secondSide, setSecondSide] = useState<Printing | null>(null);
+  const [pairedSide, setPairedSide] = useState<Printing | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const changeLanguage = (next: string) => {
@@ -248,7 +248,7 @@ function usePrintingDeskFormState({
     };
 
     const basePrintingId = base?.printingId;
-    const secondSideInput = secondSide ? { faceId: secondSide.faceId } : undefined;
+    const pairedSideInput = pairedSide ? { faceId: pairedSide.faceId } : undefined;
     const save = async (signal?: AbortSignal): Promise<string> => {
       if (existing) {
         await updatePrinting.mutateAsync(
@@ -258,7 +258,7 @@ function usePrintingDeskFormState({
         return existing.printingId;
       }
       const created = await createPrinting.mutateAsync(
-        { ...fields, cardId, basePrintingId, secondSide: secondSideInput },
+        { ...fields, cardId, basePrintingId, pairedSide: pairedSideInput },
         { signal },
       );
       return created.printingId;
@@ -313,8 +313,8 @@ function usePrintingDeskFormState({
     isCreate: existing === null,
     existing,
     scope,
-    secondSide,
-    setSecondSide,
+    pairedSide,
+    setPairedSide,
     release,
     error: formError,
     canSubmit,
@@ -538,17 +538,17 @@ function PrintingDeskFields({
 
           {form.isCreate && (
             <Field className="@3xl/desk-form:col-span-2">
-              <FieldLabel htmlFor="desk-second-side">Face 2</FieldLabel>
-              {form.secondSide ? (
+              <FieldLabel htmlFor="desk-paired-side">Face 2</FieldLabel>
+              {form.pairedSide ? (
                 <div className="flex items-center gap-2">
-                  {form.secondSide.card.name} · {formatPrintingCode(form.secondSide.publicCode)}
-                  <Button variant="ghost" size="xs" onClick={() => form.setSecondSide(null)}>
+                  {form.pairedSide.card.name} · {formatPrintingCode(form.pairedSide.publicCode)}
+                  <Button variant="ghost" size="xs" onClick={() => form.setPairedSide(null)}>
                     Remove
                   </Button>
                 </div>
               ) : (
                 <>
-                  <SideSearch id="desk-second-side" onPick={(side) => form.setSecondSide(side)} />
+                  <SideSearch id="desk-paired-side" onPick={(side) => form.setPairedSide(side)} />
                   <FieldDescription>
                     For a double-faced token, the other face of this printing.
                   </FieldDescription>

@@ -118,10 +118,10 @@ describe("hasTwoCards", () => {
   it("is true only when the other side shows a different card", () => {
     const other = { faceId: "f", cardSlug: "x", cardName: "X", shortCode: "X" };
     expect(
-      hasTwoCards({ cardId: "bird", otherSide: { ...other, cardId: "gold" } } as Printing),
+      hasTwoCards({ cardId: "bird", pairedSide: { ...other, cardId: "gold" } } as Printing),
     ).toBe(true);
     expect(
-      hasTwoCards({ cardId: "buff", otherSide: { ...other, cardId: "buff" } } as Printing),
+      hasTwoCards({ cardId: "buff", pairedSide: { ...other, cardId: "buff" } } as Printing),
     ).toBe(false);
     expect(hasTwoCards({ cardId: "bird" } as Printing)).toBe(false);
     expect(hasTwoCards(undefined)).toBe(false);

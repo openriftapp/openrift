@@ -19,7 +19,7 @@ import {
   CARD_BORDER_RADIUS,
   CARD_BORDER_RADIUS_LANDSCAPE,
 } from "@/features/cards/lib/card-grid-constants";
-import { otherSideName } from "@/features/cards/lib/card-meta";
+import { pairedSideName } from "@/features/cards/lib/card-meta";
 import type { PrintingDesign } from "@/features/cards/lib/printing-designs";
 import { groupPrintingDesigns, isSelectedSide } from "@/features/cards/lib/printing-designs";
 import { distinctPrintingCode } from "@/features/cards/lib/printing-search-link";
@@ -348,9 +348,9 @@ function DesignInfo({ design, leads }: { design: PrintingDesign; leads: Printing
         <PrintingVariantLine printing={design.lead} siblings={leads} hideLanguage />
       </span>
       <DesignDetails design={design} />
-      {design.lead.otherSide && design.lead.otherSide.cardId !== design.lead.cardId && (
+      {design.lead.pairedSide && design.lead.pairedSide.cardId !== design.lead.cardId && (
         <span className="text-muted-foreground text-xs">
-          {m.card_detail_lightbox_back({ name: otherSideName(design.lead.otherSide) })}
+          {m.card_detail_lightbox_back({ name: pairedSideName(design.lead.pairedSide) })}
         </span>
       )}
     </div>

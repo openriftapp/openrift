@@ -1,48 +1,19 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowLeftIcon, CameraIcon } from "lucide-react";
+import { CameraIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { CardFanOutline } from "@/components/card-fan";
-import { PAGE_HERO_EYEBROW_CLASS, PageHero } from "@/components/layout/page-hero";
-import { cn } from "@/lib/utils";
+import { PageHero } from "@/components/layout/page-hero";
 import { m } from "@/paraglide/messages.js";
 
-export function ContributeHero({
-  title,
-  lead,
-  action,
-  back = false,
-}: {
-  title: string;
-  lead: ReactNode;
-  action?: ReactNode;
-  back?: boolean;
-}) {
+export function ContributeHero({ title, lead }: { title: string; lead: ReactNode }) {
   return (
     <PageHero
-      eyebrow={
-        back ? (
-          <Link
-            to="/contribute"
-            className={cn(
-              PAGE_HERO_EYEBROW_CLASS,
-              "hover:text-primary/80 inline-flex items-center gap-1.5",
-            )}
-          >
-            <ArrowLeftIcon className="size-3.5" />
-            {m.contribute_hero_eyebrow()}
-          </Link>
-        ) : (
-          m.contribute_hero_eyebrow()
-        )
-      }
+      eyebrow={m.contribute_hero_eyebrow()}
       title={title}
       lead={lead}
       aside={<HeroCardFan />}
       compactTitle
-    >
-      {action}
-    </PageHero>
+    />
   );
 }
 

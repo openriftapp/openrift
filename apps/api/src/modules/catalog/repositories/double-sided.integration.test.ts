@@ -40,9 +40,9 @@ describe.skipIf(!ctx)("double-sided printings (integration)", () => {
   let setId = "";
   let collectionId = "";
 
-  async function pairPrinting(values: ReturnType<typeof sideValues>, secondFaceId: string) {
-    const existing = await mutations.findPrintingIdByIdentity(values, secondFaceId);
-    return existing?.id ?? mutations.insertPrinting(values, secondFaceId);
+  async function pairPrinting(values: ReturnType<typeof sideValues>, pairedFaceId: string) {
+    const existing = await mutations.findPrintingIdByIdentity(values, pairedFaceId);
+    return existing?.id ?? mutations.insertPrinting(values, pairedFaceId);
   }
 
   function sideValues(card: string, shortCode: string) {
@@ -196,8 +196,8 @@ describe.skipIf(!ctx)("double-sided printings (integration)", () => {
     const rows = await catalogPrintingsRepo(db).printingsByIds([printingId]);
     const birdRow = rows.find((row) => row.cardId === cardIds.Bird);
     const goldRow = rows.find((row) => row.cardId === cardIds.Gold);
-    expect(birdRow?.otherSide).toMatchObject({ cardName: "Gold", printedName: "Or" });
-    expect(goldRow?.otherSide).not.toHaveProperty("printedName");
+    expect(birdRow?.pairedSide).toMatchObject({ cardName: "Gold", printedName: "Or" });
+    expect(goldRow?.pairedSide).not.toHaveProperty("printedName");
   });
 
   it("finds the pair again whichever side is named first", async () => {
@@ -397,7 +397,7 @@ describe.skipIf(!ctx)("double-sided printings (integration)", () => {
     const rows = await desk.listDeskPrintingsForCard(cardIds.Gold!);
     const row = rows.find((candidate) => candidate.printingId === printingId);
     expect(row).toMatchObject({ side: 2, cardId: cardIds.Gold, shortCode: "DST-T26" });
-    expect(row?.secondSide?.shortCode).toBe("DST-T25");
+    expect(row?.pairedSide?.shortCode).toBe("DST-T25");
 
     const full = await desk.getFullPrintingForCard(printingId, cardIds.Gold!);
     expect(full).toMatchObject({ cardId: cardIds.Gold, shortCode: "DST-T26" });

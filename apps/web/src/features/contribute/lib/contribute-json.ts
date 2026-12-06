@@ -1,6 +1,7 @@
 import type { CardSubmissionInput } from "@openrift/shared/contracts/card-submissions";
 import { contributionFileSchema } from "@openrift/shared/contribute-schema";
 import { formatCompactUtcStamp } from "@openrift/shared/format-date";
+import { normalizePrintedCode } from "@openrift/shared/printing-code";
 import { trimToNull } from "@openrift/shared/strings";
 import type { Card, Printing } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
@@ -57,7 +58,6 @@ export interface ContributeFormCard {
 
 export interface ContributeFormPrinting {
   printingId: string | null;
-  otherFaceId: string | null;
   setId: string | null;
   setName: string | null;
   rarity: string | null;
@@ -112,7 +112,6 @@ function emptyCard(): ContributeFormCard {
 export function emptyPrinting(): ContributeFormPrinting {
   return {
     printingId: null,
-    otherFaceId: null,
     setId: null,
     setName: null,
     rarity: null,
@@ -247,7 +246,12 @@ function buildPrintingJson(
   setIfPresent(out, "finish", trimToNull(printing.finish), isNonEmptyString);
   setIfPresent(out, "size", trimToNull(printing.size), isNonEmptyString);
   setIfPresent(out, "artist", trimToNull(printing.artist), isNonEmptyString);
-  setIfPresent(out, "public_code", trimToNull(printing.publicCode), isNonEmptyString);
+  setIfPresent(
+    out,
+    "public_code",
+    trimToNull(normalizePrintedCode(printing.publicCode ?? "")),
+    isNonEmptyString,
+  );
   setIfPresent(out, "printed_rules_text", trimToNull(printing.printedRulesText), isNonEmptyString);
   setIfPresent(
     out,
@@ -324,14 +328,11 @@ export function buildSubmissionPayload(
   const printings = state.printings
     .filter((printing) => !untouched.has(printingFingerprint(printing)))
     .map((printing) => {
-      const printingJson = buildPrintingJson(printing, "", cardName);
-      delete printingJson.external_id;
-      if (printing.printingId !== null) {
-        return { ...printingJson, printing_id: printing.printingId };
-      }
-      return printing.otherFaceId === null
-        ? printingJson
-        : { ...printingJson, other_face_id: printing.otherFaceId };
+      const side = buildPrintingJson(printing, "", cardName);
+      delete side.external_id;
+      return printing.printingId === null
+        ? { sides: [side] }
+        : { printing_id: printing.printingId, sides: [side] };
     });
   const trimmedNote = submissionNote?.trim() ? submissionNote.trim() : null;
   return {
@@ -402,7 +403,6 @@ export function prefillFromCard(
     },
     printings: printings.map((p) => ({
       printingId: p.printingId,
-      otherFaceId: null,
       setId: setSlugById.get(p.setId) ?? null,
       setName: setNameById.get(p.setId) ?? null,
       rarity: p.rarity || null,

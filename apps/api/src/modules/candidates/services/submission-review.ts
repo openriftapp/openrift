@@ -2,6 +2,7 @@ import type {
   AcceptCardField,
   AcceptPrintingBody,
   AcceptPrintingField,
+  AcceptPairedSide,
 } from "@openrift/shared/contracts/admin/card-mutations";
 import type {
   CardSubmissionReason,
@@ -28,7 +29,7 @@ import {
   writeCardField,
 } from "../../catalog/services/card-field-writes.js";
 import { rehostImagesInBackground } from "../../catalog/services/images/jobs.js";
-import type { NewPrinting } from "../../catalog/services/printing-admin.js";
+import type { NewPairedSide, NewPrinting } from "../../catalog/services/printing-admin.js";
 import {
   facePrintedFieldConflict,
   insertNewPrinting,
@@ -43,6 +44,7 @@ import {
   writePrintingField,
 } from "../../catalog/services/printing-field-writes.js";
 import { recordAdminEvent } from "../../system/services/record-admin-event.js";
+import { acceptFieldsFromCandidate } from "../lib/candidate-printing-accept.js";
 import { assertProvidersInScope } from "../lib/card-review-scope.js";
 import type { CardSubmissionRow } from "../repositories/card-submissions.js";
 import { finishPrintingAccepts } from "./accept-candidate-printings.js";
@@ -66,11 +68,14 @@ interface PrintingFieldPick {
 interface NewPrintingPick {
   candidatePrintingId: string;
   printingFields: AcceptPrintingBody["printingFields"];
+  pairedSide?: AcceptPairedSide;
 }
 
-interface UsableNewPrinting extends NewPrintingPick {
-  otherFaceId: string | null;
+interface UsableNewPrinting extends Omit<NewPrintingPick, "pairedSide"> {
+  pairedSide: NewPairedSide | null;
 }
+
+type PairedRow = Awaited<ReturnType<Repos["ingest"]["pairedRows"]>>[number];
 
 interface ImagePick {
   candidatePrintingId: string;
@@ -176,17 +181,25 @@ async function partitionNewPrintings(
     repos,
     picks.flatMap((pick) => pick.printingFields.distributionChannelSlugs ?? []),
   );
-  const otherFaces = await repos.ingest.candidatePrintingOtherFaces(
-    picks.map((pick) => pick.candidatePrintingId),
-  );
-  const otherFaceById = new Map(otherFaces.map((row) => [row.id, row.otherFaceId]));
+  const pickIds = picks.map((pick) => pick.candidatePrintingId);
+  const pairedRows = await repos.ingest.pairedRows(pickIds);
+  const pairedByOwn = new Map(pairedRows.map((row) => [row.pairedWith, row]));
 
   const usable: UsableNewPrinting[] = [];
   const skipped: SkippedNewPrinting[] = [];
   const seen = new Set<string>();
   let collided = false;
   for (const entry of picks) {
-    const pick = { ...entry, otherFaceId: otherFaceById.get(entry.candidatePrintingId) ?? null };
+    const paired = await resolvePairedSide(
+      repos,
+      entry,
+      pairedByOwn.get(entry.candidatePrintingId),
+    );
+    if ("reason" in paired) {
+      skipped.push({ candidatePrintingId: entry.candidatePrintingId, reason: paired.reason });
+      continue;
+    }
+    const pick: UsableNewPrinting = { ...entry, pairedSide: paired.side };
     const { printingFields } = pick;
     const finish = resolveFinish(printingFields.finish, printingFields.rarity);
     const unknown = unknownPrintingRefs({ ...printingFields, finish }, known);
@@ -202,7 +215,7 @@ async function partitionNewPrintings(
       continue;
     }
     const identity = newPrintingIdentity(cardId, pick.printingFields);
-    const key = `${buildSizedPrintingLinkKey(identity)}+${pick.otherFaceId ?? ""}`;
+    const key = `${buildSizedPrintingLinkKey(identity)}+${pairedSideKey(pick.pairedSide)}`;
     if (seen.has(key)) {
       skipped.push({
         candidatePrintingId: pick.candidatePrintingId,
@@ -212,7 +225,11 @@ async function partitionNewPrintings(
       continue;
     }
     seen.add(key);
-    const identityConflict = await newPrintingConflict(repos, identity, pick.otherFaceId);
+    // A described side has no face yet, so only the insert itself can tell whether the pair exists.
+    const identityConflict =
+      pick.pairedSide !== null && "cardId" in pick.pairedSide
+        ? null
+        : await newPrintingConflict(repos, identity, pick.pairedSide?.faceId ?? null);
     if (identityConflict) {
       collided = true;
       skipped.push({ candidatePrintingId: pick.candidatePrintingId, reason: identityConflict });
@@ -229,6 +246,48 @@ async function partitionNewPrintings(
     usable.push(pick);
   }
   return { usable, skipped, collided };
+}
+
+function pairedSideKey(side: NewPairedSide | null): string {
+  if (side === null) {
+    return "";
+  }
+  return "faceId" in side ? side.faceId : `${side.cardId}:${side.printingFields.shortCode}`;
+}
+
+/**
+ * The side a new printing is paired with: the reviewer's own pick, the listed side the contributor
+ * named, or the side they described, which needs its card in the catalog and the fields a face requires.
+ */
+async function resolvePairedSide(
+  repos: Repos,
+  pick: NewPrintingPick,
+  row: PairedRow | undefined,
+): Promise<{ side: NewPairedSide | null } | { reason: string }> {
+  if (row === undefined) {
+    return { side: null };
+  }
+  if (row.faceId !== null) {
+    return { side: { faceId: row.faceId } };
+  }
+  const card = await repos.cardSubmissions.liveCardByNormName(row.normName);
+  if (card === null) {
+    return { reason: `the other side's card "${row.cardName}" is not in the catalog yet` };
+  }
+  const own = pick.printingFields;
+  const accepted = acceptFieldsFromCandidate({
+    ...row,
+    setId: row.setId ?? own.setId ?? null,
+    setName: row.setName ?? own.setName ?? null,
+    rarity: row.rarity ?? own.rarity,
+    finish: row.finish ?? own.finish ?? null,
+    language: row.language ?? own.language ?? null,
+  });
+  if (accepted.missing) {
+    return { reason: `the other side is missing: ${accepted.missing.join(", ")}` };
+  }
+  const { size: _size, distributionChannelSlugs: _channels, ...printingFields } = accepted.fields;
+  return { side: { cardId: card.id, printingFields, candidatePrintingIds: [row.id] } };
 }
 
 async function attachCandidateImage(trx: Repos, args: ImagePick): Promise<string> {
@@ -356,9 +415,20 @@ export async function acceptSubmission(
           await insertNewPrinting(
             trx,
             liveCard.id,
-            pick.printingFields,
-            [pick.candidatePrintingId],
-            { secondSide: pick.otherFaceId === null ? null : { faceId: pick.otherFaceId } },
+            pick.pairedSide === null
+              ? [
+                  {
+                    printingFields: pick.printingFields,
+                    candidatePrintingIds: [pick.candidatePrintingId],
+                  },
+                ]
+              : [
+                  {
+                    printingFields: pick.printingFields,
+                    candidatePrintingIds: [pick.candidatePrintingId],
+                  },
+                  pick.pairedSide,
+                ],
           ),
         );
       }
@@ -384,6 +454,13 @@ export async function acceptSubmission(
       candidateCardId,
       skipped.map((entry) => entry.candidatePrintingId),
     );
+    const skippedIds = new Set(skipped.map((entry) => entry.candidatePrintingId));
+    for (const part of await trx.ingest.pairedCards(candidateCardId)) {
+      if (!skippedIds.has(part.pairedWith)) {
+        await trx.candidateCards.checkCandidateCard(part.id);
+        await trx.candidateCards.checkCandidatePrintingsForCard(part.id);
+      }
+    }
 
     const credited = count > 0 || args.markApplied === true;
     const outcome: CardSubmissionStatus = credited ? "accepted" : "not_applied";
@@ -445,8 +522,10 @@ export async function rejectSubmission(
       note,
       resolvedByUserId: adminUserId,
     });
+    const pairedCards = await trx.ingest.pairedCards(candidateCardId);
     await trx.ignoredCandidates.ignoreCards([
       { provider: candidate.provider, externalId: candidate.externalId },
+      ...pairedCards.map((part) => ({ provider: part.provider, externalId: part.externalId })),
     ]);
     await trx.cardSubmissions.resolve(submission.id, {
       status: "rejected",
@@ -482,10 +561,14 @@ export async function moveSubmission(
 
   await transact(async (trx) => {
     await trx.candidateCards.removePrintingLinkOverridesForCandidateCard(candidateCardId);
-    await trx.candidateCards.moveCandidateCardToCard(candidateCardId, {
-      name: card.name,
-      normName: card.normName,
-    });
+    const pairedCards = await trx.ingest.pairedCards(candidateCardId);
+    const sameCardPairs = pairedCards.filter((paired) => paired.normName === candidate.normName);
+    for (const id of new Set([candidateCardId, ...sameCardPairs.map((paired) => paired.id)])) {
+      await trx.candidateCards.moveCandidateCardToCard(id, {
+        name: card.name,
+        normName: card.normName,
+      });
+    }
     await trx.cardSubmissions.setCard(submission.id, { name: card.name, slug: card.slug });
   });
 

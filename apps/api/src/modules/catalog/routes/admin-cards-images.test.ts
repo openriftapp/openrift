@@ -1000,7 +1000,7 @@ describe("POST /printing/:printingId/upload-image", () => {
     mockPrintingDesk.getFaceLinks.mockResolvedValue({ face1Id: "face-1", face2Id: "face-2" });
   });
 
-  it("400s a second-side upload to a single-sided printing", async () => {
+  it("400s an upload for slot 2 of a single-sided printing", async () => {
     mockCatalog.getPrintingById.mockResolvedValue({ id: "printing-1" });
     mockPrintingDesk.getFaceLinks.mockResolvedValue({ face1Id: "face-1", face2Id: null });
     const formData = new FormData();

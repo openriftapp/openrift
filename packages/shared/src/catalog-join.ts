@@ -1,5 +1,6 @@
 import { splitCardBans } from "./card-ban.js";
 import { legendDisplayName } from "./card-name.js";
+import { getOrientation } from "./card-orientation.js";
 import { PRINTING_LEVEL_FIELDS } from "./catalog-printing-fields.js";
 import type { PrintingLevelField } from "./catalog-printing-fields.js";
 import { todayUtc } from "./format-date.js";
@@ -186,7 +187,7 @@ export function joinCatalog(catalog: CatalogSlice): {
         side: index === 0 ? 1 : 2,
         ...(other && otherCard
           ? {
-              otherSide: {
+              pairedSide: {
                 faceId: other.faceId,
                 cardId: other.cardId,
                 cardName: legendDisplayName(otherCard),
@@ -199,6 +200,7 @@ export function joinCatalog(catalog: CatalogSlice): {
                 artVariant: other.artVariant,
                 isSigned: other.isSigned,
                 isOvernumbered: other.isOvernumbered,
+                ...(getOrientation(otherCard.types) === "landscape" ? { isLandscape: true } : {}),
                 markers: resolve.markers(other.markers),
                 ...(otherImageId === undefined ? {} : { imageId: otherImageId }),
               },
@@ -215,6 +217,14 @@ export function joinCatalog(catalog: CatalogSlice): {
   return { cardsById, printings };
 }
 
+/** A side entry from an array endpoint as a `Printing`; the wire still names the paired side `otherSide`. */
+export function printingFromEntry(
+  { otherSide, sides: _sides, ...entry }: CatalogPrintingResponse,
+  joined: Pick<Printing, "card" | "setSlug" | "setReleased"> & Partial<Printing>,
+): Printing {
+  return { ...entry, ...(otherSide === undefined ? {} : { pairedSide: otherSide }), ...joined };
+}
+
 /** Joins side entries from an array endpoint, which already carry their pairing. */
 export function joinPrintingSides(
   entries: readonly CatalogPrintingResponse[],
@@ -228,13 +238,14 @@ export function joinPrintingSides(
     const set = setsById.get(entry.setId);
     const card = cardsById[entry.cardId];
     if (set && card) {
-      printings.push({
-        ...entry,
-        setSlug: set.slug,
-        setReleased: isReleasedIn(set.releases, entry.language, today),
-        ...releasedAt(set.releases, entry.language),
-        card,
-      });
+      printings.push(
+        printingFromEntry(entry, {
+          setSlug: set.slug,
+          setReleased: isReleasedIn(set.releases, entry.language, today),
+          ...releasedAt(set.releases, entry.language),
+          card,
+        }),
+      );
     }
   }
   annotatePrintRuns(printings, sets);

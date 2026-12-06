@@ -6,8 +6,8 @@ import { resetIdCounter, stubPrinting } from "@/test/factories";
 import {
   groupPrintingDesigns,
   isSelectedSide,
-  otherSideOf,
-  otherSideSearchSide,
+  pairedSideOf,
+  pairedSideSearchSide,
   sortByLanguagePreference,
 } from "./printing-designs";
 
@@ -58,7 +58,7 @@ describe("groupPrintingDesigns", () => {
   });
 
   it("keeps designs apart when the other side differs", () => {
-    const otherSide = (cardId: string) => ({
+    const pairedSide = (cardId: string) => ({
       faceId: `face-${cardId}`,
       cardId,
       cardName: cardId,
@@ -68,10 +68,10 @@ describe("groupPrintingDesigns", () => {
 
     expect(
       codes([
-        printing("VEN-T04", "EN", { otherSide: otherSide("empowered") }),
-        printing("VEN-T04", "EN", { otherSide: otherSide("mech") }),
-        printing("VEN-T04", "SC", { otherSide: otherSide("empowered") }),
-        printing("VEN-T04", "SC", { otherSide: otherSide("mech") }),
+        printing("VEN-T04", "EN", { pairedSide: pairedSide("empowered") }),
+        printing("VEN-T04", "EN", { pairedSide: pairedSide("mech") }),
+        printing("VEN-T04", "SC", { pairedSide: pairedSide("empowered") }),
+        printing("VEN-T04", "SC", { pairedSide: pairedSide("mech") }),
       ]),
     ).toEqual([
       ["VEN-T04", ["EN", "SC"]],
@@ -80,7 +80,7 @@ describe("groupPrintingDesigns", () => {
   });
 
   it("orders designs sharing a short code by the other side's short code", () => {
-    const otherSide = (shortCode: string) => ({
+    const pairedSide = (shortCode: string) => ({
       faceId: `face-${shortCode}`,
       cardId: shortCode,
       cardName: shortCode,
@@ -90,16 +90,16 @@ describe("groupPrintingDesigns", () => {
 
     expect(
       groupPrintingDesigns([
-        printing("OGN", "EN", { otherSide: otherSide("OGN-272") }),
-        printing("OGN", "EN", { otherSide: otherSide("OGN-271") }),
-        printing("OGN", "EN", { otherSide: otherSide("OGN-280") }),
-        printing("OGN", "EN", { otherSide: otherSide("OGN-273") }),
-      ]).designs.map((design) => design.lead.otherSide?.shortCode),
+        printing("OGN", "EN", { pairedSide: pairedSide("OGN-272") }),
+        printing("OGN", "EN", { pairedSide: pairedSide("OGN-271") }),
+        printing("OGN", "EN", { pairedSide: pairedSide("OGN-280") }),
+        printing("OGN", "EN", { pairedSide: pairedSide("OGN-273") }),
+      ]).designs.map((design) => design.lead.pairedSide?.shortCode),
     ).toEqual(["OGN-271", "OGN-272", "OGN-273", "OGN-280"]);
   });
 
   it("merges a design whose card sits on a different side per language", () => {
-    const otherSide = {
+    const pairedSide = {
       faceId: "face-buff",
       cardId: "buff",
       cardName: "Buff",
@@ -109,8 +109,8 @@ describe("groupPrintingDesigns", () => {
 
     expect(
       codes([
-        printing("OGN-271", "EN", { side: 1, otherSide }),
-        printing("OGN-271", "SC", { side: 2, otherSide }),
+        printing("OGN-271", "EN", { side: 1, pairedSide }),
+        printing("OGN-271", "SC", { side: 2, pairedSide }),
       ]),
     ).toEqual([["OGN-271", ["EN", "SC"]]]);
   });
@@ -147,14 +147,19 @@ describe("groupPrintingDesigns", () => {
     };
     const image = { imageId: "img-1" };
     const { designs } = groupPrintingDesigns([
-      printing("OGN-T05", "EN", { printingId: "p1", cardId: "buff", side: 1, otherSide: buffSide }),
+      printing("OGN-T05", "EN", {
+        printingId: "p1",
+        cardId: "buff",
+        side: 1,
+        pairedSide: buffSide,
+      }),
       printing("OGN-T05", "EN", {
         printingId: "p1",
         cardId: "buff",
         side: 2,
         finish: "foil",
         images: [image],
-        otherSide: buffSide,
+        pairedSide: buffSide,
       }),
     ]);
 
@@ -168,7 +173,7 @@ describe("groupPrintingDesigns", () => {
 });
 
 describe("isSelectedSide", () => {
-  const otherSide = (cardId: string) => ({
+  const pairedSide = (cardId: string) => ({
     faceId: `face-${cardId}`,
     cardId,
     cardName: cardId,
@@ -181,7 +186,7 @@ describe("isSelectedSide", () => {
       printingId: "p1",
       cardId: "buff",
       side: 1,
-      otherSide: otherSide("buff"),
+      pairedSide: pairedSide("buff"),
     });
 
     expect(isSelectedSide(entry, "p1")).toBe(true);
@@ -194,7 +199,7 @@ describe("isSelectedSide", () => {
       printingId: "p1",
       cardId: "buff",
       side: 1,
-      otherSide: otherSide("recruit"),
+      pairedSide: pairedSide("recruit"),
     });
 
     expect(isSelectedSide(entry, "p1")).toBe(true);
@@ -202,19 +207,19 @@ describe("isSelectedSide", () => {
   });
 });
 
-describe("otherSideOf", () => {
+describe("pairedSideOf", () => {
   it("finds the other side of the same printing", () => {
     const front = printing("OGN-T05", "EN", { printingId: "p1", side: 1 });
     const back = printing("OGN-T05", "EN", { printingId: "p1", side: 2 });
     const unrelated = printing("OGN-T06", "EN", { printingId: "p2", side: 2 });
 
-    expect(otherSideOf(front, [unrelated, front, back])).toBe(back);
-    expect(otherSideOf(back, [front, back])).toBe(front);
-    expect(otherSideOf(front, [front, unrelated])).toBeUndefined();
+    expect(pairedSideOf(front, [unrelated, front, back])).toBe(back);
+    expect(pairedSideOf(back, [front, back])).toBe(front);
+    expect(pairedSideOf(front, [front, unrelated])).toBeUndefined();
   });
 });
 
-describe("otherSideSearchSide", () => {
+describe("pairedSideSearchSide", () => {
   const buffSide = {
     faceId: "face-buff",
     cardId: "buff",
@@ -225,10 +230,10 @@ describe("otherSideSearchSide", () => {
 
   it("asks for side 2 from side 1 of a printing with this card on both sides", () => {
     const entry = (side: 1 | 2) =>
-      printing("OGN-T05", "EN", { printingId: "p1", cardId: "buff", side, otherSide: buffSide });
+      printing("OGN-T05", "EN", { printingId: "p1", cardId: "buff", side, pairedSide: buffSide });
 
-    expect(otherSideSearchSide(entry(1))).toBe(2);
-    expect(otherSideSearchSide(entry(2))).toBeUndefined();
+    expect(pairedSideSearchSide(entry(1))).toBe(2);
+    expect(pairedSideSearchSide(entry(2))).toBeUndefined();
   });
 
   it("asks for no side when the other side is another card", () => {
@@ -236,10 +241,10 @@ describe("otherSideSearchSide", () => {
       printingId: "p1",
       cardId: "buff",
       side: 1,
-      otherSide: { ...buffSide, cardId: "recruit", cardSlug: "recruit" },
+      pairedSide: { ...buffSide, cardId: "recruit", cardSlug: "recruit" },
     });
 
-    expect(otherSideSearchSide(entry)).toBeUndefined();
+    expect(pairedSideSearchSide(entry)).toBeUndefined();
   });
 });
 

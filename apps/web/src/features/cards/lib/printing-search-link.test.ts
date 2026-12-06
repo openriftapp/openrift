@@ -18,7 +18,7 @@ describe("distinctPrintingCode", () => {
   });
 
   it("names a token side by its paired side's code", () => {
-    expect(distinctPrintingCode(stubPrinting({ shortCode: "OGN", otherSide: recruit }))).toBe(
+    expect(distinctPrintingCode(stubPrinting({ shortCode: "OGN", pairedSide: recruit }))).toBe(
       "OGN-271",
     );
   });
@@ -32,7 +32,7 @@ describe("printingCollectionSearch", () => {
   it("narrows to the printing's code, finish and language", () => {
     expect(
       printingCollectionSearch(
-        stubPrinting({ shortCode: "OGN", otherSide: recruit, finish: "foil", language: "FR" }),
+        stubPrinting({ shortCode: "OGN", pairedSide: recruit, finish: "foil", language: "FR" }),
       ),
     ).toEqual({ q: "cn:OGN-271", view: "printings", finishes: ["foil"], languages: ["FR"] });
   });

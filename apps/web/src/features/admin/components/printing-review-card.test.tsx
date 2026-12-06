@@ -134,7 +134,7 @@ function stubPrinting(overrides: Partial<AdminPrintingResponse> = {}): AdminPrin
     id: "p1",
     side: 1,
     faceId: "f1",
-    otherFace: null,
+    pairedFace: null,
     shortCode: "OGN-001",
     publicCode: "OGN-001",
     cardId: "card-1",
@@ -494,7 +494,7 @@ describe("PrintingReviewCard", () => {
     const withEmpowered = stubPrinting({
       id: "p1",
       side: 2,
-      otherFace: {
+      pairedFace: {
         faceId: "fe",
         cardId: "other-card",
         cardName: "Empowered",
@@ -507,7 +507,7 @@ describe("PrintingReviewCard", () => {
     const withShadowClone = stubPrinting({
       id: "p2",
       side: 2,
-      otherFace: {
+      pairedFace: {
         faceId: "fs",
         cardId: "other-card",
         cardName: "Shadow Clone",

@@ -32,7 +32,7 @@ const row: DeskPrintingDbRow = {
   imageCount: 2,
   faceId: "face-1",
   side: 1,
-  secondSide: null,
+  pairedSide: null,
   sharedWith: [],
   activeImageFileId: "img1",
   activeImageUrl: "/media/cards/g1/img1-full.webp",

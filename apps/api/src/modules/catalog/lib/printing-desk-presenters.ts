@@ -39,7 +39,7 @@ export function toDeskPrintingRow(
     imageCount: row.imageCount,
     faceId: row.faceId,
     side: row.side,
-    secondSide: row.secondSide,
+    pairedSide: row.pairedSide,
     sharedWith: row.sharedWith,
     activeImageFileId: row.activeImageFileId,
     activeImageUrl: row.activeImageUrl,

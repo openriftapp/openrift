@@ -56,7 +56,7 @@ describe("resolveLock", () => {
       stubPrinting({
         printingId: "p-gold",
         ...shared,
-        otherSide: {
+        pairedSide: {
           faceId: "face-gold",
           cardId: "gold",
           cardName: "Gold",
@@ -70,7 +70,7 @@ describe("resolveLock", () => {
       stubPrinting({
         printingId: "p-brush",
         ...shared,
-        otherSide: {
+        pairedSide: {
           faceId: "face-brush",
           cardId: "brush",
           cardName: "Brush",
@@ -520,7 +520,7 @@ describe("resolveLock", () => {
           language: "EN",
           shortCode: "OGN-021",
           cardId: "card-21",
-          otherSide: back("face-en-back"),
+          pairedSide: back("face-en-back"),
         }),
         "img-en-ds",
       );
@@ -530,7 +530,7 @@ describe("resolveLock", () => {
         shortCode: "OGN-021",
         cardId: "card-21",
         images: [],
-        otherSide: back("face-fr-back"),
+        pairedSide: back("face-fr-back"),
       });
       const index = buildScanPrintingIndex([enFront, frFront], stubBank({ "img-en-ds": "art-1" }));
       const resolution = resolveLock(lock("img-en-ds", true), index, "FR");

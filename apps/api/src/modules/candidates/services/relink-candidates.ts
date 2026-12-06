@@ -39,7 +39,7 @@ export async function relinkCandidatePrintings(
       language: cp.language,
       size: cp.size,
       cardId: resolveCardIdByName(linkIndex, cp.cardName),
-      otherFaceId: cp.otherFaceId,
+      pairedFaceId: cp.pairedFaceId,
     });
     if (printingId) {
       links.push({ id: cp.id, printingId });

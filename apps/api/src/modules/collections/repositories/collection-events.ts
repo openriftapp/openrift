@@ -9,7 +9,7 @@ import {
   joinPublicFaceImage,
   keysetCursorPredicate,
   pairedCardName,
-  secondSideCard,
+  pairedSideCard,
   withFace1,
 } from "../../../repositories/query-helpers.js";
 
@@ -64,7 +64,7 @@ export function collectionEventsRepo(db: Kysely<Database>) {
           "pf.shortCode",
           "pf.rarity",
           "card.name as cardName",
-          secondSideCard(),
+          pairedSideCard(),
           "mca.types as cardTypes",
           "mca.superTypes as cardSuperTypes",
           "card.tags as tags",
@@ -83,13 +83,13 @@ export function collectionEventsRepo(db: Kysely<Database>) {
         );
       }
       const rows = await query.execute();
-      return rows.map(({ secondSide, ...row }) => ({
+      return rows.map(({ pairedSide, ...row }) => ({
         ...row,
         cardName: pairedCardName({
           name: row.cardName,
           types: row.cardTypes,
           tags: row.tags,
-          secondSide,
+          pairedSide,
         }),
       }));
     },

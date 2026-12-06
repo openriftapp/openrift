@@ -5,11 +5,13 @@ import {
   catalogValueSides,
   joinCatalog,
   joinCatalogPrintings,
+  printingFromEntry,
   printingValueSides,
 } from "./catalog-join";
 import { PRINTING_LEVEL_FIELDS } from "./catalog-printing-fields.js";
 import { makeCatalogReference } from "./test-factories.js";
-import type { CatalogResponse } from "./types/api/catalog.js";
+import type { CatalogPrintingResponse, CatalogResponse } from "./types/api/catalog.js";
+import type { Card } from "./types/catalog.js";
 
 const CARD_ID = "00000000-0000-0000-0000-000000000001";
 const SET_ID = "00000000-0000-0000-0000-0000000000a1";
@@ -187,7 +189,7 @@ describe("joinCatalogPrintings double-sided", () => {
 
   it("names the other side on each entry", () => {
     const [bird, gold] = joinCatalogPrintings(doubleSided(GOLD_ID));
-    expect(bird!.otherSide).toEqual({
+    expect(bird!.pairedSide).toEqual({
       faceId: "face-gold",
       cardId: GOLD_ID,
       cardName: "Gold",
@@ -199,7 +201,7 @@ describe("joinCatalogPrintings double-sided", () => {
       isSigned: false,
       markers: [],
     });
-    expect(gold!.otherSide).toMatchObject({
+    expect(gold!.pairedSide).toMatchObject({
       faceId: "printing-1",
       cardId: CARD_ID,
       cardName: "Bird",
@@ -220,7 +222,20 @@ describe("joinCatalogPrintings double-sided", () => {
         }),
       },
     });
-    expect(bird!.otherSide?.cardName).toBe("Azir, Emperor of the Sands");
+    expect(bird!.pairedSide?.cardName).toBe("Azir, Emperor of the Sands");
+  });
+
+  it("marks the other side landscape when it is a battlefield", () => {
+    const base = doubleSided(GOLD_ID);
+    const [bird, gold] = joinCatalogPrintings({
+      ...base,
+      cards: {
+        ...base.cards,
+        [GOLD_ID]: card({ name: "Brush", slug: "brush", types: ["battlefield"] }),
+      },
+    });
+    expect(bird!.pairedSide?.isLandscape).toBe(true);
+    expect(gold!.pairedSide).not.toHaveProperty("isLandscape");
   });
 
   it("carries the other side's printed name only when it differs from the card name", () => {
@@ -230,7 +245,7 @@ describe("joinCatalogPrintings double-sided", () => {
       joinCatalogPrintings({
         ...base,
         printings: { "printing-1": { ...side1, side2: { ...side2!, printedName } } },
-      })[0]!.otherSide;
+      })[0]!.pairedSide;
     expect(withNames("Or")).toMatchObject({ cardName: "Gold", printedName: "Or" });
     expect(withNames("Gold")).not.toHaveProperty("printedName");
   });
@@ -240,10 +255,10 @@ describe("joinCatalogPrintings double-sided", () => {
     expect(sides.map((side) => side.cardId)).toEqual([CARD_ID, CARD_ID]);
   });
 
-  it("leaves a single-sided printing without otherSide", () => {
+  it("leaves a single-sided printing without pairedSide", () => {
     const [printing] = joinCatalogPrintings(catalog());
     expect(printing!.side).toBe(1);
-    expect(printing).not.toHaveProperty("otherSide");
+    expect(printing).not.toHaveProperty("pairedSide");
   });
 });
 
@@ -498,5 +513,48 @@ describe("joinCatalog references", () => {
         ancestorSlugs: ["events"],
       },
     ]);
+  });
+});
+
+describe("printingFromEntry", () => {
+  const joined = { card: {} as Card, setSlug: "set1", setReleased: true };
+  const paired = {
+    faceId: "face-b",
+    cardId: "card-2",
+    cardName: "Buff",
+    cardSlug: "buff",
+    shortCode: "SET1-T02",
+  };
+
+  it("reads the wire's otherSide as the paired side and drops the sides list", () => {
+    const entry = {
+      ...printingValue(),
+      printingId: "printing-1",
+      faceId: "face-a",
+      side: 1,
+      otherSide: paired,
+      sides: [
+        { side: 1, faceId: "face-a", cardId: CARD_ID, shortCode: "SET1-001" },
+        { side: 2, faceId: "face-b", cardId: "card-2", shortCode: "SET1-T02" },
+      ],
+    } as unknown as CatalogPrintingResponse;
+
+    const printing = printingFromEntry(entry, joined);
+
+    expect(printing.pairedSide).toEqual(paired);
+    expect(printing).not.toHaveProperty("otherSide");
+    expect(printing).not.toHaveProperty("sides");
+    expect(printing.setSlug).toBe("set1");
+  });
+
+  it("leaves a single-sided entry without a paired side", () => {
+    const entry = {
+      ...printingValue(),
+      printingId: "printing-1",
+      faceId: "printing-1",
+      side: 1,
+    } as unknown as CatalogPrintingResponse;
+
+    expect(printingFromEntry(entry, joined)).not.toHaveProperty("pairedSide");
   });
 });

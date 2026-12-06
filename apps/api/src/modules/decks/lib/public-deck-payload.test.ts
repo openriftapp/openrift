@@ -69,7 +69,7 @@ function printingRow(id: string, cardId: string) {
     printingId: id,
     side: 1,
     faceId: id,
-    otherSide: null,
+    pairedSide: null,
     cardId,
     setId: "s0000000-0001-4000-a000-000000000001",
     shortCode: "OGN-202",

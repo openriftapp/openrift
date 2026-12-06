@@ -82,11 +82,11 @@ describe("computeProposedDiff", () => {
     expect(diff).toEqual([]);
   });
 
-  it("counts a side matching the catalog as new when it names an unpaired other side", () => {
+  it("counts a side matching the catalog as new when it is one side of a pair", () => {
     const diff = computeProposedDiff(
       {
         card: { name: "Jinx" },
-        printings: [proposedPrinting({ otherFaceId: "face-buff" })],
+        printings: [proposedPrinting({ paired: true })],
       },
       liveSnapshot(),
     );
@@ -103,7 +103,7 @@ describe("computeProposedDiff", () => {
           proposedPrinting({
             printingId: "buff-gold",
             shortCode: "RAD-T05",
-            otherFaceId: "face-buff",
+            paired: true,
           }),
         ],
       },

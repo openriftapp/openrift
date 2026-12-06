@@ -181,7 +181,7 @@ export function GlobalPaletteBody({ onOpenCard, onLockedFeature }: GlobalPalette
 
 function PaletteRowContent({ row }: { row: PaletteRow }) {
   if (row.kind === "card") {
-    const { otherSide: _otherSide, ...printing } = row.card.defaultPrinting;
+    const { pairedSide: _pairedSide, ...printing } = row.card.defaultPrinting;
     return (
       <PrintingRowContent
         printing={printing}

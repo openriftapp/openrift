@@ -31,7 +31,7 @@ function makeEvent(overrides: Partial<EnrichedPrintingEvent> = {}): EnrichedPrin
     printingSlug: "ogn-001",
     setName: "Origins",
     shortCode: "OGN-001",
-    secondShortCode: null,
+    pairedShortCode: null,
     rarity: "common",
     finish: "normal",
     finishLabel: "Normal",

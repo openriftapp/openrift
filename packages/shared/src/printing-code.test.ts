@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatPrintingCode,
   isTbaCode,
+  normalizePrintedCode,
   setSlugFromShortCode,
   shortCodeFromPublicCode,
   TBA_SET_SLUG,
@@ -114,5 +115,16 @@ describe("setSlugFromShortCode", () => {
 
   it("takes a code with no dash as its own set", () => {
     expect(setSlugFromShortCode("PROMO")).toBe("PROMO");
+  });
+});
+
+describe("normalizePrintedCode", () => {
+  it.each([
+    ["OGN-066/298", "OGN-066/298"],
+    [" SGN-001/003 P  EN ", "SGN-001/003-P-EN"],
+    ["OGN-001 / 298", "OGN-001/298"],
+    ["OGN 001/298 - FR", "OGN-001/298-FR"],
+  ])("spells %j as %j", (typed, stored) => {
+    expect(normalizePrintedCode(typed)).toBe(stored);
   });
 });

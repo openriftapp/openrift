@@ -1,12 +1,12 @@
 import type {
   DeskPrintingRow,
-  DeskSecondSide,
+  DeskPairedSide,
 } from "@openrift/shared/contracts/admin/printing-desk";
 import { describe, expect, it } from "vitest";
 
 import { deskRowForFace, printingFaces } from "./printing-faces";
 
-function second(overrides: Partial<DeskSecondSide> = {}): DeskSecondSide {
+function paired(overrides: Partial<DeskPairedSide> = {}): DeskPairedSide {
   return {
     faceId: "face-tentacle",
     cardName: "Tentacle",
@@ -39,7 +39,7 @@ function row(overrides: Partial<DeskPrintingRow> = {}): DeskPrintingRow {
     markerSlugs: [],
     sharedWith: [],
     side: 1,
-    secondSide: null,
+    pairedSide: null,
     ...overrides,
   } as DeskPrintingRow;
 }
@@ -53,7 +53,7 @@ describe("printingFaces", () => {
   });
 
   it("puts the row's own face first when the row presents face 1", () => {
-    const faces = printingFaces(row({ secondSide: second() }));
+    const faces = printingFaces(row({ pairedSide: paired() }));
 
     expect(faces.map((face) => [face.position, face.cardName, face.imageFace])).toEqual([
       [1, "Empowered", "front"],
@@ -62,7 +62,7 @@ describe("printingFaces", () => {
   });
 
   it("keeps face 1 first when the row presents face 2", () => {
-    const faces = printingFaces(row({ side: 2, secondSide: second({ cardName: "Shadow Clone" }) }));
+    const faces = printingFaces(row({ side: 2, pairedSide: paired({ cardName: "Shadow Clone" }) }));
 
     expect(faces.map((face) => face.cardName)).toEqual(["Shadow Clone", "Empowered"]);
     expect(faces[1]?.imageFace).toBe("back");
@@ -72,7 +72,7 @@ describe("printingFaces", () => {
     const sharedWith = [
       { printingId: "p-2", side: 2 as const, slug: "x", cardSlug: "tentacle", publicCode: "T" },
     ];
-    const faces = printingFaces(row({ secondSide: second({ sharedWith }) }));
+    const faces = printingFaces(row({ pairedSide: paired({ sharedWith }) }));
 
     expect(faces[1]?.sharedWith).toEqual(sharedWith);
   });
@@ -80,7 +80,7 @@ describe("printingFaces", () => {
 
 describe("deskRowForFace", () => {
   it("opens the printing the user came from when it carries the face", () => {
-    const from = row({ printingId: "p-pair", faceId: "face-empowered", secondSide: second() });
+    const from = row({ printingId: "p-pair", faceId: "face-empowered", pairedSide: paired() });
     const other = row({ printingId: "p-tentacle", faceId: "face-tentacle", canEdit: true });
 
     expect(deskRowForFace([other, from], "face-tentacle", "p-pair")).toBe(from);

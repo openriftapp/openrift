@@ -14,7 +14,7 @@ import { useEnumOrders, useLanguageLabels } from "@/hooks/use-enums";
 import { m } from "@/paraglide/messages.js";
 
 const routeApi = getRouteApi(
-  "/_app/_authenticated/contribute_/card_/$cardSlug_/printing_/$printingId",
+  "/_app/_authenticated/contribute_/card_/$cardSlug_/printing_/$printingId_/fix",
 );
 
 export function ContributePrintingCorrectionPage() {

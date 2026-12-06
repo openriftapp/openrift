@@ -60,7 +60,7 @@ describe("AdminPrintingMatrix", () => {
   it("previews the face under the pointer on a paired printing", async () => {
     const printing = makeAdminPrinting({
       side: 2,
-      otherFace: {
+      pairedFace: {
         faceId: "face-2",
         cardId: "other-card",
         cardName: "Other Face",
@@ -145,7 +145,7 @@ describe("AdminPrintingMatrix", () => {
   it("names both cards of a paired printing in code order", () => {
     const printing = makeAdminPrinting({
       side: 2,
-      otherFace: {
+      pairedFace: {
         faceId: "face-2",
         cardId: "other-card",
         cardName: "Recruit",

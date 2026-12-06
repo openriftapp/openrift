@@ -1,6 +1,6 @@
 import type { Printing } from "@openrift/shared/types/catalog";
 import { Link } from "@tanstack/react-router";
-import { FileTextIcon, ImageUpIcon, LayersIcon } from "lucide-react";
+import { CopyPlusIcon, FileTextIcon, ImageUpIcon, LayersIcon } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 
 import {
@@ -30,7 +30,9 @@ export function SuggestCorrectionMenu({
         {children}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem render={<Link to="/contribute/card/$cardSlug" params={{ cardSlug }} />}>
+        <DropdownMenuItem
+          render={<Link to="/contribute/card/$cardSlug/fix" params={{ cardSlug }} />}
+        >
           <FileTextIcon className="size-4" />
           {m.card_detail_suggest_correction_data()}
         </DropdownMenuItem>
@@ -38,7 +40,7 @@ export function SuggestCorrectionMenu({
           <DropdownMenuItem
             render={
               <Link
-                to="/contribute/card/$cardSlug/printing/$printingId"
+                to="/contribute/card/$cardSlug/printing/$printingId/fix"
                 params={{ cardSlug, printingId: printing.printingId }}
               />
             }
@@ -61,6 +63,12 @@ export function SuggestCorrectionMenu({
             {m.card_detail_suggest_correction_image()}
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem
+          render={<Link to="/contribute/card/$cardSlug/printing" params={{ cardSlug }} />}
+        >
+          <CopyPlusIcon className="size-4" />
+          {m.card_detail_suggest_add_version()}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -16,7 +16,13 @@ const bird = stubPrinting({
   side: 1,
   cardId: "bird",
   card: { name: "Bird" },
-  otherSide: { faceId: "f", cardId: "gold", cardName: "Gold", cardSlug: "gold", shortCode: "T-05" },
+  pairedSide: {
+    faceId: "f",
+    cardId: "gold",
+    cardName: "Gold",
+    cardSlug: "gold",
+    shortCode: "T-05",
+  },
 });
 
 function wish(entryId: string, cardId: string): WishEntryFlat {

@@ -18,7 +18,7 @@ import type { AdminAccess } from "../../../middleware/require-admin.js";
 import { recordAdminEvent } from "../../system/services/record-admin-event.js";
 import { isUnchangedValue } from "../lib/field-values.js";
 import type { PrintingUpdate } from "../repositories/catalog-mutations.js";
-import type { NewPrinting } from "./printing-admin.js";
+import type { NewOwnSide, NewPrinting } from "./printing-admin.js";
 import {
   asPrintingIdentityConflict,
   cleanupOrphanedImageFiles,
@@ -128,7 +128,7 @@ export async function assertPrintingSideScope(
   assertFound(links, "Printing not found");
   const faceId = face === "back" ? links.face2Id : links.face1Id;
   if (faceId === null) {
-    throw badRequest("That printing has no second face");
+    throw badRequest("That printing has no paired face");
   }
   await assertFaceScope(repos, adminAccess, userId, faceId);
 }
@@ -193,7 +193,7 @@ export async function createDeskPrinting(
   userId: string,
   input: DeskCreateInput,
 ): Promise<NewPrinting> {
-  const { cardId, basePrintingId, duplicateFrom, codeTba, secondSide, ...given } = input;
+  const { cardId, basePrintingId, duplicateFrom, codeTba, pairedSide, ...given } = input;
   const fields = {
     ...given,
     shortCode: optionalText("shortCode", given.shortCode),
@@ -211,11 +211,11 @@ export async function createDeskPrinting(
 
   const set = await repos.sets.getRef(fields.setId);
   assertFound(set, "Set not found");
-  if (secondSide !== undefined && "cardId" in secondSide) {
-    const backSet = secondSide.printingFields.setId;
+  if (pairedSide !== undefined && "cardId" in pairedSide) {
+    const pairedSet = pairedSide.printingFields.setId;
     assertFound(
-      backSet === undefined ? undefined : await repos.sets.getBySlug(backSet),
-      "Second face set not found",
+      pairedSet === undefined ? undefined : await repos.sets.getBySlug(pairedSet),
+      "Paired face set not found",
     );
   }
 
@@ -247,10 +247,9 @@ export async function createDeskPrinting(
     releasePrecision: fields.releasePrecision,
   });
 
-  const created = await createNewPrinting(
-    transact,
-    cardId,
-    {
+  const ownSide: NewOwnSide = {
+    candidatePrintingIds: [],
+    printingFields: {
       shortCode,
       publicCode: codeTba
         ? tbaPublicCode(set.slug)
@@ -273,15 +272,16 @@ export async function createDeskPrinting(
       flavorText: fields.flavorText === undefined ? (base?.flavorText ?? null) : fields.flavorText,
       printedName: base?.printedName ?? null,
     },
-    [],
-    {
-      secondSide:
-        secondSide === undefined
-          ? null
-          : "faceId" in secondSide
-            ? secondSide
-            : { ...secondSide, candidatePrintingIds: [] },
-    },
+  };
+  const created = await createNewPrinting(
+    transact,
+    cardId,
+    pairedSide === undefined
+      ? [ownSide]
+      : [
+          ownSide,
+          "faceId" in pairedSide ? pairedSide : { ...pairedSide, candidatePrintingIds: [] },
+        ],
   );
   const { printingId } = created;
 
@@ -377,7 +377,7 @@ const REFERENCE_NOUNS = {
   history: "collection history events",
 } as const;
 
-export async function setDeskSecondSide(
+export async function setDeskPairedSide(
   transact: Transact,
   repos: Pick<Repos, "adminEvents" | "catalog" | "printingDesk">,
   adminAccess: AdminAccess | null,
@@ -397,10 +397,10 @@ export async function setDeskSecondSide(
         throw badRequest("The two faces must be different");
       }
       if (locked.face2Id !== null) {
-        throw badRequest("Remove the current second face first");
+        throw badRequest("Remove the current paired face first");
       }
       await assertNoUserReferences(trxRepos, printingId);
-      await trxRepos.printingDesk.setSecondFace(printingId, faceId);
+      await trxRepos.printingDesk.setPairedFace(printingId, faceId);
     });
   } catch (error) {
     throw asPrintingIdentityConflict(error);
@@ -502,7 +502,7 @@ export async function updateDeskPrinting(
   } = input;
 
   const before = await repos.printingDesk.getFullPrinting(printingId, side);
-  assertFound(before, side === 1 ? "Printing not found" : "The printing has no second face");
+  assertFound(before, side === 1 ? "Printing not found" : "The printing has no paired face");
   await assertDeskPrintingScope(repos, adminAccess, userId, printingId);
   const editsSide =
     markerSlugs !== undefined ||
