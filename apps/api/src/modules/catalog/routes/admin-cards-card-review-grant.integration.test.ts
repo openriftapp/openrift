@@ -389,15 +389,19 @@ describe.skipIf(!adminCtx || !grantCtx)("card-review grant (integration)", () =>
     it("rejects accept-printing with denied candidate ids or an empty id list", async () => {
       const denied = await grantApp.fetch(
         adminReq("POST", `/cards/${card1Id}/accept-printing`, {
-          printingFields: {
-            shortCode: "CRG-001d",
-            setId: "CRG-TEST",
-            rarity: "common",
-            finish: "normal",
-            artist: "CRG Artist",
-            publicCode: "CRG",
-          },
-          candidatePrintingIds: [cpDeniedId],
+          sides: [
+            {
+              printingFields: {
+                shortCode: "CRG-001d",
+                setId: "CRG-TEST",
+                rarity: "common",
+                finish: "normal",
+                artist: "CRG Artist",
+                publicCode: "CRG",
+              },
+              candidatePrintingIds: [cpDeniedId],
+            },
+          ],
         }),
       );
       expect(denied.status).toBe(403);
@@ -405,15 +409,19 @@ describe.skipIf(!adminCtx || !grantCtx)("card-review grant (integration)", () =>
       // empty ids = de-facto manual printing creation, which is excluded
       const empty = await grantApp.fetch(
         adminReq("POST", `/cards/${card1Id}/accept-printing`, {
-          printingFields: {
-            shortCode: "CRG-001e",
-            setId: "CRG-TEST",
-            rarity: "common",
-            finish: "normal",
-            artist: "CRG Artist",
-            publicCode: "CRG",
-          },
-          candidatePrintingIds: [],
+          sides: [
+            {
+              printingFields: {
+                shortCode: "CRG-001e",
+                setId: "CRG-TEST",
+                rarity: "common",
+                finish: "normal",
+                artist: "CRG Artist",
+                publicCode: "CRG",
+              },
+              candidatePrintingIds: [],
+            },
+          ],
         }),
       );
       expect(empty.status).toBe(403);
@@ -505,16 +513,20 @@ describe.skipIf(!adminCtx || !grantCtx)("card-review grant (integration)", () =>
     it("accepts a printing from allowed candidate ids", async () => {
       const res = await grantApp.fetch(
         adminReq("POST", `/cards/${card1Id}/accept-printing`, {
-          printingFields: {
-            shortCode: "CRG-001b",
-            setId: "CRG-TEST",
-            rarity: "common",
-            artVariant: "normal",
-            finish: "normal",
-            artist: "CRG Artist",
-            publicCode: "CRG",
-          },
-          candidatePrintingIds: [cpAllowedUnlinked1Id],
+          sides: [
+            {
+              printingFields: {
+                shortCode: "CRG-001b",
+                setId: "CRG-TEST",
+                rarity: "common",
+                artVariant: "normal",
+                finish: "normal",
+                artist: "CRG Artist",
+                publicCode: "CRG",
+              },
+              candidatePrintingIds: [cpAllowedUnlinked1Id],
+            },
+          ],
         }),
       );
       expect(res.status).toBe(200);

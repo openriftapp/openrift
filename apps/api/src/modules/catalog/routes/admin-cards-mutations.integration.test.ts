@@ -1299,21 +1299,25 @@ describe.skipIf(!ctx)("Card-sources mutation routes (integration)", () => {
 
       const res = await app.fetch(
         adminReq("POST", `${P}/${cardId}/accept-printing`, {
-          printingFields: {
-            shortCode: "CSM-AP-001",
-            setId: "CSM-TEST",
-            setName: "CSM Test Set",
-            rarity: "uncommon",
-            artVariant: "normal",
-            finish: "normal",
-            artist: "AP Artist",
-            publicCode: "CSM",
-            printedRulesText: "Some rules",
-            printedEffectText: null,
-            flavorText: "AP Flavor",
-            imageUrl: "https://example.com/ap.png",
-          },
-          candidatePrintingIds: [apPs!.id],
+          sides: [
+            {
+              printingFields: {
+                shortCode: "CSM-AP-001",
+                setId: "CSM-TEST",
+                setName: "CSM Test Set",
+                rarity: "uncommon",
+                artVariant: "normal",
+                finish: "normal",
+                artist: "AP Artist",
+                publicCode: "CSM",
+                printedRulesText: "Some rules",
+                printedEffectText: null,
+                flavorText: "AP Flavor",
+                imageUrl: "https://example.com/ap.png",
+              },
+              candidatePrintingIds: [apPs!.id],
+            },
+          ],
         }),
       );
       expect(res.status).toBe(200);
@@ -1367,15 +1371,19 @@ describe.skipIf(!ctx)("Card-sources mutation routes (integration)", () => {
 
       const res = await app.fetch(
         adminReq("POST", `${P}/${cardId}/accept-printing`, {
-          printingFields: {
-            shortCode: "CSM-AP-FOIL",
-            setId: "CSM-TEST",
-            rarity: "epic",
-            finish: "foil",
-            artist: "Custom Artist",
-            publicCode: "CSM",
-          },
-          candidatePrintingIds: [apPs2!.id],
+          sides: [
+            {
+              printingFields: {
+                shortCode: "CSM-AP-FOIL",
+                setId: "CSM-TEST",
+                rarity: "epic",
+                finish: "foil",
+                artist: "Custom Artist",
+                publicCode: "CSM",
+              },
+              candidatePrintingIds: [apPs2!.id],
+            },
+          ],
         }),
       );
       expect(res.status).toBe(200);
@@ -1412,17 +1420,21 @@ describe.skipIf(!ctx)("Card-sources mutation routes (integration)", () => {
 
       const res = await app.fetch(
         adminReq("POST", `${P}/${cardId}/accept-printing`, {
-          printingFields: {
-            shortCode: "CSM-AP-PROMO",
-            setId: "CSM-TEST",
-            rarity: "common",
-            finish: "foil",
-            isSigned: true,
-            markerSlugs: [PROMO_MARKER_SLUG],
-            artist: "Promo Artist",
-            publicCode: "CSM",
-          },
-          candidatePrintingIds: [apPs3!.id],
+          sides: [
+            {
+              printingFields: {
+                shortCode: "CSM-AP-PROMO",
+                setId: "CSM-TEST",
+                rarity: "common",
+                finish: "foil",
+                isSigned: true,
+                markerSlugs: [PROMO_MARKER_SLUG],
+                artist: "Promo Artist",
+                publicCode: "CSM",
+              },
+              candidatePrintingIds: [apPs3!.id],
+            },
+          ],
         }),
       );
       expect(res.status).toBe(200);
@@ -1444,12 +1456,16 @@ describe.skipIf(!ctx)("Card-sources mutation routes (integration)", () => {
     it("returns 400 for empty candidatePrintingIds", async () => {
       const res = await app.fetch(
         adminReq("POST", `${P}/${cardId}/accept-printing`, {
-          printingFields: {
-            shortCode: "CSM-AP-X",
-            artist: "X",
-            publicCode: "X",
-          },
-          candidatePrintingIds: [],
+          sides: [
+            {
+              printingFields: {
+                shortCode: "CSM-AP-X",
+                artist: "X",
+                publicCode: "X",
+              },
+              candidatePrintingIds: [],
+            },
+          ],
         }),
       );
       expect(res.status).toBe(400);
@@ -1458,14 +1474,18 @@ describe.skipIf(!ctx)("Card-sources mutation routes (integration)", () => {
     it("returns 404 for non-existent card", async () => {
       const res = await app.fetch(
         adminReq("POST", `${P}/00000000-0000-4000-a000-000000000000/accept-printing`, {
-          printingFields: {
-            shortCode: "CSM-AP-X",
-            setId: "CSM",
-            rarity: "common",
-            artist: "X",
-            publicCode: "X",
-          },
-          candidatePrintingIds: [psId],
+          sides: [
+            {
+              printingFields: {
+                shortCode: "CSM-AP-X",
+                setId: "CSM",
+                rarity: "common",
+                artist: "X",
+                publicCode: "X",
+              },
+              candidatePrintingIds: [psId],
+            },
+          ],
         }),
       );
       expect(res.status).toBe(404);
@@ -1498,16 +1518,20 @@ describe.skipIf(!ctx)("Card-sources mutation routes (integration)", () => {
 
       const res = await app.fetch(
         adminReq("POST", `${P}/${cardId}/accept-printing`, {
-          printingFields: {
-            shortCode: "CSM-AP-NEWSET",
-            setId: "CSM-NEW-SET",
-            setName: "CSM Brand New Set",
-            rarity: "common",
-            finish: "normal",
-            artist: "A",
-            publicCode: "X",
-          },
-          candidatePrintingIds: [apPs4!.id],
+          sides: [
+            {
+              printingFields: {
+                shortCode: "CSM-AP-NEWSET",
+                setId: "CSM-NEW-SET",
+                setName: "CSM Brand New Set",
+                rarity: "common",
+                finish: "normal",
+                artist: "A",
+                publicCode: "X",
+              },
+              candidatePrintingIds: [apPs4!.id],
+            },
+          ],
         }),
       );
       expect(res.status).toBe(200);
