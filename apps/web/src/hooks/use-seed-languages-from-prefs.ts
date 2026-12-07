@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import { useDisplayStore } from "@/stores/display-store";
@@ -15,6 +15,7 @@ export function useSeedLanguagesFromPrefs(urlLanguages?: readonly string[]) {
   const preferredLanguages = useDisplayStore((s) => s.languages);
   const prefsHydrated = useDisplayStore((s) => s.prefsHydrated);
   const navigate = useNavigate();
+  const router = useRouter();
   const seededRef = useRef(false);
   // Languages cleared after landing are the visitor's choice, not a missing default.
   const landedWithoutLanguagesRef = useRef(currentUrlLanguages.length === 0);
@@ -24,6 +25,10 @@ export function useSeedLanguagesFromPrefs(urlLanguages?: readonly string[]) {
       return;
     }
     seededRef.current = true;
+    // `to: "."` resolves against a pending navigation, which would stamp the languages on the next page.
+    if (router.latestLocation.pathname !== router.state.resolvedLocation?.pathname) {
+      return;
+    }
     if (
       landedWithoutLanguagesRef.current &&
       currentUrlLanguages.length === 0 &&

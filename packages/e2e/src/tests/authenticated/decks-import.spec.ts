@@ -5,6 +5,7 @@ import type { APIRequestContext, Locator, Page } from "@playwright/test";
 
 import { expect, test } from "../../fixtures/test.js";
 import { isApiCall, isApiPath } from "../../helpers/api-endpoint.js";
+import { urlWithLanguagesDefault } from "../../helpers/catalog.js";
 import type { E2eState } from "../../helpers/constants.js";
 import { API_BASE_URL, STATE_FILE, WEB_BASE_URL } from "../../helpers/constants.js";
 import { connectToDb, deleteUser } from "../../helpers/db.js";
@@ -277,7 +278,9 @@ test.describe("deck import", () => {
       expect(body.name).toBe("Imported Deck");
       expect(body.format).toBe("constructed");
 
-      await expect(page).toHaveURL(/\/decks\/[0-9a-f-]{36}$/u, { timeout: 15_000 });
+      await expect(page).toHaveURL(urlWithLanguagesDefault("/decks/[0-9a-f-]{36}"), {
+        timeout: 15_000,
+      });
       await expect(
         page.getByText(/^Imported deck "Imported Deck" with \d+ cards\.$/u),
       ).toBeVisible();
@@ -486,7 +489,9 @@ test.describe("deck import", () => {
       expect(zones.has("legend")).toBe(true);
       expect(zones.has("main")).toBe(true);
 
-      await expect(page).toHaveURL(/\/decks\/[0-9a-f-]{36}$/u, { timeout: 15_000 });
+      await expect(page).toHaveURL(urlWithLanguagesDefault("/decks/[0-9a-f-]{36}"), {
+        timeout: 15_000,
+      });
       await expect(page.getByText("Text Import E2E").first()).toBeVisible({ timeout: 15_000 });
     });
   });
@@ -528,7 +533,9 @@ test.describe("deck import", () => {
       const zones = new Set((savePayload.cards ?? []).map((card) => card.zone));
       expect(zones.has("champion")).toBe(true);
 
-      await expect(page).toHaveURL(/\/decks\/[0-9a-f-]{36}$/u, { timeout: 15_000 });
+      await expect(page).toHaveURL(urlWithLanguagesDefault("/decks/[0-9a-f-]{36}"), {
+        timeout: 15_000,
+      });
     });
   });
 

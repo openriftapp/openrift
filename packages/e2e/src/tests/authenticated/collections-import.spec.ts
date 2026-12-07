@@ -438,7 +438,7 @@ test.describe("collections import/export", () => {
       await importButton.click();
       await addCopiesPromise;
 
-      await expect(page).toHaveURL(new RegExp(`/collections/${roundTrip.id}$`, "u"), {
+      await expect(page).toHaveURL(urlWithLanguagesDefault(`/collections/${roundTrip.id}`), {
         timeout: 15_000,
       });
       await expect(page.getByText(/Imported 5 copies\./u)).toBeVisible();

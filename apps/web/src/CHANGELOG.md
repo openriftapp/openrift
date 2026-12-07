@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07
+
+### Other
+
+- fix(App): **No stray language filter** — opening another page while a collection or deck was still loading no longer adds a language filter to the page you opened.
+
 ## 2026-12-04
 
 ### Highlights

@@ -7,7 +7,14 @@ import { createStoreResetter } from "@/test/store-helpers";
 import { useSeedLanguagesFromPrefs } from "./use-seed-languages-from-prefs";
 
 const navigate = vi.fn();
-vi.mock("@tanstack/react-router", () => ({ useNavigate: () => navigate }));
+const settledRouter = {
+  latestLocation: { pathname: "/collections" },
+  state: { resolvedLocation: { pathname: "/collections" } },
+};
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => navigate,
+  useRouter: () => settledRouter,
+}));
 
 const resetDisplayStore = createStoreResetter(useDisplayStore);
 

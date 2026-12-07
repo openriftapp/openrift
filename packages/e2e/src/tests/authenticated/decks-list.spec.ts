@@ -4,6 +4,7 @@ import type { APIRequestContext, Page } from "@playwright/test";
 
 import { expect, test } from "../../fixtures/test.js";
 import { isApiCall } from "../../helpers/api-endpoint.js";
+import { urlWithLanguagesDefault } from "../../helpers/catalog.js";
 import type { E2eState } from "../../helpers/constants.js";
 import { API_BASE_URL, STATE_FILE, WEB_BASE_URL } from "../../helpers/constants.js";
 import { connectToDb, deleteUser } from "../../helpers/db.js";
@@ -225,7 +226,9 @@ test.describe("decks list", () => {
       await dialog.getByRole("button", { name: "Create" }).click();
       await createRequest;
 
-      await expect(page).toHaveURL(/\/decks\/[0-9a-f-]+$/u, { timeout: 15_000 });
+      await expect(page).toHaveURL(urlWithLanguagesDefault("/decks/[0-9a-f-]+"), {
+        timeout: 15_000,
+      });
       await expect(dialog).toBeHidden();
     });
 
@@ -241,7 +244,9 @@ test.describe("decks list", () => {
       );
       await createDialog.getByRole("button", { name: "Create" }).click();
       await firstRequest;
-      await expect(page).toHaveURL(/\/decks\/[0-9a-f-]+$/u, { timeout: 15_000 });
+      await expect(page).toHaveURL(urlWithLanguagesDefault("/decks/[0-9a-f-]+"), {
+        timeout: 15_000,
+      });
 
       await page.goto("/decks");
       await page.getByRole("button", { name: "New Deck" }).click();
@@ -255,7 +260,9 @@ test.describe("decks list", () => {
       );
       await createDialog.getByRole("button", { name: "Create" }).click();
       await secondRequest;
-      await expect(page).toHaveURL(/\/decks\/[0-9a-f-]+$/u, { timeout: 15_000 });
+      await expect(page).toHaveURL(urlWithLanguagesDefault("/decks/[0-9a-f-]+"), {
+        timeout: 15_000,
+      });
 
       await page.goto("/decks");
       await expect(
@@ -308,7 +315,9 @@ test.describe("decks list", () => {
       await expect(deckLink).toBeVisible({ timeout: 15_000 });
 
       await deckLink.click();
-      await expect(page).toHaveURL(new RegExp(`/decks/${deckId}$`, "u"), { timeout: 15_000 });
+      await expect(page).toHaveURL(urlWithLanguagesDefault(`/decks/${deckId}`), {
+        timeout: 15_000,
+      });
     });
   });
 
