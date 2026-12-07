@@ -4,8 +4,6 @@ import type { FeatureChapter } from "@/features/marketing/lib/features-chapters"
 import { chapterAnchor } from "@/features/marketing/lib/features-chapters";
 import { cn } from "@/lib/utils";
 
-import { Reveal } from "./reveal";
-
 export function ChapterDivider({ chapter }: { chapter: FeatureChapter }) {
   const Icon = chapter.icon;
   return (
@@ -23,18 +21,16 @@ export function ChapterDivider({ chapter }: { chapter: FeatureChapter }) {
           backgroundImage: `radial-gradient(60% 90% at 18% 0%, ${chapter.glowColor}26 0%, transparent 65%)`,
         }}
       />
-      <Reveal>
-        <div className="flex flex-col items-start gap-4">
-          <div className={cn(PAGE_HERO_EYEBROW_CLASS, "flex items-center gap-2")}>
-            <Icon aria-hidden="true" className="size-4" />
-            {chapter.number}
-          </div>
-          <Heading level={1} as="h2" className="text-4xl sm:text-5xl">
-            {chapter.title}
-          </Heading>
-          <p className="text-muted-foreground max-w-prose">{chapter.tagline}</p>
+      <div className="flex flex-col items-start gap-4">
+        <div className={cn(PAGE_HERO_EYEBROW_CLASS, "flex items-center gap-2")}>
+          <Icon aria-hidden="true" className="size-4" />
+          {chapter.number}
         </div>
-      </Reveal>
+        <Heading level={1} as="h2" className="text-4xl sm:text-5xl">
+          {chapter.title}
+        </Heading>
+        <p className="text-muted-foreground max-w-prose">{chapter.tagline}</p>
+      </div>
     </section>
   );
 }

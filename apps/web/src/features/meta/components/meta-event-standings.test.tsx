@@ -1396,7 +1396,7 @@ describe("MetaEventStandings", () => {
 
       expect(
         screen.getByText(
-          "No entry on this page is within the price filter. Prices are worked out in your browser, so it only narrows the page you are on.",
+          "No entry on this page is within the price filter. The filter only covers the page you are on.",
         ),
       ).toBeInTheDocument();
       expect(screen.queryByText("No entries match.")).toBeNull();

@@ -69,7 +69,6 @@ export function SignupForm({
     <AuthFormCard
       className={className}
       title={m.auth_signup_title()}
-      subtitle={m.auth_signup_subtitle()}
       aside={destination && <AuthDestinationPanel destination={destination} />}
       {...props}
     >

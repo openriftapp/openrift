@@ -299,7 +299,6 @@ export function MetaFrontPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHero
-        eyebrow={m.meta_front_eyebrow()}
         title={m.meta_front_title()}
         lead={
           counts.latestResultDate

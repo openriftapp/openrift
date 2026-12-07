@@ -7,7 +7,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronDownIcon, FileClockIcon, SlidersHorizontalIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { PAGE_HERO_EYEBROW_CLASS, PageHero } from "@/components/layout/page-hero";
+import { PageHero } from "@/components/layout/page-hero";
 import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
 import {
@@ -446,14 +446,9 @@ export function RulesHero({
   return (
     <PageHero
       eyebrow={
-        <>
-          <div className="mb-2">
-            <KindTabs kind={kind} />
-          </div>
-          <span className={cn(PAGE_HERO_EYEBROW_CLASS, "max-md:hidden")}>
-            {m.rules_hero_eyebrow()}
-          </span>
-        </>
+        <div className="mb-2">
+          <KindTabs kind={kind} />
+        </div>
       }
       title={title ?? (kind === "glossary" ? m.glossary_title() : ruleKindTitle(kind))}
       lead={lead ?? (kind === "glossary" ? m.glossary_intro() : ruleKindDescription(kind))}

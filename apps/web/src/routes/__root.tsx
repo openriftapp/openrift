@@ -287,8 +287,8 @@ function RootComponent() {
       : resolvedViewPrefs;
   return (
     <>
-      {/* `isolate` scopes descendant z-indexes to this div so AppBackground's
-          -z-10 layer paints above this background instead of behind it. */}
+      {/* `isolate` scopes descendant z-indexes to this div, so a `-z-10` layer
+          paints above this background instead of behind it. */}
       <div
         className={cn(
           "text-foreground isolate flex min-h-screen flex-col",

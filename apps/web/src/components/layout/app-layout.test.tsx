@@ -10,7 +10,6 @@ import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/command-palette/command-palette", () => ({ CommandPalette: () => null }));
-vi.mock("@/components/layout/app-background", () => ({ AppBackground: () => null }));
 vi.mock("@/components/layout/footer", () => ({ Footer: () => <footer>Footer</footer> }));
 vi.mock("@/components/layout/header", () => ({ Header: () => <header>Header</header> }));
 vi.mock("@/components/layout/site-banner", () => ({ SiteBanner: () => null }));

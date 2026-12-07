@@ -172,8 +172,8 @@ const columns: AdminColumnDef<KeywordRow, KeywordDraft>[] = [
   {
     header: "Color",
     cell: <ColorCell<KeywordRow> />,
-    editCell: <ColorInput<KeywordDraft> placeholder="#6366f1" />,
-    addCell: <ColorInput<KeywordDraft> placeholder="#6366f1" />,
+    editCell: <ColorInput<KeywordDraft> placeholder="#6a6a6a" />,
+    addCell: <ColorInput<KeywordDraft> placeholder="#6a6a6a" />,
   },
   {
     header: "Dark text",
@@ -318,7 +318,7 @@ export function KeywordsPage() {
         add={{
           emptyDraft: {
             keyword: "",
-            color: "#6366f1",
+            color: "#6a6a6a",
             darkText: false,
             costKeyword: false,
             cardModifier: false,

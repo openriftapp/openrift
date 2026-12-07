@@ -1,7 +1,6 @@
 import { ParaglideMessage } from "@inlang/paraglide-js-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronDownIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Heading } from "@/components/heading";
@@ -130,15 +129,6 @@ export function LandingPage() {
             onAllCollected={() => setSpinning(true)}
           />
         </div>
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-6 flex flex-col items-center gap-1"
-        >
-          <span className="text-muted-foreground/60 text-sm">
-            {m.marketing_landing_scroll_hint()}
-          </span>
-          <ChevronDownIcon className="text-muted-foreground/40 size-6 motion-safe:animate-bounce" />
-        </span>
       </div>
       <FeatureShowcase scanCards={samples.scanCards} thumbnailUrls={samples.groupUrls} />
       <LandingClosing />

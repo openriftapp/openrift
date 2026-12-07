@@ -109,11 +109,10 @@ describe("LoginForm", () => {
     signInEmail.mockReset();
   });
 
-  it("welcomes back a visitor who came without a destination", () => {
+  it("shows the plain title to a visitor who came without a destination", () => {
     renderLoginForm();
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Welcome back");
-    expect(screen.getByText("Sign in to your OpenRift account")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sign in");
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
   });
 
@@ -123,14 +122,13 @@ describe("LoginForm", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Sign in to open your collection",
     );
-    expect(screen.queryByText("Sign in to your OpenRift account")).not.toBeInTheDocument();
     expect(screen.getByRole("complementary")).toHaveTextContent("Collection");
   });
 
   it("keeps the default title for a page that does not need an account", () => {
     renderLoginForm({ redirectTo: "/meta/decks" });
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Welcome back");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sign in");
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
   });
 

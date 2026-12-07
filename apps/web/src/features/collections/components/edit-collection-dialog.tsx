@@ -6,7 +6,6 @@ import {
   Dialog,
   DialogCancel,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -94,7 +93,6 @@ export function EditCollectionDialog({
         <DialogForm onSubmit={() => void handleSubmit()}>
           <DialogHeader>
             <DialogTitle>{m.collections_dialog_edit_title()}</DialogTitle>
-            <DialogDescription>{m.collections_dialog_edit_description()}</DialogDescription>
           </DialogHeader>
           <FieldGroup>
             <Field>

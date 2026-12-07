@@ -6,15 +6,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { m } from "@/paraglide/messages.js";
 
 export function ContributeHero({ title, lead }: { title: string; lead: ReactNode }) {
-  return (
-    <PageHero
-      eyebrow={m.contribute_hero_eyebrow()}
-      title={title}
-      lead={lead}
-      aside={<HeroCardFan />}
-      compactTitle
-    />
-  );
+  return <PageHero title={title} lead={lead} aside={<HeroCardFan />} compactTitle />;
 }
 
 function HeroCardFan() {

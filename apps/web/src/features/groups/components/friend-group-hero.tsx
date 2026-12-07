@@ -5,7 +5,7 @@ import type { ReactElement } from "react";
 import { Fragment } from "react";
 
 import { CardFan, CardFanOutline } from "@/components/card-fan";
-import { Eyebrow, Heading } from "@/components/heading";
+import { Heading } from "@/components/heading";
 import { MarkdownText } from "@/components/markdown-text";
 import { buttonVariants } from "@/components/ui/button";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
@@ -125,7 +125,6 @@ export function FriendGroupHero({ slug, data }: { slug: string; data: FriendGrou
           </Link>
         )}
         <div className={cn("flex min-w-0 flex-1 flex-col gap-2.5", banner ? null : "py-6 pl-5")}>
-          <Eyebrow variant="kicker">{m.groups_hero_kicker()}</Eyebrow>
           <Heading level={1} className="text-3xl text-balance">
             {data.group.name}
           </Heading>

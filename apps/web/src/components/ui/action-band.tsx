@@ -21,13 +21,6 @@ import { cn } from "@/lib/utils";
 // Call sites that key hover styles inside the band (a CTA span) hook into the
 // `group/action-band` group.
 
-// The band's gold wash: the warm accent token mixed toward the card surface,
-// fading out by 55% along the band. Token-based (like the hero wash and the
-// fan glow) so it stays visible on the dark theme — a low-alpha amber overlay
-// all but disappears against the dark card.
-const BAND_WASH =
-  "linear-gradient(135deg, color-mix(in oklab, var(--border-accent) 14%, transparent), transparent 55%)";
-
 /**
  * The overview-style attention band. Pass a navigation target via
  * `render={<Link ... />}` to make the whole band the click target; rows render
@@ -74,13 +67,12 @@ function ActionBand({
     props: mergeProps<"div">(
       {
         className: cn(
-          "group/action-band bg-card flex flex-col gap-3 rounded-lg p-4 no-underline ring-1 transition-all",
+          "group/action-band flex flex-col gap-3 rounded-lg bg-[color-mix(in_oklab,var(--border-accent)_7%,var(--card))] p-4 no-underline ring-1 transition-all",
           accent ? "ring-primary/40" : "ring-border",
           interactive &&
             cn("hover:shadow-md", accent ? "hover:ring-primary/50" : "hover:ring-primary/30"),
           className,
         ),
-        style: { backgroundImage: BAND_WASH },
         children: (
           <>
             {/* On phones the header wraps and the supporting text takes its own

@@ -125,16 +125,7 @@ export function StageShell({
       {(footer || hint) && (
         <div className="flex shrink-0 flex-col">
           {footer}
-          {hint && (
-            <div
-              className={cn(
-                fade,
-                "text-2xs pb-4 text-center font-mono tracking-widest text-white/25 uppercase",
-              )}
-            >
-              {hint}
-            </div>
-          )}
+          {hint && <div className={cn(fade, "pb-4 text-center text-xs text-white/25")}>{hint}</div>}
         </div>
       )}
 

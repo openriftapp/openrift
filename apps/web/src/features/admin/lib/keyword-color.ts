@@ -4,5 +4,5 @@ export function validateKeywordColor(color: string): string | null {
   if (!color.trim()) {
     return "Pick a color to give this keyword a style";
   }
-  return validateHexColor(color, "#6366f1");
+  return validateHexColor(color, "#6a6a6a");
 }

@@ -51,7 +51,6 @@ import { ListsVignette } from "./lists-vignette";
 import { LoansVignette } from "./loans-vignette";
 import { PricesVignette } from "./prices-vignette";
 import { PromosVignette } from "./promos-vignette";
-import { Reveal } from "./reveal";
 import { RulesVignette } from "./rules-vignette";
 import { ScanVignette } from "./scan-vignette";
 import { ShareVignette } from "./share-vignette";
@@ -97,26 +96,24 @@ interface ChapterContent {
 
 function ClosingBlock() {
   return (
-    <Reveal>
-      <section className="flex flex-col items-start gap-4 py-14 sm:py-20">
-        <Heading level={1} as="h2" className={FEATURE_HEADING_CLASS}>
-          {m.marketing_features_closing_title()}
-        </Heading>
-        <SectionRule />
-        <p className="text-muted-foreground max-w-prose">{m.marketing_features_closing_body()}</p>
-        <p className="text-muted-foreground max-w-prose">
-          {m.marketing_features_closing_languages()}
-        </p>
-        <HeroCtas source="features-page" className="my-0 justify-start" />
-        <TextLink
-          render={<ExternalAnchor href={SOCIAL_LINKS.githubRepo} />}
-          className={FEATURE_ACTION_CLASS}
-        >
-          <BrandGlyph icon={siGithub} fallback={ExternalLinkIcon} />
-          {m.marketing_features_closing_github()}
-        </TextLink>
-      </section>
-    </Reveal>
+    <section className="flex flex-col items-start gap-4 py-14 sm:py-20">
+      <Heading level={1} as="h2" className={FEATURE_HEADING_CLASS}>
+        {m.marketing_features_closing_title()}
+      </Heading>
+      <SectionRule />
+      <p className="text-muted-foreground max-w-prose">{m.marketing_features_closing_body()}</p>
+      <p className="text-muted-foreground max-w-prose">
+        {m.marketing_features_closing_languages()}
+      </p>
+      <HeroCtas source="features-page" className="my-0 justify-start" />
+      <TextLink
+        render={<ExternalAnchor href={SOCIAL_LINKS.githubRepo} />}
+        className={FEATURE_ACTION_CLASS}
+      >
+        <BrandGlyph icon={siGithub} fallback={ExternalLinkIcon} />
+        {m.marketing_features_closing_github()}
+      </TextLink>
+    </section>
   );
 }
 

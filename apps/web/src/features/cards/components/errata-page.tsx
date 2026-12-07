@@ -104,17 +104,15 @@ function GroupSection({
     <section id={group.id} aria-labelledby={headingId} className="scroll-mt-40">
       <div className="border-foreground flex flex-wrap items-end justify-between gap-3 border-b-2 pb-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <Eyebrow as="p" className="text-warning text-xs">
-            {announcement === null
-              ? m.errata_unannounced_eyebrow()
-              : formatMonthYear(announcement.publishedOn, DATE_WORDS)}
-          </Eyebrow>
+          {announcement !== null && (
+            <Eyebrow as="p" className="text-warning text-xs">
+              {formatMonthYear(announcement.publishedOn, DATE_WORDS)}
+            </Eyebrow>
+          )}
           <Heading id={headingId}>{groupTitle(group)}</Heading>
           <p className="text-muted-foreground text-sm">
-            {announcement === null
-              ? m.errata_unannounced_description()
-              : m.errata_published({ date: formatDay(announcement.publishedOn) })}
-            {" · "}
+            {announcement !== null &&
+              `${m.errata_published({ date: formatDay(announcement.publishedOn) })} · `}
             {m.common_cards({ count: group.total })}
           </p>
         </div>
@@ -246,7 +244,6 @@ export function ErrataPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHero
-        eyebrow={m.errata_hero_eyebrow()}
         title={m.errata_title()}
         lead={m.errata_description()}
         aside={<PageHeroCardFan urls={fanUrls.slice(0, 3)} />}

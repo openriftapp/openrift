@@ -279,9 +279,7 @@ describe("MetaDeckBrowserPage", () => {
     captured.search = { by: "cost", dir: "asc" };
     render(<MetaDeckBrowserPage />);
     expect(captured.query).toMatchObject({ by: "date", dir: "desc" });
-    expect(seen("Prices are worked out in your browser, so this orders the page you are on.")).toBe(
-      false,
-    );
+    expect(seen("This orders only the page you are on.")).toBe(false);
     expect(screen.getByRole("link", { name: /Regional Qualifier Barcelona/u })).toHaveAttribute(
       "href",
       "/meta/regional-qualifier-barcelona",
@@ -326,16 +324,12 @@ describe("MetaDeckBrowserPage", () => {
     captured.search = { by: "cost", dir: "asc" };
     render(<MetaDeckBrowserPage />);
     expect(captured.query).toMatchObject({ by: "date", dir: "desc" });
-    expect(seen("Prices are worked out in your browser, so this orders the page you are on.")).toBe(
-      true,
-    );
+    expect(seen("This orders only the page you are on.")).toBe(true);
   });
 
   it("leaves the page-local note off a sort the API applies", () => {
     render(<MetaDeckBrowserPage />);
-    expect(seen("Prices are worked out in your browser, so this orders the page you are on.")).toBe(
-      false,
-    );
+    expect(seen("This orders only the page you are on.")).toBe(false);
   });
 
   it("scrolls a page change to the list, not to the filter chrome above it", () => {

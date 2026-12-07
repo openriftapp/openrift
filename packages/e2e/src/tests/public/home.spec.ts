@@ -98,8 +98,7 @@ test.describe("landing page", () => {
       "See who has what you need",
       "Know what your cards are worth",
       "Switching? Bring your collection.",
-      "And that's not even half of it",
-      "Ready when you are.",
+      "More features",
     ];
     for (const section of sections) {
       await expect(page.getByRole("heading", { name: section, level: 2 })).toBeVisible();

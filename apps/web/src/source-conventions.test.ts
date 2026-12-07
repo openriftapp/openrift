@@ -482,6 +482,18 @@ describe("source conventions", () => {
       ),
     ).toEqual([]);
   });
+
+  it("keeps stock marketing phrases out of the English messages", () => {
+    const messages = JSON.parse(
+      readFileSync(path.resolve(SRC, "../messages/en.json"), "utf-8"),
+    ) as Record<string, unknown>;
+    const stock = /\b(?:not just|your way|welcome back)\b/iu;
+    expect(
+      Object.entries(messages)
+        .filter(([, message]) => stock.test(JSON.stringify(message)))
+        .map(([key]) => key),
+    ).toEqual([]);
+  });
 });
 
 describe("generic helpers", () => {

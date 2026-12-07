@@ -15,15 +15,6 @@ import { useSmoothAnchorClick } from "./features-nav";
 
 const SPREAD_CARD_WIDTH = 100;
 
-function trustPoints(): string[] {
-  return [
-    m.marketing_hero_trust_fast(),
-    m.marketing_hero_trust_free(),
-    m.marketing_hero_trust_no_ads(),
-    m.marketing_hero_trust_open_source(),
-  ];
-}
-
 const SPREAD = [
   { left: 0, top: 32, rotate: -9 },
   { left: 70, top: 16, rotate: -2 },
@@ -131,16 +122,6 @@ export function FeaturesHero({
             </Heading>
             <SectionRule />
             <p className="text-muted-foreground max-w-prose">{m.marketing_hero_subtitle()}</p>
-            <ul className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {trustPoints().map((point, index) => (
-                <li key={point} className="flex items-center gap-x-3">
-                  {index > 0 && (
-                    <span aria-hidden="true" className="bg-border-accent size-1 rotate-45" />
-                  )}
-                  <span className="font-heading text-sm font-medium">{point}</span>
-                </li>
-              ))}
-            </ul>
             <div className="text-muted-foreground flex max-w-prose flex-col gap-1">
               <p>
                 <ParaglideMessage

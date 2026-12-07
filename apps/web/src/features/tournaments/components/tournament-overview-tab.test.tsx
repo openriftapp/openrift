@@ -441,7 +441,7 @@ describe("TournamentOverviewTab", () => {
     });
     render(<TournamentOverviewTab id="t-1" detail={makeDetail()} />);
 
-    expect(screen.getByText("The throne fills after round 1 is finalized.")).toBeInTheDocument();
+    expect(screen.getByText("The podium fills after round 1 is finalized.")).toBeInTheDocument();
   });
 
   it("reflects reported pods and names the ones still open", () => {

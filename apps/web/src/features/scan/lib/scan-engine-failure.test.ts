@@ -18,6 +18,6 @@ describe("engineLoadFailure", () => {
   });
 
   it("falls back to the start failure without an asset or a message", () => {
-    expect(engineLoadFailure("wire unplugged")).toBe("The scanning engine failed to start");
+    expect(engineLoadFailure("wire unplugged")).toBe("The scanner could not start");
   });
 });

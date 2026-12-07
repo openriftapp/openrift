@@ -187,24 +187,8 @@ export function SupportPage() {
           </ExternalAnchor>
         </section>
 
-        <section className="mb-10">
-          <Heading className="mb-1">{m.marketing_support_gear_title()}</Heading>
-          <div className="flex flex-col gap-2">
-            <p className="text-muted-foreground font-medium italic">
-              {m.marketing_support_gear_soon()}
-            </p>
-            <p className="text-muted-foreground">{m.marketing_support_gear_body()}</p>
-            <p className="text-muted-foreground italic">
-              <Suspense fallback={m.marketing_support_gear_mug()}>
-                <CardText text={m.marketing_support_gear_mug()} interactive={false} />
-              </Suspense>
-            </p>
-          </div>
-        </section>
-
         <section className="text-muted-foreground mt-auto max-w-prose">
           <p>{m.marketing_support_footer_p1()}</p>
-          <p className="mt-2 font-medium">{m.marketing_support_footer_p2()}</p>
           <HeartIcon className="text-primary/40 mx-auto mt-4 size-5" />
         </section>
       </div>

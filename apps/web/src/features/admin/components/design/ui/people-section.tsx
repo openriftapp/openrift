@@ -106,7 +106,7 @@ export function PeopleSection() {
             <Podium seats={PODIUM_SEATS.slice(0, 2)} />
           </div>
           <div className="w-full max-w-sm">
-            <Podium seats={[]} emptyLabel="The throne fills after round 1 is finalized." />
+            <Podium seats={[]} emptyLabel="The podium fills after round 1 is finalized." />
           </div>
         </DemoRow>
       </DemoGroup>

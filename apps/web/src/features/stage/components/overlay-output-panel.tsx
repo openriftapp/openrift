@@ -71,10 +71,7 @@ function LivePreview({
       title={m.stage_overlay_on_stream()}
       action={
         <span
-          className={cn(
-            "self-center font-mono text-sm tracking-wide uppercase",
-            live ? "text-primary" : "text-muted-foreground",
-          )}
+          className={cn("self-center text-sm", live ? "text-primary" : "text-muted-foreground")}
         >
           {status}
         </span>

@@ -64,7 +64,6 @@ export function LoginForm({
     <AuthFormCard
       className={className}
       title={destination?.title ?? m.auth_login_title()}
-      subtitle={destination ? undefined : m.auth_login_subtitle()}
       aside={destination && <AuthDestinationPanel destination={destination} />}
       {...props}
     >

@@ -154,7 +154,7 @@ describe("useScanEngine", () => {
     const { result } = renderHook(() => useScanEngine(ASSETS));
 
     await waitFor(() => {
-      expect(result.current.loadError).toBe("The scanning engine failed to start");
+      expect(result.current.loadError).toBe("The scanner could not start");
     });
   });
 

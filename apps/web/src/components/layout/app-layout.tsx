@@ -2,7 +2,6 @@ import { Outlet, useMatches, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { CommandPalette } from "@/components/command-palette/command-palette";
-import { AppBackground } from "@/components/layout/app-background";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SiteBanner } from "@/components/layout/site-banner";
@@ -45,7 +44,6 @@ export function AppLayout() {
   // that moves into a bare child route stays mounted.
   return (
     <>
-      {!bare && <AppBackground />}
       {!bare && <Header />}
       {!bare && <SiteBanner />}
       <CommandPalette />

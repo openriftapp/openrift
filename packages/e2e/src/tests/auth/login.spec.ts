@@ -16,7 +16,7 @@ test.describe("login page", () => {
     test("renders the login form", async ({ page }) => {
       await page.goto("/login");
 
-      await expect(page.getByText("Welcome back")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
       await expect(page.getByRole("textbox", { name: "Email", exact: true })).toBeVisible();
       await expect(page.getByRole("textbox", { name: "Password", exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: /^sign in$/iu })).toBeVisible();
@@ -375,7 +375,9 @@ test.describe("login page", () => {
       await authenticatedPage.goto("/login");
 
       await expect(authenticatedPage).toHaveURL(/\/collections(?:[/?#]|$)/u, { timeout: 15_000 });
-      await expect(authenticatedPage.getByText("Welcome back")).toBeHidden();
+      await expect(
+        authenticatedPage.getByRole("heading", { name: "Sign in", exact: true }),
+      ).toBeHidden();
     });
 
     test("sends a signed-in visitor on to the requested page", async ({ authenticatedPage }) => {

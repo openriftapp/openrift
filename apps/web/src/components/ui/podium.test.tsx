@@ -69,8 +69,8 @@ describe("Podium", () => {
   });
 
   it("renders ghost seats and the empty label with no results", () => {
-    renderPodium([], "The throne fills after round 1 is finalized.");
-    expect(screen.getByText("The throne fills after round 1 is finalized.")).toBeInTheDocument();
+    renderPodium([], "The podium fills after round 1 is finalized.");
+    expect(screen.getByText("The podium fills after round 1 is finalized.")).toBeInTheDocument();
     // Three medals, no names, and no scores.
     expect(screen.getByText("1")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();

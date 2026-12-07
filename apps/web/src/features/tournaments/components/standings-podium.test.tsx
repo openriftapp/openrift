@@ -88,12 +88,12 @@ describe("StandingsPodium", () => {
 
   it("renders the empty throne before the first round is finalized", () => {
     render(<StandingsPodium standings={[makeRow("a", { roundsPlayed: 0 })]} />);
-    expect(screen.getByText("The throne fills after round 1 is finalized.")).toBeInTheDocument();
+    expect(screen.getByText("The podium fills after round 1 is finalized.")).toBeInTheDocument();
     expect(screen.queryByText("Player a")).not.toBeInTheDocument();
   });
 
   it("renders the empty throne when there are no players at all", () => {
     render(<StandingsPodium standings={[]} />);
-    expect(screen.getByText("The throne fills after round 1 is finalized.")).toBeInTheDocument();
+    expect(screen.getByText("The podium fills after round 1 is finalized.")).toBeInTheDocument();
   });
 });

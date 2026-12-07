@@ -13,7 +13,7 @@ export function HeroBackground({
     <div className={cn("relative flex flex-1 flex-col overflow-hidden", className)}>
       <div
         className="absolute inset-0"
-        style={{ backgroundImage: "var(--hero-gradient)" }}
+        style={{ backgroundImage: "var(--hero-glow)" }}
         aria-hidden="true"
       />
       <div className="pointer-events-none relative flex flex-1 flex-col [&_a]:pointer-events-auto [&_button]:pointer-events-auto">

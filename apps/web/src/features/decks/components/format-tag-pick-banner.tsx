@@ -1,10 +1,8 @@
-import { ParaglideMessage } from "@inlang/paraglide-js-react";
 import { capitalize } from "@openrift/shared/strings";
 import type { DeckResponse } from "@openrift/shared/types/api/deck";
 import { useState } from "react";
 
 import { Heading } from "@/components/heading";
-import { PROSE_MARKUP } from "@/components/message-markup";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -39,13 +37,7 @@ export function FormatTagPickBanner({ deck }: { deck: DeckResponse }) {
         <AlertTitle>
           {m.decks_format_tag_none_available({ nounPlural: config.nounPlural })}
         </AlertTitle>
-        <AlertDescription>
-          <ParaglideMessage
-            message={m.decks_format_tag_none_available_body}
-            inputs={{ category: config.category }}
-            markup={{ code: PROSE_MARKUP.code }}
-          />
-        </AlertDescription>
+        <AlertDescription>{m.decks_format_tag_none_available_body()}</AlertDescription>
       </Alert>
     );
   }

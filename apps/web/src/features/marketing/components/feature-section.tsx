@@ -5,8 +5,6 @@ import { Eyebrow, Heading } from "@/components/heading";
 import { OrnamentRule } from "@/components/ui/ornament";
 import { cn } from "@/lib/utils";
 
-import { Reveal } from "./reveal";
-
 export function SectionRule() {
   return <OrnamentRule className="w-40" />;
 }
@@ -61,7 +59,7 @@ export function FeatureSection({
         emphasis ? (flip ? "lg:grid-cols-[3fr_2fr]" : "lg:grid-cols-[2fr_3fr]") : "lg:grid-cols-2",
       )}
     >
-      <Reveal className={cn("flex flex-col items-start gap-4", flip && "lg:order-2")}>
+      <div className={cn("flex flex-col items-start gap-4", flip && "lg:order-2")}>
         {eyebrow ? (
           <Eyebrow as="span" className="font-heading text-xs">
             {eyebrow}
@@ -73,10 +71,8 @@ export function FeatureSection({
         <SectionRule />
         <p className="text-muted-foreground max-w-prose">{description}</p>
         {action}
-      </Reveal>
-      <Reveal delayMs={150} className={cn("min-w-0", flip && "lg:order-1")}>
-        {vignette}
-      </Reveal>
+      </div>
+      <div className={cn("min-w-0", flip && "lg:order-1")}>{vignette}</div>
     </section>
   );
 }

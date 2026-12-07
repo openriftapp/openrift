@@ -67,7 +67,6 @@ export function BoosterPage({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHero
-        eyebrow={m.booster_page_eyebrow()}
         title={name}
         lead={m.booster_page_lead({
           cards: formatCount(cardsPerPack(definition)),

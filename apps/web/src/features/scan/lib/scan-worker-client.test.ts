@@ -171,7 +171,7 @@ describe("init", () => {
   it("reports a card detector that failed to load in the reader's language", async () => {
     const ready = createScanWorkerClient().init(URLS);
     worker().reply({ type: "error", message: "the card detector did not load", code: "detector" });
-    await expect(ready).rejects.toThrow("Could not load the card detector");
+    await expect(ready).rejects.toThrow("The scanner could not start");
   });
 
   it("keeps the failed asset on the rejection", async () => {
@@ -321,7 +321,7 @@ describe("processFrame", () => {
     const waiting = client.processFrame("live", wholeFrame(), 1, 0.1);
     worker().reply({ type: "error", id: 1, message: "no session", code: "detector" });
     worker().reply({ type: "error", id: 2, message: "no session", code: "loading" });
-    await expect(failed).rejects.toThrow("Could not load the card detector");
+    await expect(failed).rejects.toThrow("The scanner could not start");
     await expect(waiting).rejects.toThrow("The engine is still loading");
   });
 

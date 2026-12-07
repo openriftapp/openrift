@@ -158,13 +158,7 @@ export function PackOpenerPage() {
 
 function PackOpenerHero({ lead, children }: { lead?: string; children?: ReactNode }) {
   return (
-    <PageHero
-      width="full"
-      eyebrow={m.packs_hero_eyebrow()}
-      title={m.packs_title()}
-      lead={lead}
-      compactTitle
-    >
+    <PageHero width="full" title={m.packs_title()} lead={lead} compactTitle>
       {children}
     </PageHero>
   );
