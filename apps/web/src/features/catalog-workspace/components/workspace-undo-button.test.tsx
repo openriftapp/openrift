@@ -44,7 +44,7 @@ describe("WorkspaceUndoButton", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("names the newest entry with the Z hint and undoes it on click", async () => {
+  it("names the newest entry, announces the Z shortcut and undoes it on click", async () => {
     const older = entry("Used Rarity from Provider A on Vi");
     const newer = entry("Discarded 1 image on Teemo, Scout");
     act(() => {
@@ -54,14 +54,15 @@ describe("WorkspaceUndoButton", () => {
     renderButton();
 
     const button = screen.getByRole("button", {
-      name: "Undo: Discarded 1 image on Teemo, Scout Z",
+      name: "Undo: Discarded 1 image on Teemo, Scout",
     });
+    expect(button.getAttribute("aria-keyshortcuts")).toBe("Z");
     await userEvent.click(button);
 
     await vi.waitFor(() => expect(newer.undo).toHaveBeenCalledOnce());
     expect(older.undo).not.toHaveBeenCalled();
     expect(
-      await screen.findByRole("button", { name: "Undo: Used Rarity from Provider A on Vi Z" }),
+      await screen.findByRole("button", { name: "Undo: Used Rarity from Provider A on Vi" }),
     ).toBeTruthy();
   });
 
@@ -71,7 +72,7 @@ describe("WorkspaceUndoButton", () => {
       useWorkspaceUndoStore.getState().setUndoing(true);
     });
     renderButton();
-    expect(screen.getByRole("button", { name: "Undo: Ignored Ekko Z" })).toHaveProperty(
+    expect(screen.getByRole("button", { name: "Undo: Ignored Ekko" })).toHaveProperty(
       "disabled",
       true,
     );

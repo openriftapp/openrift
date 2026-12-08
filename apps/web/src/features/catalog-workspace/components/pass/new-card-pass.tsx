@@ -371,7 +371,9 @@ function NewCardPassBody({
                 onClick={() => void queueWrite(ignoreCard)}
               >
                 Ignore
-                <Kbd variant="inherit">X</Kbd>
+                <Kbd variant="inherit" className="max-sm:hidden">
+                  X
+                </Kbd>
               </PageTopBarButton>
             )}
             {contributors[0] !== undefined && (
@@ -388,7 +390,9 @@ function NewCardPassBody({
               onClick={() => void queueWrite(createCard, { limit: "long" })}
             >
               {newCardCreateLabel(checked.size)}
-              <Kbd variant="inherit">A</Kbd>
+              <Kbd variant="inherit" className="max-sm:hidden">
+                A
+              </Kbd>
             </PageTopBarPrimaryButton>
           </>
         }

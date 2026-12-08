@@ -202,7 +202,7 @@ export function RecordSection({
           heading
         )}
         {titleAction !== undefined && (
-          <span className="flex flex-1 items-center">{expanded && titleAction}</span>
+          <span className="flex grow items-center">{expanded && titleAction}</span>
         )}
         {expanded && actions}
       </div>

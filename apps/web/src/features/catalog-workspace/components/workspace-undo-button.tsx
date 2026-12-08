@@ -19,12 +19,16 @@ export function WorkspaceUndoButton() {
       // oxlint-disable-next-line shadcn/no-restyle -- bordered to stand apart in the top bar
       className="border-border max-w-[40vw] border md:max-w-md"
       title={text}
+      aria-label={text}
+      aria-keyshortcuts="Z"
       disabled={undoing}
       onClick={() => undoLatest()}
     >
       <Undo2Icon />
-      <span className="min-w-0 truncate">{text}</span>
-      <Kbd variant="inherit">Z</Kbd>
+      <span className="min-w-0 truncate max-sm:hidden">{text}</span>
+      <Kbd variant="inherit" className="max-sm:hidden">
+        Z
+      </Kbd>
     </PageTopBarButton>
   );
 }

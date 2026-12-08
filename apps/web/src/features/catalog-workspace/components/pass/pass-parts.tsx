@@ -326,7 +326,14 @@ export function PassTopBar({
   actions?: ReactNode;
 }) {
   const title =
-    position === null || !inReview ? "Cards" : `Cards · ${position.index + 1} of ${position.total}`;
+    position === null || !inReview ? (
+      "Cards"
+    ) : (
+      <>
+        <span className="max-sm:hidden">Cards · </span>
+        {position.index + 1} of {position.total}
+      </>
+    );
   return (
     <AdminPageTopBar
       back={<WorkspaceBack owner="card" history={false} />}

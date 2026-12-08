@@ -398,7 +398,7 @@ export function NewPrintingItem({
       <div className="flex flex-wrap items-center gap-3">
         <ExpandToggle
           expanded={expanded}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          className="flex min-w-0 flex-1 basis-64 items-center gap-3 text-left"
           onClick={() => setExpanded(!expanded)}
         >
           <PrintingImageBox

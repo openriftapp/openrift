@@ -261,13 +261,17 @@ function CardPassBody({
                 onClick={() => void queueWrite((signal) => dismiss.run(signal))}
               >
                 Dismiss all {dismissCount}
-                <Kbd variant="inherit">D</Kbd>
+                <Kbd variant="inherit" className="max-sm:hidden">
+                  D
+                </Kbd>
               </PageTopBarButton>
             )}
             {navigation.inReview && (
               <PageTopBarPrimaryButton onClick={() => navigation.goNext()}>
                 Next
-                <Kbd variant="inherit">↵</Kbd>
+                <Kbd variant="inherit" className="max-sm:hidden">
+                  ↵
+                </Kbd>
               </PageTopBarPrimaryButton>
             )}
           </>
@@ -321,11 +325,15 @@ function CardPassBody({
       <RecordSection
         title="Card"
         titleAction={
-          !compare && (
-            <span className="flex flex-wrap items-center gap-x-3">
-              {pendingDefs.length === 0 && settled.length === 0 && (
-                <span className="text-muted-foreground text-sm">Nothing pending</span>
-              )}
+          !compare &&
+          pendingDefs.length === 0 &&
+          settled.length === 0 && (
+            <span className="text-muted-foreground text-sm">Nothing pending</span>
+          )
+        }
+        actions={
+          <span className="ml-auto flex flex-wrap items-center gap-x-3">
+            {!compare && (
               <Button
                 variant="link"
                 size="xs"
@@ -336,20 +344,18 @@ function CardPassBody({
               >
                 {showAll ? "Hide all fields" : "Show all fields"}
               </Button>
-            </span>
-          )
-        }
-        actions={
-          <Button
-            variant="link"
-            size="xs"
-            onClick={() => {
-              focusRecordPane();
-              setCompare((value) => !value);
-            }}
-          >
-            {compare ? "Close compare" : "Compare sources"}
-          </Button>
+            )}
+            <Button
+              variant="link"
+              size="xs"
+              onClick={() => {
+                focusRecordPane();
+                setCompare((value) => !value);
+              }}
+            >
+              {compare ? "Close compare" : "Compare sources"}
+            </Button>
+          </span>
         }
       >
         {settled.map((candidateCardId) => {
