@@ -24,10 +24,10 @@ describe("acquireScannerStream", () => {
     vi.restoreAllMocks();
   });
 
-  it("opens the camera in one call and passes the frame rate cap through", async () => {
+  it("opens the camera in one call and caps the frame rate by default", async () => {
     const getUserMedia = stubGetUserMedia(() => Promise.resolve(FAKE_STREAM));
 
-    const acquired = await acquireScannerStream(true);
+    const acquired = await acquireScannerStream();
 
     expect(acquired).toEqual({ stream: FAKE_STREAM, failure: null });
     expect(getUserMedia).toHaveBeenCalledTimes(1);
@@ -35,7 +35,7 @@ describe("acquireScannerStream", () => {
     expect(constraints.video.frameRate).toEqual({ max: 30 });
   });
 
-  it("asks for no frame rate cap on a fast device", async () => {
+  it("omits the frame rate cap when explicitly disabled", async () => {
     const getUserMedia = stubGetUserMedia(() => Promise.resolve(FAKE_STREAM));
 
     await acquireScannerStream(false);

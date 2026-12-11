@@ -44,6 +44,8 @@ export function useScanOverlay(options: ScanOverlayOptions): ScanOverlay {
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const overlayTargetRef = useRef<OverlayTarget | null>(null);
   const overlayDrawRef = useRef(createDrawState());
+  const rafIdRef = useRef<number | null>(null);
+  const wakeRef = useRef<(() => void) | null>(null);
 
   // Kept off the paint cadence: measuring the video every animation frame causes layout thrash.
   useEffect(() => {
@@ -56,12 +58,18 @@ export function useScanOverlay(options: ScanOverlayOptions): ScanOverlay {
       // Resizing a canvas clears it; the painter must redraw.
       overlayDrawRef.current.settled = false;
       overlayDrawRef.current.shown = false;
+      wakeRef.current?.();
     };
     globalThis.addEventListener("resize", resize);
     globalThis.addEventListener("orientationchange", resize);
     return () => {
       globalThis.removeEventListener("resize", resize);
       globalThis.removeEventListener("orientationchange", resize);
+      wakeRef.current = null;
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
     };
   }, [videoRef]);
 
@@ -85,9 +93,15 @@ export function useScanOverlay(options: ScanOverlayOptions): ScanOverlay {
       lockFraction: lockRingFraction(input.runLength, input.lockRun),
       lockRun: input.lockRun,
     };
+    wakeRef.current?.();
   }
 
   function begin(generation: number): void {
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+    wakeRef.current = null;
     overlayTargetRef.current = null;
     overlayDrawRef.current = createDrawState();
     /**
@@ -95,6 +109,7 @@ export function useScanOverlay(options: ScanOverlayOptions): ScanOverlay {
      * referencing itself by name makes the React Compiler bail out.
      */
     const paint = () => {
+      rafIdRef.current = null;
       if (generation !== runGenerationRef.current) {
         return;
       }
@@ -103,14 +118,27 @@ export function useScanOverlay(options: ScanOverlayOptions): ScanOverlay {
       if (canvas && context) {
         paintOverlay(canvas, context, overlayTargetRef.current, overlayDrawRef.current);
       }
-      requestAnimationFrame(paint);
+      if (!overlayDrawRef.current.settled) {
+        rafIdRef.current = requestAnimationFrame(paint);
+      }
     };
-    requestAnimationFrame(paint);
+    wakeRef.current = () => {
+      if (generation !== runGenerationRef.current || rafIdRef.current !== null) {
+        return;
+      }
+      rafIdRef.current = requestAnimationFrame(paint);
+    };
+    wakeRef.current();
   }
 
   function clear(): void {
     // The bumped generation already ended the paint loop, so the canvas must
     // be cleared here and the target dropped before a restart repaints it.
+    wakeRef.current = null;
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
     overlayTargetRef.current = null;
     const canvas = overlayRef.current;
     canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);

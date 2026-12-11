@@ -1,8 +1,8 @@
 import { IDLE_AFTER_NO_WINNER_FRAMES } from "@openrift/shared/scan/session-options";
 
+export const ACTIVE_FRAME_INTERVAL_MS = 150;
 export const IDLE_PACE_DELAY_MS = 300;
 export const PAUSED_POLL_MS = 250;
-export const IDLE_PACE_MIN_FRAME_MS = 400;
 export const SETTLE_TRUST_MS = 500;
 export const PUBLISH_THROTTLE_MS = 150;
 const FPS_WINDOW_MS = 1000;
@@ -25,11 +25,21 @@ export function nextIdlePace(pace: IdlePace, plausible: boolean, totalMs: number
 }
 
 export function shouldPaceFrame(pace: IdlePace, sweeping: boolean): boolean {
-  return (
-    !sweeping &&
-    pace.streak >= IDLE_AFTER_NO_WINNER_FRAMES &&
-    pace.lastTotalMs > IDLE_PACE_MIN_FRAME_MS
-  );
+  return !sweeping && pace.streak >= IDLE_AFTER_NO_WINNER_FRAMES;
+}
+
+/**
+ * Keeps fast devices from spinning WASM inference back-to-back while leaving
+ * sweeps unthrottled and backing off further when the guide is idle.
+ */
+export function frameDelayMs(pace: IdlePace, sweeping: boolean, elapsedMs: number): number {
+  if (sweeping) {
+    return 0;
+  }
+  if (shouldPaceFrame(pace, sweeping)) {
+    return IDLE_PACE_DELAY_MS;
+  }
+  return Math.max(0, ACTIVE_FRAME_INTERVAL_MS - elapsedMs);
 }
 
 /**
