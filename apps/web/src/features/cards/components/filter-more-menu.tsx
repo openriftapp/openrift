@@ -23,7 +23,11 @@ import {
   useSingleActiveFilterLabel,
   useVisibleFilterDimensions,
 } from "@/features/cards/hooks/use-filter-dimensions";
-import { filterDimension, ownedBuckets } from "@/features/cards/lib/filter-dimensions";
+import {
+  entrySources,
+  filterDimension,
+  ownedBuckets,
+} from "@/features/cards/lib/filter-dimensions";
 import { nextOversize, oversizeCount, oversizeState } from "@/features/cards/lib/oversize-filter";
 import type { PresenceParamValue } from "@/features/cards/lib/presence-filter";
 import {
@@ -238,6 +242,7 @@ export function FilterMoreMenu({
   const showStats = shows("energy") || shows("might") || shows("power");
   const showPrice = shows("price");
   const showOwned = shows("owned");
+  const showSource = shows("source");
   const showCopies = shows("copies");
   const showCustomTags = shows("customTags");
   const showTags = shows("tags");
@@ -443,6 +448,17 @@ export function FilterMoreMenu({
       emptyText={m.cards_filter_no_options_match()}
     />
   ) : null;
+  const sourceNode = showSource ? (
+    <MoreDimension
+      key="source"
+      label={m.cards_filter_unit_source()}
+      options={entrySources()}
+      included={filterState.entrySource}
+      onIncludeChange={(next) => setArrayFilter("entrySource", next)}
+      searchPlaceholder={m.cards_filter_search_source()}
+      emptyText={m.cards_filter_no_options_match()}
+    />
+  ) : null;
   const copiesNode = showCopies ? (
     <RangeSliderBlock
       key="copies"
@@ -502,7 +518,7 @@ export function FilterMoreMenu({
         noImageNode,
       ],
     },
-    { id: "market", items: [ownedNode, copiesNode, priceNode] },
+    { id: "market", items: [ownedNode, copiesNode, sourceNode, priceNode] },
   ]
     .map((block) => ({ id: block.id, items: block.items.filter(Boolean) }))
     .filter((block) => block.items.length > 0);

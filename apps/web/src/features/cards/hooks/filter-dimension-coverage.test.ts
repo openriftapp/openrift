@@ -55,6 +55,10 @@ const NOT_APPLICABLE: Record<
     predicate: "Ownership comes from the viewer's copies; use-card-data applies it.",
     stats: HIDDEN_ON_STATS,
   },
+  source: {
+    predicate: "The source lives on list entries; the list browser applies it before the grid.",
+    stats: HIDDEN_ON_STATS,
+  },
   superTypes: { stats: HIDDEN_ON_STATS },
   promo: { stats: HIDDEN_ON_STATS },
   markers: { stats: HIDDEN_ON_STATS },
@@ -113,6 +117,7 @@ const PARAM_SAMPLES: Record<string, unknown> = {
   errata: true,
   noImage: true,
   owned: ["partial"],
+  entrySource: ["manual"],
   ownedCountMin: 1,
   ownedCountMax: 1,
   priceMin: 5,

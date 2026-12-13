@@ -66,6 +66,14 @@ vi.mock("@/features/cards/hooks/use-catalog-search-vocabulary", () => ({
   useCatalogSearchVocabulary: () => ({}),
 }));
 
+vi.mock("@/hooks/use-session", () => ({
+  useSession: () => ({ data: { user: { id: "user-1" } } }),
+}));
+
+vi.mock("@/features/collections/hooks/use-owned-count", () => ({
+  useOwnedCount: () => ({ data: { "p-vi-foil": 1 } }),
+}));
+
 vi.mock("@/features/cards/hooks/use-prices", () => ({
   usePrices: () => ({ get: () => undefined }),
 }));
@@ -121,7 +129,8 @@ function renderFiltered(
   entries: readonly ListEntryDetailResponse[],
   search: Record<string, unknown> = {},
 ) {
-  return renderHook(() => useFilteredListEntries(entries), {
+  const kind = entries[0]?.kind ?? "card";
+  return renderHook(() => useFilteredListEntries(kind, entries), {
     wrapper: ({ children }) => createElement(FilterSearchProvider, { value: search }, children),
   });
 }
@@ -129,6 +138,33 @@ function renderFiltered(
 const idsOf = (entries: readonly ListEntryDetailResponse[]) => entries.map((entry) => entry.id);
 
 describe("useFilteredListEntries", () => {
+  it("keeps only rule-added entries under the From rule source filter", () => {
+    const manual = cardEntry("e-vi", "card-vi", "Vi");
+    const rule = { ...cardEntry("e-jinx", "card-jinx", "Jinx"), source: "rule" as const };
+
+    const { result } = renderFiltered([manual, rule], { entrySource: ["rule"] });
+
+    expect(idsOf(result.current.filteredEntries)).toEqual(["e-jinx"]);
+  });
+
+  it("keeps entries the list holds at least the Copies minimum of", () => {
+    const one = cardEntry("e-vi", "card-vi", "Vi");
+    const three = { ...cardEntry("e-jinx", "card-jinx", "Jinx"), quantity: 3 };
+
+    const { result } = renderFiltered([one, three], { ownedCountMin: 2 });
+
+    expect(idsOf(result.current.filteredEntries)).toEqual(["e-jinx"]);
+  });
+
+  it("judges ownership across every printing of a card on a card list", () => {
+    const viEntry = cardEntry("e-vi", "card-vi", "Vi");
+    const jinxEntry = cardEntry("e-jinx", "card-jinx", "Jinx");
+
+    const { result } = renderFiltered([viEntry, jinxEntry], { owned: ["none"] });
+
+    expect(idsOf(result.current.filteredEntries)).toEqual(["e-jinx"]);
+  });
+
   it("keeps every entry and reports no active filters when the URL carries none", () => {
     const entries = [printingEntry("e-1", viNormal), printingEntry("e-2", jinx)];
 

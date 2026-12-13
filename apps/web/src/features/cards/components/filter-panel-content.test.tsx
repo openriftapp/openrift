@@ -331,6 +331,7 @@ function setupBadgeHooks(filterStateOverrides: Partial<BadgeFilterState> = {}) {
       tagsEx: [],
       tagsPresence: null,
       owned: [],
+      entrySource: [],
       promo: null,
       signed: null,
       overnumbered: null,

@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
 
 import { buttonVariants } from "@/components/ui/button";
-import { useFilterMetaOptional } from "@/features/cards/components/card-browser-filter-scaffold";
 import {
   alternativeLabel,
   alternativeSearch,
 } from "@/features/cards/components/search-alternative-links";
+import { useFilterMetaOptional } from "@/features/cards/lib/filter-meta-context";
 import { m } from "@/paraglide/messages.js";
 
 export function SearchAlternativeHint() {

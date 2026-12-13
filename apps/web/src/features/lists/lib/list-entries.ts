@@ -1,5 +1,9 @@
-import { sideKey } from "@openrift/shared/printing-side";
-import type { ListEntryDetailResponse, ListKind } from "@openrift/shared/types/api/list";
+import { ownedTotalsByCard, sideKey } from "@openrift/shared/printing-side";
+import type {
+  EntrySource,
+  ListEntryDetailResponse,
+  ListKind,
+} from "@openrift/shared/types/api/list";
 import type { Printing } from "@openrift/shared/types/catalog";
 
 import type { CardViewerItem } from "@/lib/card-viewer-types";
@@ -62,6 +66,123 @@ export function collectListPrintings(
     }
   }
   return { listPrintings, entriesBySideKey };
+}
+
+export function listQuantityByPrinting(
+  entries: readonly ListEntryDetailResponse[],
+  printingsById: Record<string, Printing>,
+  printingsByCardId: ReadonlyMap<string, Printing[]>,
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const entry of entries) {
+    const printing = resolveEntryPrinting(entry, printingsById, printingsByCardId);
+    if (printing) {
+      counts[printing.printingId] = (counts[printing.printingId] ?? 0) + entry.quantity;
+    }
+  }
+  return counts;
+}
+
+export function cardCountsBySide(
+  printings: readonly Printing[],
+  entries: readonly ListEntryDetailResponse[],
+  allPrintings: readonly Printing[],
+  ownedCountByPrinting: Record<string, number> | undefined,
+): { quantity: Record<string, number>; owned: Record<string, number> | undefined } {
+  const quantityByCard = new Map<string, number>();
+  for (const entry of entries) {
+    if (entry.kind === "card") {
+      quantityByCard.set(entry.cardId, (quantityByCard.get(entry.cardId) ?? 0) + entry.quantity);
+    }
+  }
+  const ownedByCard = ownedCountByPrinting
+    ? ownedTotalsByCard(allPrintings, ownedCountByPrinting)
+    : undefined;
+  const quantity: Record<string, number> = {};
+  const owned: Record<string, number> | undefined = ownedByCard ? {} : undefined;
+  for (const printing of printings) {
+    const key = sideKey(printing);
+    // A missing side-2 key would fall back to the side-1 count of the shared printingId.
+    quantity[key] = quantityByCard.get(printing.cardId) ?? 0;
+    if (owned) {
+      owned[key] = ownedByCard?.get(printing.cardId) ?? 0;
+    }
+  }
+  return { quantity, owned };
+}
+
+export function listTileCounts(
+  kind: ListKind,
+  listPrintings: readonly Printing[],
+  entries: readonly ListEntryDetailResponse[],
+  entriesBySideKey: ReadonlyMap<string, readonly ListEntryDetailResponse[]>,
+  allPrintings: readonly Printing[],
+  ownedCountByPrinting: Record<string, number> | undefined,
+): { quantity: Record<string, number>; owned: Record<string, number> | undefined } {
+  if (kind === "card") {
+    return cardCountsBySide(listPrintings, entries, allPrintings, ownedCountByPrinting);
+  }
+  const quantity: Record<string, number> = {};
+  for (const printing of listPrintings) {
+    const key = sideKey(printing);
+    quantity[key] = (entriesBySideKey.get(key) ?? []).reduce(
+      (sum, entry) => sum + entry.quantity,
+      0,
+    );
+  }
+  return { quantity, owned: ownedCountByPrinting };
+}
+
+export function isRuleSourced(source: EntrySource): boolean {
+  return source === "rule" || source === "both";
+}
+
+export function listGridSource(
+  kind: ListKind,
+  entries: readonly ListEntryDetailResponse[],
+  entrySource: readonly string[],
+  printingsById: Record<string, Printing>,
+  printingsByCardId: ReadonlyMap<string, Printing[]>,
+  sidesByPrinting: ReadonlyMap<string, readonly Printing[]>,
+  allPrintings: readonly Printing[],
+  ownedCountByPrinting: Record<string, number> | undefined,
+): {
+  listPrintings: Printing[];
+  entriesBySideKey: Map<string, ListEntryDetailResponse[]>;
+  quantity: Record<string, number>;
+  owned: Record<string, number> | undefined;
+} {
+  const shown = filterEntriesBySource(entries, entrySource);
+  const { listPrintings, entriesBySideKey } = collectListPrintings(
+    shown,
+    printingsById,
+    printingsByCardId,
+    sidesByPrinting,
+  );
+  const { quantity, owned } = listTileCounts(
+    kind,
+    listPrintings,
+    shown,
+    entriesBySideKey,
+    allPrintings,
+    ownedCountByPrinting,
+  );
+  return { listPrintings, entriesBySideKey, quantity, owned };
+}
+
+/** `both` is a manual entry the rule also produced, so it matches either source. */
+export function filterEntriesBySource<T extends Pick<ListEntryDetailResponse, "source">>(
+  entries: readonly T[],
+  sources: readonly string[],
+): readonly T[] {
+  if (sources.length === 0) {
+    return entries;
+  }
+  return entries.filter(
+    (entry) =>
+      entry.source === "both" ||
+      (entry.source === "manual" ? sources.includes("manual") : sources.includes("rule")),
+  );
 }
 
 export function resolveEntryPrinting(

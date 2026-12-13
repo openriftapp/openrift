@@ -278,6 +278,7 @@ function setupOwnedHooks(
     },
     filterState: {
       owned: [],
+      entrySource: [],
       ownedCountMin: null,
       ownedCountMax: null,
       ...filterStateOverrides,
@@ -343,6 +344,17 @@ describe("OwnedFilterChip", () => {
     await user.click(screen.getByRole("button", { name: "Owned" }));
     expect(await screen.findByRole("button", { name: "Full Playset" })).toBeInTheDocument();
     expect(screen.queryByText("Copies")).not.toBeInTheDocument();
+  });
+
+  it("offers only the Copies slider and ignores a bucket selection when buckets are hidden", async () => {
+    const user = userEvent.setup();
+    setupOwnedHooks({ owned: ["full"] });
+    render(
+      <OwnedFilterChip availableFilters={makeAvailable()} ownedCountMax={4} showBuckets={false} />,
+    );
+    await user.click(screen.getByRole("button", { name: "Owned" }));
+    expect(await screen.findByText("Copies")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Full Playset" })).not.toBeInTheDocument();
   });
 
   it("names a single active bucket on the trigger", () => {

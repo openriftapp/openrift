@@ -7,6 +7,7 @@ import { scopeFromFilters } from "@/features/collections/lib/stats-scope";
 // or a chip the scope ignores looks live and does nothing.
 export const HIDDEN_FILTER_SECTIONS = new Set([
   "owned",
+  "source",
   "noImage",
   "superTypes",
   "markers",

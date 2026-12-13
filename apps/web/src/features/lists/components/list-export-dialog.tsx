@@ -34,7 +34,7 @@ export function ListExportDialog({
   const [applyFilters, setApplyFilters] = useState(true);
   const [excludeReserved, setExcludeReserved] = useState(true);
 
-  const { hasActiveFilters, filteredEntries } = useFilteredListEntries(entries);
+  const { hasActiveFilters, filteredEntries } = useFilteredListEntries(kind, entries);
   const scopedEntries = hasActiveFilters && applyFilters ? filteredEntries : entries;
 
   const hasReserved = hasReservedCopies(scopedEntries);

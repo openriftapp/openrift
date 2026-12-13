@@ -5,7 +5,11 @@ import type { PresenceDimension, RangeKey, SortDirection } from "@openrift/share
 import { oversizeState } from "@/features/cards/lib/oversize-filter";
 import type { PresenceParamValue } from "@/features/cards/lib/presence-filter";
 import { presenceLabel, presenceToFlagState } from "@/features/cards/lib/presence-filter";
-import type { FilterSearch, OwnedBucket } from "@/features/cards/lib/search-schemas";
+import type {
+  EntrySourceFilter,
+  FilterSearch,
+  OwnedBucket,
+} from "@/features/cards/lib/search-schemas";
 import type { FilterCategory } from "@/lib/icons";
 import { m } from "@/paraglide/messages.js";
 
@@ -34,6 +38,24 @@ export function ownedBuckets(): readonly { value: OwnedBucket; label: string }[]
     value,
     label: ownedBucketLabel(value),
   }));
+}
+
+export function entrySourceLabel(value: string): string {
+  switch (value) {
+    case "manual": {
+      return m.cards_filter_source_manual();
+    }
+    case "rule": {
+      return m.cards_filter_source_rule();
+    }
+    default: {
+      return value;
+    }
+  }
+}
+
+export function entrySources(): readonly { value: EntrySourceFilter; label: string }[] {
+  return (["manual", "rule"] as const).map((value) => ({ value, label: entrySourceLabel(value) }));
 }
 
 /**
@@ -89,6 +111,7 @@ export function toFilterState(
     ownedCountMin: raw.ownedCountMin ?? null,
     ownedCountMax: raw.ownedCountMax ?? null,
     owned: raw.owned ?? [],
+    entrySource: raw.entrySource ?? [],
     signed: raw.signed ?? null,
     overnumbered: raw.overnumbered ?? null,
     markersPresence: raw.markersPresence ?? null,
@@ -115,6 +138,8 @@ export interface FilterDimensionAvailability {
   availableLanguages?: string[];
   customTagCategoryCount: number;
   ownedCountMax?: number;
+  entrySourceAvailable?: boolean;
+  ownedBucketsHidden?: boolean;
 }
 
 export interface FilterDimensionLabels {
@@ -130,6 +155,7 @@ export interface FilterDimensionLabels {
   channel: (slug: string) => string;
   customTag: (slug: string) => string;
   ownedBucket: (value: string) => string;
+  entrySource: (value: string) => string;
 }
 
 type FilterParam = keyof FilterSearch;
@@ -447,7 +473,7 @@ export const FILTER_DIMENSIONS: readonly FilterDimension[] = [
     params: { include: "owned" },
     unit: "owned",
     section: "owned",
-    hasContent: () => true,
+    hasContent: ({ ownedBucketsHidden }) => ownedBucketsHidden !== true,
     activeCount: (s) => s.owned.length,
     activeLabels: (s, l) => s.owned.map((value) => l.ownedBucket(value)),
   },
@@ -460,6 +486,15 @@ export const FILTER_DIMENSIONS: readonly FilterDimension[] = [
     activeCount: (s) => rangeCount(s.ownedCountMin, s.ownedCountMax),
     activeLabels: (s) =>
       rangeCount(s.ownedCountMin, s.ownedCountMax) ? [m.cards_filter_range_copies()] : [],
+  },
+  {
+    key: "source",
+    params: { include: "entrySource" },
+    unit: "source",
+    section: "source",
+    hasContent: ({ entrySourceAvailable }) => entrySourceAvailable === true,
+    activeCount: (s) => s.entrySource.length,
+    activeLabels: (s, l) => s.entrySource.map((value) => l.entrySource(value)),
   },
   {
     key: "price",
@@ -559,6 +594,7 @@ export type ChipValueLabel =
   | "marker"
   | "channel"
   | "ownedBucket"
+  | "entrySource"
   | "raw";
 
 export type ActiveFilterChip =
@@ -637,6 +673,7 @@ export const ACTIVE_FILTER_CHIPS: readonly ActiveFilterChip[] = [
   valueChip("channels", false, "channels", () => m.cards_filter_label_channel(), "channel"),
   valueChip("keywords", false, "keywords", () => m.cards_filter_label_keyword(), "raw"),
   valueChip("owned", false, "owned", () => m.cards_filter_unit_owned(), "ownedBucket"),
+  valueChip("entrySource", false, "source", () => m.cards_filter_unit_source(), "entrySource"),
   { kind: "customTags", param: "customTags", excluded: false },
   { kind: "tags", param: "tags", excluded: false },
   valueChip("setsEx", true, "sets", () => m.cards_filter_unit_sets(), "set", "sets"),

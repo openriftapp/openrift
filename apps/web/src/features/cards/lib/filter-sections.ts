@@ -30,6 +30,7 @@ export const FILTER_PLACEMENT_UNITS: readonly FilterPlacementUnit[] = [
   { key: "errata", sections: ["errata"] },
   { key: "noImage", sections: ["noImage"] },
   { key: "owned", sections: ["owned"] },
+  { key: "source", sections: ["source"] },
   { key: "price", sections: ["price"] },
 ];
 
@@ -94,6 +95,9 @@ export function placementUnitLabel(key: string): string {
     }
     case "owned": {
       return m.cards_filter_unit_owned();
+    }
+    case "source": {
+      return m.cards_filter_unit_source();
     }
     case "price": {
       return m.cards_filter_unit_price();

@@ -52,7 +52,7 @@ import type { CardRenderContext, CardViewerItem } from "@/lib/card-viewer-types"
 import { m } from "@/paraglide/messages.js";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 
-const LIST_HIDDEN_FILTER_SECTIONS: ReadonlySet<string> = new Set(["owned", "customTags"]);
+const LIST_HIDDEN_FILTER_SECTIONS: ReadonlySet<string> = new Set(["customTags"]);
 
 // Stable reference: a fresh array here would rebuild the trade index every
 // render and break the grid cells' memo.
@@ -132,6 +132,8 @@ export function ListEntryBrowser({
     totalUniqueCards,
     filteredCount,
     searchAlternatives,
+    copiesCountMax,
+    entrySourceAvailable,
     userScopedPrintingsByCardId,
     items,
     entryByItemId,
@@ -252,7 +254,7 @@ export function ListEntryBrowser({
     />
   );
 
-  const totalDisplay = view === "copies" && !showLibrary ? items.length : totalUniqueCards;
+  const totalDisplay = view === "copies" && !showLibrary ? entries.length : totalUniqueCards;
   const filteredDisplay = view === "copies" && !showLibrary ? items.length : filteredCount;
   const totalListItems = showLibrary
     ? countPrintings(allPrintings)
@@ -364,6 +366,8 @@ export function ListEntryBrowser({
           filterCounts={filterCounts}
           setDisplayLabel={setDisplayLabel}
           hiddenSections={showLibrary ? undefined : LIST_HIDDEN_FILTER_SECTIONS}
+          ownedCountMax={copiesCountMax}
+          entrySourceAvailable={entrySourceAvailable}
         >
           <CardViewer
             items={items}

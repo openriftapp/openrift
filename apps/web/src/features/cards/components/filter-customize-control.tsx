@@ -10,7 +10,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { useFilterMetaOptional } from "@/features/cards/components/card-browser-filter-scaffold";
+import { useFilterMetaOptional } from "@/features/cards/lib/filter-meta-context";
 import {
   getApplicablePlacementUnits,
   placementUnitLabel,
@@ -52,6 +52,9 @@ function useFilterPlacement(): FilterPlacement | null {
     availableLanguages: meta.availableLanguages,
     surfaceHiddenSections: meta.hiddenSections,
     customTagCategoryCount,
+    ownedCountMax: meta.ownedCountMax,
+    entrySourceAvailable: meta.entrySourceAvailable,
+    ownedBucketsHidden: meta.ownedBucketsHidden,
   });
 
   if (applicable.length === 0) {

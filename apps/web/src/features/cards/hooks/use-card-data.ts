@@ -37,6 +37,8 @@ interface UseCardDataParams {
   everySide?: boolean;
   groupBy?: GroupByField;
   ownedCountByPrinting: Record<string, number> | undefined;
+  copiesCountByPrinting?: Record<string, number>;
+  countBucketBy?: "card" | "printing";
   favoriteMarketplace: Marketplace;
   prices: PriceLookup;
   enabled?: boolean;
@@ -55,6 +57,8 @@ interface UseCatalogFilterMetaParams {
   ownedCountMax?: number | null;
   view: "cards" | "printings";
   ownedCountByPrinting: Record<string, number> | undefined;
+  copiesCountByPrinting?: Record<string, number>;
+  countBucketBy?: "card" | "printing";
   favoriteMarketplace: Marketplace;
   prices: PriceLookup;
   enabled?: boolean;
@@ -153,6 +157,8 @@ export function useCatalogFilterMeta({
   ownedCountMax,
   view,
   ownedCountByPrinting,
+  copiesCountByPrinting,
+  countBucketBy,
   favoriteMarketplace,
   prices,
   enabled = true,
@@ -202,26 +208,28 @@ export function useCatalogFilterMeta({
   });
   // Narrow by owned BEFORE computing facet counts, so the other chips
   // reflect the active owned selection.
-  const bucketBy = view === "printings" ? "printing" : "card";
+  const bucketBy = countBucketBy ?? (view === "printings" ? "printing" : "card");
   let universeForCounts = allPrintings;
-  if (ownedCountByPrinting) {
-    if (deferredOwnedFilter && deferredOwnedFilter.length > 0) {
-      universeForCounts = applyOwnedBucketFilter(
-        universeForCounts,
-        deferredOwnedFilter,
-        ownedCountByPrinting,
-        bucketBy,
-      );
-    }
-    if ((deferredOwnedCountMin ?? null) !== null || (deferredOwnedCountMax ?? null) !== null) {
-      universeForCounts = applyOwnedCountFilter(
-        universeForCounts,
-        deferredOwnedCountMin ?? null,
-        deferredOwnedCountMax ?? null,
-        ownedCountByPrinting,
-        bucketBy,
-      );
-    }
+  if (ownedCountByPrinting && deferredOwnedFilter && deferredOwnedFilter.length > 0) {
+    universeForCounts = applyOwnedBucketFilter(
+      universeForCounts,
+      deferredOwnedFilter,
+      ownedCountByPrinting,
+      bucketBy,
+    );
+  }
+  const copiesCounts = copiesCountByPrinting ?? ownedCountByPrinting;
+  if (
+    copiesCounts &&
+    ((deferredOwnedCountMin ?? null) !== null || (deferredOwnedCountMax ?? null) !== null)
+  ) {
+    universeForCounts = applyOwnedCountFilter(
+      universeForCounts,
+      deferredOwnedCountMin ?? null,
+      deferredOwnedCountMax ?? null,
+      copiesCounts,
+      bucketBy,
+    );
   }
   const filterCounts = countsLive
     ? computeFilterCounts(universeForCounts, deferredFilters, {
@@ -250,6 +258,8 @@ export function useCardData({
   everySide,
   groupBy = "none",
   ownedCountByPrinting,
+  copiesCountByPrinting,
+  countBucketBy,
   favoriteMarketplace,
   prices,
   enabled = true,
@@ -277,6 +287,8 @@ export function useCardData({
     ownedCountMax,
     view,
     ownedCountByPrinting,
+    copiesCountByPrinting,
+    countBucketBy,
     favoriteMarketplace,
     prices,
     enabled: enabled && metaEnabled,
@@ -312,6 +324,8 @@ export function useCardData({
       prices: lookup,
       favoriteMarketplace,
       ownedCountByPrinting,
+      copiesCountByPrinting,
+      countBucketBy,
       ownedFilter,
       ownedCountMin,
       ownedCountMax,

@@ -1,7 +1,5 @@
-import type { AvailableFilters } from "@openrift/shared/filters-available";
-import type { FilterCounts } from "@openrift/shared/filters-counts";
 import type { ReactNode } from "react";
-import { createContext, use } from "react";
+import { use } from "react";
 
 import { ActiveFilters } from "@/features/cards/components/active-filters";
 import { CompactFilterBar } from "@/features/cards/components/compact-filter-bar";
@@ -17,31 +15,18 @@ import { SearchQueryLine } from "@/features/cards/components/search-query-line";
 import { useFilterValues } from "@/features/cards/hooks/use-card-filters";
 import { useQueryFilterOptions } from "@/features/cards/hooks/use-query-filter-options";
 import { useSearchVocabulary } from "@/features/cards/hooks/use-search-vocabulary";
+import type {
+  CardBrowserFilterContextValue,
+  CardBrowserFilterMeta,
+} from "@/features/cards/lib/filter-meta-context";
+import { FilterMetaContext } from "@/features/cards/lib/filter-meta-context";
 import { resolveTopLevelUnits } from "@/features/cards/lib/filter-sections";
 import { QueryFilterContext } from "@/features/cards/lib/query-filter-context";
-import type { SearchAlternative } from "@/features/cards/lib/search-alternative";
 import { useSmUp } from "@/hooks/use-sm-up";
 import { cn } from "@/lib/utils";
 import { useDisplayStore } from "@/stores/display-store";
 
-interface CardBrowserFilterMeta {
-  availableFilters: AvailableFilters;
-  availableLanguages?: string[];
-  filterCounts?: FilterCounts;
-  setDisplayLabel?: (slug: string) => string;
-  hiddenSections?: ReadonlySet<string>;
-  visibleCustomTagCategories?: ReadonlySet<string>;
-  ownedCountMax?: number;
-  searchAlternatives?: readonly SearchAlternative[];
-}
-
-interface CardBrowserFilterContextValue extends CardBrowserFilterMeta {
-  topLevelUnits: ReadonlySet<string>;
-}
-
 const EMPTY_LANGUAGES: readonly string[] = [];
-
-const FilterMetaContext = createContext<CardBrowserFilterContextValue | null>(null);
 
 function useFilterMeta(): CardBrowserFilterContextValue {
   const value = use(FilterMetaContext);
@@ -49,11 +34,6 @@ function useFilterMeta(): CardBrowserFilterContextValue {
     throw new Error("Card browser filter slots must render under <CardBrowserFilterProvider>");
   }
   return value;
-}
-
-/** Non-throwing variant for components that may render outside a card-browser surface. */
-export function useFilterMetaOptional(): CardBrowserFilterContextValue | null {
-  return use(FilterMetaContext);
 }
 
 interface CardBrowserFilterProviderProps extends CardBrowserFilterMeta {

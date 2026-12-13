@@ -18,9 +18,11 @@ import type {
 } from "@/features/cards/lib/filter-dimensions";
 import {
   ACTIVE_FILTER_CHIPS,
+  entrySourceLabel,
   ownedBucketLabel,
   PRESENCE_PARAMS,
 } from "@/features/cards/lib/filter-dimensions";
+import { useFilterMetaOptional } from "@/features/cards/lib/filter-meta-context";
 import type { SearchValueLabeler } from "@/features/cards/lib/search-clause-labels";
 import { describeSearchTerms } from "@/features/cards/lib/search-clause-labels";
 import { groupTagsByCategory } from "@/features/collections/lib/tag-category-groups";
@@ -55,6 +57,7 @@ export function ActiveFilters({
   const { labels } = useEnumOrders();
   const { all: allCustomTags } = useCustomTagList();
   const { filterState, ranges, queryFilterSpans } = useFilterValues();
+  const meta = useFilterMetaOptional();
   const searchTerms = describeSearchTerms(
     filterState.search,
     searchVocabulary,
@@ -102,6 +105,7 @@ export function ActiveFilters({
     marker: markerLabel,
     channel: channelLabel,
     ownedBucket: (v) => ownedBucketLabel(v),
+    entrySource: (v) => entrySourceLabel(v),
     raw: identity,
   };
 
@@ -140,7 +144,12 @@ export function ActiveFilters({
   const chipIsShown = (chip: ActiveFilterChip): boolean => {
     switch (chip.kind) {
       case "values": {
-        return filterState[chip.param].length > 0 && !hiddenSections?.has(chip.hiddenBy);
+        return (
+          filterState[chip.param].length > 0 &&
+          !hiddenSections?.has(chip.hiddenBy) &&
+          (chip.hiddenBy !== "source" || meta?.entrySourceAvailable === true) &&
+          (chip.param !== "owned" || meta?.ownedBucketsHidden !== true)
+        );
       }
       case "customTags": {
         const groups = chip.excluded ? customTagExcludeGroups : customTagGroups;

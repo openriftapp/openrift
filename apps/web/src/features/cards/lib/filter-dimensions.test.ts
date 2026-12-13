@@ -100,6 +100,7 @@ const EMPTY_STATE = {
   errata: null,
   noImage: null,
   owned: [],
+  entrySource: [],
   ownedCountMin: null,
   ownedCountMax: null,
   priceMin: null,
@@ -124,6 +125,7 @@ const IDENTITY_LABELS: FilterDimensionLabels = {
   channel: (value) => value,
   customTag: (value) => value,
   ownedBucket: (value) => value,
+  entrySource: (value) => value,
 };
 
 const everything = () => true;
@@ -305,6 +307,23 @@ describe("visibleFilterDimensions", () => {
   it("shows Copies only once the viewer owns something", () => {
     expect(visibleFilterDimensions(AVAILABILITY)).not.toContain("copies");
     expect(visibleFilterDimensions({ ...AVAILABILITY, ownedCountMax: 3 })).toContain("copies");
+  });
+
+  it("drops the owned buckets but keeps Copies when the surface hides the buckets", () => {
+    const visible = visibleFilterDimensions({
+      ...AVAILABILITY,
+      ownedCountMax: 3,
+      ownedBucketsHidden: true,
+    });
+    expect(visible).not.toContain("owned");
+    expect(visible).toContain("copies");
+  });
+
+  it("shows Source only on a surface that offers it", () => {
+    expect(visibleFilterDimensions(AVAILABILITY)).not.toContain("source");
+    expect(visibleFilterDimensions({ ...AVAILABILITY, entrySourceAvailable: true })).toContain(
+      "source",
+    );
   });
 });
 

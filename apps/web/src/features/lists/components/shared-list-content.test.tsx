@@ -56,7 +56,8 @@ vi.mock("@/features/cards/hooks/use-card-data", () => ({
 
 vi.mock("@/features/cards/hooks/use-card-filters", () => ({
   useFilterValues: () => ({
-    filters: { ownedFilter: [] },
+    filters: { ownedFilter: [], ownedCountMin: null, ownedCountMax: null },
+    filterState: { entrySource: [] },
     sortBy: "name",
     sortDir: "asc",
     groupBy: "none",
@@ -88,7 +89,12 @@ vi.mock("@/hooks/use-keyword-reverse-map", () => ({
 }));
 
 vi.mock("@/features/collections/hooks/use-owned-count", () => ({
+  useOwnedCount: () => ({ data: undefined }),
   useOwnedCountsForPrintings: () => ({ data: undefined }),
+}));
+
+vi.mock("@/hooks/use-session", () => ({
+  useSession: () => ({ data: null }),
 }));
 
 vi.mock("@/features/groups/hooks/use-wish-entries", () => ({

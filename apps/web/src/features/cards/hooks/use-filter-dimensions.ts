@@ -3,13 +3,18 @@ import type { AvailableFilters } from "@openrift/shared/filters-available";
 
 import { useFilterValues } from "@/features/cards/hooks/use-card-filters";
 import { buildChannelBreadcrumbs } from "@/features/cards/lib/channel-breadcrumbs";
-import type { FilterDimensionLabels } from "@/features/cards/lib/filter-dimensions";
+import type {
+  FilterDimensionLabels,
+  FilterDimensionState,
+} from "@/features/cards/lib/filter-dimensions";
 import {
   activeFilterDimensionLabels,
   countActiveFilterDimensions,
+  entrySourceLabel,
   ownedBuckets,
   visibleFilterDimensions,
 } from "@/features/cards/lib/filter-dimensions";
+import { useFilterMetaOptional } from "@/features/cards/lib/filter-meta-context";
 import { useCustomTagList, useEnumOrders, useLanguageLabels } from "@/hooks/use-enums";
 import { formatDomainFilterLabel } from "@/lib/domain";
 
@@ -21,6 +26,8 @@ interface FilterSurface {
   visibleCustomTagCategories?: ReadonlySet<string>;
   /** See {@link FilterPanelContentProps.ownedCountMax}; only the Copies row reads it. */
   ownedCountMax?: number;
+  entrySourceAvailable?: boolean;
+  ownedBucketsHidden?: boolean;
 }
 
 /**
@@ -33,20 +40,45 @@ export function useVisibleFilterDimensions({
   hiddenSections,
   visibleCustomTagCategories,
   ownedCountMax,
+  entrySourceAvailable,
+  ownedBucketsHidden,
 }: FilterSurface): ReadonlySet<string> {
   const { byCategory } = useCustomTagList();
+  const meta = useFilterMetaOptional();
   const customTagCategoryCount = [...byCategory.keys()].filter((category) =>
     visibleCustomTagCategories === undefined ? true : visibleCustomTagCategories.has(category),
   ).length;
   return visibleFilterDimensions(
-    { availableFilters, availableLanguages, customTagCategoryCount, ownedCountMax },
+    {
+      availableFilters,
+      availableLanguages,
+      customTagCategoryCount,
+      ownedCountMax,
+      entrySourceAvailable: entrySourceAvailable ?? meta?.entrySourceAvailable,
+      ownedBucketsHidden: ownedBucketsHidden ?? meta?.ownedBucketsHidden,
+    },
     hiddenSections,
   );
 }
 
+function useOfferedFilterState(): FilterDimensionState {
+  const { filterState } = useFilterValues();
+  const meta = useFilterMetaOptional();
+  const sourceOff = meta?.entrySourceAvailable !== true && filterState.entrySource.length > 0;
+  const bucketsOff = meta?.ownedBucketsHidden === true && filterState.owned.length > 0;
+  if (!sourceOff && !bucketsOff) {
+    return filterState;
+  }
+  return {
+    ...filterState,
+    entrySource: sourceOff ? [] : filterState.entrySource,
+    owned: bucketsOff ? [] : filterState.owned,
+  };
+}
+
 /** Promoted units surface their counts on their own chips instead. */
 export function useMoreActiveCount(topLevelUnits: ReadonlySet<string>): number {
-  const { filterState } = useFilterValues();
+  const filterState = useOfferedFilterState();
   return countActiveFilterDimensions(filterState, (unit) => !topLevelUnits.has(unit));
 }
 
@@ -65,7 +97,7 @@ export function useSingleActiveFilterLabel({
 }): string | undefined {
   const { labels } = useEnumOrders();
   const languageLabels = useLanguageLabels();
-  const { filterState } = useFilterValues();
+  const filterState = useOfferedFilterState();
   const { byCategory: customTagsByCategory } = useCustomTagList();
   const channelBreadcrumbs = buildChannelBreadcrumbs(availableFilters.distributionChannels);
   const markerLabels = new Map(availableFilters.markers.map((m) => [m.slug, m.label]));
@@ -95,6 +127,7 @@ export function useSingleActiveFilterLabel({
     channel: (slug) => channelLabels.get(slug) ?? slug,
     customTag: (slug) => customTagLabels.get(slug) ?? slug,
     ownedBucket: (value) => ownedLabels.get(value) ?? value,
+    entrySource: (value) => entrySourceLabel(value),
   };
   const entries = activeFilterDimensionLabels(
     filterState,

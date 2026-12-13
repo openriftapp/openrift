@@ -2,6 +2,10 @@
 
 ## 2026-12-13
 
+### Highlights
+
+- feat(Collection): **More filters on lists** — filter a list by copies on it, by what you own, and by whether you or a rule added a card.
+
 ### Other
 
 - fix(Decks): **Variant names in filtered lists** — when a search or filter leaves one deck of a variant group, the list now shows that deck under its own name.

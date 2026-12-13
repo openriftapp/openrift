@@ -105,3 +105,78 @@ describe("deriveCardGrid with a double-sided printing", () => {
     expect(sides("", true)).toEqual(["bird", "sprite"]);
   });
 });
+
+describe("deriveCardGrid with separate owned and copies counts", () => {
+  const scout = stubPrinting({
+    printingId: "scout",
+    cardId: "scout",
+    language: "EN",
+    shortCode: "OGN-011",
+    card: { name: "Scout", slug: "scout" },
+  });
+
+  function shownWith(input: {
+    ownedCountByPrinting?: Record<string, number>;
+    copiesCountByPrinting?: Record<string, number>;
+    ownedFilter?: ("none" | "partial" | "full" | "extra")[];
+    ownedCountMin?: number | null;
+  }) {
+    return deriveCardGrid({
+      allPrintings: [en, scout],
+      sets: [],
+      filters: EMPTY_CARD_FILTERS,
+      view: "cards",
+      groupBy: "none",
+      sortBy: "id",
+      sortDir: "asc",
+      context: testSearchContext(),
+      prices: EMPTY_PRICE_LOOKUP,
+      favoriteMarketplace: "cardtrader",
+      ...input,
+    }).sortedCards.map((printing) => printing.cardId);
+  }
+
+  it("applies the Copies range to the copies counts, not the owned counts", () => {
+    expect(
+      shownWith({
+        ownedCountByPrinting: { en: 5 },
+        copiesCountByPrinting: { scout: 2 },
+        ownedCountMin: 2,
+      }),
+    ).toEqual(["scout"]);
+  });
+
+  it("applies the owned buckets to the owned counts while copies counts are set", () => {
+    expect(
+      shownWith({
+        ownedCountByPrinting: { en: 5 },
+        copiesCountByPrinting: { scout: 2 },
+        ownedFilter: ["none"],
+      }),
+    ).toEqual(["scout"]);
+  });
+
+  it("applies the Copies range without any owned counts", () => {
+    expect(shownWith({ copiesCountByPrinting: { en: 3 }, ownedCountMin: 2 })).toEqual(["guard"]);
+  });
+
+  it("judges each printing on its own count when bucketing is overridden", () => {
+    expect(
+      deriveCardGrid({
+        allPrintings: [en, fr],
+        sets: [],
+        filters: EMPTY_CARD_FILTERS,
+        view: "cards",
+        groupBy: "none",
+        sortBy: "id",
+        sortDir: "asc",
+        context: testSearchContext(),
+        prices: EMPTY_PRICE_LOOKUP,
+        favoriteMarketplace: "cardtrader",
+        copiesCountByPrinting: { en: 1, fr: 1 },
+        countBucketBy: "printing",
+        ownedCountMin: 2,
+      }).sortedCards,
+    ).toEqual([]);
+  });
+});

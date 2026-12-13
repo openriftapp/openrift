@@ -35,6 +35,8 @@ export interface CardGridInput {
   prices: PriceLookup;
   favoriteMarketplace: Marketplace;
   ownedCountByPrinting?: Record<string, number>;
+  copiesCountByPrinting?: Record<string, number>;
+  countBucketBy?: "card" | "printing";
   ownedFilter?: readonly OwnedBucket[];
   ownedCountMin?: number | null;
   ownedCountMax?: number | null;
@@ -53,24 +55,26 @@ export interface CardGrid {
 export function deriveCardGrid(input: CardGridInput): CardGrid {
   const { allPrintings, filters, view, groupBy, context, prices, favoriteMarketplace } = input;
   const { ownedCountByPrinting, ownedFilter, ownedCountMin, ownedCountMax } = input;
+  const copiesCountByPrinting = input.copiesCountByPrinting ?? ownedCountByPrinting;
   const getPrice = (printing: Printing) => prices.get(printing.printingId, favoriteMarketplace);
 
   const matchPrintings = (search: string): Printing[] => {
     let matched = filterCards(allPrintings, { ...filters, search }, context);
-    if (ownedCountByPrinting) {
-      const bucketBy = view === "printings" ? "printing" : "card";
-      if (ownedFilter && ownedFilter.length > 0) {
-        matched = applyOwnedBucketFilter(matched, ownedFilter, ownedCountByPrinting, bucketBy);
-      }
-      if ((ownedCountMin ?? null) !== null || (ownedCountMax ?? null) !== null) {
-        matched = applyOwnedCountFilter(
-          matched,
-          ownedCountMin ?? null,
-          ownedCountMax ?? null,
-          ownedCountByPrinting,
-          bucketBy,
-        );
-      }
+    const bucketBy = input.countBucketBy ?? (view === "printings" ? "printing" : "card");
+    if (ownedCountByPrinting && ownedFilter && ownedFilter.length > 0) {
+      matched = applyOwnedBucketFilter(matched, ownedFilter, ownedCountByPrinting, bucketBy);
+    }
+    if (
+      copiesCountByPrinting &&
+      ((ownedCountMin ?? null) !== null || (ownedCountMax ?? null) !== null)
+    ) {
+      matched = applyOwnedCountFilter(
+        matched,
+        ownedCountMin ?? null,
+        ownedCountMax ?? null,
+        copiesCountByPrinting,
+        bucketBy,
+      );
     }
     return matched;
   };

@@ -34,6 +34,7 @@ vi.mock("@/stores/display-store", () => ({
 }));
 
 import { FILTER_DIMENSIONS } from "@/features/cards/lib/filter-dimensions";
+import { FilterMetaContext } from "@/features/cards/lib/filter-meta-context";
 
 import { ActiveFilters } from "./active-filters";
 
@@ -61,6 +62,7 @@ const EMPTY_FILTER_STATE = {
   keywords: [],
   tags: [],
   owned: [],
+  entrySource: [],
   ownedCountMin: null,
   ownedCountMax: null,
   signed: null,
@@ -410,6 +412,42 @@ describe("ActiveFilters copies range", () => {
     await user.click(removeButton!);
 
     expect(setOwnedCountRange).toHaveBeenCalledWith(null, null);
+  });
+
+  function withEntrySource(meta?: {
+    entrySourceAvailable?: boolean;
+    ownedBucketsHidden?: boolean;
+  }) {
+    setupCopiesHooks({ ownedCountMin: null, ownedCountMax: null });
+    mockUseFilterValues.mockReturnValue({
+      filterState: { ...EMPTY_FILTER_STATE, entrySource: ["rule"], owned: ["none"] },
+      ranges: NULL_RANGES,
+    });
+    const chips = <ActiveFilters availableFilters={makeAvailable()} />;
+    return render(
+      meta ? (
+        <FilterMetaContext
+          value={{ availableFilters: makeAvailable(), topLevelUnits: new Set(), ...meta }}
+        >
+          {chips}
+        </FilterMetaContext>
+      ) : (
+        chips
+      ),
+    );
+  }
+
+  it("shows a Source chip only where the surface offers the Source filter", () => {
+    expect(withEntrySource().queryByText("From rule")).not.toBeInTheDocument();
+    expect(
+      withEntrySource({ entrySourceAvailable: true }).getByText("From rule"),
+    ).toBeInTheDocument();
+  });
+
+  it("drops the owned bucket chip where the surface hides the buckets", () => {
+    expect(
+      withEntrySource({ entrySourceAvailable: true, ownedBucketsHidden: true }).queryByText("None"),
+    ).not.toBeInTheDocument();
   });
 
   it("hides the Copies chip when the owned section is hidden", () => {

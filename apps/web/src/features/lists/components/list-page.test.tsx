@@ -183,7 +183,8 @@ vi.mock("@/features/cards/hooks/use-card-data", () => ({
 
 vi.mock("@/features/cards/hooks/use-card-filters", () => ({
   useFilterValues: () => ({
-    filters: { ownedFilter: [] },
+    filters: { ownedFilter: [], ownedCountMin: null, ownedCountMax: null },
+    filterState: { entrySource: [] },
     sortBy: "name",
     sortDir: "asc",
     groupBy: "none",

@@ -184,6 +184,7 @@ function setupHooks(filterStateOverrides: Partial<MoreFilterState> = {}) {
       tags: [],
       cardSizes: [],
       owned: [],
+      entrySource: [],
       markersEx: [],
       channelsEx: [],
       customTagsEx: [],

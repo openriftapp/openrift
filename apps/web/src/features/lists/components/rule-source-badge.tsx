@@ -1,14 +1,9 @@
-import type { EntrySource } from "@openrift/shared/types/api/list";
 import { BanIcon, PinIcon, SparklesIcon } from "lucide-react";
 
 import { ChipRemoveButton } from "@/components/ui/chip-remove-button";
 import { CountPill } from "@/components/ui/count-pill";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
-
-export function isRuleSourced(source: EntrySource): boolean {
-  return source === "rule" || source === "both";
-}
 
 export function RuleSourceBadge({
   quantity,

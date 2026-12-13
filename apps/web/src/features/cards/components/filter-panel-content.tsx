@@ -6,6 +6,7 @@ import { Disclosure } from "@/components/disclosure";
 import { FilterBadgeSections } from "@/features/cards/components/filter-badge-sections";
 import { FilterChipSections } from "@/features/cards/components/filter-chip-sections";
 import { FilterRangeSections } from "@/features/cards/components/filter-range-sections";
+import { useFilterMetaOptional } from "@/features/cards/lib/filter-meta-context";
 import {
   DEFAULT_TOP_LEVEL_UNITS,
   getApplicablePlacementUnits,
@@ -52,12 +53,16 @@ function useFilterUnitPartition({
   const customTagCategoryCount = [...byCategory.keys()].filter((category) =>
     visibleCustomTagCategories === undefined ? true : visibleCustomTagCategories.has(category),
   ).length;
+  const meta = useFilterMetaOptional();
   const topUnits = topLevelUnits ?? DEFAULT_TOP_LEVEL_UNITS;
   const applicable = getApplicablePlacementUnits({
     availableFilters,
     availableLanguages,
     surfaceHiddenSections: hiddenSections,
     customTagCategoryCount,
+    ownedCountMax: meta?.ownedCountMax,
+    entrySourceAvailable: meta?.entrySourceAvailable,
+    ownedBucketsHidden: meta?.ownedBucketsHidden,
   });
   const moreUnits = new Set(applicable.map((unit) => unit.key).filter((key) => !topUnits.has(key)));
   return { topUnits, moreUnits, moreHasContent: moreUnits.size > 0 };

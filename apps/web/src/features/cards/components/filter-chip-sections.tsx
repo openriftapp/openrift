@@ -8,7 +8,11 @@ import type { FilterPanelContentProps } from "@/features/cards/components/filter
 import { FilterValueDropdown } from "@/features/cards/components/filter-value-dropdown";
 import { useFilterActions, useFilterValues } from "@/features/cards/hooks/use-card-filters";
 import { useVisibleFilterDimensions } from "@/features/cards/hooks/use-filter-dimensions";
-import { filterDimension, ownedBuckets } from "@/features/cards/lib/filter-dimensions";
+import {
+  entrySources,
+  filterDimension,
+  ownedBuckets,
+} from "@/features/cards/lib/filter-dimensions";
 import { nextOversize, oversizeCount, oversizeState } from "@/features/cards/lib/oversize-filter";
 import {
   presenceFlagCount,
@@ -79,6 +83,7 @@ export function FilterChipSections({
   const showTags = shows("tags");
   const showKeywords = shows("keywords");
   const showOwned = shows("owned");
+  const showSource = shows("source");
   const showOversize = shows("cardSizes");
   const showSigned = shows("signed") && !shows("artVariants");
   const showOvernumbered = shows("overnumbered") && !shows("artVariants");
@@ -99,6 +104,7 @@ export function FilterChipSections({
     !showTags &&
     !showKeywords &&
     !showOwned &&
+    !showSource &&
     !showFlags
   ) {
     return null;
@@ -349,6 +355,24 @@ export function FilterChipSections({
           }))}
           selected={filterState.owned}
           onChange={(values) => setArrayFilter("owned", values)}
+          triggerStyle={triggerStyle}
+        />
+      ),
+    });
+  }
+  if (showSource) {
+    entries.push({
+      key: "source",
+      label: m.cards_filter_unit_source(),
+      node: (
+        <MultiSelectCombobox
+          label={m.cards_filter_unit_source()}
+          placeholder={placeholder}
+          searchPlaceholder={m.cards_filter_search_source()}
+          emptyText={m.cards_filter_empty_options()}
+          options={entrySources()}
+          selected={filterState.entrySource}
+          onChange={(values) => setArrayFilter("entrySource", values)}
           triggerStyle={triggerStyle}
         />
       ),

@@ -15,6 +15,10 @@ const ownedFilter = () => lenient(z.array(z.enum(["none", "partial", "full", "ex
 
 export type OwnedBucket = "none" | "partial" | "full" | "extra";
 
+const entrySourceFilter = () => lenient(z.array(z.enum(["manual", "rule"])));
+
+export type EntrySourceFilter = "manual" | "rule";
+
 /**
  * Applied individually to /cards, /collections, /decks, and /promos routes.
  * Routes that don't expose every facet pass `hiddenSections` to the filter UI.
@@ -60,6 +64,7 @@ export const filterSearchSchema = z.object({
   ownedCountMin: numberField(),
   ownedCountMax: numberField(),
   owned: ownedFilter(),
+  entrySource: entrySourceFilter(),
   signed: boolFlag(),
   overnumbered: boolFlag(),
   markersPresence: presenceField(),

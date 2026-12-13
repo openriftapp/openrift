@@ -32,9 +32,9 @@ import { TradePreferenceGridPill } from "@/features/groups/components/trade-pref
 import { TradeStatusChip } from "@/features/groups/components/trade-status-chip";
 import { DraggableListEntry } from "@/features/lists/components/draggable-list-entry";
 import { ListEntryContextMenu } from "@/features/lists/components/list-entry-context-menu";
-import { isRuleSourced, RuleSourceBadge } from "@/features/lists/components/rule-source-badge";
+import { RuleSourceBadge } from "@/features/lists/components/rule-source-badge";
 import { ruleBadgeAction, ruleMenuAction } from "@/features/lists/hooks/rule-entry-actions";
-import { entrySelectionId } from "@/features/lists/lib/list-entries";
+import { entrySelectionId, isRuleSourced } from "@/features/lists/lib/list-entries";
 import { manualQuantity } from "@/features/lists/lib/list-entry-writes";
 import { entryAddsCopies, ruleEntryRef } from "@/features/lists/lib/list-move";
 import type { ListTradeIndex } from "@/features/lists/lib/list-trade-status";

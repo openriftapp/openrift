@@ -1,3 +1,4 @@
+import { countPrintings } from "@openrift/shared/printing-side";
 import type { ListEntryDetailResponse, ListKind } from "@openrift/shared/types/api/list";
 import { useEffect } from "react";
 
@@ -7,19 +8,27 @@ import { useCardThumbnailDisplay } from "@/features/cards/hooks/use-card-thumbna
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { filterPrintingsByLanguages } from "@/features/cards/lib/filter-printings-by-languages";
 import { useOwnedCount } from "@/features/collections/hooks/use-owned-count";
+import { maxOwnedCount } from "@/features/collections/lib/owned-bucket";
 import {
   buildEntryByKey,
   buildItems,
   buildItemsFromCatalog,
   buildPrintingByEntryId,
+  cardCountsBySide,
   collectListPrintings,
+  isRuleSourced,
   kindToView,
+  listGridSource,
+  listQuantityByPrinting,
 } from "@/features/lists/lib/list-entries";
 import { useListEntriesStoreApi } from "@/features/lists/stores/list-entries-store";
 import { useDisplayLanguages } from "@/hooks/use-display-languages";
 import { useChannelRegistry } from "@/hooks/use-enums";
 import { useSession } from "@/hooks/use-session";
 import { useDisplayStore } from "@/stores/display-store";
+
+const NO_SOURCES: readonly string[] = [];
+const NO_COUNTS: { quantity?: Record<string, number>; owned?: Record<string, number> } = {};
 
 export interface UseListEntryBrowserDataParams {
   kind: ListKind;
@@ -40,17 +49,44 @@ export function useListEntryBrowserData({
   const { data: session } = useSession();
   const { data: ownedCountByPrinting } = useOwnedCount(Boolean(session?.user));
 
-  const { filters, sortBy, sortDir, groupBy, groupDir, hasActiveFilters } = useFilterValues();
+  const { filters, filterState, sortBy, sortDir, groupBy, groupDir, hasActiveFilters } =
+    useFilterValues();
   const view: "cards" | "printings" | "copies" = kindToView(kind);
   // useCardData and CardCell only support "cards" | "printings"; "copies" expands per-entry below.
   const dataView: "cards" | "printings" = view === "copies" ? "printings" : view;
 
-  const { listPrintings, entriesBySideKey } = collectListPrintings(
+  const entrySourceAvailable = !showLibrary && entries.some((entry) => isRuleSourced(entry.source));
+  const fullList = collectListPrintings(entries, printingsById, printingsByCardId, sidesByPrinting);
+
+  // Each map is threaded only while its filter is active: both change on every +/-,
+  // and an unused map would still invalidate useCardData's memoization.
+  const ownedFilterActive = filters.ownedFilter.length > 0;
+  const copiesFilterActive = filters.ownedCountMin !== null || filters.ownedCountMax !== null;
+  const { listPrintings, entriesBySideKey, quantity, owned } = listGridSource(
+    kind,
     entries,
+    entrySourceAvailable ? filterState.entrySource : NO_SOURCES,
     printingsById,
     printingsByCardId,
     sidesByPrinting,
+    allPrintings,
+    ownedFilterActive ? ownedCountByPrinting : undefined,
   );
+  const copiesCountMax = maxOwnedCount(listPrintings, quantity, "printing");
+  const libraryCountsNeeded = showLibrary && (ownedFilterActive || copiesFilterActive);
+  const libraryCounts = libraryCountsNeeded
+    ? kind === "card"
+      ? cardCountsBySide(
+          allPrintings,
+          entries,
+          allPrintings,
+          ownedFilterActive ? ownedCountByPrinting : undefined,
+        )
+      : {
+          quantity: listQuantityByPrinting(entries, printingsById, printingsByCardId),
+          owned: ownedFilterActive ? ownedCountByPrinting : undefined,
+        }
+    : NO_COUNTS;
 
   const {
     sortedCards: listSortedCards,
@@ -60,7 +96,6 @@ export function useListEntryBrowserData({
     availableLanguages: listAvailableLanguages,
     filterCounts: listFilterCounts,
     setDisplayLabel: listSetDisplayLabel,
-    totalUniqueCards: listTotalUniqueCards,
     filteredCount: listFilteredCount,
     searchAlternatives: listSearchAlternatives,
   } = useCardData({
@@ -71,7 +106,12 @@ export function useListEntryBrowserData({
     sortDir,
     view: dataView,
     groupBy,
-    ownedCountByPrinting: undefined,
+    ownedCountByPrinting: owned,
+    copiesCountByPrinting: copiesFilterActive ? quantity : undefined,
+    countBucketBy: "printing",
+    ownedFilter: filters.ownedFilter,
+    ownedCountMin: filters.ownedCountMin,
+    ownedCountMax: filters.ownedCountMax,
     favoriteMarketplace: display.favoriteMarketplace,
     prices: display.prices,
     metaEnabled: !showLibrary,
@@ -98,9 +138,12 @@ export function useListEntryBrowserData({
     sortDir,
     view: dataView,
     groupBy,
-    // Threaded only when the owned-bucket filter is active: otherwise the global map
-    // mutates on every +/- and invalidates this hook's memoization every entry mutation.
-    ownedCountByPrinting: filters.ownedFilter.length > 0 ? ownedCountByPrinting : undefined,
+    ownedCountByPrinting: libraryCounts.owned,
+    copiesCountByPrinting: copiesFilterActive ? libraryCounts.quantity : undefined,
+    countBucketBy: kind === "card" ? "printing" : undefined,
+    ownedFilter: filters.ownedFilter,
+    ownedCountMin: filters.ownedCountMin,
+    ownedCountMax: filters.ownedCountMax,
     favoriteMarketplace: display.favoriteMarketplace,
     prices: display.prices,
     metaEnabled: showLibrary,
@@ -114,7 +157,11 @@ export function useListEntryBrowserData({
   const availableLanguages = showLibrary ? catalogAvailableLanguages : listAvailableLanguages;
   const filterCounts = showLibrary ? catalogFilterCounts : listFilterCounts;
   const setDisplayLabel = showLibrary ? catalogSetDisplayLabel : listSetDisplayLabel;
-  const totalUniqueCards = showLibrary ? catalogTotalUniqueCards : listTotalUniqueCards;
+  const totalUniqueCards = showLibrary
+    ? catalogTotalUniqueCards
+    : dataView === "cards"
+      ? new Set(fullList.listPrintings.map((printing) => printing.cardId)).size
+      : countPrintings(fullList.listPrintings);
   const filteredCount = showLibrary ? catalogFilteredCount : listFilteredCount;
   const searchAlternatives = showLibrary ? catalogSearchAlternatives : listSearchAlternatives;
 
@@ -145,8 +192,8 @@ export function useListEntryBrowserData({
     hasActiveFilters,
     view,
     dataView,
-    listPrintings,
-    entriesBySideKey,
+    listPrintings: fullList.listPrintings,
+    entriesBySideKey: fullList.entriesBySideKey,
     filteredPrintingsByCardId,
     priceRangeByCardId,
     availableFilters,
@@ -156,6 +203,8 @@ export function useListEntryBrowserData({
     totalUniqueCards,
     filteredCount,
     searchAlternatives,
+    copiesCountMax,
+    entrySourceAvailable,
     userScopedPrintingsByCardId,
     items,
     entryByItemId,

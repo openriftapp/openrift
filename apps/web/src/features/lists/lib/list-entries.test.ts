@@ -5,8 +5,12 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_TRADE_PREFERENCE, stubPrinting } from "@/test/factories";
 
 import {
+  cardCountsBySide,
   collectListPrintings,
+  filterEntriesBySource,
   kindToView,
+  listQuantityByPrinting,
+  listTileCounts,
   resolveCopyMoveTarget,
   resolveEntryPrinting,
   selectableEntryIds,
@@ -170,6 +174,120 @@ describe("collectListPrintings", () => {
     );
     expect(listPrintings).toEqual([printingA]);
     expect(entriesBySideKey.size).toBe(1);
+  });
+});
+
+describe("listQuantityByPrinting", () => {
+  const printingA = stubPrinting({ printingId: "pa", cardId: "ca" });
+  const printingB = stubPrinting({ printingId: "pb", cardId: "cb" });
+  const printingsById: Record<string, Printing> = { pa: printingA, pb: printingB };
+  const printingsByCardId = new Map([
+    ["ca", [printingA]],
+    ["cb", [printingB]],
+  ]);
+
+  it("counts a card entry on the card's first printing", () => {
+    const entry = { ...cardEntry("e1", "ca"), quantity: 3 };
+    expect(listQuantityByPrinting([entry], printingsById, printingsByCardId)).toEqual({ pa: 3 });
+  });
+
+  it("sums several copy entries on one printing", () => {
+    const entries = [copyEntry("e1", "c1", "pa"), copyEntry("e2", "c2", "pa")];
+    expect(listQuantityByPrinting(entries, printingsById, printingsByCardId)).toEqual({ pa: 2 });
+  });
+
+  it("counts a double-sided printing entry once", () => {
+    const front = stubPrinting({ printingId: "pair", side: 1, cardId: "bird" });
+    const entry = { ...printingEntry("e1", "pair"), quantity: 2 };
+    expect(listQuantityByPrinting([entry], { pair: front }, new Map())).toEqual({ pair: 2 });
+  });
+
+  it("skips entries whose printing cannot be resolved", () => {
+    expect(
+      listQuantityByPrinting([printingEntry("e1", "missing")], printingsById, printingsByCardId),
+    ).toEqual({});
+  });
+});
+
+describe("listTileCounts", () => {
+  const front = stubPrinting({ printingId: "pair", side: 1, cardId: "bird" });
+  const back = stubPrinting({ printingId: "pair", side: 2, cardId: "gold" });
+  const birdFoil = stubPrinting({ printingId: "bird-foil", cardId: "bird" });
+
+  it("keeps the two cards of one double-sided printing apart", () => {
+    const bird = { ...cardEntry("e1", "bird"), quantity: 1 };
+    const gold = { ...cardEntry("e2", "gold"), quantity: 3 };
+    const { quantity } = listTileCounts(
+      "card",
+      [front, back],
+      [bird, gold],
+      new Map(),
+      [front, back, birdFoil],
+      undefined,
+    );
+    expect(quantity).toEqual({ pair: 1, "pair:2": 3 });
+  });
+
+  it("totals a card list's owned copies across every printing of the card", () => {
+    const { owned } = listTileCounts(
+      "card",
+      [front, back],
+      [],
+      new Map(),
+      [front, back, birdFoil],
+      { "bird-foil": 2, pair: 1 },
+    );
+    expect(owned).toEqual({ pair: 3, "pair:2": 1 });
+  });
+
+  it("keeps printing-level owned counts on a printing list", () => {
+    const ownedCounts = { pair: 1 };
+    const { owned } = listTileCounts("printing", [front], [], new Map(), [front], ownedCounts);
+    expect(owned).toBe(ownedCounts);
+  });
+});
+
+describe("cardCountsBySide", () => {
+  const front = stubPrinting({ printingId: "pair", side: 1, cardId: "bird" });
+  const back = stubPrinting({ printingId: "pair", side: 2, cardId: "gold" });
+  const birdFoil = stubPrinting({ printingId: "bird-foil", cardId: "bird" });
+
+  it("gives an unlisted back side zero instead of the front side's count", () => {
+    const bird = { ...cardEntry("e1", "bird"), quantity: 3 };
+    const { quantity, owned } = cardCountsBySide([front, back], [bird], [front, back, birdFoil], {
+      "bird-foil": 2,
+    });
+    expect(quantity).toEqual({ pair: 3, "pair:2": 0 });
+    expect(owned).toEqual({ pair: 2, "pair:2": 0 });
+  });
+
+  it("gives every catalog printing of a listed card the card's quantity, per side", () => {
+    const gold = { ...cardEntry("e1", "gold"), quantity: 3 };
+    const catalog = [front, back, birdFoil];
+    expect(cardCountsBySide(catalog, [gold], catalog, undefined).quantity).toEqual({
+      pair: 0,
+      "pair:2": 3,
+      "bird-foil": 0,
+    });
+  });
+});
+
+describe("filterEntriesBySource", () => {
+  const manual = { source: "manual" as const };
+  const rule = { source: "rule" as const };
+  const both = { source: "both" as const };
+  const entries = [manual, rule, both];
+
+  it("keeps everything when no source is selected", () => {
+    expect(filterEntriesBySource(entries, [])).toEqual(entries);
+  });
+
+  it("keeps manual entries and rule-confirmed manual entries for Manual", () => {
+    expect(filterEntriesBySource(entries, ["manual"])).toEqual([manual, both]);
+  });
+
+  it("keeps rule entries and rule-confirmed manual entries for From rule", () => {
+    expect(filterEntriesBySource(entries, ["rule"])).toEqual([rule, both]);
   });
 });
 

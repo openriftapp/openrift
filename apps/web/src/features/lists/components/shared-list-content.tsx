@@ -42,7 +42,11 @@ import {
   useOwnCardRowActionsStore,
 } from "@/features/cards/stores/card-row-actions-store";
 import { useCopies } from "@/features/collections/hooks/use-copies";
-import { useOwnedCountsForPrintings } from "@/features/collections/hooks/use-owned-count";
+import {
+  useOwnedCount,
+  useOwnedCountsForPrintings,
+} from "@/features/collections/hooks/use-owned-count";
+import { maxOwnedCount } from "@/features/collections/lib/owned-bucket";
 import { TradeProposalDialog } from "@/features/groups/components/trade-proposal-dialog";
 import type {
   TradePrintingChoice,
@@ -64,12 +68,17 @@ import {
 import type { PendingRequest } from "@/features/groups/lib/tradelist-exchange";
 import { LIST_KIND_ICON } from "@/features/lists/components/create-list-dialog";
 import { ListHeader } from "@/features/lists/components/list-header";
-import { collectListPrintings, kindToView } from "@/features/lists/lib/list-entries";
+import {
+  collectListPrintings,
+  kindToView,
+  listTileCounts,
+} from "@/features/lists/lib/list-entries";
 import { useDisplayLanguages } from "@/hooks/use-display-languages";
 import { useChannelRegistry } from "@/hooks/use-enums";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useMeasuredHeight } from "@/hooks/use-measured-height";
+import { useSession } from "@/hooks/use-session";
 import type { CardRenderContext, CardViewerItem } from "@/lib/card-viewer-types";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 import { cn, PAGE_PADDING_NO_TOP } from "@/lib/utils";
@@ -98,7 +107,7 @@ function SharedListQuantityCell({
 
 const EMPTY_PENDING_REQUESTS: ReadonlyMap<string, PendingRequest> = new Map();
 
-const SHARED_HIDDEN_FILTER_SECTIONS: ReadonlySet<string> = new Set(["owned", "customTags"]);
+const SHARED_HIDDEN_FILTER_SECTIONS: ReadonlySet<string> = new Set(["customTags"]);
 
 /** A "Want" request on a member's tradelist, or an "Offer" on a member's wishlist. */
 export type ListExchangeContext =
@@ -173,7 +182,7 @@ function SharedListGrid({
 }) {
   const rowActions = useOwnCardRowActionsStore();
   const { entries, list } = data;
-  const { sidesByPrinting, printingsById, printingsByCardId, sets } = useCards();
+  const { allPrintings, sidesByPrinting, printingsById, printingsByCardId, sets } = useCards();
   const display = useCardThumbnailDisplay();
   const showImages = useDisplayStore((state) => state.showImages);
   const channels = useChannelRegistry();
@@ -287,6 +296,21 @@ function SharedListGrid({
     exchange?.mode === "request",
   );
 
+  const { data: session } = useSession();
+  const isLoggedIn = Boolean(session?.user);
+  const { data: ownedCountByPrinting } = useOwnedCount(isLoggedIn);
+  const ownedFilterActive = filters.ownedFilter.length > 0;
+  const copiesFilterActive = filters.ownedCountMin !== null || filters.ownedCountMax !== null;
+  const tileCounts = listTileCounts(
+    list.kind,
+    listPrintings,
+    entries,
+    entriesBySideKey,
+    allPrintings,
+    ownedFilterActive ? ownedCountByPrinting : undefined,
+  );
+  const copiesCountMax = maxOwnedCount(listPrintings, tileCounts.quantity, "printing");
+
   // Empty language prefs means show all.
   const userLanguages = useDisplayLanguages();
   const userScopedPrintingsByCardId = filterPrintingsByLanguages(printingsByCardId, userLanguages);
@@ -310,7 +334,12 @@ function SharedListGrid({
     sortDir,
     view: dataView,
     groupBy,
-    ownedCountByPrinting: undefined,
+    ownedCountByPrinting: tileCounts.owned,
+    copiesCountByPrinting: copiesFilterActive ? tileCounts.quantity : undefined,
+    countBucketBy: "printing",
+    ownedFilter: filters.ownedFilter,
+    ownedCountMin: filters.ownedCountMin,
+    ownedCountMax: filters.ownedCountMax,
     favoriteMarketplace: display.favoriteMarketplace,
     prices: display.prices,
     channels,
@@ -483,6 +512,8 @@ function SharedListGrid({
           filterCounts={filterCounts}
           setDisplayLabel={setDisplayLabel}
           hiddenSections={SHARED_HIDDEN_FILTER_SECTIONS}
+          ownedCountMax={copiesCountMax}
+          ownedBucketsHidden={!isLoggedIn}
         >
           <CardViewer
             items={items}

@@ -372,21 +372,22 @@ export function FilterDropdownChip({
 const CHIP_POPOVER_ROWS_CLASS =
   "[&>div:focus-within]:bg-muted [&>div:hover]:bg-muted flex flex-col gap-0.5 [&>div]:rounded-md [&>div]:px-1.5 [&>div]:py-1.5";
 
-/** The Copies slider row only renders when the user owns something on this surface (`ownedCountMax > 0`); the buckets always do. */
 export function OwnedFilterChip({
   availableFilters,
   filterCounts,
   hiddenSections,
   ownedCountMax,
+  showBuckets = true,
 }: Pick<
   CompactFilterBarProps,
   "availableFilters" | "filterCounts" | "hiddenSections" | "ownedCountMax"
->) {
+> & { showBuckets?: boolean }) {
   const { filterState } = useFilterValues();
   const { toggleArrayFilter } = useFilterActions();
   const showCopiesSlider = ownedCountMax !== undefined && ownedCountMax > 0;
   const copiesActive = filterState.ownedCountMin !== null || filterState.ownedCountMax !== null;
-  const activeCount = filterState.owned.length + Number(copiesActive);
+  const bucketCount = showBuckets ? filterState.owned.length : 0;
+  const activeCount = bucketCount + Number(copiesActive);
   const bucketLabel = (value: string | undefined) =>
     ownedBuckets().find((bucket) => bucket.value === value)?.label ?? value;
   const summary =
@@ -408,7 +409,7 @@ export function OwnedFilterChip({
       contentClassName="w-80"
     >
       <div className={CHIP_POPOVER_ROWS_CLASS}>
-        {ownedBuckets().map((bucket) => {
+        {(showBuckets ? ownedBuckets() : []).map((bucket) => {
           const isSelected = filterState.owned.includes(bucket.value);
           return (
             <Pressable
@@ -560,7 +561,8 @@ export function CompactFilterBar({
       : undefined;
 
   const showPriceChip = shows("price");
-  const showOwnedChip = shows("owned");
+  const showOwnedBuckets = shows("owned");
+  const showOwnedChip = showOwnedBuckets || shows("copies");
   const priceActive = filterState.priceMin !== null || filterState.priceMax !== null;
   const priceSummary = priceActive
     ? `${m.cards_label_price()} ${rangeBadgeLabel(
@@ -673,6 +675,7 @@ export function CompactFilterBar({
             filterCounts={filterCounts}
             hiddenSections={hiddenSections}
             ownedCountMax={ownedCountMax}
+            showBuckets={showOwnedBuckets}
           />
         )}
         {showPriceChip && (
