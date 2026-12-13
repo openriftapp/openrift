@@ -1,11 +1,11 @@
 // oxlint-disable typescript/dot-notation -- record keys are CSV column headers; bracket access stays uniform across headers that do and don't contain spaces
 
+import { conditionSlugFromSource } from "@openrift/shared/condition-codes";
 import { unescapeCsvField } from "@openrift/shared/csv";
 import type { CopyLink } from "@openrift/shared/types/api/collection";
 import type { ArtVariant, Finish } from "@openrift/shared/types/enums";
 import { isAlwaysFoilRarity, WellKnown } from "@openrift/shared/well-known";
 
-import { conditionSlugFromSource } from "@/features/collections/lib/condition-codes";
 import { parseCSV, parseCSVWithHeaders } from "@/features/collections/lib/csv";
 import { languageCodeFromCsv } from "@/lib/csv-language-names";
 import { m } from "@/paraglide/messages.js";

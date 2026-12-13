@@ -13,6 +13,7 @@ interface UseStackedCopiesResult {
   totalCopies: number;
   /** Covers every fetched copy, including ones excluded from `stacks`. */
   collectionIdByCopyId: ReadonlyMap<string, string>;
+  copyById: ReadonlyMap<string, CopyResponse>;
   isReady: boolean;
 }
 
@@ -74,6 +75,7 @@ export function useStackedCopies(collectionId?: string): UseStackedCopiesResult 
   const sortedStacks = buildStacks(copies, printingById, sets, collectionId, sidesByPrinting);
   const totalCopies = sortedStacks.reduce((sum, stack) => sum + stack.copyIds.length, 0);
   const collectionIdByCopyId = new Map(copies.map((copy) => [copy.id, copy.collectionId]));
+  const copyById = new Map(copies.map((copy) => [copy.id, copy]));
 
-  return { stacks: sortedStacks, totalCopies, collectionIdByCopyId, isReady };
+  return { stacks: sortedStacks, totalCopies, collectionIdByCopyId, copyById, isReady };
 }

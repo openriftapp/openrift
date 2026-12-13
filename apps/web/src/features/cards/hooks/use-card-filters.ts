@@ -116,6 +116,11 @@ export function useFilterValues() {
     ownedFilter: filterState.owned as OwnedBucket[],
     ownedCountMin: filterState.ownedCountMin,
     ownedCountMax: filterState.ownedCountMax,
+    copyFacets: {
+      conditions: filterState.conditions,
+      altered: filterState.altered,
+      graded: filterState.graded,
+    },
     isSigned: filterState.signed ?? null,
     isOvernumbered: filterState.overnumbered ?? null,
     presence,
@@ -357,7 +362,15 @@ export function useFilterActions() {
   const clearOwned = () => updateSearch({ owned: undefined });
 
   const toggleFlag = (
-    key: "signed" | "overnumbered" | "banned" | "errata" | "noImage" | "standard",
+    key:
+      | "signed"
+      | "overnumbered"
+      | "altered"
+      | "graded"
+      | "banned"
+      | "errata"
+      | "noImage"
+      | "standard",
   ) => {
     trackEvent("filter-apply", { type: key });
     void router.navigate({
@@ -377,6 +390,8 @@ export function useFilterActions() {
   };
   const toggleSigned = () => toggleFlag("signed");
   const toggleOvernumbered = () => toggleFlag("overnumbered");
+  const toggleAltered = () => toggleFlag("altered");
+  const toggleGraded = () => toggleFlag("graded");
   const toggleBanned = () => toggleFlag("banned");
   const toggleErrata = () => toggleFlag("errata");
   const toggleNoImage = () => toggleFlag("noImage");
@@ -404,6 +419,8 @@ export function useFilterActions() {
     updateSearch({ [PRESENCE_PARAMS[dimension]]: undefined });
   const clearSigned = () => updateSearch({ signed: undefined });
   const clearOvernumbered = () => updateSearch({ overnumbered: undefined });
+  const clearAltered = () => updateSearch({ altered: undefined });
+  const clearGraded = () => updateSearch({ graded: undefined });
   const clearBanned = () => updateSearch({ banned: undefined });
   const clearErrata = () => updateSearch({ errata: undefined });
   const clearNoImage = () => updateSearch({ noImage: undefined });
@@ -446,6 +463,8 @@ export function useFilterActions() {
     clearOwned,
     toggleSigned,
     toggleOvernumbered,
+    toggleAltered,
+    toggleGraded,
     cyclePresence,
     clearPresence,
     toggleBanned,
@@ -454,6 +473,8 @@ export function useFilterActions() {
     toggleStandard,
     clearSigned,
     clearOvernumbered,
+    clearAltered,
+    clearGraded,
     clearBanned,
     clearErrata,
     clearNoImage,

@@ -6,6 +6,7 @@ import { filterCards } from "../filters.js";
 import { testSearchContext } from "../test-factories.js";
 import type { Printing } from "../types/catalog.js";
 import type { SearchVocabulary } from "./bind.js";
+import type { SearchCopy } from "./evaluate.js";
 import { searchPredicate, sortByPreference } from "./evaluate.js";
 
 const garen = makeFilterPrinting({
@@ -507,6 +508,65 @@ describe("search query evaluation", () => {
 
   it("matches nothing for an invalid clause", () => {
     expect(names("e<=x")).toEqual([]);
+  });
+
+  describe("copy keys", () => {
+    const COPIES: Record<string, SearchCopy[]> = {
+      "p-garen": [
+        { condition: "near-mint", grader: null, grade: null, isAltered: false },
+        { condition: "light-played", grader: null, grade: null, isAltered: true },
+      ],
+      "p-annie": [
+        { condition: null, grader: "psa", grade: 9, isAltered: false },
+        { condition: "mint", grader: null, grade: null, isAltered: true },
+      ],
+    };
+    const withCopies: FilterCardsOptions = {
+      ...options,
+      getCopies: (printing) => COPIES[printing.printingId] ?? [],
+      conditionOrder: ["mint", "near-mint", "excellent", "good", "light-played"],
+    };
+    const copyNames = (search: string) => names(search, all, withCopies);
+
+    it("matches a condition", () => {
+      expect(copyNames("cond:near-mint")).toEqual(["Garen, Rugged"]);
+    });
+
+    it("reads condition comparisons best first", () => {
+      expect(copyNames("cond>=excellent")).toEqual(["Garen, Rugged", "Annie, Fiery"]);
+      expect(copyNames("cond<excellent")).toEqual(["Garen, Rugged"]);
+    });
+
+    it("needs one copy to match the whole query", () => {
+      expect(copyNames("cond:near-mint -copy:altered")).toEqual(["Garen, Rugged"]);
+      expect(copyNames("cond:light-played -copy:altered")).toEqual([]);
+    });
+
+    it("lets a graded copy, which has no condition, pass a negated condition", () => {
+      expect(copyNames("-cond:mint")).toEqual(["Garen, Rugged", "Annie, Fiery"]);
+      expect(copyNames("cond:mint")).toEqual(["Annie, Fiery"]);
+    });
+
+    it("matches altered and graded copies", () => {
+      expect(copyNames("copy:altered")).toEqual(["Garen, Rugged", "Annie, Fiery"]);
+      expect(copyNames("copy:graded")).toEqual(["Annie, Fiery"]);
+    });
+
+    it("matches grades and graders", () => {
+      expect(copyNames("grade>=9")).toEqual(["Annie, Fiery"]);
+      expect(copyNames("grade>9")).toEqual([]);
+      expect(copyNames("grader:psa")).toEqual(["Annie, Fiery"]);
+      expect(copyNames("grader!=psa")).toEqual(["Garen, Rugged", "Annie, Fiery"]);
+    });
+
+    it("matches only owned copies, even through or", () => {
+      expect(copyNames("t:spell or copy:altered")).toEqual(["Garen, Rugged", "Annie, Fiery"]);
+    });
+
+    it("matches nothing without copies", () => {
+      expect(names("copy:altered")).toEqual([]);
+      expect(names("-copy:altered")).toEqual([]);
+    });
   });
 
   it("orders printings by preference", () => {

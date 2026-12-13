@@ -1,5 +1,6 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
 import { getOrientation } from "@openrift/shared/card-orientation";
+import { conditionShortCode } from "@openrift/shared/condition-codes";
 import { sideKey } from "@openrift/shared/printing-side";
 import { setIndexById, UNKNOWN_SET_INDEX } from "@openrift/shared/set-order";
 import type { CardTradeResponse, CardTradeStatus } from "@openrift/shared/types/api/card-trade";
@@ -24,7 +25,6 @@ import { useMarketplaceLinks } from "@/features/cards/hooks/use-marketplace-link
 import { usePrices } from "@/features/cards/hooks/use-prices";
 import type { CatalogPosition } from "@/features/cards/lib/catalog-position";
 import { compareCatalogPosition } from "@/features/cards/lib/catalog-position";
-import { conditionShortCode } from "@/features/collections/lib/condition-codes";
 import {
   MatchPreferenceCell,
   MatchPreferenceText,

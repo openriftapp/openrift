@@ -45,6 +45,9 @@ vi.mock("@/features/collections/hooks/use-collection-card-data", () => ({
 vi.mock("@/features/collections/hooks/use-collections", () => ({
   useCollectionsMap: () => new Map(),
 }));
+vi.mock("@/features/collections/hooks/use-owned-copy-search", () => ({
+  useOwnedCopySearch: () => undefined,
+}));
 vi.mock("@/features/collections/hooks/use-owned-count", () => ({
   useOwnedCount: () => ({ data: undefined }),
 }));

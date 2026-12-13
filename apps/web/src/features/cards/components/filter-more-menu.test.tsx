@@ -1,3 +1,4 @@
+import { labelMap } from "@openrift/shared/enum-label";
 import type { AvailableFilters } from "@openrift/shared/filters-available";
 import type { FilterCounts } from "@openrift/shared/filters-counts";
 import { PREFERENCE_DEFAULTS } from "@openrift/shared/types/api/preferences";
@@ -146,6 +147,8 @@ function setupHooks(filterStateOverrides: Partial<MoreFilterState> = {}) {
     toggleErrata: vi.fn(),
     toggleNoImage: vi.fn(),
     toggleStandard: vi.fn(),
+    toggleAltered: vi.fn(),
+    toggleGraded: vi.fn(),
   };
   mockUseFilterValues.mockReturnValue({
     ranges: {
@@ -185,6 +188,9 @@ function setupHooks(filterStateOverrides: Partial<MoreFilterState> = {}) {
       cardSizes: [],
       owned: [],
       entrySource: [],
+      conditions: [],
+      altered: null,
+      graded: null,
       markersEx: [],
       channelsEx: [],
       customTagsEx: [],
@@ -373,6 +379,45 @@ describe("FilterMoreMenu", () => {
     await user.click(await screen.findByRole("option", { name: /Full Playset/u }));
     expect(document.querySelector("[data-slot=input-group]")).toHaveClass("sr-only");
     expect(actions.setArrayFilter).toHaveBeenCalledWith("owned", expect.any(Array));
+  });
+
+  it("offers the copy facets where the viewer's copies are loaded", async () => {
+    const user = userEvent.setup();
+    const actions = setupHooks();
+    mockUseEnumOrders.mockReturnValue({
+      labels: { conditions: labelMap([{ slug: "near-mint", label: "Near Mint" }]) },
+    });
+    render(
+      <FilterMoreMenu
+        availableFilters={makeAvailable({
+          copies: { conditions: ["near-mint"], hasAltered: true, hasGraded: false },
+        })}
+        activeCount={0}
+        topLevelUnits={DEFAULT_TOP}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.queryByRole("menuitem", { name: /Graded/u })).toBeNull();
+    await user.click(await screen.findByRole("menuitem", { name: /Altered/u }));
+    expect(actions.toggleAltered).toHaveBeenCalledOnce();
+    await user.click(await screen.findByRole("combobox", { name: "Condition" }));
+    await user.click(await screen.findByRole("option", { name: /Near Mint/u }));
+    expect(actions.setArrayFilter).toHaveBeenCalledWith("conditions", ["near-mint"]);
+  });
+
+  it("leaves the copy facets out without the viewer's copies", async () => {
+    const user = userEvent.setup();
+    setupHooks();
+    render(
+      <FilterMoreMenu
+        availableFilters={makeAvailable({ hasNoImage: true })}
+        activeCount={0}
+        topLevelUnits={DEFAULT_TOP}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.queryByRole("menuitem", { name: /Altered/u })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Condition" })).toBeNull();
   });
 
   it("cycles a folded presence flag when its combobox option is clicked", async () => {

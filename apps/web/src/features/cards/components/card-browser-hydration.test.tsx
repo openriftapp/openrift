@@ -140,6 +140,9 @@ vi.mock("@/features/cards/hooks/use-search-and-close-detail", () => ({
 vi.mock("@/features/collections/hooks/use-collections", () => ({
   useCollectionsList: () => {},
 }));
+vi.mock("@/features/collections/hooks/use-owned-copy-search", () => ({
+  useOwnedCopySearch: () => undefined,
+}));
 vi.mock("@/features/collections/hooks/use-owned-count", () => ({
   useOwnedCount: () => ({ data: undefined }),
 }));

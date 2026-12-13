@@ -16,9 +16,16 @@ import { WellKnown } from "../well-known.js";
 import type { SearchVocabulary } from "./bind.js";
 import { resolveSearchQuery } from "./bind.js";
 import type { IsValue, PreferValue, SearchKeyId, SearchOperator } from "./keys.js";
-import { formatSearchSlug, looksLikeCardNumber, searchKey } from "./keys.js";
+import { COPY_KEYS, formatSearchSlug, looksLikeCardNumber, searchKey } from "./keys.js";
 import type { QueryNode } from "./parse.js";
 import { parseSearchQuery, pruneIgnored } from "./parse.js";
+
+export interface SearchCopy {
+  condition: string | null;
+  grader: string | null;
+  grade: number | null;
+  isAltered: boolean;
+}
 
 export interface SearchContext {
   keywordReverseMap?: Map<string, string>;
@@ -31,6 +38,9 @@ export interface SearchContext {
   priceLookup?: PriceLookup;
   customTagAssignments?: Record<string, readonly string[]>;
   getOwnedCount?: (printing: Printing) => number | undefined;
+  copy?: SearchCopy;
+  getCopies?: (printing: Printing) => readonly SearchCopy[];
+  conditionOrder?: readonly string[];
   rarityOrder?: readonly string[];
   vocabulary?: SearchVocabulary;
   strict?: boolean;
@@ -203,6 +213,30 @@ function rarityPredicate(operator: SearchOperator, value: string): SearchPredica
     const actual = order.indexOf(printing.rarity.toLowerCase());
     return expected !== -1 && actual !== -1 && compareNumbers(actual, operator, expected);
   };
+}
+
+function copyPredicate(
+  read: (copy: SearchCopy, context: SearchContext) => boolean,
+): SearchPredicate {
+  return (_printing, context) => context.copy !== undefined && read(context.copy, context);
+}
+
+function slugEquals(actual: string | null, operator: SearchOperator, value: string): boolean {
+  const same = actual?.toLowerCase() === value;
+  return operator === "!=" ? !same : same;
+}
+
+/** `cond>=excellent` is excellent or better; the order runs best first. */
+function conditionPredicate(operator: SearchOperator, value: string): SearchPredicate {
+  if (operator === ":" || operator === "=" || operator === "!=") {
+    return copyPredicate((copy) => slugEquals(copy.condition, operator, value));
+  }
+  return copyPredicate((copy, context) => {
+    const order = (context.conditionOrder ?? []).map((slug) => slug.toLowerCase());
+    const expected = order.indexOf(value);
+    const actual = copy.condition === null ? -1 : order.indexOf(copy.condition.toLowerCase());
+    return expected !== -1 && actual !== -1 && compareNumbers(expected, operator, actual);
+  });
 }
 
 function textPredicate(
@@ -438,6 +472,22 @@ function clausePredicate(
         number,
       );
     }
+    case "cond": {
+      return conditionPredicate(operator, value);
+    }
+    case "copy": {
+      return value === "altered"
+        ? copyPredicate((copy) => copy.isAltered)
+        : copyPredicate((copy) => copy.grader !== null);
+    }
+    case "grade": {
+      return copyPredicate(
+        (copy) => copy.grade !== null && compareNumbers(copy.grade, operator, number),
+      );
+    }
+    case "grader": {
+      return copyPredicate((copy) => slugEquals(copy.grader, operator, value));
+    }
     case "year": {
       return numberPredicate((printing) => printing.printedYear, operator, number);
     }
@@ -494,8 +544,43 @@ function textTermPredicate(value: string): SearchPredicate {
     printingMatchesField(printing, "name", term, undefined, context.cardPrintedNames);
 }
 
+function usesCopyKeys(node: QueryNode | null): boolean {
+  if (!node) {
+    return false;
+  }
+  switch (node.kind) {
+    case "and":
+    case "or": {
+      return node.children.some((child) => usesCopyKeys(child));
+    }
+    case "not": {
+      return usesCopyKeys(node.child);
+    }
+    case "clause": {
+      return COPY_KEYS.includes(node.key);
+    }
+    default: {
+      return false;
+    }
+  }
+}
+
+export function searchUsesCopyKeys(raw: string): boolean {
+  return usesCopyKeys(parseSearchQuery(raw).root);
+}
+
+/** Runs the whole query per copy, so `cond:nm -copy:altered` needs one copy that is both. */
+function perCopy(inner: SearchPredicate): SearchPredicate {
+  return (printing, context) =>
+    context.copy === undefined
+      ? (context.getCopies?.(printing) ?? []).some((copy) => inner(printing, { ...context, copy }))
+      : inner(printing, context);
+}
+
 export function compileQuery(root: QueryNode | null, strict = false): SearchPredicate {
-  return compileNode(strict ? root : pruneIgnored(root));
+  const node = strict ? root : pruneIgnored(root);
+  const predicate = compileNode(node);
+  return usesCopyKeys(node) ? perCopy(predicate) : predicate;
 }
 
 function compileNode(node: QueryNode | null): SearchPredicate {

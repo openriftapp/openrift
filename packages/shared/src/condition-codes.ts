@@ -44,6 +44,13 @@ export function conditionSlugFromSource(raw: string | undefined): string | undef
   return SOURCE_TO_SLUG[trimmed];
 }
 
+/** Every other spelling that names `slug`, for search. */
+export function conditionAliases(slug: string): string[] {
+  return Object.entries(SOURCE_TO_SLUG)
+    .filter(([source, target]) => target === slug && source !== slug)
+    .map(([source]) => source);
+}
+
 const SLUG_TO_CODE: Record<string, string> = {
   mint: "M",
   "near-mint": "NM",

@@ -1,9 +1,11 @@
-import { filterCards } from "@openrift/shared/filters";
+import { cardMatchContext, filterCards } from "@openrift/shared/filters";
 import { getAvailableFilters } from "@openrift/shared/filters-available";
 import { computeFilterCounts } from "@openrift/shared/filters-counts";
 import { sortCards } from "@openrift/shared/filters-sort";
 import { sortByLanguageAndCanonicalRank } from "@openrift/shared/printing-select";
 import { countPrintings, sideKey, uniquePrintings } from "@openrift/shared/printing-side";
+import type { SearchCopy } from "@openrift/shared/search-query/evaluate";
+import { searchPredicate, searchUsesCopyKeys } from "@openrift/shared/search-query/evaluate";
 import type { SearchOrder } from "@openrift/shared/search-query/keys";
 import type { PriceLookup } from "@openrift/shared/types/api/pricing";
 import type { DistributionChannel, Printing } from "@openrift/shared/types/catalog";
@@ -21,6 +23,13 @@ import { dedupeToCardsViewTiles } from "@/features/cards/lib/card-tiles";
 import { findSearchAlternatives } from "@/features/cards/lib/search-alternative";
 import type { OwnedBucket } from "@/features/cards/lib/search-schemas";
 import { useStackedCopies } from "@/features/collections/hooks/use-stacked-copies";
+import type { CopyFacets } from "@/features/collections/lib/copy-facets";
+import {
+  availableCopyFilters,
+  copyFacetsActive,
+  matchesCopyFacets,
+  narrowStacks,
+} from "@/features/collections/lib/copy-facets";
 import {
   applyOwnedBucketFilter,
   applyOwnedCountFilter,
@@ -28,7 +37,7 @@ import {
 } from "@/features/collections/lib/owned-bucket";
 import { stackSides } from "@/features/collections/lib/stacked-entry";
 import { useEffectiveLanguageOrder } from "@/hooks/use-effective-language-order";
-import { useEnumOrders } from "@/hooks/use-enums";
+import { useConditionList, useEnumOrders } from "@/hooks/use-enums";
 import type { GroupInfo } from "@/lib/card-group-types";
 
 interface UseCollectionCardDataParams {
@@ -53,8 +62,13 @@ interface UseCollectionCardDataParams {
    * own copy counts. Card-keyed because a full playset is a card-level notion.
    */
   ownedCardTotalOverride?: Record<string, number>;
+  copyFacets?: CopyFacets;
+  narrowCopies?: boolean;
   countsEnabled?: boolean;
 }
+
+const NO_COPY_FACETS: CopyFacets = { conditions: [], altered: null, graded: null };
+const NO_COPIES: readonly SearchCopy[] = [];
 
 /**
  * Bridges useStackedCopies with the shared filter/sort pipeline so collection
@@ -77,11 +91,20 @@ export function useCollectionCardData({
   ownedCountMin,
   ownedCountMax,
   ownedCardTotalOverride,
+  copyFacets = NO_COPY_FACETS,
+  narrowCopies = true,
   countsEnabled = true,
 }: UseCollectionCardDataParams) {
   "use memo";
-  const { stacks, totalCopies, collectionIdByCopyId, isReady } = useStackedCopies(collectionId);
+  const {
+    stacks: allStacks,
+    totalCopies,
+    collectionIdByCopyId,
+    copyById,
+    isReady,
+  } = useStackedCopies(collectionId);
   const { orders } = useEnumOrders();
+  const conditionOrder = useConditionList().map((row) => row.slug);
   const { tagGroup, customTagGroup } = useTagGroupResolvers();
   const defaultEffectiveLanguageOrder = useEffectiveLanguageOrder();
 
@@ -92,7 +115,7 @@ export function useCollectionCardData({
   const deferredOwnedCountMin = useDeferredValue(countsEnabled ? ownedCountMin : null);
   const deferredOwnedCountMax = useDeferredValue(countsEnabled ? ownedCountMax : null);
 
-  const collectionPrintings = stacks.flatMap((stack) => stackSides(stack));
+  const allCollectionPrintings = allStacks.flatMap((stack) => stackSides(stack));
   const setSlugToName = new Map(sets.map((set) => [set.slug, set.name]));
   const setDisplayLabel = (slug: string) => setSlugToName.get(slug) ?? slug;
 
@@ -103,11 +126,15 @@ export function useCollectionCardData({
   const effectiveLanguageOrder =
     languageOrder && languageOrder.length > 0 ? languageOrder : defaultEffectiveLanguageOrder;
 
-  const availableFilters = getAvailableFilters(collectionPrintings, {
+  const availableFilters = getAvailableFilters(allCollectionPrintings, {
     orders,
     getPrice,
     channels,
   });
+  availableFilters.copies = availableCopyFilters(
+    allStacks.flatMap((stack) => stack.copyIds.flatMap((id) => copyById.get(id) ?? [])),
+    conditionOrder,
+  );
   availableFilters.supplementalSets = new Set(
     sets.filter((s) => s.setType === WellKnown.setType.SUPPLEMENTAL).map((s) => s.slug),
   );
@@ -117,11 +144,49 @@ export function useCollectionCardData({
   // an empty grid with the Language control hidden behind its length > 1 gate.
   const availableLanguages = [
     ...new Set([
-      ...collectionPrintings.map((p) => p.language),
+      ...allCollectionPrintings.map((p) => p.language),
       ...filters.languages,
       ...filters.languagesExclude,
     ]),
   ];
+
+  const countByPrintingId: Record<string, number> = {};
+  for (const stack of allStacks) {
+    countByPrintingId[stack.printingId] = stack.copyIds.length;
+  }
+  const getOwnedCount = (p: Printing) => countByPrintingId[p.printingId];
+  const searchContext = useCardSearchContext({
+    getPrice,
+    priceLookup: prices,
+    getOwnedCount,
+    conditionOrder,
+  });
+
+  const queryReadsCopies = searchUsesCopyKeys(filters.search);
+  let stacks = allStacks;
+  if (narrowCopies && (queryReadsCopies || copyFacetsActive(copyFacets))) {
+    const matchesQuery = searchPredicate(filters.search, searchContext.vocabulary);
+    const matchContext = cardMatchContext(allCollectionPrintings, filters, searchContext);
+    stacks = narrowStacks(
+      allStacks,
+      copyById,
+      (copy, stack) =>
+        matchesCopyFacets(copy, copyFacets) &&
+        (!queryReadsCopies ||
+          stackSides(stack).some((side) => matchesQuery(side, { ...matchContext, copy }))),
+    );
+  }
+  const copiesByPrintingId = new Map(
+    stacks.map((stack) => [
+      stack.printingId,
+      stack.copyIds.flatMap((id) => copyById.get(id) ?? []),
+    ]),
+  );
+  const filterOptions = {
+    ...searchContext,
+    getCopies: (p: Printing) => copiesByPrintingId.get(p.printingId) ?? NO_COPIES,
+  };
+  const collectionPrintings = stacks.flatMap((stack) => stackSides(stack));
 
   // Pre-sort by (languageRank, canonicalRank) so the dedup/group below can be
   // first-occurrence and still pick the user-preferred printing per card.
@@ -129,11 +194,6 @@ export function useCollectionCardData({
     collectionPrintings,
     effectiveLanguageOrder,
   );
-  const countByPrintingId: Record<string, number> = {};
-  for (const stack of stacks) {
-    countByPrintingId[stack.printingId] = stack.copyIds.length;
-  }
-  const getOwnedCount = (p: Printing) => countByPrintingId[p.printingId];
 
   // `ownedCardTotalOverride` assigns each box printing its card's full personal
   // playset and buckets per-printing, so a card stocked in several variants
@@ -151,7 +211,6 @@ export function useCollectionCardData({
     ownedFilterCounts = countByPrintingId;
     ownedFilterBucketBy = "card";
   }
-  const filterOptions = useCardSearchContext({ getPrice, priceLookup: prices, getOwnedCount });
   /** Must run before the Copies slider's upper bound is computed. */
   const narrowByOwnedBucket = (cards: Printing[]) =>
     ownedFilter && ownedFilter.length > 0
@@ -240,8 +299,8 @@ export function useCollectionCardData({
 
   const totalUniqueCards =
     view === "cards"
-      ? new Set(collectionPrintings.map((p) => p.cardId)).size
-      : countPrintings(collectionPrintings);
+      ? new Set(allCollectionPrintings.map((p) => p.cardId)).size
+      : countPrintings(allCollectionPrintings);
 
   return {
     availableFilters,
@@ -252,6 +311,7 @@ export function useCollectionCardData({
     printingsByCardId,
     priceRangeByCardId,
     stacks,
+    allStacks,
     totalCopies,
     collectionIdByCopyId,
     stackByPrintingId,

@@ -6,6 +6,7 @@ import { resolveSearchQuery } from "@openrift/shared/search-query/bind";
 import type { SearchContext } from "@openrift/shared/search-query/evaluate";
 import { compileQuery } from "@openrift/shared/search-query/evaluate";
 import type { SearchKeyId } from "@openrift/shared/search-query/keys";
+import { COPY_KEYS } from "@openrift/shared/search-query/keys";
 import type { QueryNode } from "@openrift/shared/search-query/parse";
 import { parseSearchQuery } from "@openrift/shared/search-query/parse";
 import type { Printing } from "@openrift/shared/types/catalog";
@@ -13,7 +14,7 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import { describeDiagnostic } from "@/features/cards/lib/search-clause-labels";
 import type { QuickAddCardResult } from "@/features/collections/lib/quick-add-result";
 
-const UNSUPPORTED_KEYS: readonly SearchKeyId[] = ["owned", "ctag"];
+const UNSUPPORTED_KEYS: readonly SearchKeyId[] = ["owned", "ctag", ...COPY_KEYS];
 
 export interface QuickSyntaxSearchResult {
   results: QuickAddCardResult[];

@@ -101,6 +101,9 @@ const EMPTY_STATE = {
   noImage: null,
   owned: [],
   entrySource: [],
+  conditions: [],
+  altered: null,
+  graded: null,
   ownedCountMin: null,
   ownedCountMax: null,
   priceMin: null,
@@ -126,6 +129,7 @@ const IDENTITY_LABELS: FilterDimensionLabels = {
   customTag: (value) => value,
   ownedBucket: (value) => value,
   entrySource: (value) => value,
+  condition: (value) => value,
 };
 
 const everything = () => true;

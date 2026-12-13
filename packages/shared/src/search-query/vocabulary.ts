@@ -1,3 +1,4 @@
+import { conditionAliases } from "../condition-codes.js";
 import type { Printing } from "../types/catalog.js";
 import type { SearchVocabulary } from "./bind.js";
 import { formatSearchSlug } from "./keys.js";
@@ -12,6 +13,8 @@ interface VocabularySource {
     languages?: readonly { slug: string }[];
     markers?: readonly { slug: string }[];
     channels?: readonly { slug: string }[];
+    conditions?: readonly { slug: string; label: string }[];
+    graders?: readonly { slug: string; label: string }[];
   };
 }
 
@@ -56,6 +59,11 @@ export function catalogSearchVocabulary(source: VocabularySource): SearchVocabul
     value: format.id,
     names: [formatSearchSlug(format.name)],
   }));
+  const conditions = source.enums?.conditions?.map((row) => ({
+    value: row.slug,
+    names: [row.label, ...conditionAliases(row.slug)],
+  }));
+  const graders = source.enums?.graders?.map((row) => ({ value: row.slug, names: [row.label] }));
   const vocabulary: SearchVocabulary = {
     domain: [...domains],
     rarity: [...rarities],
@@ -65,6 +73,8 @@ export function catalogSearchVocabulary(source: VocabularySource): SearchVocabul
     marker: [...markers],
     channel: [...channels],
     ...(formats ? { format: formats, banned: formats } : {}),
+    ...(conditions ? { cond: conditions } : {}),
+    ...(graders ? { grader: graders } : {}),
   };
   CACHE.set(source.sets, {
     size: source.printings.length,

@@ -5,7 +5,7 @@ import type { SearchKeyId } from "@openrift/shared/search-query/keys";
 
 import { useCatalogSearchVocabulary } from "@/features/cards/hooks/use-catalog-search-vocabulary";
 import type { SearchValueLabeler } from "@/features/cards/lib/search-clause-labels";
-import { useEnumOrders, useFormatList, useLanguageLabels } from "@/hooks/use-enums";
+import { useEnumOrders, useFormatList, useGraderList, useLanguageLabels } from "@/hooks/use-enums";
 
 interface SearchVocabularies {
   validation: SearchVocabulary;
@@ -22,6 +22,7 @@ export function useSearchVocabulary(
   const { labels } = useEnumOrders();
   const languageLabels = useLanguageLabels();
   const formats = useFormatList();
+  const graders = useGraderList();
   // Without the catalog (promos) the grid filters without one, so no value reads as left out.
   const validation = useCatalogSearchVocabulary() ?? NO_VOCABULARY;
 
@@ -38,6 +39,12 @@ export function useSearchVocabulary(
     type: [...availableFilters.types, ...availableFilters.superTypes],
     keyword: availableFilters.keywords,
     tag: availableFilters.tags,
+    ...(availableFilters.copies
+      ? {
+          cond: availableFilters.copies.conditions,
+          grader: graders.map((grader) => grader.slug),
+        }
+      : {}),
   };
 
   const valueLabel = (key: SearchKeyId, value: string): string => {
@@ -57,6 +64,12 @@ export function useSearchVocabulary(
       }
       case "lang": {
         return enumLabel(languageLabels, value.toUpperCase());
+      }
+      case "cond": {
+        return enumLabel(labels.conditions, value);
+      }
+      case "grader": {
+        return enumLabel(labels.graders, value);
       }
       case "type": {
         return enumLabel(mergeLabelMaps(labels.superTypes, labels.cardTypes), value.toLowerCase());

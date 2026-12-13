@@ -149,6 +149,14 @@ describe("parseSearchQuery", () => {
     expect(parseSearchQuery("pow>=2").clauses[0]).toMatchObject({ key: "power", value: "2" });
   });
 
+  it("reads condition: as the cond key", () => {
+    expect(parseSearchQuery("condition>=nm").clauses[0]).toMatchObject({
+      key: "cond",
+      operator: ">=",
+      value: "nm",
+    });
+  });
+
   it("reads tag: as the tag key", () => {
     expect(parseSearchQuery("tag:noxus").clauses[0]).toMatchObject({ key: "tag", value: "noxus" });
   });
@@ -216,6 +224,12 @@ describe("parseSearchQuery", () => {
 
     it("ignores an unknown is value with a warning", () => {
       const parsed = parseSearchQuery("is:shiny");
+      expect(parsed.root).toMatchObject({ kind: "ignored" });
+      expect(parsed.diagnostics[0]).toMatchObject({ code: "unknownValue", severity: "warning" });
+    });
+
+    it("ignores an unknown copy value with a warning", () => {
+      const parsed = parseSearchQuery("copy:shiny");
       expect(parsed.root).toMatchObject({ kind: "ignored" });
       expect(parsed.diagnostics[0]).toMatchObject({ code: "unknownValue", severity: "warning" });
     });

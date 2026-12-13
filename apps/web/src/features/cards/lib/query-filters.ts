@@ -28,9 +28,17 @@ type QueryFilterFamily =
   | "channels"
   | "customTags"
   | "keywords"
-  | "tags";
+  | "tags"
+  | "conditions";
 
-type QueryFilterFlag = "signed" | "overnumbered" | "errata" | "noImage" | "standard";
+type QueryFilterFlag =
+  | "signed"
+  | "overnumbered"
+  | "altered"
+  | "graded"
+  | "errata"
+  | "noImage"
+  | "standard";
 
 type QueryFilterRange = "energy" | "might" | "power" | "price";
 
@@ -91,6 +99,8 @@ const NULL_AS_ZERO: ReadonlySet<QueryFilterRange> = new Set(["energy", "power"])
 const FLAGS: readonly QueryFilterFlag[] = [
   "signed",
   "overnumbered",
+  "altered",
+  "graded",
   "errata",
   "noImage",
   "standard",
@@ -119,6 +129,7 @@ const PARAM_GROUPS: ReadonlyMap<string, QueryFilterGroup> = new Map<string, Quer
       "customTags",
       "keywords",
       "tags",
+      "conditions",
     ] as const
   ).map((family) => [family, family] as const),
   ...FLAGS.map((flag) => [flag, flag] as const),
@@ -305,6 +316,18 @@ function clauseTarget(
     }
     case "has": {
       return hasTarget(node.value, !negated);
+    }
+    case "cond": {
+      return operator === ":" || operator === "="
+        ? slug("conditions", (found) => (negated ? null : value("conditions", found, false)))
+        : null;
+    }
+    case "copy": {
+      return {
+        kind: "flag",
+        flag: node.value === "altered" ? "altered" : "graded",
+        value: !negated,
+      };
     }
     case "energy":
     case "might":

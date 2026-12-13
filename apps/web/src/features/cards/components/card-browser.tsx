@@ -1,6 +1,7 @@
 import { enumLabel } from "@openrift/shared/enum-label";
 import { EMPTY_PRICE_LOOKUP } from "@openrift/shared/price-lookup";
 import { countPrintings, sideKey } from "@openrift/shared/printing-side";
+import { searchUsesCopyKeys } from "@openrift/shared/search-query/evaluate";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { getRouteApi } from "@tanstack/react-router";
 import { PackageIcon } from "lucide-react";
@@ -44,6 +45,7 @@ import { AnnotatedDisposeDialog } from "@/features/collections/components/annota
 import { QuickAddPalette } from "@/features/collections/components/quick-add-palette";
 import { VariantLocationsPopoverHost } from "@/features/collections/components/variant-locations-popover-host";
 import { useCollectionsList } from "@/features/collections/hooks/use-collections";
+import { useOwnedCopySearch } from "@/features/collections/hooks/use-owned-copy-search";
 import { useOwnedCount } from "@/features/collections/hooks/use-owned-count";
 import { useQuickAddActions } from "@/features/collections/hooks/use-quick-add-actions";
 import { useRowActionHandlers } from "@/features/collections/hooks/use-row-action-handlers";
@@ -190,6 +192,7 @@ export function CardBrowser() {
   // undefined (not the live map) when inactive, so useCardData's return ref
   // stays stable across +/- clicks and sortedCards → items → groups don't churn.
   const ownedCountForCardData = ownedFilterActive ? ownedCountByPrinting : undefined;
+  const copySearch = useOwnedCopySearch(isLoggedIn && live && searchUsesCopyKeys(filters.search));
 
   const {
     sortedCards,
@@ -216,6 +219,7 @@ export function CardBrowser() {
     // too would run computeFilterCounts twice per filter change.
     metaEnabled: false,
     channels,
+    copySearch,
   });
 
   // Scoped only by the language filter, not the grid's other content filters,
@@ -254,6 +258,7 @@ export function CardBrowser() {
     prices: display.prices,
     countsEnabled: countsVisible,
     channels,
+    copySearch,
   });
 
   const items: CardViewerItem[] = sortedCards.map((printing) => ({

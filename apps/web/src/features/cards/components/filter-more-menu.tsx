@@ -1,3 +1,4 @@
+import { enumLabel } from "@openrift/shared/enum-label";
 import type { AvailableFilters } from "@openrift/shared/filters-available";
 import type { FilterCounts } from "@openrift/shared/filters-counts";
 import type { PresenceDimension } from "@openrift/shared/types/search";
@@ -36,7 +37,7 @@ import {
   presenceToFlagState,
 } from "@/features/cards/lib/presence-filter";
 import { groupTagsByCategory } from "@/features/collections/lib/tag-category-groups";
-import { useCustomTagList, useTagCategories } from "@/hooks/use-enums";
+import { useCustomTagList, useEnumOrders, useTagCategories } from "@/hooks/use-enums";
 import type { SignedFilterBinding } from "@/lib/filter-sign";
 import { bindSignedFilter } from "@/lib/filter-sign";
 import { cn } from "@/lib/utils";
@@ -200,12 +201,15 @@ export function FilterMoreMenu({
     setArrayFilter,
     toggleSigned,
     toggleOvernumbered,
+    toggleAltered,
+    toggleGraded,
     cyclePresence,
     toggleBanned,
     toggleErrata,
     toggleNoImage,
     toggleStandard,
   } = actions;
+  const { labels } = useEnumOrders();
   const visibleDimensions = useVisibleFilterDimensions({
     availableFilters,
     availableLanguages,
@@ -459,6 +463,36 @@ export function FilterMoreMenu({
       emptyText={m.cards_filter_no_options_match()}
     />
   ) : null;
+  const conditionsNode = shows("conditions") ? (
+    <MoreDimension
+      key="conditions"
+      label={m.collections_copies_condition_label()}
+      options={(availableFilters.copies?.conditions ?? []).map((slug) => ({
+        value: slug,
+        label: enumLabel(labels.conditions, slug),
+      }))}
+      included={filterState.conditions}
+      onIncludeChange={(next) => setArrayFilter("conditions", next)}
+      searchPlaceholder={m.cards_filter_search_conditions()}
+      emptyText={m.cards_filter_no_options_match()}
+    />
+  ) : null;
+  const alteredNode = shows("altered") ? (
+    <FlagMenuItem
+      key="altered"
+      label={m.collections_copies_marker_altered()}
+      state={filterState.altered}
+      onToggle={toggleAltered}
+    />
+  ) : null;
+  const gradedNode = shows("graded") ? (
+    <FlagMenuItem
+      key="graded"
+      label={m.cards_filter_flag_graded()}
+      state={filterState.graded}
+      onToggle={toggleGraded}
+    />
+  ) : null;
   const copiesNode = showCopies ? (
     <RangeSliderBlock
       key="copies"
@@ -519,6 +553,7 @@ export function FilterMoreMenu({
       ],
     },
     { id: "market", items: [ownedNode, copiesNode, sourceNode, priceNode] },
+    { id: "copy", items: [conditionsNode, alteredNode, gradedNode] },
   ]
     .map((block) => ({ id: block.id, items: block.items.filter(Boolean) }))
     .filter((block) => block.items.length > 0);

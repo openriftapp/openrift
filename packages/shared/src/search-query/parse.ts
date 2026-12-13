@@ -6,6 +6,7 @@ import type {
   SearchOrder,
 } from "./keys.js";
 import {
+  COPY_VALUES,
   DIRECTION_VALUES,
   HAS_VALUES,
   IS_ALIASES,
@@ -376,6 +377,9 @@ function normalizeValue(definition: SearchKeyDefinition, value: string): string 
       }
       if (definition.id === "has") {
         return (HAS_VALUES as readonly string[]).includes(value) ? value : null;
+      }
+      if (definition.id === "copy") {
+        return (COPY_VALUES as readonly string[]).includes(value) ? value : null;
       }
       return value;
     }

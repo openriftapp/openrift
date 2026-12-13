@@ -169,6 +169,16 @@ export function searchSyntaxSections(): SyntaxSection[] {
       ],
     },
     {
+      id: "your-copies",
+      heading: m.help_search_syntax_copies_heading,
+      body: m.help_search_syntax_copies_body,
+      examples: [
+        { query: "cond>=nm", description: m.help_search_syntax_copies_ex_1 },
+        { query: "copy:altered t:champion", description: m.help_search_syntax_copies_ex_2 },
+        { query: "grade>=9", description: m.help_search_syntax_copies_ex_3 },
+      ],
+    },
+    {
       id: "negating",
       heading: m.help_search_syntax_negate_heading,
       body: m.help_search_syntax_negate_body,

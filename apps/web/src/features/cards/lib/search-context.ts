@@ -25,6 +25,8 @@ export function catalogVocabulary(
       domains: init.enums.domains,
       rarities: init.enums.rarities,
       languages: init.enums.languages,
+      conditions: init.enums.conditions,
+      graders: init.enums.graders,
     },
   });
 }

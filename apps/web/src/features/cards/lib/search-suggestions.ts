@@ -1,6 +1,7 @@
 import type { SearchVocabulary } from "@openrift/shared/search-query/bind";
 import type { SearchKeyDefinition, SearchKeyId } from "@openrift/shared/search-query/keys";
 import {
+  COPY_VALUES,
   DIRECTION_VALUES,
   FOREIGN_KEY_HINTS,
   HAS_VALUES,
@@ -29,6 +30,7 @@ const FIXED_VALUES: Partial<Record<SearchKeyId, readonly string[]>> = {
   is: IS_VALUES,
   not: IS_VALUES,
   has: HAS_VALUES,
+  copy: COPY_VALUES,
   order: ORDER_VALUES,
   direction: DIRECTION_VALUES,
   unique: UNIQUE_VALUES,

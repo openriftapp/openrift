@@ -240,6 +240,15 @@ describe("runCatalogSearch", () => {
       ]);
     });
 
+    it("refuses the keys that read the viewer's copies", () => {
+      expect(codes("cond:nm copy:altered grade>=9 grader:psa")).toEqual([
+        "unsupportedKey",
+        "unsupportedKey",
+        "unsupportedKey",
+        "unsupportedKey",
+      ]);
+    });
+
     it("refuses a cursor that is not a number", () => {
       expect(codes("t:unit", { cursor: "abc" })).toEqual(["badCursor"]);
     });

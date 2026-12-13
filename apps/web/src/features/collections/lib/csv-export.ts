@@ -1,4 +1,5 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
+import { conditionShortCode } from "@openrift/shared/condition-codes";
 import { escapeCsvField } from "@openrift/shared/csv";
 import type { LabelMap } from "@openrift/shared/enum-label";
 import { enumLabel, labelMap } from "@openrift/shared/enum-label";
@@ -8,7 +9,6 @@ import type { CopyResponse } from "@openrift/shared/types/api/collection";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { WellKnown, isAlwaysFoilRarity, isFoilFinish } from "@openrift/shared/well-known";
 
-import { conditionShortCode } from "@/features/collections/lib/condition-codes";
 import type { StackedEntry } from "@/features/collections/lib/stacked-entry";
 import { stackCardName } from "@/features/collections/lib/stacked-entry";
 import { csvLanguageName } from "@/lib/csv-language-names";

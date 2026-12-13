@@ -158,4 +158,13 @@ describe("quickSyntaxSearch", () => {
     expect(owned.problems).toHaveLength(1);
     expect(owned.total).toBe(0);
   });
+
+  it("reports the keys that read copies as unsupported", () => {
+    const map = groupByCardId([unit("Ahri", 1)]);
+
+    const result = quickSyntaxSearch("copy:altered grade>=9", map, { limit: 8 });
+
+    expect(result.problems).toHaveLength(2);
+    expect(result.total).toBe(0);
+  });
 });

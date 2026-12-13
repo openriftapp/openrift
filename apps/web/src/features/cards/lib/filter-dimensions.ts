@@ -112,6 +112,9 @@ export function toFilterState(
     ownedCountMax: raw.ownedCountMax ?? null,
     owned: raw.owned ?? [],
     entrySource: raw.entrySource ?? [],
+    conditions: raw.conditions ?? [],
+    altered: raw.altered ?? null,
+    graded: raw.graded ?? null,
     signed: raw.signed ?? null,
     overnumbered: raw.overnumbered ?? null,
     markersPresence: raw.markersPresence ?? null,
@@ -156,6 +159,7 @@ export interface FilterDimensionLabels {
   customTag: (slug: string) => string;
   ownedBucket: (value: string) => string;
   entrySource: (value: string) => string;
+  condition: (slug: string) => string;
 }
 
 type FilterParam = keyof FilterSearch;
@@ -497,6 +501,33 @@ export const FILTER_DIMENSIONS: readonly FilterDimension[] = [
     activeLabels: (s, l) => s.entrySource.map((value) => l.entrySource(value)),
   },
   {
+    key: "conditions",
+    params: { include: "conditions" },
+    unit: "copy",
+    section: "conditions",
+    hasContent: ({ availableFilters }) => (availableFilters.copies?.conditions.length ?? 0) > 0,
+    activeCount: (s) => s.conditions.length,
+    activeLabels: (s, l) => s.conditions.map((value) => l.condition(value)),
+  },
+  {
+    key: "altered",
+    params: { flag: "altered" },
+    unit: "copy",
+    section: "altered",
+    hasContent: ({ availableFilters }) => availableFilters.copies?.hasAltered === true,
+    activeCount: (s) => setCount(s.altered),
+    activeLabels: (s) => flagLabels(s.altered, m.collections_copies_marker_altered()),
+  },
+  {
+    key: "graded",
+    params: { flag: "graded" },
+    unit: "copy",
+    section: "graded",
+    hasContent: ({ availableFilters }) => availableFilters.copies?.hasGraded === true,
+    activeCount: (s) => setCount(s.graded),
+    activeLabels: (s) => flagLabels(s.graded, m.cards_filter_flag_graded()),
+  },
+  {
     key: "price",
     params: { min: "priceMin", max: "priceMax" },
     unit: "price",
@@ -506,6 +537,8 @@ export const FILTER_DIMENSIONS: readonly FilterDimension[] = [
     activeLabels: (s) => (rangeCount(s.priceMin, s.priceMax) ? [m.cards_filter_range_price()] : []),
   },
 ];
+
+export const COPY_FACET_PARAMS: ReadonlySet<string> = new Set(["conditions", "altered", "graded"]);
 
 const BY_KEY = new Map(FILTER_DIMENSIONS.map((dimension) => [dimension.key, dimension]));
 
@@ -595,6 +628,7 @@ export type ChipValueLabel =
   | "channel"
   | "ownedBucket"
   | "entrySource"
+  | "condition"
   | "raw";
 
 export type ActiveFilterChip =
@@ -674,6 +708,13 @@ export const ACTIVE_FILTER_CHIPS: readonly ActiveFilterChip[] = [
   valueChip("keywords", false, "keywords", () => m.cards_filter_label_keyword(), "raw"),
   valueChip("owned", false, "owned", () => m.cards_filter_unit_owned(), "ownedBucket"),
   valueChip("entrySource", false, "source", () => m.cards_filter_unit_source(), "entrySource"),
+  valueChip(
+    "conditions",
+    false,
+    "conditions",
+    () => m.collections_copies_condition_label(),
+    "condition",
+  ),
   { kind: "customTags", param: "customTags", excluded: false },
   { kind: "tags", param: "tags", excluded: false },
   valueChip("setsEx", true, "sets", () => m.cards_filter_unit_sets(), "set", "sets"),
@@ -723,6 +764,8 @@ export const ACTIVE_FILTER_CHIPS: readonly ActiveFilterChip[] = [
   { kind: "copies" },
   { kind: "flag", param: "overnumbered", label: () => m.cards_filter_flag_overnumbered() },
   { kind: "flag", param: "signed", label: () => m.cards_filter_flag_signed() },
+  { kind: "flag", param: "altered", label: () => m.collections_copies_marker_altered() },
+  { kind: "flag", param: "graded", label: () => m.cards_filter_flag_graded() },
   { kind: "presence", dimension: "markers", label: () => m.cards_filter_flag_promo() },
   { kind: "presence", dimension: "superTypes", label: () => presenceLabel("superTypes") },
   { kind: "presence", dimension: "customTags", label: () => presenceLabel("customTags") },

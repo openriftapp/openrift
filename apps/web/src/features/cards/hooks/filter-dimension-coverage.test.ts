@@ -59,6 +59,18 @@ const NOT_APPLICABLE: Record<
     predicate: "The source lives on list entries; the list browser applies it before the grid.",
     stats: HIDDEN_ON_STATS,
   },
+  conditions: {
+    predicate: "Copy facets read the viewer's copies; use-collection-card-data applies them.",
+    stats: HIDDEN_ON_STATS,
+  },
+  altered: {
+    predicate: "Copy facets read the viewer's copies; use-collection-card-data applies them.",
+    stats: HIDDEN_ON_STATS,
+  },
+  graded: {
+    predicate: "Copy facets read the viewer's copies; use-collection-card-data applies them.",
+    stats: HIDDEN_ON_STATS,
+  },
   superTypes: { stats: HIDDEN_ON_STATS },
   promo: { stats: HIDDEN_ON_STATS },
   markers: { stats: HIDDEN_ON_STATS },
@@ -118,6 +130,9 @@ const PARAM_SAMPLES: Record<string, unknown> = {
   noImage: true,
   owned: ["partial"],
   entrySource: ["manual"],
+  conditions: ["near-mint"],
+  altered: true,
+  graded: true,
   ownedCountMin: 1,
   ownedCountMax: 1,
   priceMin: 5,

@@ -8,6 +8,9 @@ import { scopeFromFilters } from "@/features/collections/lib/stats-scope";
 export const HIDDEN_FILTER_SECTIONS = new Set([
   "owned",
   "source",
+  "conditions",
+  "altered",
+  "graded",
   "noImage",
   "superTypes",
   "markers",

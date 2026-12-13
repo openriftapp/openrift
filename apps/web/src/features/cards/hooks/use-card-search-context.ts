@@ -9,7 +9,13 @@ import { useViewerLegality } from "@/hooks/use-viewer-legality";
 
 type ViewerParts = Pick<
   SearchContext,
-  "getPrice" | "priceLookup" | "getOwnedCount" | "strict" | "customTagAssignments"
+  | "getPrice"
+  | "priceLookup"
+  | "getOwnedCount"
+  | "getCopies"
+  | "conditionOrder"
+  | "strict"
+  | "customTagAssignments"
 >;
 
 const NO_VIEWER_PARTS: ViewerParts = {};

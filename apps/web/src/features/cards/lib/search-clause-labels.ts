@@ -99,6 +99,18 @@ export function searchKeyLabel(key: SearchKeyId): string {
     case "owned": {
       return m.search_key_owned();
     }
+    case "cond": {
+      return m.search_key_cond();
+    }
+    case "copy": {
+      return m.search_key_copy();
+    }
+    case "grade": {
+      return m.search_key_grade();
+    }
+    case "grader": {
+      return m.search_key_grader();
+    }
     case "year": {
       return m.search_key_year();
     }

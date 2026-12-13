@@ -1,6 +1,7 @@
 import { getAvailableFilters } from "@openrift/shared/filters-available";
 import type { FilterCounts } from "@openrift/shared/filters-counts";
 import { computeFilterCounts } from "@openrift/shared/filters-counts";
+import type { CardSearchContext } from "@openrift/shared/filters-shared";
 import { EMPTY_PRICE_LOOKUP } from "@openrift/shared/price-lookup";
 import { countPrintings, sideKey } from "@openrift/shared/printing-side";
 import type { SearchOrder } from "@openrift/shared/search-query/keys";
@@ -46,6 +47,7 @@ interface UseCardDataParams {
   countsEnabled?: boolean;
   channels?: readonly DistributionChannel[];
   customTagAssignments?: Record<string, readonly string[]>;
+  copySearch?: Pick<CardSearchContext, "getCopies" | "conditionOrder">;
 }
 
 interface UseCatalogFilterMetaParams {
@@ -65,6 +67,7 @@ interface UseCatalogFilterMetaParams {
   countsEnabled?: boolean;
   channels?: readonly DistributionChannel[];
   customTagAssignments?: Record<string, readonly string[]>;
+  copySearch?: Pick<CardSearchContext, "getCopies" | "conditionOrder">;
 }
 
 /**
@@ -165,6 +168,7 @@ export function useCatalogFilterMeta({
   countsEnabled = true,
   channels,
   customTagAssignments,
+  copySearch,
 }: UseCatalogFilterMetaParams) {
   "use memo";
 
@@ -176,6 +180,7 @@ export function useCatalogFilterMeta({
     priceLookup: lookup,
     getOwnedCount: (p: Printing) => ownedCountByPrinting?.[p.printingId],
     customTagAssignments,
+    ...copySearch,
   });
 
   // All four inputs must defer together, or the counts transiently mix old
@@ -267,6 +272,7 @@ export function useCardData({
   countsEnabled = true,
   channels,
   customTagAssignments,
+  copySearch,
 }: UseCardDataParams) {
   "use memo";
 
@@ -276,6 +282,7 @@ export function useCardData({
     priceLookup: lookup,
     getOwnedCount: (p: Printing) => ownedCountByPrinting?.[p.printingId],
     customTagAssignments,
+    ...copySearch,
   });
 
   const meta = useCatalogFilterMeta({
@@ -295,6 +302,7 @@ export function useCardData({
     countsEnabled,
     channels,
     customTagAssignments,
+    copySearch,
   });
 
   if (!enabled) {

@@ -40,6 +40,7 @@ export function useQueryFilterOptions(surface: QueryFilterSurface): QueryFilterO
       customTags: customTags.map((tag) => tag.slug),
       keywords: availableFilters.keywords,
       tags: availableFilters.tags,
+      conditions: availableFilters.copies?.conditions ?? [],
     },
     nullableRanges: new Set([
       ...(availableFilters.hasNullEnergy ? ["energy"] : []),

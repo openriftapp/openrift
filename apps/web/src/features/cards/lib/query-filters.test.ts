@@ -12,6 +12,7 @@ const options: QueryFilterOptions = {
     set: [{ value: "OGN", names: ["Origins"] }],
     lang: ["EN", "DE"],
     marker: ["promo-stamp"],
+    cond: [{ value: "near-mint", names: ["Near Mint", "nm"] }],
   },
   visible: new Set([
     "sets",
@@ -27,6 +28,9 @@ const options: QueryFilterOptions = {
     "keywords",
     "tags",
     "signed",
+    "conditions",
+    "altered",
+    "graded",
     "standard",
     "errata",
     "noImage",
@@ -47,6 +51,7 @@ const options: QueryFilterOptions = {
     markers: ["promo-stamp"],
     keywords: ["Shield"],
     tags: ["Yordle"],
+    conditions: ["near-mint", "played"],
   },
   nullableRanges: new Set(["energy"]),
 };
@@ -112,6 +117,17 @@ describe("showQueryFilters", () => {
     expect(show("-has:image").search.noImage).toBe(true);
     expect(show("is:promo").search.markersPresence).toBe("any");
     expect(show("-has:keyword").search.keywordsPresence).toBe("none");
+  });
+
+  it("maps condition and copy clauses onto the copy facets", () => {
+    expect(show("cond:nm").search.conditions).toEqual(["near-mint"]);
+    expect(show("copy:altered").search.altered).toBe(true);
+    expect(show("-copy:graded").search.graded).toBe(false);
+  });
+
+  it("leaves condition comparisons and negations in the query", () => {
+    expect(show("cond>=nm").spans).toEqual([]);
+    expect(show("-cond:nm").spans).toEqual([]);
   });
 
   it("skips clauses whose dimension the surface does not show", () => {

@@ -1,3 +1,4 @@
+import { conditionShortCode } from "@openrift/shared/condition-codes";
 import { enumLabel } from "@openrift/shared/enum-label";
 import type { CardTradeLiveAnnotation } from "@openrift/shared/types/api/card-trade";
 import type { CopyResponse } from "@openrift/shared/types/api/collection";
@@ -7,7 +8,6 @@ import type { ReactNode } from "react";
 import { CountPillButton } from "@/components/ui/count-pill";
 import { CardStrip } from "@/features/cards/components/card-strip";
 import { useCardRowDispatch } from "@/features/cards/stores/card-row-actions-store";
-import { conditionShortCode } from "@/features/collections/lib/condition-codes";
 import { copyMarkers } from "@/features/collections/lib/copy-indicators";
 import { OnLoanChip } from "@/features/groups/components/on-loan-chip";
 import { TradeStatusChip } from "@/features/groups/components/trade-status-chip";

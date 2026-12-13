@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { conditionSlugFromSource, piltoverConditionCode } from "./condition-codes";
+import {
+  conditionAliases,
+  conditionSlugFromSource,
+  piltoverConditionCode,
+} from "./condition-codes.js";
 
 describe("conditionSlugFromSource", () => {
   it("passes house slugs through for round-trips", () => {
@@ -49,5 +53,11 @@ describe("piltoverConditionCode", () => {
 
   it("falls back to NM for unrecorded copies", () => {
     expect(piltoverConditionCode(null)).toBe("NM");
+  });
+});
+
+describe("conditionAliases", () => {
+  it("lists every other spelling of a slug", () => {
+    expect(conditionAliases("light-played")).toEqual(["lp", "light played", "lightly played"]);
   });
 });

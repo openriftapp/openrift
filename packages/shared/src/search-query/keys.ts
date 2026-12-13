@@ -31,6 +31,10 @@ export type SearchKeyId =
   | "channel"
   | "ctag"
   | "owned"
+  | "cond"
+  | "copy"
+  | "grade"
+  | "grader"
   | "year"
   | "date"
   | "order"
@@ -98,6 +102,10 @@ export const IS_ALIASES: Readonly<Record<string, IsValue>> = {
 
 export const HAS_VALUES = ["errata", "image", "marker", "keyword", "tag"] as const;
 
+export const COPY_VALUES = ["altered", "graded"] as const;
+
+export const COPY_KEYS: readonly SearchKeyId[] = ["cond", "copy", "grade", "grader"];
+
 export const ORDER_VALUES = [
   "name",
   "id",
@@ -164,6 +172,10 @@ export const SEARCH_KEYS: readonly SearchKeyDefinition[] = [
   { id: "channel", aliases: ["channel"], kind: "enum" },
   { id: "ctag", aliases: ["ctag"], kind: "enum" },
   { id: "owned", aliases: ["owned"], kind: "number" },
+  { id: "cond", aliases: ["cond", "condition"], kind: "ordered" },
+  { id: "copy", aliases: ["copy"], kind: "flag" },
+  { id: "grade", aliases: ["grade"], kind: "number" },
+  { id: "grader", aliases: ["grader"], kind: "enum" },
   { id: "year", aliases: ["year"], kind: "number" },
   { id: "date", aliases: ["date"], kind: "date" },
   { id: "order", aliases: ["order"], kind: "directive" },

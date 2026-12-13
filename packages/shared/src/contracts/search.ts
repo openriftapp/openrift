@@ -19,7 +19,7 @@ const searchQuerySchema = z
   .meta({
     examples: ["t:unit d:fury e<=3"],
     description:
-      "The query, in the syntax the site's search box takes (see the Search syntax help article). Printings are English unless the query has `lang:`; `lang:any` searches every language. `price`, `owned` and `ctag:` depend on a signed-in viewer and are refused.",
+      "The query, in the syntax the site's search box takes (see the Search syntax help article). Printings are English unless the query has `lang:`; `lang:any` searches every language. `price`, `owned`, `ctag:` and the copy keys `cond:`, `copy:`, `grade` and `grader:` depend on a signed-in viewer and are refused.",
   });
 
 export const searchInputSchema = z.object({

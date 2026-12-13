@@ -10,7 +10,7 @@ import { foldForSearch } from "@openrift/shared/search-fold";
 import { resolveSearchQuery } from "@openrift/shared/search-query/bind";
 import { compileQuery, sortByPreference } from "@openrift/shared/search-query/evaluate";
 import type { SearchKeyId, SearchOrder } from "@openrift/shared/search-query/keys";
-import { resolveDirection } from "@openrift/shared/search-query/keys";
+import { COPY_KEYS, resolveDirection } from "@openrift/shared/search-query/keys";
 import type {
   ParsedSearchQuery,
   SearchDiagnostic,
@@ -29,7 +29,7 @@ import { WellKnown } from "@openrift/shared/well-known";
 
 import { describeSearchDiagnostic } from "../lib/search-messages.js";
 
-const VIEWER_ONLY_KEYS: readonly SearchKeyId[] = ["price", "owned", "ctag"];
+const VIEWER_ONLY_KEYS: readonly SearchKeyId[] = ["price", "owned", "ctag", ...COPY_KEYS];
 
 const IGNORED_CODES: ReadonlySet<SearchDiagnostic["code"]> = new Set([
   "unknownKey",

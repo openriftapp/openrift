@@ -156,6 +156,7 @@ function CollectionGridContent({
     selectableCopyIds,
     collectionIdByCopyId,
     stacks,
+    allStacks,
     totalCopies,
     stackByPrintingId,
     copiesReady,
@@ -354,7 +355,7 @@ function CollectionGridContent({
     return <CollectionGridPagePending />;
   }
 
-  const isEmpty = !showLibrary && stacks.length === 0;
+  const isEmpty = !showLibrary && allStacks.length === 0;
 
   const topBarPortal = (
     <TopBarSlotPortal>
@@ -368,7 +369,7 @@ function CollectionGridContent({
         favoriteMarketplace={favoriteMarketplace}
         addTarget={addTarget}
         isEmpty={isEmpty}
-        hasCards={stacks.length > 0}
+        hasCards={allStacks.length > 0}
         selectableCopyIds={selectableCopyIds}
         selectedCount={selected.size}
         onToggleSidebar={toggleSidebar}
@@ -391,7 +392,7 @@ function CollectionGridContent({
     <CollectionGridOverlays
       addTarget={addTarget}
       currentCollection={currentCollection}
-      stacks={stacks}
+      stacks={allStacks}
       selectableCopyIds={selectableCopyIds}
       hasActiveFilters={hasActiveFilters}
       catalogAllPrintingsByCardId={catalogAllPrintingsByCardId}

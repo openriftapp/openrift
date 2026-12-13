@@ -1,4 +1,5 @@
 import { ownedTotalsByCard } from "@openrift/shared/printing-side";
+import { searchUsesCopyKeys } from "@openrift/shared/search-query/evaluate";
 import type { SearchOrder } from "@openrift/shared/search-query/keys";
 import type { PriceLookup } from "@openrift/shared/types/api/pricing";
 import type { Printing } from "@openrift/shared/types/catalog";
@@ -12,6 +13,7 @@ import { useFilterCountsVisible } from "@/features/cards/hooks/use-filter-counts
 import { filterPrintingsByLanguages } from "@/features/cards/lib/filter-printings-by-languages";
 import { useCollectionCardData } from "@/features/collections/hooks/use-collection-card-data";
 import { useCollectionsMap } from "@/features/collections/hooks/use-collections";
+import { useOwnedCopySearch } from "@/features/collections/hooks/use-owned-copy-search";
 import { useOwnedCount } from "@/features/collections/hooks/use-owned-count";
 import { maxOwnedCount } from "@/features/collections/lib/owned-bucket";
 import { useFriendGroupsList, useGroupBoxWants } from "@/features/groups/hooks/use-friend-groups";
@@ -87,6 +89,8 @@ export function useCollectionGridData({
     : undefined;
   const boxWants = useGroupBoxWants(groupSlug);
 
+  const copySearch = useOwnedCopySearch(showLibrary && searchUsesCopyKeys(filters.search));
+
   const tileGroupBy: GroupByField = dataView === "cards" && !showLibrary ? groupBy : "none";
 
   const {
@@ -97,6 +101,7 @@ export function useCollectionGridData({
     selectableCopyIds,
     printingsByCardId: collectionPrintingsByCardId,
     stacks,
+    allStacks,
     totalCopies,
     collectionIdByCopyId,
     stackByPrintingId,
@@ -123,6 +128,9 @@ export function useCollectionGridData({
     // Applied whenever this is a group box, not only once an owned filter is
     // active, or the Copies slider max flips basis on the first interaction.
     ownedCardTotalOverride: isGroupCollection ? personalCardTotals : undefined,
+    copyFacets: filters.copyFacets,
+    // Library tiles show every copy in this collection; the catalog grid applies the search.
+    narrowCopies: !showLibrary,
     countsEnabled: countsVisible,
   });
 
@@ -157,6 +165,7 @@ export function useCollectionGridData({
     metaEnabled: showLibrary,
     countsEnabled: countsVisible,
     channels,
+    copySearch,
   });
 
   const availableFilters = showLibrary ? catalogAvailableFilters : collectionAvailableFilters;
@@ -231,6 +240,7 @@ export function useCollectionGridData({
     ownedCountBound,
     selectableCopyIds,
     stacks,
+    allStacks,
     totalCopies,
     collectionIdByCopyId,
     stackByPrintingId,

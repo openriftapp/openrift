@@ -25,6 +25,17 @@ describe("catalogSearchVocabulary", () => {
     expect(vocabulary.format).toEqual([{ value: "standard", names: ["constructed"] }]);
   });
 
+  it("names conditions by label and short code", () => {
+    const vocabulary = catalogSearchVocabulary({
+      printings,
+      sets: [{ slug: "SFD", name: "Spiritforged" }],
+      enums: { conditions: [{ slug: "near-mint", label: "Near Mint" }] },
+    });
+    expect(vocabulary.cond).toEqual([
+      { value: "near-mint", names: ["Near Mint", "nm", "near mint"] },
+    ]);
+  });
+
   it("returns the same object for the same catalog", () => {
     expect(catalogSearchVocabulary({ printings, sets, formats })).toBe(
       catalogSearchVocabulary({ printings, sets, formats }),

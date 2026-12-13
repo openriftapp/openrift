@@ -128,6 +128,7 @@ export function useSingleActiveFilterLabel({
     customTag: (slug) => customTagLabels.get(slug) ?? slug,
     ownedBucket: (value) => ownedLabels.get(value) ?? value,
     entrySource: (value) => entrySourceLabel(value),
+    condition: (slug) => enumLabel(labels.conditions, slug),
   };
   const entries = activeFilterDimensionLabels(
     filterState,

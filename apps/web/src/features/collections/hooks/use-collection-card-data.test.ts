@@ -1,4 +1,5 @@
 import { EMPTY_PRICE_LOOKUP } from "@openrift/shared/price-lookup";
+import type { CopyResponse } from "@openrift/shared/types/api/collection";
 import type { CardFilters } from "@openrift/shared/types/search";
 import { EMPTY_CARD_FILTERS } from "@openrift/shared/types/search";
 import { renderHook } from "@testing-library/react";
@@ -6,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { StackedEntry } from "@/features/collections/lib/stacked-entry";
 import type { GroupInfo } from "@/lib/card-group-types";
-import { resetIdCounter, stubPrinting } from "@/test/factories";
+import { resetIdCounter, stubCopy, stubPrinting } from "@/test/factories";
 
 vi.mock("@/hooks/use-viewer-legality", () => ({
   useViewerLegality: () => ({ windows: [] }),
@@ -24,12 +25,23 @@ const TEST_ORDERS = {
   languages: ["EN", "SC"],
 };
 
-const mockStacks = vi.fn<() => { stacks: StackedEntry[]; totalCopies: number; isReady: boolean }>();
+const mockStacks = vi.fn<
+  () => {
+    stacks: StackedEntry[];
+    totalCopies: number;
+    isReady: boolean;
+    copyById?: ReadonlyMap<string, CopyResponse>;
+  }
+>();
 
 vi.mock("@/features/collections/hooks/use-stacked-copies", () => ({
   // The per-copy collection lookup is only read by the grid's "Collection"
   // grouping, so cases here set stacks alone and get an empty map.
-  useStackedCopies: () => ({ collectionIdByCopyId: new Map<string, string>(), ...mockStacks() }),
+  useStackedCopies: () => ({
+    collectionIdByCopyId: new Map<string, string>(),
+    copyById: new Map<string, CopyResponse>(),
+    ...mockStacks(),
+  }),
 }));
 
 vi.mock("@/hooks/use-keyword-reverse-map", () => ({
@@ -42,6 +54,10 @@ vi.mock("@/features/cards/hooks/use-catalog-search-vocabulary", () => ({
 
 vi.mock("@/hooks/use-enums", () => ({
   useEnumOrders: () => ({ orders: TEST_ORDERS, labels: {} }),
+  useConditionList: () => [
+    { slug: "near-mint", label: "Near Mint" },
+    { slug: "played", label: "Played" },
+  ],
 }));
 
 vi.mock("@/features/cards/hooks/use-tag-group-resolvers", () => ({
@@ -573,5 +589,79 @@ describe("useCollectionCardData", () => {
     expect(result.current.sortedCards).toHaveLength(1);
     expect(result.current.sortedCards[0]!.rarity).toBe("rare");
     expect(result.current.availableFilters.rarities.length).toBeGreaterThan(0);
+  });
+
+  describe("copy filters", () => {
+    function seedCopies() {
+      const jinx = stubPrinting({ printingId: "p-jinx", card: { name: "Jinx" } });
+      const vi_ = stubPrinting({ printingId: "p-vi", card: { name: "Vi" } });
+      const copies = [
+        stubCopy({ id: "jinx-nm", printingId: "p-jinx", condition: "near-mint" }),
+        stubCopy({ id: "jinx-pl", printingId: "p-jinx", condition: "played", isAltered: true }),
+        stubCopy({ id: "vi-pl", printingId: "p-vi", condition: "played" }),
+      ];
+      mockStacks.mockReturnValue({
+        stacks: [
+          { printingId: "p-jinx", printing: jinx, copyIds: ["jinx-nm", "jinx-pl"] },
+          { printingId: "p-vi", printing: vi_, copyIds: ["vi-pl"] },
+        ],
+        totalCopies: 3,
+        isReady: true,
+        copyById: new Map(copies.map((copy) => [copy.id, copy])),
+      });
+    }
+
+    it("narrows each stack to the copies the facets match", () => {
+      seedCopies();
+      const { result } = renderHook(() =>
+        useCollectionCardData({
+          ...baseParams(),
+          copyFacets: { conditions: ["near-mint"], altered: null, graded: null },
+        }),
+      );
+
+      expect(result.current.sortedCards.map((printing) => printing.printingId)).toEqual(["p-jinx"]);
+      expect(result.current.stackByPrintingId.get("p-jinx")?.copyIds).toEqual(["jinx-nm"]);
+      expect(result.current.selectableCopyIds).toEqual(["jinx-nm"]);
+      expect(result.current.allStacks).toHaveLength(2);
+      expect(result.current.totalCopies).toBe(3);
+    });
+
+    it("keeps every copy when narrowing is off", () => {
+      seedCopies();
+      const { result } = renderHook(() =>
+        useCollectionCardData({
+          ...baseParams(),
+          copyFacets: { conditions: ["near-mint"], altered: null, graded: null },
+          narrowCopies: false,
+        }),
+      );
+
+      expect(result.current.stacks).toBe(result.current.allStacks);
+    });
+
+    it("evaluates copy keys in the query against one copy at a time", () => {
+      seedCopies();
+      const { result } = renderHook(() =>
+        useCollectionCardData({
+          ...baseParams(),
+          filters: { ...EMPTY_CARD_FILTERS, search: "cond:played -copy:altered" },
+        }),
+      );
+
+      expect(result.current.sortedCards.map((printing) => printing.printingId)).toEqual(["p-vi"]);
+      expect(result.current.stackByPrintingId.get("p-vi")?.copyIds).toEqual(["vi-pl"]);
+    });
+
+    it("lists the conditions and flags the copies hold", () => {
+      seedCopies();
+      const { result } = renderHook(() => useCollectionCardData(baseParams()));
+
+      expect(result.current.availableFilters.copies).toEqual({
+        conditions: ["near-mint", "played"],
+        hasAltered: true,
+        hasGraded: false,
+      });
+    });
   });
 });

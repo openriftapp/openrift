@@ -34,6 +34,13 @@ export interface AvailableFilters {
   might: { min: number; max: number };
   power: { min: number; max: number };
   price: { min: number; max: number };
+  copies?: AvailableCopyFilters;
+}
+
+export interface AvailableCopyFilters {
+  conditions: string[];
+  hasAltered: boolean;
+  hasGraded: boolean;
 }
 
 interface GetAvailableFiltersOptions {

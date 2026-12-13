@@ -5,6 +5,7 @@
 ### Highlights
 
 - feat(Collection): **More filters on lists** — filter a list by copies on it, by what you own, and by whether you or a rule added a card.
+- feat(Collection): **Filter copies by condition** — collections filter by condition, altered and graded, and search takes `cond:nm`, `copy:altered`, `grade>=9` and `grader:psa`.
 
 ### Other
 

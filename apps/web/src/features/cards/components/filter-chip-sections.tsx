@@ -1,3 +1,4 @@
+import { enumLabel } from "@openrift/shared/enum-label";
 import type { ReactNode } from "react";
 import { Fragment } from "react";
 
@@ -20,7 +21,7 @@ import {
   presenceToFlagState,
 } from "@/features/cards/lib/presence-filter";
 import { groupTagsByCategory } from "@/features/collections/lib/tag-category-groups";
-import { useCustomTagList, useTagCategories } from "@/hooks/use-enums";
+import { useCustomTagList, useEnumOrders, useTagCategories } from "@/hooks/use-enums";
 import { bindSignedFilter } from "@/lib/filter-sign";
 import { m } from "@/paraglide/messages.js";
 
@@ -55,12 +56,15 @@ export function FilterChipSections({
     setArrayFilter,
     toggleSigned,
     toggleOvernumbered,
+    toggleAltered,
+    toggleGraded,
     cyclePresence,
     toggleBanned,
     toggleErrata,
     toggleNoImage,
     toggleStandard,
   } = actions;
+  const { labels } = useEnumOrders();
   const { byCategory: customTagsByCategory } = useCustomTagList();
   const visibleCategories = [...customTagsByCategory.entries()].filter(([category]) =>
     visibleCustomTagCategories === undefined ? true : visibleCustomTagCategories.has(category),
@@ -84,6 +88,9 @@ export function FilterChipSections({
   const showKeywords = shows("keywords");
   const showOwned = shows("owned");
   const showSource = shows("source");
+  const showConditions = shows("conditions");
+  const showAltered = shows("altered");
+  const showGraded = shows("graded");
   const showOversize = shows("cardSizes");
   const showSigned = shows("signed") && !shows("artVariants");
   const showOvernumbered = shows("overnumbered") && !shows("artVariants");
@@ -105,6 +112,9 @@ export function FilterChipSections({
     !showKeywords &&
     !showOwned &&
     !showSource &&
+    !showConditions &&
+    !showAltered &&
+    !showGraded &&
     !showFlags
   ) {
     return null;
@@ -375,6 +385,54 @@ export function FilterChipSections({
           onChange={(values) => setArrayFilter("entrySource", values)}
           triggerStyle={triggerStyle}
         />
+      ),
+    });
+  }
+
+  if (showConditions) {
+    entries.push({
+      key: "conditions",
+      label: m.collections_copies_condition_label(),
+      node: (
+        <MultiSelectCombobox
+          label={m.collections_copies_condition_label()}
+          placeholder={placeholder}
+          searchPlaceholder={m.cards_filter_search_conditions()}
+          emptyText={m.cards_filter_empty_options()}
+          options={(availableFilters.copies?.conditions ?? []).map((slug) => ({
+            value: slug,
+            label: enumLabel(labels.conditions, slug),
+          }))}
+          selected={filterState.conditions}
+          onChange={(values) => setArrayFilter("conditions", values)}
+          triggerStyle={triggerStyle}
+        />
+      ),
+    });
+  }
+  if (showAltered || showGraded) {
+    entries.push({
+      key: "copyFlags",
+      label: m.cards_filter_unit_copy(),
+      node: (
+        <>
+          {showAltered && (
+            <FlagBadge
+              label={m.collections_copies_marker_altered()}
+              state={filterState.altered}
+              onClick={toggleAltered}
+              triggerStyle={triggerStyle}
+            />
+          )}
+          {showGraded && (
+            <FlagBadge
+              label={m.cards_filter_flag_graded()}
+              state={filterState.graded}
+              onClick={toggleGraded}
+              triggerStyle={triggerStyle}
+            />
+          )}
+        </>
       ),
     });
   }

@@ -63,6 +63,9 @@ const EMPTY_FILTER_STATE = {
   tags: [],
   owned: [],
   entrySource: [],
+  conditions: [],
+  altered: null,
+  graded: null,
   ownedCountMin: null,
   ownedCountMax: null,
   signed: null,
@@ -506,6 +509,7 @@ describe("ActiveFilters standard flag + exclude chips (ADR-034)", () => {
         cardTypes: {},
         superTypes: {},
         artVariants: {},
+        conditions: {},
       },
     });
     mockUseCustomTagList.mockReturnValue({ all: [], byCategory: new Map() });
@@ -514,6 +518,20 @@ describe("ActiveFilters standard flag + exclude chips (ADR-034)", () => {
         selector({ marketplaceOrder: ["cardtrader"] }),
     );
   }
+
+  it("shows copy facet chips only where the viewer's copies are loaded", () => {
+    setupExcludeHooks({ conditions: ["near-mint"], altered: true });
+    const copies = { conditions: ["near-mint"], hasAltered: true, hasGraded: false };
+
+    const withCopies = render(<ActiveFilters availableFilters={makeAvailable({ copies })} />);
+    expect(withCopies.getByText("Altered")).toBeInTheDocument();
+    expect(withCopies.getByText("near-mint")).toBeInTheDocument();
+    withCopies.unmount();
+
+    const withoutCopies = render(<ActiveFilters availableFilters={makeAvailable()} />);
+    expect(withoutCopies.queryByText("Altered")).toBeNull();
+    expect(withoutCopies.queryByText("near-mint")).toBeNull();
+  });
 
   it("renders a Plain chip and clears it on the remove button", async () => {
     const clearStandard = vi.fn();

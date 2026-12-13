@@ -19,6 +19,7 @@ import type {
 import {
   ACTIVE_FILTER_CHIPS,
   entrySourceLabel,
+  COPY_FACET_PARAMS,
   ownedBucketLabel,
   PRESENCE_PARAMS,
 } from "@/features/cards/lib/filter-dimensions";
@@ -70,6 +71,8 @@ export function ActiveFilters({
     setOwnedCountRange,
     clearSigned,
     clearOvernumbered,
+    clearAltered,
+    clearGraded,
     clearPresence,
     clearBanned,
     clearErrata,
@@ -81,6 +84,8 @@ export function ActiveFilters({
   const flagClears: Record<FlagFilterParam, () => void> = {
     signed: clearSigned,
     overnumbered: clearOvernumbered,
+    altered: clearAltered,
+    graded: clearGraded,
     banned: clearBanned,
     errata: clearErrata,
     noImage: clearNoImage,
@@ -106,6 +111,7 @@ export function ActiveFilters({
     channel: channelLabel,
     ownedBucket: (v) => ownedBucketLabel(v),
     entrySource: (v) => entrySourceLabel(v),
+    condition: (v) => enumLabel(labels.conditions, v),
     raw: identity,
   };
 
@@ -141,6 +147,8 @@ export function ActiveFilters({
   const tagGroups = groupTagsByCategory(filterState.tags, tagCategories, categoryByTag);
   const tagExcludeGroups = groupTagsByCategory(filterState.tagsEx, tagCategories, categoryByTag);
 
+  const appliesHere = (param: string) =>
+    availableFilters.copies !== undefined || !COPY_FACET_PARAMS.has(param);
   const chipIsShown = (chip: ActiveFilterChip): boolean => {
     switch (chip.kind) {
       case "values": {
@@ -148,7 +156,8 @@ export function ActiveFilters({
           filterState[chip.param].length > 0 &&
           !hiddenSections?.has(chip.hiddenBy) &&
           (chip.hiddenBy !== "source" || meta?.entrySourceAvailable === true) &&
-          (chip.param !== "owned" || meta?.ownedBucketsHidden !== true)
+          (chip.param !== "owned" || meta?.ownedBucketsHidden !== true) &&
+          appliesHere(chip.param)
         );
       }
       case "customTags": {
@@ -169,7 +178,7 @@ export function ActiveFilters({
         );
       }
       case "flag": {
-        return filterState[chip.param] !== null;
+        return filterState[chip.param] !== null && appliesHere(chip.param);
       }
       case "presence": {
         return filterState[PRESENCE_PARAMS[chip.dimension]] !== null;

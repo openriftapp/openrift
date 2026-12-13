@@ -31,6 +31,7 @@ export const FILTER_PLACEMENT_UNITS: readonly FilterPlacementUnit[] = [
   { key: "noImage", sections: ["noImage"] },
   { key: "owned", sections: ["owned"] },
   { key: "source", sections: ["source"] },
+  { key: "copy", sections: ["conditions", "altered", "graded"] },
   { key: "price", sections: ["price"] },
 ];
 
@@ -101,6 +102,9 @@ export function placementUnitLabel(key: string): string {
     }
     case "price": {
       return m.cards_filter_unit_price();
+    }
+    case "copy": {
+      return m.cards_filter_unit_copy();
     }
     default: {
       return key;
