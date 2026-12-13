@@ -165,7 +165,7 @@ export function searchSyntaxSections(): SyntaxSection[] {
       body: m.help_search_syntax_owned_body,
       examples: [
         { query: "owned>=4", description: m.help_search_syntax_owned_ex_1 },
-        { query: "ctag:aggro", description: m.help_search_syntax_owned_ex_2 },
+        { query: "ctag:demacia", description: m.help_search_syntax_owned_ex_2 },
       ],
     },
     {
