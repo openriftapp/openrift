@@ -38,9 +38,8 @@ import {
   filterAvailabilityFrom,
   filterCountsFrom,
   filterDecks,
-  groupDecks,
   partitionByArchived,
-  sortDecks,
+  sortedDeckGroups,
 } from "@/features/decks/lib/deck-list-utils";
 import { localDeckToListItem } from "@/features/decks/lib/local-deck-list-item";
 import { createLocalDeck, setLocalDeckCards } from "@/features/decks/lib/local-decks-collection";
@@ -228,12 +227,15 @@ export function DeckListPage() {
   };
   const filtered = filterDecks(visible, activeFilters);
   const counts = filterCountsFrom(visible, activeFilters);
-  const sorted = sortDecks(filtered, sortField, sortDir);
-  const groups = groupDecks(sorted, groupBy, groupDir, {
-    domains: labels.domains,
-    formats: formatLabels,
-    folders: folderLabels,
-  });
+  const groups = sortedDeckGroups(
+    filtered,
+    {
+      by: groupBy,
+      dir: groupDir,
+      labels: { domains: labels.domains, formats: formatLabels, folders: folderLabels },
+    },
+    { field: sortField, dir: sortDir },
+  );
 
   const containerClass =
     density === "grid"
@@ -291,7 +293,7 @@ export function DeckListPage() {
         onToggleFamily={toggleFamily}
       />
     );
-    if (family?.role !== "front" || !family.expanded || family.memberCount < 2) {
+    if (family?.role !== "front" || !family.expanded) {
       return row;
     }
     return (
@@ -427,7 +429,7 @@ export function DeckListPage() {
               />
             </div>
 
-            {sorted.length === 0 ? (
+            {filtered.length === 0 ? (
               <Empty className="py-12">
                 <EmptyHeader>
                   <EmptyDescription>{m.decks_list_no_matches()}</EmptyDescription>

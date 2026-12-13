@@ -192,6 +192,10 @@ export function collapseFamilies<T extends DeckFamilyItem>(
       continue;
     }
     const members = membersByFamily.get(familyId) ?? [];
+    if (members.length < 2) {
+      entries.push({ item });
+      continue;
+    }
     const expanded = expandedFamilies.has(familyId);
     const family = {
       id: familyId,
@@ -240,7 +244,7 @@ export function withVariantPanels<T>(entries: CollapsedDeckEntry<T>[]): DeckGrid
     }
     result.push({ kind: "deck", entry });
     panel = undefined;
-    if (family?.role === "front" && family.expanded && family.memberCount > 1) {
+    if (family?.role === "front" && family.expanded) {
       panel = { kind: "variants", familyId: family.id, items: [entry.item] };
       result.push(panel);
     }

@@ -14,6 +14,7 @@ import {
   groupDecks,
   partitionByArchived,
   sortDecks,
+  sortedDeckGroups,
 } from "./deck-list-utils";
 
 interface DeckOverrides {
@@ -398,6 +399,14 @@ describe("sortDecks", () => {
     expect(ids(sortDecks(items, "name", "asc"))).toEqual(["z", "y", "b", "x", "m"]);
   });
 
+  it("sorts a group with one member left by that deck's own name", () => {
+    const items = [
+      makeItem({ id: "m", name: "Mid" }),
+      makeItem({ id: "r", name: "RAD Irelia ft. Orianna", familyId: "fam", familyName: "Irelia" }),
+    ];
+    expect(ids(sortDecks(items, "name", "asc"))).toEqual(["m", "r"]);
+  });
+
   it("dates a variant group's creation by its oldest member", () => {
     const items = [
       makeItem({ id: "solo", createdAt: "2026-05-01T00:00:00.000Z" }),
@@ -468,6 +477,36 @@ describe("sortDecks", () => {
       makeItem({ id: "c", totalValueCents: 12_000 }),
     ];
     expect(sortDecks(items, "value", "desc").map((item) => item.deck.id)).toEqual(["c", "a", "b"]);
+  });
+});
+
+describe("sortedDeckGroups", () => {
+  it("sorts a group member by its own name in a section that holds no other member", () => {
+    const items = [
+      makeItem({ id: "alpha", name: "Alpha", format: "freeform" }),
+      makeItem({ id: "zed", name: "Zed", format: "freeform" }),
+      makeItem({
+        id: "front",
+        name: "Primary",
+        familyId: "fam",
+        isPrimary: true,
+        familyName: "Aaron",
+      }),
+      makeItem({
+        id: "lone",
+        name: "Yasuo",
+        familyId: "fam",
+        familyName: "Aaron",
+        format: "freeform",
+      }),
+    ];
+    const groups = sortedDeckGroups(
+      items,
+      { by: "format", dir: "asc" },
+      { field: "name", dir: "asc" },
+    );
+    const freeform = groups.find((group) => group.key === "freeform");
+    expect(freeform?.items.map((item) => item.deck.id)).toEqual(["alpha", "lone", "zed"]);
   });
 });
 

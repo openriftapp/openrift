@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13
+
+### Other
+
+- fix(Decks): **Variant names in filtered lists** — when a search or filter leaves one deck of a variant group, the list now shows that deck under its own name.
+
 ## 2026-12-07
 
 ### Other

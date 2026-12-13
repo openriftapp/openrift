@@ -110,19 +110,15 @@ describe("collapseFamilies", () => {
     expect(entries[0]?.family?.memberCount).toBe(2);
   });
 
-  it("counts only the members present in this list", () => {
-    const entries = collapseFamilies([makeItem("main", "fam", true)], new Set());
-    expect(entries[0]?.family).toEqual({
-      id: "fam",
-      name: null,
-      updatedAt: DAY,
-      memberCount: 1,
-      members: [{ id: "main", name: "Deck main", isPrimary: true }],
-      valueRange: null,
-      stored: [],
-      expanded: false,
-      role: "front",
-    });
+  it("shows a family with one member left in the list as a plain deck", () => {
+    const items = [
+      makeItem("ft-orianna", "fam", false, { familyName: "Irelia" }),
+      makeItem("solo"),
+    ];
+    expect(collapseFamilies(items, new Set(["fam"]))).toEqual([
+      { item: items[0] },
+      { item: items[1] },
+    ]);
   });
 
   it("names the group and dates it by its newest member", () => {
@@ -150,7 +146,7 @@ describe("collapseFamilies", () => {
   });
 
   it("ignores an expanded id that no longer matches a family", () => {
-    const items = [makeItem("solo"), makeItem("main", "fam", true)];
+    const items = [makeItem("solo"), makeItem("main", "fam", true), makeItem("alt", "fam")];
     expect(render(collapseFamilies(items, new Set(["gone"])))).toEqual(["solo", "main+"]);
   });
 });
@@ -192,10 +188,6 @@ describe("withVariantPanels", () => {
       makeItem("b2", "b"),
     ];
     expect(grid(items, ["a", "b"])).toEqual(["a1", "[a1,a2]", "b1", "[b1,b2]"]);
-  });
-
-  it("opens no panel for an expanded family with a single deck left in the list", () => {
-    expect(grid([makeItem("main", "fam", true)], ["fam"])).toEqual(["main"]);
   });
 });
 

@@ -195,7 +195,7 @@ function familySortKeys(items: readonly DeckListItemWithNames[]): Map<string, De
   const keys = new Map<string, DeckSortKey>();
   for (const [familyId, members] of families) {
     const front = members.find((member) => member.deck.isPrimary) ?? members[0];
-    if (!front) {
+    if (!front || members.length < 2) {
       continue;
     }
     const createdAt = members
@@ -353,6 +353,17 @@ export function groupDecks(
     );
   });
   return groups;
+}
+
+export function sortedDeckGroups(
+  items: DeckListItemWithNames[],
+  grouping: { by: DeckListGroupBy; dir: SortDir; labels?: DeckGroupLabels },
+  sort: { field: DeckListSortField; dir: SortDir },
+): DeckListGroup[] {
+  return groupDecks(items, grouping.by, grouping.dir, grouping.labels).map((group) => ({
+    ...group,
+    items: sortDecks(group.items, sort.field, sort.dir),
+  }));
 }
 
 export function availableDomainsFrom(items: DeckListItemWithNames[]): Domain[] {

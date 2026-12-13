@@ -261,7 +261,7 @@ export function DeckTile({
 
   // Built before the return so the narrowing survives into the JSX.
   const variantToggle =
-    family && onToggleFamily && family.role === "front" && family.memberCount > 1 ? (
+    family && onToggleFamily && family.role === "front" ? (
       <VariantCountToggle family={family} onToggle={onToggleFamily} />
     ) : null;
   const { title, isNamedGroup, metaItem } = familyFrontView(item, family);

@@ -103,8 +103,7 @@ export function DeckListRow({
     deckMetaParts(metaItem, formatPrice, boxed).map((part) => [part.key, part]),
   );
 
-  const group =
-    family && onToggleFamily && family.role === "front" && family.memberCount > 1 ? family : null;
+  const group = family && onToggleFamily && family.role === "front" ? family : null;
   const chipLabels =
     group && !group.expanded && !selectMode ? variantChipLabels(group.members) : null;
   const valueText = group?.valueRange
