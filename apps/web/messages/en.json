@@ -1402,6 +1402,7 @@
   "collections_selection_clear": "Clear selection",
   "collections_selection_count": "{count} selected",
   "collections_selection_dispose": "Dispose",
+  "collections_selection_edit_details": "Edit details",
   "collections_selection_move": "Move",
   "collections_share_cta_body": "Log what you own, see what a binder is worth, and share it with a link like this one.",
   "collections_share_cta_title": "Keep track of your own cards",
@@ -1679,6 +1680,30 @@
   "collections_copies_grader_placeholder": "Pick a grader",
   "collections_copies_grade_label": "Grade",
   "collections_copies_altered_label": "Altered (signed, painted, or otherwise modified)",
+  "collections_bulk_details_keep": "Leave as is",
+  "collections_bulk_details_altered_yes": "Altered",
+  "collections_bulk_details_altered_no": "Not altered",
+  "collections_bulk_details_save_failed": "Couldn't save the details.",
+  "collections_bulk_details_title": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Edit {count} copy",
+        "countPlural=*": "Edit {count} copies"
+      }
+    }
+  ],
+  "collections_bulk_details_graded_hint": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} graded copy loses its grade.",
+        "countPlural=*": "{count} graded copies lose their grade."
+      }
+    }
+  ],
   "collections_copies_notes_public_label": "Public notes",
   "collections_copies_notes_public_placeholder": "Shown wherever this copy is visible, including share pages.",
   "collections_copies_notes_private_label": "Private notes",

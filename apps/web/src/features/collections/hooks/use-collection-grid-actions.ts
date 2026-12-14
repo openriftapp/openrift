@@ -45,6 +45,7 @@ export function useCollectionGridActions({
   const [moveOpen, setMoveOpen] = useState(false);
   const [disposeOpen, setDisposeOpen] = useState(false);
   const [addToListOpen, setAddToListOpen] = useState(false);
+  const [editDetailsOpen, setEditDetailsOpen] = useState(false);
   const [lendTarget, setLendTarget] = useState<LendTarget | null>(null);
   // Copy IDs the Move / Add-to-list / Dispose dialogs operate on, decoupled
   // from `selected` so a browse-mode right-click can target one card without
@@ -70,6 +71,8 @@ export function useCollectionGridActions({
       setMoveOpen(true);
     } else if (action === "addToList") {
       setAddToListOpen(true);
+    } else if (action === "editDetails") {
+      setEditDetailsOpen(true);
     } else {
       const ids = new Set(copyIds);
       setActionAnnotatedIds(
@@ -177,6 +180,8 @@ export function useCollectionGridActions({
     setDisposeOpen,
     addToListOpen,
     setAddToListOpen,
+    editDetailsOpen,
+    setEditDetailsOpen,
     lendTarget,
     setLendTarget,
     actionCopyIds,

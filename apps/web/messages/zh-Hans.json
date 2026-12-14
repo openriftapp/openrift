@@ -1402,6 +1402,7 @@
   "collections_selection_clear": "清除选择",
   "collections_selection_count": "已选{count}项",
   "collections_selection_dispose": "处置",
+  "collections_selection_edit_details": "编辑详情",
   "collections_selection_move": "移动",
   "collections_share_cta_body": "记录你拥有的卡牌，看看一本卡册值多少钱，再用这样的链接分享出去。",
   "collections_share_cta_title": "管理你自己的卡牌",
@@ -1679,6 +1680,30 @@
   "collections_copies_grader_placeholder": "选择评级机构",
   "collections_copies_grade_label": "评级分数",
   "collections_copies_altered_label": "改造卡（签名、彩绘或其他改动）",
+  "collections_bulk_details_keep": "保持不变",
+  "collections_bulk_details_altered_yes": "改造卡",
+  "collections_bulk_details_altered_no": "非改造卡",
+  "collections_bulk_details_save_failed": "无法保存详情。",
+  "collections_bulk_details_title": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "编辑 {count} 张实体卡",
+        "countPlural=*": "编辑 {count} 张实体卡"
+      }
+    }
+  ],
+  "collections_bulk_details_graded_hint": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} 张已评级的实体卡将失去评级。",
+        "countPlural=*": "{count} 张已评级的实体卡将失去评级。"
+      }
+    }
+  ],
   "collections_copies_notes_public_label": "公开备注",
   "collections_copies_notes_public_placeholder": "凡是能看到这张实体卡的地方都会显示，包括分享页面。",
   "collections_copies_notes_private_label": "私密备注",

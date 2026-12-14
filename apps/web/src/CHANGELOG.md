@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14
+
+### Highlights
+
+- feat(Collection): **Edit many copies at once** — set the condition or the altered mark on every selected copy.
+
 ## 2026-12-13
 
 ### Highlights

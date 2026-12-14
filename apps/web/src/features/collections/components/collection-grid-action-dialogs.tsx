@@ -1,6 +1,7 @@
 import type { CollectionResponse } from "@openrift/shared/types/api/collection";
 
 import { printingDisplayName } from "@/features/cards/lib/card-meta";
+import { BulkCopyDetailsDialog } from "@/features/collections/components/bulk-copy-details-dialog";
 import { DisposeDialog } from "@/features/collections/components/dispose-dialog";
 import { MoveDialog } from "@/features/collections/components/move-dialog";
 import type { CollectionGridActions } from "@/features/collections/hooks/use-collection-grid-actions";
@@ -27,6 +28,7 @@ export function CollectionGridActionDialogs({
   const handleDisposeOpenChange = actions.setDisposeOpen;
   const handleDisposeQuantityChange = actions.setDisposeQuantity;
   const handleAddToListOpenChange = actions.setAddToListOpen;
+  const handleEditDetailsOpenChange = actions.setEditDetailsOpen;
 
   return (
     <>
@@ -64,6 +66,12 @@ export function CollectionGridActionDialogs({
           onAdded={onAdded}
         />
       )}
+
+      <BulkCopyDetailsDialog
+        open={actions.editDetailsOpen}
+        onOpenChange={handleEditDetailsOpenChange}
+        copyIds={actions.actionCopyIds}
+      />
 
       {lendTarget ? (
         <LendCardDialog

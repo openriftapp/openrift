@@ -1402,6 +1402,7 @@
   "collections_selection_clear": "선택 해제",
   "collections_selection_count": "{count}개 선택됨",
   "collections_selection_dispose": "정리",
+  "collections_selection_edit_details": "정보 편집",
   "collections_selection_move": "이동",
   "collections_share_cta_body": "보유한 카드를 기록하고, 바인더의 가치를 확인하고, 이런 링크로 공유해 보세요.",
   "collections_share_cta_title": "내 카드도 기록해 보세요",
@@ -1679,6 +1680,30 @@
   "collections_copies_grader_placeholder": "평가 기관 선택",
   "collections_copies_grade_label": "등급",
   "collections_copies_altered_label": "변형됨 (사인, 페인팅 등 개조)",
+  "collections_bulk_details_keep": "그대로 두기",
+  "collections_bulk_details_altered_yes": "변형됨",
+  "collections_bulk_details_altered_no": "변형 안 됨",
+  "collections_bulk_details_save_failed": "정보를 저장하지 못했습니다.",
+  "collections_bulk_details_title": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "사본 {count}장 편집",
+        "countPlural=*": "사본 {count}장 편집"
+      }
+    }
+  ],
+  "collections_bulk_details_graded_hint": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "등급 평가된 사본 {count}장의 등급이 지워집니다.",
+        "countPlural=*": "등급 평가된 사본 {count}장의 등급이 지워집니다."
+      }
+    }
+  ],
   "collections_copies_notes_public_label": "공개 메모",
   "collections_copies_notes_public_placeholder": "공유 페이지를 포함해 이 사본이 보이는 곳마다 표시됩니다.",
   "collections_copies_notes_private_label": "비공개 메모",

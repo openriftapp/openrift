@@ -1402,6 +1402,7 @@
   "collections_selection_clear": "Effacer la sélection",
   "collections_selection_count": "{count} sélectionnées",
   "collections_selection_dispose": "Retirer",
+  "collections_selection_edit_details": "Modifier les détails",
   "collections_selection_move": "Déplacer",
   "collections_share_cta_body": "Notez ce que vous possédez, voyez ce que vaut un classeur et partagez-le avec un lien comme celui-ci.",
   "collections_share_cta_title": "Gardez la trace de vos propres cartes",
@@ -1679,6 +1680,30 @@
   "collections_copies_grader_placeholder": "Choisir un gradeur",
   "collections_copies_grade_label": "Note",
   "collections_copies_altered_label": "Altérée (signée, peinte ou modifiée autrement)",
+  "collections_bulk_details_keep": "Ne pas modifier",
+  "collections_bulk_details_altered_yes": "Altérée",
+  "collections_bulk_details_altered_no": "Non altérée",
+  "collections_bulk_details_save_failed": "Impossible d'enregistrer les détails.",
+  "collections_bulk_details_title": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Modifier {count} exemplaire",
+        "countPlural=*": "Modifier {count} exemplaires"
+      }
+    }
+  ],
+  "collections_bulk_details_graded_hint": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} exemplaire gradé perd sa note.",
+        "countPlural=*": "{count} exemplaires gradés perdent leur note."
+      }
+    }
+  ],
   "collections_copies_notes_public_label": "Notes publiques",
   "collections_copies_notes_public_placeholder": "Affichées partout où cet exemplaire est visible, y compris sur les pages partagées.",
   "collections_copies_notes_private_label": "Notes privées",

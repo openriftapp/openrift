@@ -229,11 +229,12 @@ export function useMoveCopies() {
  * Applies one metadata patch (condition, grading, notes, links) to a batch of
  * copies, optimistically.
  */
-export function useUpdateCopies() {
+export function useUpdateCopies(meta?: { inlineError: true }) {
   const userId = useUserId();
   const copiesCollection = useCopiesCollection();
 
   return useMutation({
+    meta,
     networkMode: "always",
     mutationFn: async ({ copyIds, patch }: { copyIds: string[]; patch: CopyMetadataPatch }) => {
       if (!userId || !copiesCollection) {

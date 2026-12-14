@@ -1,4 +1,4 @@
-import { BookOpenIcon, ListPlusIcon, Trash2Icon } from "lucide-react";
+import { BookOpenIcon, ListPlusIcon, PencilIcon, Trash2Icon } from "lucide-react";
 
 import { FloatingActionBar } from "@/components/floating-action-bar";
 import type { CollectionContextAction } from "@/features/cards/stores/card-row-actions-store";
@@ -39,6 +39,11 @@ export function CollectionSelectionBar({
           label: m.collections_selection_add_to_list(),
           icon: <ListPlusIcon />,
           onClick: () => openAction("addToList", [...selected]),
+        },
+        {
+          label: m.collections_selection_edit_details(),
+          icon: <PencilIcon />,
+          onClick: () => openAction("editDetails", [...selected]),
         },
         {
           label: m.collections_selection_dispose(),

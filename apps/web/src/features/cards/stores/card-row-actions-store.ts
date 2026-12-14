@@ -13,8 +13,13 @@ export interface CardRowClickModifiers {
   ctrl?: boolean;
 }
 
-/** "copyDetails" opens the per-copy metadata dialog; "lend" opens the lend-to-a-friend dialog. */
-export type CollectionContextAction = "move" | "addToList" | "lend" | "dispose" | "copyDetails";
+export type CollectionContextAction =
+  | "move"
+  | "addToList"
+  | "lend"
+  | "dispose"
+  | "copyDetails"
+  | "editDetails";
 
 /** "takeOff" opens a kept-vs-sold/traded chooser. */
 export type ListBulkAction = "move" | "copy" | "remove" | "takeOff";

@@ -1402,6 +1402,7 @@
   "collections_selection_clear": "Auswahl aufheben",
   "collections_selection_count": "{count} ausgewählt",
   "collections_selection_dispose": "Aussortieren",
+  "collections_selection_edit_details": "Details bearbeiten",
   "collections_selection_move": "Verschieben",
   "collections_share_cta_body": "Halte fest, was du besitzt, sieh, was ein Ordner wert ist, und teile ihn mit einem Link wie diesem.",
   "collections_share_cta_title": "Behalte deine eigenen Karten im Blick",
@@ -1679,6 +1680,30 @@
   "collections_copies_grader_placeholder": "Bewerter wählen",
   "collections_copies_grade_label": "Note",
   "collections_copies_altered_label": "Verändert (signiert, bemalt oder anderweitig bearbeitet)",
+  "collections_bulk_details_keep": "Nicht ändern",
+  "collections_bulk_details_altered_yes": "Verändert",
+  "collections_bulk_details_altered_no": "Nicht verändert",
+  "collections_bulk_details_save_failed": "Die Details konnten nicht gespeichert werden.",
+  "collections_bulk_details_title": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Exemplar bearbeiten",
+        "countPlural=*": "{count} Exemplare bearbeiten"
+      }
+    }
+  ],
+  "collections_bulk_details_graded_hint": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} bewertetes Exemplar verliert seine Note.",
+        "countPlural=*": "{count} bewertete Exemplare verlieren ihre Note."
+      }
+    }
+  ],
   "collections_copies_notes_public_label": "Öffentliche Notizen",
   "collections_copies_notes_public_placeholder": "Wird überall angezeigt, wo dieses Exemplar sichtbar ist, auch auf geteilten Seiten.",
   "collections_copies_notes_private_label": "Private Notizen",

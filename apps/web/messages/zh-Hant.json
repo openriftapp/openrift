@@ -1402,6 +1402,7 @@
   "collections_selection_clear": "清除選取",
   "collections_selection_count": "已選 {count} 項",
   "collections_selection_dispose": "處置",
+  "collections_selection_edit_details": "編輯詳細資料",
   "collections_selection_move": "移動",
   "collections_share_cta_body": "記錄你擁有的卡牌，看看一本卡冊值多少，並像這樣用連結分享出去。",
   "collections_share_cta_title": "追蹤你自己的卡牌",
@@ -1679,6 +1680,30 @@
   "collections_copies_grader_placeholder": "選擇評級機構",
   "collections_copies_grade_label": "評級分數",
   "collections_copies_altered_label": "改造（簽名、彩繪或其他改動）",
+  "collections_bulk_details_keep": "保持不變",
+  "collections_bulk_details_altered_yes": "改造",
+  "collections_bulk_details_altered_no": "未改造",
+  "collections_bulk_details_save_failed": "無法儲存詳細資料。",
+  "collections_bulk_details_title": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "編輯 {count} 張實體卡",
+        "countPlural=*": "編輯 {count} 張實體卡"
+      }
+    }
+  ],
+  "collections_bulk_details_graded_hint": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} 張已評級的實體卡將失去評級。",
+        "countPlural=*": "{count} 張已評級的實體卡將失去評級。"
+      }
+    }
+  ],
   "collections_copies_notes_public_label": "公開備註",
   "collections_copies_notes_public_placeholder": "凡是看得到這張實體卡的地方都會顯示，包括分享頁面。",
   "collections_copies_notes_private_label": "私人備註",
