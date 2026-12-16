@@ -15,6 +15,7 @@ import type {
   VirtualEntry,
 } from "./list-rule-eval.js";
 import { priceLookupFromMap } from "./price-lookup.js";
+import { catalogSearchVocabulary } from "./search-query/vocabulary.js";
 import { makePrinting as stubPrinting } from "./test-factories.js";
 import type { TradePreference } from "./types/api/trade-preferences.js";
 import type { Printing } from "./types/catalog.js";
@@ -62,6 +63,10 @@ function ownedCopy(overrides: Partial<OwnedCopyRow> & { copyId: string }): Owned
     cardId: "c1",
     collectionId: "col-1",
     reserved: false,
+    condition: null,
+    grader: null,
+    grade: null,
+    isAltered: false,
     ...overrides,
   };
 }
@@ -358,6 +363,7 @@ describe("evaluateListRule — trade", () => {
     finishes: ["normal", "foil", "metal"],
     rarities: ["common", "uncommon", "rare"],
     artVariants: ["normal", "altart"],
+    conditions: [],
   };
   const nicenessCatalog = [
     makePrinting("plain", "c1", { rarity: "common", finish: "normal" }),
@@ -448,6 +454,107 @@ describe("evaluateListRule — trade", () => {
       ownedCopies,
     });
     expect(out.map((entry) => entry.copyId)).toEqual(["cpRare"]);
+  });
+
+  it("offers only the copies that are themselves altered", () => {
+    const ownedCopies = [
+      ownedCopy({ copyId: "cp1", printingId: "p1", cardId: "c1", isAltered: true }),
+      ownedCopy({ copyId: "cp2", printingId: "p1", cardId: "c1" }),
+      ownedCopy({ copyId: "cp3", printingId: "p2", cardId: "c2" }),
+    ];
+    const out = evaluateListRule(
+      tradeRule({ filter: filters({ search: "copy:altered" }) }),
+      "copy",
+      {
+        catalog,
+        ownedCopies,
+      },
+    );
+    expect(out.map((e) => e.copyId)).toEqual(["cp1"]);
+  });
+
+  it("needs one copy to pass every copy clause, with conditions read best first", () => {
+    const ownedCopies = [
+      ownedCopy({
+        copyId: "cp1",
+        printingId: "p1",
+        cardId: "c1",
+        condition: "mint",
+        isAltered: true,
+      }),
+      ownedCopy({ copyId: "cp2", printingId: "p1", cardId: "c1", condition: "played" }),
+      ownedCopy({ copyId: "cp3", printingId: "p2", cardId: "c2", condition: "near-mint" }),
+    ];
+    const out = evaluateListRule(
+      tradeRule({ filter: filters({ search: "cond>=near-mint -copy:altered" }) }),
+      "copy",
+      {
+        catalog,
+        ownedCopies,
+        enumOrders: {
+          finishes: [],
+          rarities: [],
+          artVariants: [],
+          conditions: ["mint", "near-mint", "excellent", "played"],
+        },
+      },
+    );
+    expect(out.map((e) => e.copyId)).toEqual(["cp3"]);
+  });
+
+  it("reads a condition short code through the catalog vocabulary", () => {
+    const ownedCopies = [
+      ownedCopy({ copyId: "cp1", printingId: "p1", cardId: "c1", condition: "near-mint" }),
+      ownedCopy({ copyId: "cp2", printingId: "p1", cardId: "c1", condition: "played" }),
+    ];
+    const vocabulary = catalogSearchVocabulary({
+      printings: catalog,
+      sets: [],
+      enums: {
+        conditions: [
+          { slug: "near-mint", label: "Near Mint" },
+          { slug: "played", label: "Played" },
+        ],
+      },
+    });
+    const out = evaluateListRule(tradeRule({ filter: filters({ search: "cond:nm" }) }), "copy", {
+      catalog,
+      ownedCopies,
+      vocabulary,
+    });
+    expect(out.map((e) => e.copyId)).toEqual(["cp1"]);
+  });
+
+  it("neither keeps nor offers a pinned copy that fails a copy clause", () => {
+    const ownedCopies = [
+      ownedCopy({ copyId: "cp1", printingId: "p1", cardId: "c1" }),
+      ownedCopy({ copyId: "cp2", printingId: "p1", cardId: "c1", isAltered: true }),
+      ownedCopy({ copyId: "cp3", printingId: "p1", cardId: "c1", isAltered: true }),
+    ];
+    const out = evaluateListRule(
+      tradeRule({
+        filter: filters({ search: "copy:altered" }),
+        keepPerCard: { mode: "fixed", n: 1 },
+        keepCopyIds: ["cp1"],
+      }),
+      "copy",
+      { catalog, ownedCopies },
+    );
+    expect(out).toHaveLength(1);
+    expect(out[0]?.copyId).not.toBe("cp1");
+  });
+
+  it("keeps the rest of the search alongside a copy key", () => {
+    const ownedCopies = [
+      ownedCopy({ copyId: "cp1", printingId: "p1", cardId: "c1", isAltered: true }),
+      ownedCopy({ copyId: "cp2", printingId: "p2", cardId: "c2", isAltered: true }),
+    ];
+    const out = evaluateListRule(
+      tradeRule({ filter: filters({ search: "copy:altered -c2" }) }),
+      "copy",
+      { catalog, ownedCopies },
+    );
+    expect(out.map((e) => e.copyId)).toEqual(["cp1"]);
   });
 
   it("scopes to collectionIds when set", () => {
@@ -1347,6 +1454,7 @@ describe("evaluateListRules — trade combine (the Zeri matrix)", () => {
     finishes: ["normal", "foil", "metal"],
     rarities: ["common", "uncommon", "rare"],
     artVariants: ["normal", "altart"],
+    conditions: [],
   };
   const catalog = [
     makePrinting("z-plain", "zeri", { rarity: "common", finish: "normal" }),
@@ -1558,6 +1666,17 @@ describe("ownedCopyPrintingScope", () => {
       keepCopyIds: [],
     };
     expect(ownedCopyPrintingScope([rule], "card", { catalog }).toSorted()).toEqual(["p2"]);
+  });
+
+  it("a trade rule with copy keys scopes to every printing the rest of its filter matches", () => {
+    const rule: ListRule = {
+      kind: "trade",
+      filter: filters({ finishes: ["foil"], search: "copy:altered" }),
+      collectionIds: null,
+      keepPerCard: { mode: "fixed", n: 0 },
+      keepCopyIds: [],
+    };
+    expect(ownedCopyPrintingScope([rule], "card", { catalog })).toEqual(["p2"]);
   });
 
   it("a plain wish rule needs no copies at all", () => {
@@ -1780,6 +1899,7 @@ describe("trade rules — pinned copies and keep order", () => {
     finishes: ["normal", "foil"],
     rarities: ["common", "rare"],
     artVariants: ["normal", "altart"],
+    conditions: [],
   };
   const catalog = [
     makePrinting("flash-std", "flash", { rarity: "rare", finish: "foil" }),

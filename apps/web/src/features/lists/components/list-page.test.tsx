@@ -181,6 +181,10 @@ vi.mock("@/features/cards/hooks/use-card-data", () => ({
   }),
 }));
 
+vi.mock("@/features/lists/hooks/use-list-copy-search", () => ({
+  useListCopySearch: ({ entries }: { entries: unknown }) => ({ entries }),
+}));
+
 vi.mock("@/features/cards/hooks/use-card-filters", () => ({
   useFilterValues: () => ({
     filters: { ownedFilter: [], ownedCountMin: null, ownedCountMax: null },

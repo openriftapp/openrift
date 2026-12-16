@@ -198,6 +198,7 @@ export function BrowserToolbar({
         vocabulary={searchVocabulary.validation}
         valueLabel={searchVocabulary.valueLabel}
         alternatives={meta.searchAlternatives}
+        unsupportedKeys={meta.unsupportedSearchKeys}
       />
       <BrowserActiveFilters />
     </>

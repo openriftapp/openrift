@@ -64,7 +64,7 @@ function makeDb(queues: Record<string, Rows[]>): Kysely<Database> {
 
 const NOW = new Date("2026-06-01T00:00:00Z");
 
-const EMPTY_KEEP_ORDERS = { finishes: [], rarities: [], artVariants: [] };
+const EMPTY_KEEP_ORDERS = { finishes: [], rarities: [], artVariants: [], conditions: [] };
 
 const PROVIDERS: ListRuleProviders = {
   assembleCatalog: () => Promise.resolve({ printings: [], customTagAssignments: {} }),
@@ -135,6 +135,10 @@ function ownedCopy(overrides: Partial<OwnedCopyRow> & { copyId: string }): Owned
     cardId: "crd-1",
     collectionId: "col-1",
     reserved: false,
+    condition: null,
+    grader: null,
+    grade: null,
+    isAltered: false,
     ...overrides,
   };
 }

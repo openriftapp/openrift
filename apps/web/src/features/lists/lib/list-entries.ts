@@ -38,6 +38,14 @@ export function kindToView(kind: ListKind): "cards" | "printings" | "copies" {
   return "copies";
 }
 
+export function printingSides(
+  printing: Printing,
+  sidesByPrinting: ReadonlyMap<string, readonly Printing[]>,
+): readonly Printing[] {
+  const sides = sidesByPrinting.get(printing.printingId);
+  return sides && sides.length > 1 ? sides : [printing];
+}
+
 export function collectListPrintings(
   entries: readonly ListEntryDetailResponse[],
   printingsById: Record<string, Printing>,
@@ -54,8 +62,9 @@ export function collectListPrintings(
     if (!printing) {
       continue;
     }
-    const sides = entry.kind === "card" ? undefined : sidesByPrinting.get(printing.printingId);
-    for (const side of sides && sides.length > 1 ? sides : [printing]) {
+    for (const side of entry.kind === "card"
+      ? [printing]
+      : printingSides(printing, sidesByPrinting)) {
       const existing = entriesBySideKey.get(sideKey(side));
       if (existing) {
         existing.push(entry);

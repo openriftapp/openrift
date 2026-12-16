@@ -10,6 +10,7 @@ describe("enumsRepo", () => {
       finishes: ["normal", "foil"],
       rarities: ["normal", "foil"],
       artVariants: ["normal", "foil"],
+      conditions: ["normal", "foil"],
     });
   });
 

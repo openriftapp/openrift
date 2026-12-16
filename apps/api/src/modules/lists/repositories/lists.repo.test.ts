@@ -337,7 +337,7 @@ function countingProviders(catalog: Printing[] = CATALOG) {
     },
     enumOrders: () => {
       enumCalls++;
-      return Promise.resolve({ finishes: [], rarities: [], artVariants: [] });
+      return Promise.resolve({ finishes: [], rarities: [], artVariants: [], conditions: [] });
     },
     priceLookup: () => {
       priceCalls++;

@@ -3,6 +3,8 @@ import type { SearchCopy } from "@openrift/shared/search-query/evaluate";
 
 import type { StackedEntry } from "@/features/collections/lib/stacked-entry";
 
+export const NO_SEARCH_COPIES: readonly SearchCopy[] = [];
+
 export interface CopyFacets {
   conditions: readonly string[];
   altered: boolean | null;

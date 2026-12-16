@@ -1,6 +1,7 @@
 import { filterCards } from "@openrift/shared/filters";
 import { sideKey } from "@openrift/shared/printing-side";
 import type { ListEntryDetailResponse, ListKind } from "@openrift/shared/types/api/list";
+import type { Printing } from "@openrift/shared/types/catalog";
 
 import { useFilterValues } from "@/features/cards/hooks/use-card-filters";
 import { useCardSearchContext } from "@/features/cards/hooks/use-card-search-context";
@@ -11,6 +12,7 @@ import {
   applyOwnedBucketFilter,
   applyOwnedCountFilter,
 } from "@/features/collections/lib/owned-bucket";
+import { useListCopySearch } from "@/features/lists/hooks/use-list-copy-search";
 import { isRuleSourced, listGridSource } from "@/features/lists/lib/list-entries";
 import { useSession } from "@/hooks/use-session";
 import { useDisplayStore } from "@/stores/display-store";
@@ -36,15 +38,24 @@ export function useFilteredListEntries(
   const { data: ownedCountByPrinting } = useOwnedCount(Boolean(session?.user));
   const prices = usePrices();
   const favoriteMarketplace = useDisplayStore((state) => state.marketplaceOrder[0]);
-  const searchContext = useCardSearchContext({
-    getPrice: (printing) => prices.get(printing.printingId, favoriteMarketplace),
+  const getPrice = (printing: Printing) => prices.get(printing.printingId, favoriteMarketplace);
+  const copySearch = useListCopySearch({
+    kind,
+    entries,
+    filters,
+    getPrice,
     priceLookup: prices,
+  });
+  const searchContext = useCardSearchContext({
+    getPrice,
+    priceLookup: prices,
+    ...copySearch.list,
   });
 
   const ownedFilterActive = filters.ownedFilter.length > 0;
   const { listPrintings, entriesBySideKey, quantity, owned } = listGridSource(
     kind,
-    entries,
+    copySearch.entries,
     entries.some((entry) => isRuleSourced(entry.source)) ? filterState.entrySource : NO_SOURCES,
     printingsById,
     printingsByCardId,

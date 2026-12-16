@@ -4,7 +4,6 @@ import { computeFilterCounts } from "@openrift/shared/filters-counts";
 import { sortCards } from "@openrift/shared/filters-sort";
 import { sortByLanguageAndCanonicalRank } from "@openrift/shared/printing-select";
 import { countPrintings, sideKey, uniquePrintings } from "@openrift/shared/printing-side";
-import type { SearchCopy } from "@openrift/shared/search-query/evaluate";
 import { searchPredicate, searchUsesCopyKeys } from "@openrift/shared/search-query/evaluate";
 import type { SearchOrder } from "@openrift/shared/search-query/keys";
 import type { PriceLookup } from "@openrift/shared/types/api/pricing";
@@ -29,6 +28,7 @@ import {
   copyFacetsActive,
   matchesCopyFacets,
   narrowStacks,
+  NO_SEARCH_COPIES,
 } from "@/features/collections/lib/copy-facets";
 import {
   applyOwnedBucketFilter,
@@ -68,7 +68,6 @@ interface UseCollectionCardDataParams {
 }
 
 const NO_COPY_FACETS: CopyFacets = { conditions: [], altered: null, graded: null };
-const NO_COPIES: readonly SearchCopy[] = [];
 
 /**
  * Bridges useStackedCopies with the shared filter/sort pipeline so collection
@@ -184,7 +183,7 @@ export function useCollectionCardData({
   );
   const filterOptions = {
     ...searchContext,
-    getCopies: (p: Printing) => copiesByPrintingId.get(p.printingId) ?? NO_COPIES,
+    getCopies: (p: Printing) => copiesByPrintingId.get(p.printingId) ?? NO_SEARCH_COPIES,
   };
   const collectionPrintings = stacks.flatMap((stack) => stackSides(stack));
 

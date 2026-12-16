@@ -255,4 +255,33 @@ describe("RuleFilterEditor presence folding", () => {
       expect.objectContaining({ markerSlugs: [], markerSlugsExclude: [], presence: {} }),
     );
   });
+
+  it("notes under the search that copy keys match nothing in a rule", () => {
+    const value: CardFilters = { ...EMPTY_CARD_FILTERS, search: "copy:altered" };
+    render(
+      <RuleFilterEditor
+        value={value}
+        onChange={() => {}}
+        priceMarketplace={null}
+        onPriceMarketplaceChange={() => {}}
+      />,
+    );
+
+    expect(screen.getByText(/match nothing here/u)).toBeInTheDocument();
+  });
+
+  it("leaves out the note on a rule that reads copies", () => {
+    const value: CardFilters = { ...EMPTY_CARD_FILTERS, search: "copy:altered" };
+    render(
+      <RuleFilterEditor
+        value={value}
+        onChange={() => {}}
+        priceMarketplace={null}
+        onPriceMarketplaceChange={() => {}}
+        readsCopies
+      />,
+    );
+
+    expect(screen.queryByText(/match nothing here/u)).not.toBeInTheDocument();
+  });
 });

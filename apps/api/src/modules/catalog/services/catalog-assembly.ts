@@ -173,12 +173,13 @@ export interface RuleCatalog {
 }
 
 export async function assembleRuleCatalog(repos: Repos): Promise<RuleCatalog> {
-  const [response, assignments, formats, translations, windowRows] = await Promise.all([
+  const [response, assignments, formats, translations, windowRows, enumData] = await Promise.all([
     assembleCatalogResponse(repos),
     repos.customTags.assignmentsByCard(),
     repos.cardBans.listFormats(),
     repos.keywords.listAllTranslations(),
     repos.formatSets.listAll(),
+    repos.enums.all(),
   ]);
   const printings = joinCatalogPrintings(response);
   return {
@@ -194,6 +195,8 @@ export async function assembleRuleCatalog(repos: Repos): Promise<RuleCatalog> {
         ...response.enums,
         markers: response.markers,
         channels: response.distributionChannels,
+        conditions: enumData.conditions,
+        graders: enumData.graders,
       },
     }),
   };

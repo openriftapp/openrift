@@ -6,6 +6,7 @@
 
 - fix(Collection): **Moving several cards between lists** — copying or moving a selection to a list of another type did nothing and now asks for confirmation.
 - fix(Collection): **Copy counts on lists** — adding copies from a collection to a list of cards or printings sets each entry's quantity to the number of copies you added.
+- fix(Collection): **Copy filters on lists** — `copy:altered`, `cond:nm`, `grade` and `grader:` now work in a list's search and in the rules of a Copies list, which offer only the copies that match.
 
 ## 2026-12-14
 

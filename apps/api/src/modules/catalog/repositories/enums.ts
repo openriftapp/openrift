@@ -75,20 +75,22 @@ export function enumsRepo(db: Kysely<Database>) {
     },
 
     /**
-     * The reference orders a trade rule needs to rank owned copies by
-     * niceness: finish / rarity / art-variant slugs in ascending sort order,
-     * premium last.
+     * The reference orders a trade rule needs: finish / rarity / art-variant
+     * slugs premium last to rank owned copies, condition slugs best first for
+     * `cond>=` in its search.
      */
     async keepPriorityOrders(): Promise<KeepPriorityOrders> {
-      const [finishes, rarities, artVariants] = await Promise.all([
+      const [finishes, rarities, artVariants, conditions] = await Promise.all([
         db.selectFrom("finishes").select("slug").orderBy("sortOrder").execute(),
         db.selectFrom("rarities").select("slug").orderBy("sortOrder").execute(),
         db.selectFrom("artVariants").select("slug").orderBy("sortOrder").execute(),
+        db.selectFrom("conditions").select("slug").orderBy("sortOrder").execute(),
       ]);
       return {
         finishes: finishes.map((row) => row.slug),
         rarities: rarities.map((row) => row.slug),
         artVariants: artVariants.map((row) => row.slug),
+        conditions: conditions.map((row) => row.slug),
       };
     },
 

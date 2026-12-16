@@ -74,4 +74,9 @@ describe("describeSearchTerms", () => {
       { text: "No domain called “purple”, ignored", source: "d:purple", tone: "warning" },
     ]);
   });
+
+  it("flags a key the surface does not support", () => {
+    const terms = describeSearchTerms("copy:altered", {}, RAW, [], ["copy"]);
+    expect(terms.map((term) => term.text)).toEqual(["copy: isn't available here"]);
+  });
 });

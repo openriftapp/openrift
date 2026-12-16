@@ -711,6 +711,10 @@ export function copiesRepo(db: Kysely<Database>) {
           "cp.printingId as printingId",
           "p.cardId as cardId",
           "cp.collectionId as collectionId",
+          "cp.condition",
+          "cp.grader",
+          "cp.grade",
+          "cp.isAltered",
           sql<boolean>`(ctc.copy_id is not null)`.as("reserved"),
         ])
         .distinct()

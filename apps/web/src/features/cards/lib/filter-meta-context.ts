@@ -1,5 +1,6 @@
 import type { AvailableFilters } from "@openrift/shared/filters-available";
 import type { FilterCounts } from "@openrift/shared/filters-counts";
+import type { SearchKeyId } from "@openrift/shared/search-query/keys";
 import { createContext, use } from "react";
 
 import type { SearchAlternative } from "@/features/cards/lib/search-alternative";
@@ -15,6 +16,7 @@ export interface CardBrowserFilterMeta {
   entrySourceAvailable?: boolean;
   ownedBucketsHidden?: boolean;
   searchAlternatives?: readonly SearchAlternative[];
+  unsupportedSearchKeys?: readonly SearchKeyId[];
 }
 
 export interface CardBrowserFilterContextValue extends CardBrowserFilterMeta {

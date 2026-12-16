@@ -9,6 +9,7 @@ import { useCards } from "@/features/cards/hooks/use-cards";
 import { filterPrintingsByLanguages } from "@/features/cards/lib/filter-printings-by-languages";
 import { useOwnedCount } from "@/features/collections/hooks/use-owned-count";
 import { maxOwnedCount } from "@/features/collections/lib/owned-bucket";
+import { useListCopySearch } from "@/features/lists/hooks/use-list-copy-search";
 import {
   buildEntryByKey,
   buildItems,
@@ -55,16 +56,27 @@ export function useListEntryBrowserData({
   // useCardData and CardCell only support "cards" | "printings"; "copies" expands per-entry below.
   const dataView: "cards" | "printings" = view === "copies" ? "printings" : view;
 
-  const entrySourceAvailable = !showLibrary && entries.some((entry) => isRuleSourced(entry.source));
-  const fullList = collectListPrintings(entries, printingsById, printingsByCardId, sidesByPrinting);
-
   // Each map is threaded only while its filter is active: both change on every +/-,
   // and an unused map would still invalidate useCardData's memoization.
   const ownedFilterActive = filters.ownedFilter.length > 0;
+  const copySearch = useListCopySearch({
+    kind,
+    entries,
+    filters,
+    getPrice: (printing) => display.prices.get(printing.printingId, display.favoriteMarketplace),
+    priceLookup: display.prices,
+    getOwnedCount: ownedFilterActive
+      ? (printing) => ownedCountByPrinting?.[printing.printingId]
+      : undefined,
+  });
+
+  const entrySourceAvailable = !showLibrary && entries.some((entry) => isRuleSourced(entry.source));
+  const fullList = collectListPrintings(entries, printingsById, printingsByCardId, sidesByPrinting);
+
   const copiesFilterActive = filters.ownedCountMin !== null || filters.ownedCountMax !== null;
   const { listPrintings, entriesBySideKey, quantity, owned } = listGridSource(
     kind,
-    entries,
+    copySearch.entries,
     entrySourceAvailable ? filterState.entrySource : NO_SOURCES,
     printingsById,
     printingsByCardId,
@@ -116,6 +128,7 @@ export function useListEntryBrowserData({
     prices: display.prices,
     metaEnabled: !showLibrary,
     channels,
+    copySearch: copySearch.list,
   });
 
   // Computed unconditionally (not gated on showLibrary) so useCardData's memoization keeps toggling cheap.
@@ -148,6 +161,7 @@ export function useListEntryBrowserData({
     prices: display.prices,
     metaEnabled: showLibrary,
     channels,
+    copySearch: copySearch.personal,
   });
 
   const sortedCards = showLibrary ? catalogSortedCards : listSortedCards;

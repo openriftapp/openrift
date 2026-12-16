@@ -1,10 +1,12 @@
+import type { CopyResponse } from "@openrift/shared/types/api/collection";
 import type { ListEntryDetailResponse } from "@openrift/shared/types/api/list";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { renderHook } from "@testing-library/react";
 import { createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EMPTY_TRADE_PREFERENCE, stubPrinting } from "@/test/factories";
+import type * as OwnedCopySearch from "@/features/collections/hooks/use-owned-copy-search";
+import { EMPTY_TRADE_PREFERENCE, stubCopy, stubPrinting } from "@/test/factories";
 
 vi.mock("@/hooks/use-viewer-legality", () => ({
   useViewerLegality: () => ({ windows: [] }),
@@ -74,6 +76,13 @@ vi.mock("@/features/collections/hooks/use-owned-count", () => ({
   useOwnedCount: () => ({ data: { "p-vi-foil": 1 } }),
 }));
 
+let viewerCopies: CopyResponse[] = [];
+vi.mock("@/features/collections/hooks/use-owned-copy-search", async (importOriginal) => ({
+  ...(await importOriginal<typeof OwnedCopySearch>()),
+  useViewerCopies: (enabled: boolean) => (enabled ? viewerCopies : undefined),
+  useConditionOrder: () => ["mint", "near-mint", "excellent", "light-played"],
+}));
+
 vi.mock("@/features/cards/hooks/use-prices", () => ({
   usePrices: () => ({ get: () => undefined }),
 }));
@@ -138,6 +147,10 @@ function renderFiltered(
 const idsOf = (entries: readonly ListEntryDetailResponse[]) => entries.map((entry) => entry.id);
 
 describe("useFilteredListEntries", () => {
+  beforeEach(() => {
+    viewerCopies = [];
+  });
+
   it("keeps only rule-added entries under the From rule source filter", () => {
     const manual = cardEntry("e-vi", "card-vi", "Vi");
     const rule = { ...cardEntry("e-jinx", "card-jinx", "Jinx"), source: "rule" as const };
@@ -237,5 +250,57 @@ describe("useFilteredListEntries", () => {
     const { result } = renderFiltered(entries, { q: "Ekko" });
 
     expect(result.current.filteredEntries).toEqual([]);
+  });
+
+  it("keeps only the copies on a tradelist that are themselves altered", () => {
+    const entries = [
+      copyEntry("e-1", viNormal),
+      copyEntry("e-2", viNormal),
+      copyEntry("e-3", jinx),
+    ];
+    viewerCopies = [
+      stubCopy({ id: "copy-e-1", printingId: "p-vi", isAltered: true }),
+      stubCopy({ id: "copy-e-2", printingId: "p-vi" }),
+      stubCopy({ id: "copy-e-3", printingId: "p-jinx" }),
+    ];
+
+    const { result } = renderFiltered(entries, { q: "copy:altered" });
+
+    expect(idsOf(result.current.filteredEntries)).toEqual(["e-1"]);
+  });
+
+  it("needs one tradelist copy to pass every copy clause", () => {
+    const entries = [
+      copyEntry("e-1", viNormal),
+      copyEntry("e-2", viNormal),
+      copyEntry("e-3", jinx),
+    ];
+    viewerCopies = [
+      stubCopy({ id: "copy-e-1", printingId: "p-vi", condition: "near-mint", isAltered: true }),
+      stubCopy({ id: "copy-e-2", printingId: "p-vi", condition: "light-played" }),
+      stubCopy({ id: "copy-e-3", printingId: "p-jinx", condition: "mint" }),
+    ];
+
+    const { result } = renderFiltered(entries, { q: "cond>=near-mint -copy:altered" });
+
+    expect(idsOf(result.current.filteredEntries)).toEqual(["e-3"]);
+  });
+
+  it("matches a printing list against the viewer's own copies", () => {
+    const entries = [printingEntry("e-1", viNormal), printingEntry("e-2", jinx)];
+    viewerCopies = [stubCopy({ printingId: "p-jinx", isAltered: true })];
+
+    const { result } = renderFiltered(entries, { q: "copy:altered" });
+
+    expect(idsOf(result.current.filteredEntries)).toEqual(["e-2"]);
+  });
+
+  it("matches a card list against copies of any printing of the card", () => {
+    const entries = [cardEntry("e-vi", "card-vi", "Vi"), cardEntry("e-jinx", "card-jinx", "Jinx")];
+    viewerCopies = [stubCopy({ printingId: "p-vi-foil", isAltered: true })];
+
+    const { result } = renderFiltered(entries, { q: "copy:altered" });
+
+    expect(idsOf(result.current.filteredEntries)).toEqual(["e-vi"]);
   });
 });

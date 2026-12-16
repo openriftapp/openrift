@@ -64,6 +64,7 @@ export function ActiveFilters({
     searchVocabulary,
     searchValueLabel,
     queryFilterSpans,
+    meta?.unsupportedSearchKeys,
   );
   const {
     toggleArrayFilter,

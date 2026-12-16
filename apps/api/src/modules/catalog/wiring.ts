@@ -139,6 +139,7 @@ export function createCatalogRuleSources(
       finishes: rows.finishes.map((row) => row.slug),
       rarities: rows.rarities.map((row) => row.slug),
       artVariants: rows.artVariants.map((row) => row.slug),
+      conditions: rows.conditions.map((row) => row.slug),
     };
   };
 

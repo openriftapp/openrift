@@ -35,6 +35,10 @@ export function ownedCopiesFromCounts(
           cardId,
           collectionId: "",
           reserved: false,
+          condition: null,
+          grader: null,
+          grade: null,
+          isAltered: false,
         });
       }
     }
@@ -63,6 +67,10 @@ export function ownedCopiesFromCopyList(
         cardId,
         collectionId: copy.collectionId,
         reserved: false,
+        condition: copy.condition,
+        grader: copy.grader,
+        grade: copy.grade,
+        isAltered: copy.isAltered,
       });
     }
   }

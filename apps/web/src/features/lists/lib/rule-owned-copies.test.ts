@@ -48,7 +48,12 @@ describe("ownedCopiesFromCounts", () => {
 describe("ownedCopiesFromCopyList", () => {
   it("keeps a copy owned personally", () => {
     const printing = stubPrinting();
-    const copy = stubCopy({ printingId: printing.printingId, groupId: null });
+    const copy = stubCopy({
+      printingId: printing.printingId,
+      groupId: null,
+      condition: "near-mint",
+      isAltered: true,
+    });
     const printingsById: Record<string, Printing> = { [printing.printingId]: printing };
     const rows = ownedCopiesFromCopyList([copy], printingsById);
     expect(rows).toEqual([
@@ -58,6 +63,10 @@ describe("ownedCopiesFromCopyList", () => {
         cardId: printing.cardId,
         collectionId: copy.collectionId,
         reserved: false,
+        condition: "near-mint",
+        grader: null,
+        grade: null,
+        isAltered: true,
       },
     ]);
   });

@@ -1,4 +1,5 @@
 import type { SearchVocabulary } from "@openrift/shared/search-query/bind";
+import type { SearchKeyId } from "@openrift/shared/search-query/keys";
 
 import { SearchAlternativeLinks } from "@/features/cards/components/search-alternative-links";
 import { SearchTermChips } from "@/features/cards/components/search-term-chips";
@@ -13,6 +14,7 @@ interface SearchQueryLineProps {
   vocabulary: SearchVocabulary;
   valueLabel: SearchValueLabeler;
   alternatives?: readonly SearchAlternative[];
+  unsupportedKeys?: readonly SearchKeyId[];
 }
 
 export function SearchQueryLine({
@@ -21,11 +23,18 @@ export function SearchQueryLine({
   vocabulary,
   valueLabel,
   alternatives = [],
+  unsupportedKeys,
 }: SearchQueryLineProps) {
   const { filterState, queryFilterSpans } = useFilterValues();
   const { setSearch } = useFilterActions();
   const terms = showTerms
-    ? describeSearchTerms(filterState.search, vocabulary, valueLabel, queryFilterSpans)
+    ? describeSearchTerms(
+        filterState.search,
+        vocabulary,
+        valueLabel,
+        queryFilterSpans,
+        unsupportedKeys,
+      )
     : [];
   const shownAlternatives = filteredCount > 0 ? alternatives : [];
 

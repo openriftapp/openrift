@@ -1,10 +1,12 @@
 import type { CardSearchContext } from "./filters-shared.js";
 import { cardSearchContext } from "./filters-shared.js";
-import { filterCards } from "./filters.js";
+import { cardMatchContext, filterCards } from "./filters.js";
 import type { LegalityContext } from "./format-legality.js";
 import { getPlaysetSize } from "./playset.js";
 import { indexByPrinting } from "./printing-side.js";
 import type { SearchVocabulary } from "./search-query/bind.js";
+import type { SearchCopy } from "./search-query/evaluate.js";
+import { searchPredicate, searchUsesCopyKeys } from "./search-query/evaluate.js";
 import { isStandardPrinting } from "./standard.js";
 import type { EntrySource, ListKind } from "./types/api/list.js";
 import type { PriceLookup } from "./types/api/pricing.js";
@@ -23,8 +25,10 @@ import type {
 } from "./types/list-rule.js";
 import { ruleFiltersOnPrice } from "./types/list-rule.js";
 
-/** Reference-table orders (plain first, premium last) for keep/offer ranking. Never sourced from prices, so the split stays stable over time. */
-export type KeepPriorityOrders = Pick<EnumOrders, "finishes" | "rarities" | "artVariants">;
+/** Reference-table orders for keep/offer ranking (plain first, premium last; conditions best first). Never sourced from prices, so the split stays stable over time. */
+export type KeepPriorityOrders = Pick<EnumOrders, "finishes" | "rarities" | "artVariants"> & {
+  conditions: readonly string[];
+};
 
 function orderRank(order: readonly string[], slug: string): number {
   return order.indexOf(slug);
@@ -60,7 +64,7 @@ const EMPTY_TRADE_PREFERENCE: TradePreference = {
 };
 
 /** A copy owned by the list owner, fed into trade-rule evaluation. */
-export interface OwnedCopyRow {
+export interface OwnedCopyRow extends SearchCopy {
   copyId: string;
   printingId: string;
   cardId: string;
@@ -82,6 +86,7 @@ export interface RuleEvalContext {
 function ruleSearchContext(
   ctx: RuleEvalContext,
   getPrice: ((printing: Printing) => number | undefined) | undefined,
+  getCopies?: (printing: Printing) => readonly SearchCopy[],
 ): CardSearchContext {
   return cardSearchContext({
     vocabulary: ctx.vocabulary,
@@ -91,6 +96,8 @@ function ruleSearchContext(
     strict: true,
     getPrice,
     legality: ctx.legality,
+    getCopies,
+    conditionOrder: ctx.enumOrders?.conditions,
   });
 }
 
@@ -386,9 +393,13 @@ export function ownedCopyPrintingScope(
   };
   for (const rule of rules) {
     if (rule.kind === "trade") {
+      // Copy keys need the copies this scope decides to load, so it widens to the rule without its search.
+      const filter = searchUsesCopyKeys(rule.filter.search)
+        ? { ...rule.filter, search: "" }
+        : rule.filter;
       for (const printing of filterCards(
         ctx.catalog,
-        rule.filter,
+        filter,
         ruleSearchContext(ctx, rulePriceResolver(rule, ctx)),
       )) {
         scope.add(printing.printingId);
@@ -412,6 +423,41 @@ export function ownedCopyPrintingScope(
   return [...scope];
 }
 
+function tradeRuleMatches(
+  rule: TradeRule,
+  ctx: RuleEvalContext,
+  copies: readonly OwnedCopyRow[],
+): OwnedCopyRow[] {
+  const getPrice = rulePriceResolver(rule, ctx);
+  if (!searchUsesCopyKeys(rule.filter.search)) {
+    const passing = new Set(
+      filterCards(ctx.catalog, rule.filter, ruleSearchContext(ctx, getPrice)).map(
+        (printing) => `${printing.printingId}:${printing.cardId}`,
+      ),
+    );
+    return copies.filter((copy) => passing.has(`${copy.printingId}:${copy.cardId}`));
+  }
+  const copiesByPrinting = Map.groupBy(
+    [...new Map(copies.map((copy) => [copy.copyId, copy])).values()],
+    (copy) => copy.printingId,
+  );
+  const context = ruleSearchContext(
+    ctx,
+    getPrice,
+    (printing) => copiesByPrinting.get(printing.printingId) ?? [],
+  );
+  const sideByKey = new Map<string, Printing>();
+  for (const printing of filterCards(ctx.catalog, rule.filter, context)) {
+    sideByKey.set(`${printing.printingId}:${printing.cardId}`, printing);
+  }
+  const matchesQuery = searchPredicate(rule.filter.search, context.vocabulary, context.strict);
+  const matchContext = cardMatchContext(ctx.catalog, rule.filter, context);
+  return copies.filter((copy) => {
+    const side = sideByKey.get(`${copy.printingId}:${copy.cardId}`);
+    return side !== undefined && matchesQuery(side, { ...matchContext, copy });
+  });
+}
+
 /**
  * Groups a trade rule's candidate copies by `keepPer` (card or printing),
  * ordered keep-first via {@link copyKeepComparator}.
@@ -422,18 +468,13 @@ function tradeRulePools(
   cardById: Map<string, Card>,
   printingById: Map<string, Printing>,
 ): Map<string, TradeRulePool> {
-  const passing = new Set(
-    filterCards(ctx.catalog, rule.filter, ruleSearchContext(ctx, rulePriceResolver(rule, ctx))).map(
-      (printing) => `${printing.printingId}:${printing.cardId}`,
-    ),
-  );
   const excludedCollections = new Set(rule.collectionIdsExclude);
-  const candidates = (ctx.ownedCopies ?? []).filter(
+  const inCollections = (ctx.ownedCopies ?? []).filter(
     (copy) =>
       (rule.collectionIds === null || rule.collectionIds.includes(copy.collectionId)) &&
-      !excludedCollections.has(copy.collectionId) &&
-      passing.has(`${copy.printingId}:${copy.cardId}`),
+      !excludedCollections.has(copy.collectionId),
   );
+  const candidates = tradeRuleMatches(rule, ctx, inCollections);
   // A pin counts only on a rule that matches the copy, never through another rule in count modes.
   const candidateIds = new Set(candidates.map((copy) => copy.copyId));
   const pinned = new Set(rule.keepCopyIds.filter((copyId) => candidateIds.has(copyId)));

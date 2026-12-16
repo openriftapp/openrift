@@ -3,6 +3,7 @@ import { enumLabel } from "@openrift/shared/enum-label";
 import { filterCards } from "@openrift/shared/filters";
 import { getAvailableFilters } from "@openrift/shared/filters-available";
 import { countPrintings } from "@openrift/shared/printing-side";
+import { searchUsesCopyKeys } from "@openrift/shared/search-query/evaluate";
 import type { Marketplace } from "@openrift/shared/types/pricing";
 import type {
   CardFilters,
@@ -114,12 +115,14 @@ export function RuleFilterEditor({
   onChange,
   priceMarketplace,
   onPriceMarketplaceChange,
+  readsCopies = false,
 }: {
   value: CardFilters;
   onChange: (next: CardFilters) => void;
   /** Null until the price criterion is used. */
   priceMarketplace: Marketplace | null;
   onPriceMarketplaceChange: (marketplace: Marketplace) => void;
+  readsCopies?: boolean;
 }) {
   const { allPrintings, sets } = useCards();
   const { orders, labels } = useEnumOrders();
@@ -386,25 +389,29 @@ export function RuleFilterEditor({
     available: true,
     active: value.search.trim() !== "",
     node: (
-      <FilterRow
-        key="search"
-        label={m.lists_rule_dim_search()}
-        onRemove={() => {
-          patch({ search: "" });
-          setShownKeys((current) => current.filter((entry) => entry !== "search"));
-        }}
-      >
-        <Input
-          className="w-44"
-          placeholder={m.lists_rule_search_text_placeholder()}
-          value={value.search}
-          onChange={(event) => {
-            pin("search");
-            patch({ search: event.target.value });
+      <div key="search" className="flex flex-col gap-3">
+        <FilterRow
+          label={m.lists_rule_dim_search()}
+          onRemove={() => {
+            patch({ search: "" });
+            setShownKeys((current) => current.filter((entry) => entry !== "search"));
           }}
-          aria-label={m.lists_rule_search_text_aria()}
-        />
-      </FilterRow>
+        >
+          <Input
+            className="w-44"
+            placeholder={m.lists_rule_search_text_placeholder()}
+            value={value.search}
+            onChange={(event) => {
+              pin("search");
+              patch({ search: event.target.value });
+            }}
+            aria-label={m.lists_rule_search_text_aria()}
+          />
+        </FilterRow>
+        {!readsCopies && searchUsesCopyKeys(value.search) && (
+          <p className="text-muted-foreground -mt-1 text-sm">{m.lists_rule_search_copy_keys()}</p>
+        )}
+      </div>
     ),
   };
 

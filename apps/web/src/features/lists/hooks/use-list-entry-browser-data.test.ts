@@ -77,6 +77,18 @@ vi.mock("@/features/cards/hooks/use-card-thumbnail-display", () => ({
   useCardThumbnailDisplay: () => ({ favoriteMarketplace: "cardtrader", prices: undefined }),
 }));
 
+const { listCopySearch, personalCopySearch } = vi.hoisted(() => ({
+  listCopySearch: { conditionOrder: ["list"] },
+  personalCopySearch: { conditionOrder: ["personal"] },
+}));
+vi.mock("@/features/lists/hooks/use-list-copy-search", () => ({
+  useListCopySearch: ({ entries }: { entries: readonly ListEntryDetailResponse[] }) => ({
+    entries,
+    list: listCopySearch,
+    personal: personalCopySearch,
+  }),
+}));
+
 vi.mock("@/hooks/use-session", () => ({
   useSession: () => ({ data: { user: { id: "user-1" } } }),
 }));
@@ -158,5 +170,11 @@ describe("useListEntryBrowserData", () => {
     filterValues.ownedFilter = ["none"];
     const { call } = listViewCall();
     expect(call.ownedCountByPrinting).toEqual({ "p-vi": 2, "p-jinx": 0 });
+  });
+
+  it("searches the list grid through its own copies and the library through personal ones", () => {
+    listViewCall(true);
+    expect(cardDataCalls.at(-2)?.copySearch).toBe(listCopySearch);
+    expect(cardDataCalls.at(-1)?.copySearch).toBe(personalCopySearch);
   });
 });

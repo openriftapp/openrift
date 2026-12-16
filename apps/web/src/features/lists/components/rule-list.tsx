@@ -240,6 +240,7 @@ function RuleFields({
         onChange={(next) => setFilter(index, next)}
         priceMarketplace={rule.priceMarketplace}
         onPriceMarketplaceChange={(next: Marketplace) => setPriceMarketplace(index, next)}
+        readsCopies={isCopy}
       />
 
       {isCopy && (

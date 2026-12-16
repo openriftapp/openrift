@@ -244,8 +244,9 @@ export function describeSearchTerms(
   vocabulary: SearchVocabulary,
   valueLabel: SearchValueLabeler,
   shownByFilters: readonly SearchSpan[] = [],
+  unsupportedKeys: readonly SearchKeyId[] = [],
 ): SearchTermChip[] {
-  const resolved = resolveSearchQuery(parseSearchQuery(query), vocabulary);
+  const resolved = resolveSearchQuery(parseSearchQuery(query), vocabulary, unsupportedKeys);
   const root = resolved.root;
   const topLevel = root ? (root.kind === "and" ? root.children : [root]) : [];
   const nodes = topLevel.flatMap((node) => pruneIgnored(node) ?? []);

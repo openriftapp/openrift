@@ -1,5 +1,6 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
 import { sideKey } from "@openrift/shared/printing-side";
+import { COPY_KEYS } from "@openrift/shared/search-query/keys";
 import type {
   ListEntryDetailResponse,
   ListKind,
@@ -514,6 +515,7 @@ function SharedListGrid({
           hiddenSections={SHARED_HIDDEN_FILTER_SECTIONS}
           ownedCountMax={copiesCountMax}
           ownedBucketsHidden={!isLoggedIn}
+          unsupportedSearchKeys={COPY_KEYS}
         >
           <CardViewer
             items={items}

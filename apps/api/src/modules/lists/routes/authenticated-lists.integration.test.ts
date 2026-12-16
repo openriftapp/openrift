@@ -264,6 +264,46 @@ describe.skipIf(!ctx)("Lists routes (integration)", () => {
     });
   });
 
+  describe("GET /lists/:id with a copy key in a trade rule", () => {
+    it("offers only the copies whose own condition matches", async () => {
+      const collection = await db
+        .insertInto("collections")
+        .values({
+          userId: USER_ID,
+          name: `Condition binder ${Date.now()}`,
+          isInbox: false,
+          sortOrder: 1,
+        })
+        .returningAll()
+        .executeTakeFirstOrThrow();
+      const [nearMint] = await db
+        .insertInto("copies")
+        .values([
+          { collectionId: collection.id, printingId: PRINTING_1.id, condition: "near-mint" },
+          { collectionId: collection.id, printingId: PRINTING_1.id, condition: "played" },
+        ])
+        .returning("id")
+        .execute();
+      const id = await createList("Near mint only", "trade", "copy");
+      const rule = {
+        kind: "trade",
+        filter: { search: "cond:nm" },
+        collectionIds: [collection.id],
+        keepPerCard: { mode: "fixed", n: 0 },
+        keepCopyIds: [],
+      };
+      const patched = await app.fetch(
+        req("PATCH", `/lists/${id}`, { rules: [rule], expectedRulesVersion: 0 }),
+      );
+      expect(patched.status).toBe(200);
+
+      const detail = (await readJson(await app.fetch(req("GET", `/lists/${id}`)))) as {
+        entries: { copyId?: string }[];
+      };
+      expect(detail.entries.map((entry) => entry.copyId)).toEqual([nearMint?.id]);
+    });
+  });
+
   describe("POST /lists/:id/rules/drop", () => {
     it("keeps both pins from two concurrent drops", async () => {
       const id = await createList("Binder sort", "organize", "copy");

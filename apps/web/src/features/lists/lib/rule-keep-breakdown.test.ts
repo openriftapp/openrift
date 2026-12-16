@@ -6,7 +6,17 @@ import { stubPrinting } from "@/test/factories";
 import { cardEvalScope, ruleKeepBreakdown } from "./rule-keep-breakdown";
 
 function copy(copyId: string, printingId: string, cardId = "flash"): OwnedCopyRow {
-  return { copyId, printingId, cardId, collectionId: "col-1", reserved: false };
+  return {
+    copyId,
+    printingId,
+    cardId,
+    collectionId: "col-1",
+    reserved: false,
+    condition: null,
+    grader: null,
+    grade: null,
+    isAltered: false,
+  };
 }
 
 describe("ruleKeepBreakdown", () => {
