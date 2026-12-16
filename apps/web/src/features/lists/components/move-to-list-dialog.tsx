@@ -4,7 +4,10 @@ import { Suspense, useState } from "react";
 
 import { PickerDialogBody } from "@/components/picker-dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ConnectedMoveEntryDialogBody } from "@/features/lists/components/move-entry-dialog";
+import {
+  ConnectedMoveEntryDialogBody,
+  MoveSelectionConfirmBody,
+} from "@/features/lists/components/move-entry-dialog";
 import { listKindLabel } from "@/features/lists/lib/list-kind-label";
 import type { MoveEntrySubject, MoveMode, MoveResolution } from "@/features/lists/lib/list-move";
 import { hasTwoCards, moveNeedsDialog, movePickFor } from "@/features/lists/lib/list-move";
@@ -35,14 +38,15 @@ interface MoveToListDialogProps {
   source: { kind: ListKind; intent: ListIntent };
   /** The single entry being moved, or null for a multi-entry action. */
   subject: MoveEntrySubject | null;
+  selectionCount: number;
   selectionHasTwoCards?: boolean;
   onConfirm: (toList: ListResponse, resolution: MoveResolution | null) => void;
   isPending: boolean;
 }
 
 /**
- * Step one picks the target list; a wider kind or a changed intent adds the
- * confirmation and pick step from `MoveEntryDialogBody`.
+ * Step one picks the target list; a wider kind or a changed intent adds a
+ * confirmation step, with a printing or copy pick for a single entry.
  */
 export function MoveToListDialog({
   open,
@@ -51,6 +55,7 @@ export function MoveToListDialog({
   lists,
   source,
   subject,
+  selectionCount,
   selectionHasTwoCards = false,
   onConfirm,
   isPending,
@@ -99,6 +104,16 @@ export function MoveToListDialog({
               isPending={isPending}
             />
           </Suspense>
+        ) : target ? (
+          <MoveSelectionConfirmBody
+            mode={mode}
+            count={selectionCount}
+            sourceIntent={source.intent}
+            target={{ name: target.name, intent: target.intent }}
+            onConfirm={() => onConfirm(target, null)}
+            onCancel={() => setTarget(null)}
+            isPending={isPending}
+          />
         ) : (
           <PickerDialogBody
             key={session.count}

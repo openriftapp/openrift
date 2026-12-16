@@ -498,6 +498,7 @@ export function ListEntryBrowser({
               lists={moveTargetLists}
               source={{ kind, intent }}
               subject={moveSubject}
+              selectionCount={actionEntryIds.length}
               selectionHasTwoCards={actionHasTwoCards}
               onConfirm={handleBulkMove}
               isPending={movePending}

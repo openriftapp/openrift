@@ -1,8 +1,11 @@
-import type { ListResponse } from "@openrift/shared/types/api/list";
+import type { ListIntent, ListResponse } from "@openrift/shared/types/api/list";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/features/lists/components/move-entry-dialog", () => ({
+import type * as MoveEntryDialogModule from "@/features/lists/components/move-entry-dialog";
+
+vi.mock("@/features/lists/components/move-entry-dialog", async (importOriginal) => ({
+  ...(await importOriginal<typeof MoveEntryDialogModule>()),
   ConnectedMoveEntryDialogBody: () => null,
 }));
 
@@ -18,15 +21,16 @@ const LISTS = [
   stubList({ id: "o1", name: "Binder plan", kind: "card", intent: "organize" }),
 ];
 
-function renderDialog(onConfirm = vi.fn()) {
+function renderDialog(onConfirm = vi.fn(), sourceIntent: ListIntent = "wish") {
   render(
     <MoveToListDialog
       open
       onOpenChange={() => {}}
       mode="move"
       lists={LISTS}
-      source={{ kind: "card", intent: "wish" }}
+      source={{ kind: "card", intent: sourceIntent }}
       subject={null}
+      selectionCount={3}
       onConfirm={onConfirm}
       isPending={false}
     />,
@@ -65,5 +69,21 @@ describe("MoveToListDialog", () => {
     expect(
       screen.getByText("Lists that track printings or copies take one card at a time."),
     ).toBeInTheDocument();
+  });
+
+  it("confirms a multi-entry move onto a list of another intent", () => {
+    const onConfirm = renderDialog(vi.fn(), "organize");
+
+    fireEvent.click(screen.getByRole("option", { name: /^Wants/u }));
+    fireEvent.click(screen.getByRole("button", { name: "Move" }));
+
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("3 cards leave your organize list and join your wishlist."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Move" }));
+
+    expect(onConfirm).toHaveBeenCalledWith(LISTS[0], null);
   });
 });

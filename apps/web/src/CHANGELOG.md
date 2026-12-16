@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16
+
+### Other
+
+- fix(Collection): **Moving several cards between lists** — copying or moving a selection to a list of another type did nothing and now asks for confirmation.
+
 ## 2026-12-14
 
 ### Highlights

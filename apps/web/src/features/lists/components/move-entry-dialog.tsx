@@ -207,14 +207,84 @@ export function MoveEntryDialogBody({
           emptyText={m.lists_move_no_copies({ card: cardName })}
         />
       )}
-      <div className="flex justify-end gap-2 pt-2">
-        <Button variant="outline" onClick={onCancel} disabled={isPending}>
-          {m.common_cancel()}
-        </Button>
-        <Button type="submit" disabled={!canConfirm}>
-          {isPending ? text.pending() : text.confirm()}
-        </Button>
-      </div>
+      <MoveDialogFooter
+        mode={mode}
+        canConfirm={canConfirm}
+        onCancel={onCancel}
+        isPending={isPending}
+      />
+    </DialogForm>
+  );
+}
+
+function MoveDialogFooter({
+  mode,
+  canConfirm,
+  onCancel,
+  isPending,
+}: {
+  mode: MoveMode;
+  canConfirm: boolean;
+  onCancel: () => void;
+  isPending: boolean;
+}) {
+  const text = modeCopy(mode);
+  return (
+    <div className="flex justify-end gap-2 pt-2">
+      <Button variant="outline" onClick={onCancel} disabled={isPending}>
+        {m.common_cancel()}
+      </Button>
+      <Button type="submit" disabled={!canConfirm}>
+        {isPending ? text.pending() : text.confirm()}
+      </Button>
+    </div>
+  );
+}
+
+interface MoveSelectionConfirmBodyProps {
+  mode: MoveMode;
+  count: number;
+  sourceIntent: ListIntent;
+  target: { name: string; intent: ListIntent };
+  onConfirm: () => void;
+  onCancel: () => void;
+  isPending: boolean;
+}
+
+export function MoveSelectionConfirmBody({
+  mode,
+  count,
+  sourceIntent,
+  target,
+  onConfirm,
+  onCancel,
+  isPending,
+}: MoveSelectionConfirmBodyProps) {
+  const text = modeCopy(mode);
+  const submit = () => {
+    if (!isPending) {
+      onConfirm();
+    }
+  };
+
+  return (
+    <DialogForm onSubmit={submit}>
+      <DialogHeader>
+        <DialogTitle>{text.title({ list: target.name })}</DialogTitle>
+        <DialogDescription>
+          {text.crossIntentMulti({
+            count,
+            source: intentNoun(sourceIntent),
+            target: intentNoun(target.intent),
+          })}
+        </DialogDescription>
+      </DialogHeader>
+      <MoveDialogFooter
+        mode={mode}
+        canConfirm={!isPending}
+        onCancel={onCancel}
+        isPending={isPending}
+      />
     </DialogForm>
   );
 }
