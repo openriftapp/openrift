@@ -586,9 +586,7 @@ describe.skipIf(!ctx)("listsRepo (integration)", () => {
     expect(rows).toHaveLength(2);
   });
 
-  it("bulkCreateEntriesFromCopies dedups to distinct printings on a printing-kind list", async () => {
-    // Both copies are of the same PRINTING_1, so the printing-kind list ends
-    // up with a single entry even though two copies were dragged.
+  it("bulkCreateEntriesFromCopies sums copies of one printing into one printing entry", async () => {
     const copyA = await createTestCopy();
     const copyB = await createTestCopy();
     const list = await repo.create({
@@ -607,9 +605,13 @@ describe.skipIf(!ctx)("listsRepo (integration)", () => {
       true,
     );
     expect(result).toEqual({ added: 1, updated: 0, skipped: 0 });
+
+    const rows = await repo.entriesWithDetails(list.id, "printing", userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.quantity).toBe(2);
   });
 
-  it("bulkCreateEntriesFromCopies dedups to distinct cards on a card-kind list", async () => {
+  it("bulkCreateEntriesFromCopies sums copies of one card into one card entry", async () => {
     const copyA = await createTestCopy();
     const copyB = await createTestCopy();
     const list = await repo.create({
@@ -627,8 +629,11 @@ describe.skipIf(!ctx)("listsRepo (integration)", () => {
       [copyA.id, copyB.id],
       true,
     );
-    // Both copies are of the same card via PRINTING_1.
     expect(result).toEqual({ added: 1, updated: 0, skipped: 0 });
+
+    const rows = await repo.entriesWithDetails(list.id, "card", userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.quantity).toBe(2);
   });
 
   it("bulkCreateEntriesFromCopies bumps quantity on a second drag of the same copies", async () => {

@@ -172,6 +172,37 @@ describe("listsRepo", () => {
     ]);
   });
 
+  it.each([
+    ["card", { cardId: "bird", quantity: 2 }, { cardId: "fox", quantity: 1 }],
+    ["printing", { printingId: "p1", quantity: 2 }, { printingId: "p2", quantity: 1 }],
+  ] as const)(
+    "bulkCreateEntriesFromCopies sums copies into the quantity of a %s entry",
+    async (kind, first, second) => {
+      const repo = listsRepo(createMockDb([]));
+      repo.ownedCopyTargets = vi.fn(async () => [
+        { copyId: "c1", printingId: "p1", cardId: "bird", cardIds: ["bird"] },
+        { copyId: "c2", printingId: "p1", cardId: "bird", cardIds: ["bird"] },
+        { copyId: "c3", printingId: "p2", cardId: "fox", cardIds: ["fox"] },
+      ]) as never;
+      const bulkCreateEntries = vi.fn(async () => ({ inserted: 2, updated: 0 }));
+      repo.bulkCreateEntries = bulkCreateEntries as never;
+
+      const result = await repo.bulkCreateEntriesFromCopies(
+        "lst-1",
+        kind,
+        "u1",
+        ["c1", "c2", "c3"],
+        false,
+      );
+
+      expect(bulkCreateEntries).toHaveBeenCalledWith(kind, [
+        expect.objectContaining(first),
+        expect.objectContaining(second),
+      ]);
+      expect(result).toEqual({ added: 2, updated: 0, skipped: 0 });
+    },
+  );
+
   it("removeCollectionFromRules locks the rule rows it rewrites", async () => {
     const recording = createRecordingDb([
       [{ id: "lst-1", rules: [{ kind: "trade", collectionIds: ["col-1", "col-2"] }] }],

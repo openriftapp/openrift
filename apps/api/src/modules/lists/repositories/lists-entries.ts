@@ -108,7 +108,7 @@ export function listEntriesRepo(db: Kysely<Database>) {
           return kind === "copy"
             ? conflictTarget.doNothing()
             : conflictTarget.doUpdateSet({
-                quantity: sql<number>`list_entries.quantity + excluded.quantity`,
+                quantity: sql<number>`least(list_entries.quantity + excluded.quantity, ${MAX_LIST_ENTRY_QUANTITY})`,
               });
         })
         // xmax is the deleting/updating txid; 0 means the row was inserted, not updated.
@@ -127,12 +127,8 @@ export function listEntriesRepo(db: Kysely<Database>) {
     },
 
     /**
-     * Takes copy IDs and inserts entries in the shape required by the list's
-     * kind (distinct printing/card per copy for those kinds). The result
-     * drives the success-toast wording. `skipped` counts copy IDs that didn't
-     * qualify (see `personalOnly`); kind-dedup collapses (3 copies of one card
-     * → 1 card entry) are NOT counted as skipped — the user got the entry they
-     * wanted, the other copies folded into the same row.
+     * Copies of one printing or card sum into that entry's quantity. `skipped`
+     * counts copy IDs that didn't qualify (see `personalOnly`).
      */
     async bulkCreateEntriesFromCopies(
       listId: string,
@@ -167,45 +163,31 @@ export function listEntriesRepo(db: Kysely<Database>) {
             quantity: 1,
           });
         }
-      } else if (kind === "printing") {
-        const seen = new Set<string>();
-        for (const row of owned) {
-          if (seen.has(row.printingId)) {
-            continue;
-          }
-          seen.add(row.printingId);
-          values.push({
-            listId,
-            userId,
-            kind: "printing",
-            cardId: null,
-            printingId: row.printingId,
-            copyId: null,
-            quantity: 1,
-          });
-        }
       } else {
-        const seen = new Set<string>();
+        const byTarget = new Map<string, NewEntryValues>();
         for (const row of owned) {
           // A double-sided copy dropped from one card's tile lists that card.
           const cardId =
             preferredCardId !== undefined && row.cardIds.includes(preferredCardId)
               ? preferredCardId
               : row.cardId;
-          if (seen.has(cardId)) {
+          const targetId = kind === "printing" ? row.printingId : cardId;
+          const existing = byTarget.get(targetId);
+          if (existing) {
+            existing.quantity = Math.min(existing.quantity + 1, MAX_LIST_ENTRY_QUANTITY);
             continue;
           }
-          seen.add(cardId);
-          values.push({
+          byTarget.set(targetId, {
             listId,
             userId,
-            kind: "card",
-            cardId,
-            printingId: null,
+            kind,
+            cardId: kind === "card" ? cardId : null,
+            printingId: kind === "printing" ? row.printingId : null,
             copyId: null,
             quantity: 1,
           });
         }
+        values.push(...byTarget.values());
       }
 
       const result = await this.bulkCreateEntries(kind, values);
