@@ -21,6 +21,7 @@ import {
 } from "@/features/cards/components/filter-value-dropdown";
 import { useFilterActions, useFilterValues } from "@/features/cards/hooks/use-card-filters";
 import {
+  useOfferedFilterState,
   useSingleActiveFilterLabel,
   useVisibleFilterDimensions,
 } from "@/features/cards/hooks/use-filter-dimensions";
@@ -124,7 +125,7 @@ function MoreDimension({
   flag?: { label: string; state: boolean | null; count?: number; onToggle: () => void };
   anyCount?: number;
 }) {
-  if (options.length === 0) {
+  if (options.length === 0 && included.length === 0 && !excluded?.length) {
     return null;
   }
   const counts = new Map(
@@ -211,12 +212,14 @@ export function FilterMoreMenu({
     toggleStandard,
   } = actions;
   const { labels } = useEnumOrders();
+  const activeState = useOfferedFilterState();
   const visibleDimensions = useVisibleFilterDimensions({
     availableFilters,
     availableLanguages,
     hiddenSections,
     visibleCustomTagCategories,
     ownedCountMax,
+    activeState,
   });
   const singleActiveLabel = useSingleActiveFilterLabel({
     availableFilters,
@@ -228,7 +231,11 @@ export function FilterMoreMenu({
     visibleCustomTagCategories === undefined ? true : visibleCustomTagCategories.has(category),
   );
   const { categories: tagCategories, categoryByTag } = useTagCategories();
-  const tagGroups = groupTagsByCategory(availableFilters.tags, tagCategories, categoryByTag);
+  const tagGroups = groupTagsByCategory(
+    [...new Set([...availableFilters.tags, ...filterState.tags, ...filterState.tagsEx])],
+    tagCategories,
+    categoryByTag,
+  );
 
   /**
    * Variant and Stats resolve through their own axes (artVariants / finishes /

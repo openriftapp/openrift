@@ -809,10 +809,14 @@ export function filterDimension(key: string): FilterDimension {
 export function visibleFilterDimensions(
   input: FilterDimensionAvailability,
   hiddenSections?: ReadonlySet<string>,
+  activeState?: FilterDimensionState,
 ): ReadonlySet<string> {
   const visible = new Set<string>();
   for (const dimension of FILTER_DIMENSIONS) {
-    if (!hiddenSections?.has(dimension.section) && dimension.hasContent(input)) {
+    if (
+      !hiddenSections?.has(dimension.section) &&
+      (dimension.hasContent(input) || (activeState && dimension.activeCount(activeState) > 0))
+    ) {
       visible.add(dimension.key);
     }
   }

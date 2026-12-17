@@ -105,12 +105,13 @@ export function FilterRangeSections({
     <>
       {showCopies &&
         !hiddenSections?.has("owned") &&
-        ownedCountMax !== undefined &&
-        ownedCountMax > 0 && (
+        ((ownedCountMax ?? 0) > 0 ||
+          (scope === "copies" &&
+            (filterState.ownedCountMin !== null || filterState.ownedCountMax !== null))) && (
           <RangeFilterSection
             label={m.cards_filter_range_copies()}
             availableMin={0}
-            availableMax={ownedCountMax}
+            availableMax={ownedCountMax ?? 0}
             selectedMin={filterState.ownedCountMin}
             selectedMax={filterState.ownedCountMax}
             onChange={(min, max) => setOwnedCountRange(min, max)}
@@ -131,9 +132,12 @@ export function FilterRangeSections({
             : undefined;
         const hasNone =
           facetedHasNone ?? (hasNullKey ? (availableFilters[hasNullKey] as boolean) : false);
-        // Non-price ranges always render (disabled if degenerate); price hides
-        // entirely when no priced cards exist in the catalog.
-        if (key === "price" && available.max === 0) {
+        // Keep an active price range visible in More even without priced cards.
+        if (
+          key === "price" &&
+          available.max === 0 &&
+          (scope !== "price" || (ranges.price.min === null && ranges.price.max === null))
+        ) {
           return null;
         }
         return (

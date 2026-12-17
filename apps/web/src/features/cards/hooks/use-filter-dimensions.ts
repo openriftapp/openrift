@@ -42,7 +42,8 @@ export function useVisibleFilterDimensions({
   ownedCountMax,
   entrySourceAvailable,
   ownedBucketsHidden,
-}: FilterSurface): ReadonlySet<string> {
+  activeState,
+}: FilterSurface & { activeState?: FilterDimensionState }): ReadonlySet<string> {
   const { byCategory } = useCustomTagList();
   const meta = useFilterMetaOptional();
   const customTagCategoryCount = [...byCategory.keys()].filter((category) =>
@@ -58,10 +59,11 @@ export function useVisibleFilterDimensions({
       ownedBucketsHidden: ownedBucketsHidden ?? meta?.ownedBucketsHidden,
     },
     hiddenSections,
+    activeState,
   );
 }
 
-function useOfferedFilterState(): FilterDimensionState {
+export function useOfferedFilterState(): FilterDimensionState {
   const { filterState } = useFilterValues();
   const meta = useFilterMetaOptional();
   const sourceOff = meta?.entrySourceAvailable !== true && filterState.entrySource.length > 0;
