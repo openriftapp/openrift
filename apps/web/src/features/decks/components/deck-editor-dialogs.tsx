@@ -166,6 +166,8 @@ export function DeckEditorDialogs({
       {open.proxies && (
         <DeckPrintDialog
           kind="proxies"
+          cards={cards}
+          ownershipData={ownershipData}
           open
           onOpenChange={(next) => setDialogOpen("proxies", next)}
           deckId={deckId}

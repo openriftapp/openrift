@@ -1,4 +1,5 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
+import { isCountedZone } from "@openrift/shared/deck-zones";
 import type { CatalogResponse } from "@openrift/shared/types/api/catalog";
 import { useQueryClient } from "@tanstack/react-query";
 import { FileTextIcon, PrinterIcon } from "lucide-react";
@@ -26,11 +27,15 @@ import { Switch } from "@/components/ui/switch";
 import { CardPlaceholderImage } from "@/features/cards/components/card-placeholder-image";
 import { catalogKeys } from "@/features/cards/lib/cards-query-keys";
 import type { CatalogEntry } from "@/features/cards/lib/catalog-queries";
+import { catalogQueryOptions } from "@/features/cards/lib/catalog-queries";
 import { useDeckCards } from "@/features/decks/hooks/use-deck-builder";
 import { useLocalDeckImageBody } from "@/features/decks/hooks/use-local-deck-image-body";
 import { useIsLocalDeck } from "@/features/decks/hooks/use-local-decks";
+import { useViewerDeckOwnership } from "@/features/decks/hooks/use-viewer-deck-ownership";
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import { sortCardsLikeSidebar } from "@/features/decks/lib/deck-card-sort";
+import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
+import { rowOwnership } from "@/features/decks/lib/deck-ownership-types";
 import type { LocalDeckImageBody } from "@/features/decks/lib/local-deck-image-body";
 import { isLocalDeck } from "@/features/decks/lib/local-decks-collection";
 import type { PublicDeckSource } from "@/features/decks/lib/public-deck-source";
@@ -237,13 +242,18 @@ function ProxyPrintPanel({
   cards,
   deckId,
   deckName,
+  ownershipData,
+  publicDeck,
   onDone,
 }: {
   cards: DeckBuilderCard[];
   deckId: string;
   deckName: string;
+  ownershipData?: DeckOwnershipData;
+  publicDeck: boolean;
   onDone: () => void;
 }) {
+  const [scope, setScope] = useState<"all" | "missing">("all");
   const [renderMode, setRenderMode] = useState<ProxyRenderMode>("image");
   const [pageSize, setPageSize] = useState<ProxyPageSize>("a4");
   const [cutLines, setCutLines] = useState(false);
@@ -255,14 +265,25 @@ function ProxyPrintPanel({
   const renderHandoff = useConstant(createRenderHandoff);
   const queryClient = useQueryClient();
   const languages = useDisplayStore((state) => state.languages);
+  const marketplace = useDisplayStore((state) => state.marketplaceOrder[0]);
+  const { data: session } = useSession();
+  const isLoggedIn = Boolean(session?.user);
+  const viewerOwnership = useViewerDeckOwnership(cards, {
+    enabled: publicDeck && isLoggedIn,
+    isLoggedIn,
+    marketplace,
+  });
+  const ownership = ownershipData ?? viewerOwnership;
+  const printCards =
+    scope === "all"
+      ? cards
+      : cards.flatMap((card) => {
+          const quantity = rowOwnership(ownership, card)?.unowned ?? 0;
+          return isCountedZone(card.zone) && quantity > 0 ? [{ ...card, quantity }] : [];
+        });
 
   const handleGenerate = async () => {
-    if (cards.length === 0) {
-      return;
-    }
-
-    const catalog = queryClient.getQueryData<CatalogEntry>(catalogKeys.all)?.catalog;
-    if (!catalog) {
+    if (printCards.length === 0) {
       return;
     }
 
@@ -271,9 +292,12 @@ function ProxyPrintPanel({
     setPreviewUrl(null);
 
     try {
+      const entry =
+        queryClient.getQueryData<CatalogEntry>(catalogKeys.all) ??
+        (await queryClient.query(catalogQueryOptions));
       await generateProxyPdf({
-        cards,
-        catalog,
+        cards: printCards,
+        catalog: entry.catalog,
         languages,
         renderMode,
         pageSize,
@@ -300,6 +324,31 @@ function ProxyPrintPanel({
   return (
     <DialogForm onSubmit={() => void handleGenerate()}>
       <div className="flex flex-col gap-4">
+        {(ownership !== undefined || scope === "missing") && (
+          <Field>
+            <FieldLabel htmlFor="proxy-scope">{m.decks_dialog_print_proxy_scope()}</FieldLabel>
+            <SimpleSelect<"all" | "missing">
+              id="proxy-scope"
+              items={[
+                { value: "all", label: m.decks_dialog_print_proxy_scope_all() },
+                {
+                  value: "missing",
+                  label: m.decks_dialog_print_proxy_scope_missing(),
+                  disabled: ownership === undefined,
+                },
+              ]}
+              value={scope}
+              onChange={setScope}
+              disabled={generating}
+              className="w-full"
+            />
+            {scope === "missing" && ownership !== undefined && printCards.length === 0 && (
+              <p className="text-muted-foreground text-sm">
+                {m.decks_dialog_print_proxy_scope_empty()}
+              </p>
+            )}
+          </Field>
+        )}
         <Field>
           <FieldLabel htmlFor="proxy-render-mode">{m.decks_dialog_print_render_mode()}</FieldLabel>
           <SimpleSelect
@@ -351,7 +400,7 @@ function ProxyPrintPanel({
           type="submit"
           className="self-start"
           pending={generating}
-          disabled={cards.length === 0}
+          disabled={printCards.length === 0}
         >
           <PrinterIcon className="size-4" />
           {generating
@@ -636,6 +685,8 @@ interface DeckPrintDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   cards?: DeckBuilderCard[];
+  ownershipData?: DeckOwnershipData;
+  publicDeck?: boolean;
 }
 
 function printTitles(): Record<DeckPrintKind, string> {
@@ -652,6 +703,8 @@ export function DeckPrintDialog({
   open,
   onOpenChange,
   cards: cardsProp,
+  ownershipData,
+  publicDeck = false,
 }: DeckPrintDialogProps) {
   // Subscribing only when cardsProp is omitted keeps the deck-list menus from
   // opening one draft per row; the editor still gets the live draft.
@@ -670,6 +723,8 @@ export function DeckPrintDialog({
             cards={cards}
             deckId={deckId}
             deckName={deckName}
+            ownershipData={ownershipData}
+            publicDeck={publicDeck}
             onDone={() => onOpenChange(false)}
           />
         ) : (
