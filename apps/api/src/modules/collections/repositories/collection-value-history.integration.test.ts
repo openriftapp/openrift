@@ -318,6 +318,60 @@ describe.skipIf(!ctx)("collection value history (integration)", () => {
     await repo.refreshLatestPrices();
   });
 
+  it("keeps a proxy out of current and historical value even after removal", async () => {
+    const history = () =>
+      repo.collectionValueTimeSeries({
+        userId,
+        marketplace: mpTcg,
+        collectionIds: [collectionId],
+        cutoff: null,
+        scope: {},
+      });
+    const before = await history();
+    const value = await repo.singleCollectionValue(collectionId, mpTcg);
+    const copy = await db
+      .insertInto("copies")
+      .values({ printingId: normalPrintingId, collectionId, isProxy: true })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    await db
+      .insertInto("collectionEvents")
+      .values({
+        userId,
+        action: "added",
+        printingId: normalPrintingId,
+        copyId: copy.id,
+        toCollectionId: collectionId,
+        createdAt: dayOffset(2),
+      })
+      .execute();
+    expect(await repo.singleCollectionValue(collectionId, mpTcg)).toEqual(value);
+    const values = await repo.collectionValues([collectionId], mpTcg);
+    expect(values.get(collectionId)).toEqual(value);
+    expect(await history()).toEqual(before);
+    await db.updateTable("copies").set({ isProxy: false }).where("id", "=", copy.id).execute();
+    const realCopyValue = await repo.singleCollectionValue(collectionId, mpTcg);
+    const realCopyHistory = await history();
+    expect(realCopyValue?.totalValueCents).toBe(300);
+    expect(realCopyHistory.at(-1)?.valueCents).toBe(300);
+    await db.updateTable("copies").set({ isProxy: true }).where("id", "=", copy.id).execute();
+    expect(await history()).toEqual(before);
+
+    await db
+      .insertInto("collectionEvents")
+      .values({
+        userId,
+        action: "removed",
+        printingId: normalPrintingId,
+        copyId: copy.id,
+        fromCollectionId: collectionId,
+        createdAt: dayOffset(0),
+      })
+      .execute();
+    await db.deleteFrom("copies").where("id", "=", copy.id).execute();
+    expect(await history()).toEqual(before);
+  });
+
   it("ends the series on the same value the Stats card shows", async () => {
     const series = await repo.collectionValueTimeSeries({
       userId,

@@ -422,6 +422,7 @@ export const copyMetadataResponseShape = {
   grade: z.number().nullable(),
   notesPublic: z.string().nullable(),
   isAltered: z.boolean(),
+  isProxy: z.boolean().optional(),
   /** Ordered photo/video links. */
   links: z.array(copyLinkSchema),
 };

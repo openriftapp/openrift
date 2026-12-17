@@ -35,6 +35,7 @@ type QueryFilterFlag =
   | "signed"
   | "overnumbered"
   | "altered"
+  | "proxy"
   | "graded"
   | "errata"
   | "noImage"
@@ -100,6 +101,7 @@ const FLAGS: readonly QueryFilterFlag[] = [
   "signed",
   "overnumbered",
   "altered",
+  "proxy",
   "graded",
   "errata",
   "noImage",
@@ -325,7 +327,7 @@ function clauseTarget(
     case "copy": {
       return {
         kind: "flag",
-        flag: node.value === "altered" ? "altered" : "graded",
+        flag: node.value === "altered" ? "altered" : node.value === "proxy" ? "proxy" : "graded",
         value: !negated,
       };
     }

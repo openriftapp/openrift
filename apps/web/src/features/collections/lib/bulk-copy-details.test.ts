@@ -13,6 +13,12 @@ describe("bulkCopyDetailsPatch", () => {
     expect(bulkCopyDetailsPatch({ condition: BULK_KEEP, altered: BULK_KEEP })).toEqual({});
   });
 
+  it("sets or clears proxy status independently of condition and alterations", () => {
+    const unchanged = { condition: BULK_KEEP, altered: BULK_KEEP };
+    expect(bulkCopyDetailsPatch({ ...unchanged, proxy: "proxy" })).toEqual({ isProxy: true });
+    expect(bulkCopyDetailsPatch({ ...unchanged, proxy: "original" })).toEqual({ isProxy: false });
+  });
+
   it("sets only the condition", () => {
     expect(bulkCopyDetailsPatch({ condition: "near-mint", altered: BULK_KEEP })).toEqual({
       condition: "near-mint",

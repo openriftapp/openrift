@@ -225,6 +225,7 @@ export function marketplaceCollectionValueHistoryRepo(db: Kysely<Database>) {
           INNER JOIN collections col ON col.id = cp.collection_id
           INNER JOIN printings pr ON pr.id = cp.printing_id
           WHERE ${anchorCollectionClause}
+            AND NOT cp.is_proxy
             ${scopeFragment}
         ) held
         GROUP BY printing_id, acquired_on
@@ -276,6 +277,8 @@ export function marketplaceCollectionValueHistoryRepo(db: Kysely<Database>) {
         LEFT JOIN collections cf ON cf.id = ce.from_collection_id
         LEFT JOIN collections ctc ON ctc.id = ce.to_collection_id
         WHERE ${eventOwnerClause}
+          AND NOT ce.was_proxy
+          AND NOT EXISTS (SELECT 1 FROM copies cp WHERE cp.id = ce.copy_id AND cp.is_proxy)
           ${windowClause}
           ${scopeFragment}
         ORDER BY ce.created_at ASC

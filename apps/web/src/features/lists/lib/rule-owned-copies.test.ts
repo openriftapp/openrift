@@ -53,6 +53,7 @@ describe("ownedCopiesFromCopyList", () => {
       groupId: null,
       condition: "near-mint",
       isAltered: true,
+      isProxy: true,
     });
     const printingsById: Record<string, Printing> = { [printing.printingId]: printing };
     const rows = ownedCopiesFromCopyList([copy], printingsById);
@@ -67,6 +68,7 @@ describe("ownedCopiesFromCopyList", () => {
         grader: null,
         grade: null,
         isAltered: true,
+        isProxy: true,
       },
     ]);
   });

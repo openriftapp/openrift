@@ -1652,6 +1652,7 @@
     }
   ],
   "collections_copies_marker_altered": "Verändert",
+  "collections_copies_marker_proxy": "Proxy",
   "collections_copies_marker_note_public": "Öffentliche Notiz",
   "collections_copies_marker_note_private": "Private Notiz",
   "collections_copies_links": [
@@ -1680,9 +1681,11 @@
   "collections_copies_grader_placeholder": "Bewerter wählen",
   "collections_copies_grade_label": "Note",
   "collections_copies_altered_label": "Verändert (signiert, bemalt oder anderweitig bearbeitet)",
+  "collections_copies_proxy_label": "Proxy (vom Sammlungswert ausgeschlossen)",
   "collections_bulk_details_keep": "Nicht ändern",
   "collections_bulk_details_altered_yes": "Verändert",
   "collections_bulk_details_altered_no": "Nicht verändert",
+  "collections_bulk_details_proxy_no": "Kein Proxy",
   "collections_bulk_details_save_failed": "Die Details konnten nicht gespeichert werden.",
   "collections_bulk_details_title": [
     {

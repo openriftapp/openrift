@@ -102,7 +102,7 @@ export const IS_ALIASES: Readonly<Record<string, IsValue>> = {
 
 export const HAS_VALUES = ["errata", "image", "marker", "keyword", "tag"] as const;
 
-export const COPY_VALUES = ["altered", "graded"] as const;
+export const COPY_VALUES = ["altered", "graded", "proxy"] as const;
 
 export const COPY_KEYS: readonly SearchKeyId[] = ["cond", "copy", "grade", "grader"];
 

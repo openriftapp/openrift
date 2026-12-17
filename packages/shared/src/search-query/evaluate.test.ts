@@ -513,7 +513,7 @@ describe("search query evaluation", () => {
   describe("copy keys", () => {
     const COPIES: Record<string, SearchCopy[]> = {
       "p-garen": [
-        { condition: "near-mint", grader: null, grade: null, isAltered: false },
+        { condition: "near-mint", grader: null, grade: null, isAltered: false, isProxy: true },
         { condition: "light-played", grader: null, grade: null, isAltered: true },
       ],
       "p-annie": [
@@ -527,6 +527,11 @@ describe("search query evaluation", () => {
       conditionOrder: ["mint", "near-mint", "excellent", "good", "light-played"],
     };
     const copyNames = (search: string) => names(search, all, withCopies);
+
+    it("matches the proxy flag independently of altered on the same copy", () => {
+      expect(copyNames("copy:proxy")).toEqual(["Garen, Rugged"]);
+      expect(copyNames("copy:proxy copy:altered")).toEqual([]);
+    });
 
     it("matches a condition", () => {
       expect(copyNames("cond:near-mint")).toEqual(["Garen, Rugged"]);

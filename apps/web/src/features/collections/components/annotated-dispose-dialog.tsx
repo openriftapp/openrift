@@ -26,6 +26,9 @@ function recordedDetails(copy: CopyResponse, labels: EnumLabels): string[] {
       }),
     );
   }
+  if (copy.isProxy) {
+    parts.push(m.collections_copies_marker_proxy());
+  }
   if (copy.isAltered) {
     parts.push(m.collections_dialog_annotated_detail_altered());
   }

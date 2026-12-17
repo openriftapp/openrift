@@ -36,6 +36,7 @@ type CopyRow = Pick<
   | "notesPublic"
   | "notesPrivate"
   | "isAltered"
+  | "isProxy"
   | "links"
 > & {
   groupId: string | null;
@@ -56,6 +57,7 @@ type CopyMetadataRow = Pick<
   | "notesPublic"
   | "notesPrivate"
   | "isAltered"
+  | "isProxy"
   | "links"
 > & { collectionName: string };
 
@@ -66,6 +68,7 @@ const COPY_METADATA_COLUMNS = [
   "cp.notesPublic",
   "cp.notesPrivate",
   "cp.isAltered",
+  "cp.isProxy",
   "cp.links",
 ] as const;
 
@@ -376,6 +379,7 @@ export function copiesRepo(db: Kysely<Database>) {
           "notesPublic",
           "notesPrivate",
           "isAltered",
+          "isProxy",
           "links",
         ])
         .execute();
@@ -422,6 +426,7 @@ export function copiesRepo(db: Kysely<Database>) {
         notesPublic?: string | null;
         notesPrivate?: string | null;
         isAltered?: boolean;
+        isProxy?: boolean;
         links?: CopyLink[];
       },
     ): Promise<void> {
@@ -715,6 +720,7 @@ export function copiesRepo(db: Kysely<Database>) {
           "cp.grader",
           "cp.grade",
           "cp.isAltered",
+          "cp.isProxy",
           sql<boolean>`(ctc.copy_id is not null)`.as("reserved"),
         ])
         .distinct()

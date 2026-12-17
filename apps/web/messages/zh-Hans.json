@@ -1652,6 +1652,7 @@
     }
   ],
   "collections_copies_marker_altered": "改造卡",
+  "collections_copies_marker_proxy": "代牌",
   "collections_copies_marker_note_public": "公开备注",
   "collections_copies_marker_note_private": "私密备注",
   "collections_copies_links": [
@@ -1680,9 +1681,11 @@
   "collections_copies_grader_placeholder": "选择评级机构",
   "collections_copies_grade_label": "评级分数",
   "collections_copies_altered_label": "改造卡（签名、彩绘或其他改动）",
+  "collections_copies_proxy_label": "代牌（不计入收藏价值）",
   "collections_bulk_details_keep": "保持不变",
   "collections_bulk_details_altered_yes": "改造卡",
   "collections_bulk_details_altered_no": "非改造卡",
+  "collections_bulk_details_proxy_no": "非代牌",
   "collections_bulk_details_save_failed": "无法保存详情。",
   "collections_bulk_details_title": [
     {

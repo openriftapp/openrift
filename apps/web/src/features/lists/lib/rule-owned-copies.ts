@@ -71,6 +71,7 @@ export function ownedCopiesFromCopyList(
         grader: copy.grader,
         grade: copy.grade,
         isAltered: copy.isAltered,
+        isProxy: copy.isProxy ?? false,
       });
     }
   }

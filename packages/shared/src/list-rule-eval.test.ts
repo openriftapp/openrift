@@ -456,6 +456,18 @@ describe("evaluateListRule — trade", () => {
     expect(out.map((entry) => entry.copyId)).toEqual(["cpRare"]);
   });
 
+  it("matches proxy status per copy in dynamic rules", () => {
+    const ownedCopies = [
+      ownedCopy({ copyId: "proxy", printingId: "p1", cardId: "c1", isProxy: true }),
+      ownedCopy({ copyId: "original", printingId: "p1", cardId: "c1" }),
+    ];
+    const out = evaluateListRule(tradeRule({ filter: filters({ search: "copy:proxy" }) }), "copy", {
+      catalog,
+      ownedCopies,
+    });
+    expect(out.map((entry) => entry.copyId)).toEqual(["proxy"]);
+  });
+
   it("offers only the copies that are themselves altered", () => {
     const ownedCopies = [
       ownedCopy({ copyId: "cp1", printingId: "p1", cardId: "c1", isAltered: true }),

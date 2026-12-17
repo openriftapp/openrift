@@ -9,6 +9,7 @@ const COPY_METADATA = {
   notesPublic: "Pack fresh",
   notesPrivate: "Bought at Worlds",
   isAltered: false,
+  isProxy: true,
   links: [{ url: "https://example.com/front.jpg", label: "Front" }],
 };
 
@@ -50,6 +51,7 @@ describe("toPublicCopy", () => {
       grade: null,
       notesPublic: "Pack fresh",
       isAltered: false,
+      isProxy: true,
       links: [{ url: "https://example.com/front.jpg", label: "Front" }],
     });
     expect(result).not.toHaveProperty("notesPrivate");

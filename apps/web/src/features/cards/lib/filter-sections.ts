@@ -31,7 +31,7 @@ export const FILTER_PLACEMENT_UNITS: readonly FilterPlacementUnit[] = [
   { key: "noImage", sections: ["noImage"] },
   { key: "owned", sections: ["owned"] },
   { key: "source", sections: ["source"] },
-  { key: "copy", sections: ["conditions", "altered", "graded"] },
+  { key: "copy", sections: ["conditions", "altered", "proxy", "graded"] },
   { key: "price", sections: ["price"] },
 ];
 

@@ -8,11 +8,13 @@ export const BULK_UNALTERED = "__unaltered";
 export interface BulkCopyDetailsChoice {
   condition: string;
   altered: string;
+  proxy?: string;
 }
 
 export function bulkCopyDetailsPatch({
   condition,
   altered,
+  proxy = BULK_KEEP,
 }: BulkCopyDetailsChoice): CopyMetadataPatch {
   const patch: CopyMetadataPatch = {};
   if (condition === BULK_UNRECORDED) {
@@ -24,6 +26,9 @@ export function bulkCopyDetailsPatch({
   }
   if (altered !== BULK_KEEP) {
     patch.isAltered = altered === BULK_ALTERED;
+  }
+  if (proxy !== BULK_KEEP) {
+    patch.isProxy = proxy === "proxy";
   }
   return patch;
 }

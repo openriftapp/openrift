@@ -47,6 +47,15 @@ describe("matchesCopyFacets", () => {
     expect(matchesCopyFacets(nearMint, { ...NONE, graded: false })).toBe(true);
   });
 
+  it("filters proxy copies and exposes the filter only when a proxy exists", () => {
+    const proxy = { ...nearMint, isProxy: true };
+    expect(matchesCopyFacets(proxy, { ...NONE, proxy: true })).toBe(true);
+    expect(matchesCopyFacets(nearMint, { ...NONE, proxy: true })).toBe(false);
+    expect(matchesCopyFacets(proxy, { ...NONE, proxy: false })).toBe(false);
+    expect(availableCopyFilters([proxy], []).hasProxy).toBe(true);
+    expect(availableCopyFilters([nearMint], []).hasProxy).toBeUndefined();
+  });
+
   it("needs one copy to pass every facet", () => {
     expect(
       matchesCopyFacets(alteredPlayed, { ...NONE, conditions: ["played"], altered: false }),

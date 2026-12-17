@@ -1652,6 +1652,7 @@
     }
   ],
   "collections_copies_marker_altered": "Altered",
+  "collections_copies_marker_proxy": "Proxy",
   "collections_copies_marker_note_public": "Public note",
   "collections_copies_marker_note_private": "Private note",
   "collections_copies_links": [
@@ -1680,9 +1681,11 @@
   "collections_copies_grader_placeholder": "Pick a grader",
   "collections_copies_grade_label": "Grade",
   "collections_copies_altered_label": "Altered (signed, painted, or otherwise modified)",
+  "collections_copies_proxy_label": "Proxy (excluded from collection value)",
   "collections_bulk_details_keep": "Leave as is",
   "collections_bulk_details_altered_yes": "Altered",
   "collections_bulk_details_altered_no": "Not altered",
+  "collections_bulk_details_proxy_no": "Not a proxy",
   "collections_bulk_details_save_failed": "Couldn't save the details.",
   "collections_bulk_details_title": [
     {

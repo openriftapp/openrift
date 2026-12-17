@@ -321,6 +321,7 @@ function CopyEditor({
   );
   const [grader, setGrader] = useState<string>(copy.grader ?? "");
   const [gradeText, setGradeText] = useState<string>(copy.grade === null ? "" : String(copy.grade));
+  const [isProxy, setIsProxy] = useState(copy.isProxy ?? false);
   const [isAltered, setIsAltered] = useState(copy.isAltered);
   const [notesPublic, setNotesPublic] = useState(copy.notesPublic ?? "");
   const [notesPrivate, setNotesPrivate] = useState(copy.notesPrivate ?? "");
@@ -341,6 +342,7 @@ function CopyEditor({
       grader: isGraded ? grader : null,
       grade: isGraded ? Number(gradeText) : null,
       isAltered,
+      isProxy,
       notesPublic: notesPublic.trim() === "" ? null : notesPublic.trim(),
       notesPrivate: notesPrivate.trim() === "" ? null : notesPrivate.trim(),
       links: nonEmptyLinks.map((link): CopyLink => {
@@ -426,6 +428,13 @@ function CopyEditor({
             </Field>
           </div>
         )}
+
+        <Field orientation="horizontal">
+          <Switch id="copy-proxy" checked={isProxy} onCheckedChange={setIsProxy} />
+          <FieldLabel htmlFor="copy-proxy" className="font-normal">
+            {m.collections_copies_proxy_label()}
+          </FieldLabel>
+        </Field>
 
         <Field orientation="horizontal">
           <Switch id="copy-altered" checked={isAltered} onCheckedChange={setIsAltered} />

@@ -11,6 +11,7 @@ interface CopyMetadataFields {
   notesPublic: string | null;
   notesPrivate: string | null;
   isAltered: boolean;
+  isProxy: boolean;
   links: CopyLink[];
 }
 
@@ -37,6 +38,7 @@ export function toCopy(
     notesPublic: row.notesPublic,
     notesPrivate: row.notesPrivate,
     isAltered: row.isAltered,
+    isProxy: row.isProxy,
     links: row.links,
   };
 }
@@ -53,6 +55,7 @@ export function toPublicCopy(
     grade: row.grade,
     notesPublic: row.notesPublic,
     isAltered: row.isAltered,
+    isProxy: row.isProxy,
     links: row.links,
   };
 }

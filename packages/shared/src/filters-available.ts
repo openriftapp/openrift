@@ -40,6 +40,7 @@ export interface AvailableFilters {
 export interface AvailableCopyFilters {
   conditions: string[];
   hasAltered: boolean;
+  hasProxy?: boolean;
   hasGraded: boolean;
 }
 

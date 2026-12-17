@@ -57,6 +57,7 @@ export function FilterChipSections({
     toggleSigned,
     toggleOvernumbered,
     toggleAltered,
+    toggleProxy,
     toggleGraded,
     cyclePresence,
     toggleBanned,
@@ -90,6 +91,7 @@ export function FilterChipSections({
   const showSource = shows("source");
   const showConditions = shows("conditions");
   const showAltered = shows("altered");
+  const showProxy = shows("proxy");
   const showGraded = shows("graded");
   const showOversize = shows("cardSizes");
   const showSigned = shows("signed") && !shows("artVariants");
@@ -410,7 +412,7 @@ export function FilterChipSections({
       ),
     });
   }
-  if (showAltered || showGraded) {
+  if (showAltered || showProxy || showGraded) {
     entries.push({
       key: "copyFlags",
       label: m.cards_filter_unit_copy(),
@@ -421,6 +423,14 @@ export function FilterChipSections({
               label={m.collections_copies_marker_altered()}
               state={filterState.altered}
               onClick={toggleAltered}
+              triggerStyle={triggerStyle}
+            />
+          )}
+          {showProxy && (
+            <FlagBadge
+              label={m.collections_copies_marker_proxy()}
+              state={filterState.proxy}
+              onClick={toggleProxy}
               triggerStyle={triggerStyle}
             />
           )}
