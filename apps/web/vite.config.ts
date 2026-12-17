@@ -130,7 +130,7 @@ const reactCompilerBailoutGuard: Plugin = {
   },
 };
 
-// Disables source-map upload (keeps middleware auto-instrumentation) when
+// Skips source-map handling (keeps middleware auto-instrumentation) when
 // SENTRY_AUTH_TOKEN is absent, so this is safe in local/dev builds.
 const sentryPlugins = sentryTanstackStart({
   org: process.env.SENTRY_ORG,
@@ -138,7 +138,7 @@ const sentryPlugins = sentryTanstackStart({
   authToken: process.env.SENTRY_AUTH_TOKEN,
   release: { name: commitHash },
   sourcemaps: {
-    disable: !process.env.SENTRY_AUTH_TOKEN,
+    injectDebugIds: Boolean(process.env.SENTRY_AUTH_TOKEN),
   },
 });
 
