@@ -62,6 +62,7 @@ export interface StandingFacts extends Record<string, unknown> {
   opponentGameWinPct: number | null;
   entryStatus: MetaEntryStatus | null;
   legendName: string | null;
+  legendCardId?: string;
   sourceDeckId: string | null;
   provider: string;
 }

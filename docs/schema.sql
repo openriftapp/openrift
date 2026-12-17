@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict eHzihHckU7GpXsqMp4KY1a5w94MUZT0VA4TXiaDgeknwgVihxMHYrcI4ntiXsJJ
+\restrict ms0bATF9xhAHd4NFjVMeMd5jmxtQLrl9IUUsbzCxVNa4RUSZVBbIyOaCn3arvzK
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -3889,7 +3889,9 @@ CREATE TABLE public.playriftbound_event_standings (
     opponent_game_win_pct double precision,
     entry_status text,
     fetched_at timestamp with time zone DEFAULT now() NOT NULL,
+    legend_code text,
     CONSTRAINT chk_playriftbound_event_standings_entry_status CHECK (((entry_status IS NULL) OR (entry_status = ANY (ARRAY['complete'::text, 'eliminated'::text, 'dropped'::text])))),
+    CONSTRAINT chk_playriftbound_event_standings_legend_code CHECK ((legend_code <> ''::text)),
     CONSTRAINT chk_playriftbound_event_standings_match_points CHECK (((match_points IS NULL) OR (match_points >= 0))),
     CONSTRAINT chk_playriftbound_event_standings_player_name CHECK (((length(player_name) >= 1) AND (length(player_name) <= 80))),
     CONSTRAINT chk_playriftbound_event_standings_rank CHECK (((rank IS NULL) OR (rank >= 1))),
@@ -11852,5 +11854,5 @@ ALTER TABLE ONLY public.uvsgames_format_mappings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict eHzihHckU7GpXsqMp4KY1a5w94MUZT0VA4TXiaDgeknwgVihxMHYrcI4ntiXsJJ
+\unrestrict ms0bATF9xhAHd4NFjVMeMd5jmxtQLrl9IUUsbzCxVNa4RUSZVBbIyOaCn3arvzK
 

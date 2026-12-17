@@ -332,6 +332,8 @@ export interface PlayriftboundEventStandingsTable {
   gameWinPct: number | null;
   opponentGameWinPct: number | null;
   entryStatus: MetaEntryStatus | null;
+  /** A face short code with its set uppercased: `SFD-187`, `VEN-139a`. */
+  legendCode: string | null;
   fetchedAt: CreatedAt;
 }
 

@@ -19,6 +19,7 @@ import {
   uvsgamesStandingIdentity,
   venueLocalDay,
 } from "../lib/uvsgames-catalog.js";
+import type { MirrorCardRef } from "../repositories/mirror-results.js";
 import type { PlayloltcgStandingRow } from "../repositories/playloltcg-results.js";
 import type { TopdeckStandingRow } from "../repositories/topdeck-results.js";
 import type {
@@ -248,6 +249,12 @@ export function playriftboundStandingIdentity(row: {
   return row.playerId === null ? `ot${row.teamId}` : `o${row.playerId}`;
 }
 
+function legendOf(card?: MirrorCardRef): Pick<StandingFacts, "legendName" | "legendCardId"> {
+  return card === undefined
+    ? { legendName: null }
+    : { legendName: card.name, legendCardId: card.cardId };
+}
+
 async function playriftboundFacts(
   repos: Repos,
   externalId: string,
@@ -259,6 +266,20 @@ async function playriftboundFacts(
   }
   const allStandings = await repos.playriftboundResults.standings(externalId);
   const standings = allStandings.filter((row) => row.rank !== null);
+  const legendCards = await repos.playriftboundResults.legendCards(
+    standings.flatMap((row) => (row.legendCode === null ? [] : [row.legendCode])),
+  );
+  const unknownCodes = new Set(
+    standings.flatMap((row) =>
+      row.legendCode === null || legendCards.has(row.legendCode) ? [] : [row.legendCode],
+    ),
+  );
+  if (unknownCodes.size > 0) {
+    log.warn(
+      { externalId, codes: [...unknownCodes] },
+      "playriftbound legend codes not in the catalog",
+    );
+  }
   const location =
     listing.organizerAddress === null
       ? null
@@ -304,7 +325,7 @@ async function playriftboundFacts(
       gameWinPct: row.gameWinPct,
       opponentGameWinPct: row.opponentGameWinPct,
       entryStatus: row.entryStatus,
-      legendName: null,
+      ...legendOf(row.legendCode === null ? undefined : legendCards.get(row.legendCode)),
       sourceDeckId: null,
       provider: PLAYRIFTBOUND_PROVIDER,
     })),

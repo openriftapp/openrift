@@ -249,6 +249,7 @@ describe("projectTournamentDetail", () => {
         gameWinPct: 0.5,
         opponentGameWinPct: 0.5,
         entryStatus: null,
+        legendCode: null,
       },
       expect.objectContaining({ teamId: "t2", rank: 3, entryStatus: null }),
       expect.objectContaining({ teamId: "t3", rank: 2, entryStatus: "dropped" }),
@@ -430,6 +431,34 @@ describe("projectTournamentDetail", () => {
         playerName: "Teemo Main / Poro Snax",
       }),
     ]);
+  });
+
+  it("reads a player's revealed legend code with its set uppercased, and none for a team", () => {
+    const withLegend = (teamId: string, playerId: string, legend: string | null) => ({
+      esportsTeamId: teamId,
+      status: "ACTIVE",
+      player: {
+        id: playerId,
+        displayName: playerId,
+        tournamentConfig: { deck: { legend, visibility: "LEGEND" } },
+      },
+    });
+    const projected = projectTournamentDetail(
+      detail({
+        tournamentParticipants: [
+          withLegend("t1", "u1", "sfd-187"),
+          withLegend("t2", "u2", null),
+          withLegend("t5", "u6", "ven-139a"),
+          participant("t3", "u3", "Poro Snax"),
+          withLegend("t4", "u4", "OGN-247"),
+          withLegend("t4", "u5", "OGN-265"),
+        ],
+        stages: [],
+      }),
+    );
+    expect(
+      Object.fromEntries(projected?.standings.map((row) => [row.teamId, row.legendCode]) ?? []),
+    ).toEqual({ t1: "SFD-187", t2: null, t3: null, t4: null, t5: "VEN-139a" });
   });
 
   it("files a one-seat pairing as a bye, once, even when the round lists that bye too", () => {

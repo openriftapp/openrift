@@ -33,6 +33,7 @@ interface MergedStanding {
 function foldStanding(under: StandingFacts, over: StandingFacts): StandingFacts {
   const uvsgamesPlayerId = over.uvsgamesPlayerId ?? under.uvsgamesPlayerId;
   const withDeck = over.sourceDeckId === null ? under : over;
+  const withLegend = over.legendName === null && over.legendCardId === undefined ? under : over;
   return {
     identity: under.identity,
     unkeyedIdentity: under.unkeyedIdentity,
@@ -48,7 +49,8 @@ function foldStanding(under: StandingFacts, over: StandingFacts): StandingFacts 
     gameWinPct: over.gameWinPct ?? under.gameWinPct,
     opponentGameWinPct: over.opponentGameWinPct ?? under.opponentGameWinPct,
     entryStatus: over.entryStatus ?? under.entryStatus,
-    legendName: over.legendName ?? under.legendName,
+    legendName: withLegend.legendName,
+    legendCardId: withLegend.legendCardId,
     sourceDeckId: withDeck.sourceDeckId,
     provider: withDeck.provider,
   };
@@ -143,7 +145,8 @@ export async function promoteStandings(
 
   for (const { standing, existing: resolved } of standings) {
     const legendCardId =
-      standing.legendName === null ? null : resolveCardIdByName(cardIndex, standing.legendName);
+      standing.legendCardId ??
+      (standing.legendName === null ? null : resolveCardIdByName(cardIndex, standing.legendName));
     if (standing.legendName !== null && legendCardId === null) {
       unresolved.add(standing.legendName);
     }

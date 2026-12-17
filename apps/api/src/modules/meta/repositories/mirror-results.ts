@@ -17,7 +17,7 @@ export interface MirrorDeckCoverage {
   held: number;
 }
 
-interface MirrorCardRef {
+export interface MirrorCardRef {
   cardId: string;
   name: string;
   type: string;

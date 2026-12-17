@@ -169,6 +169,7 @@ interface PlayriftboundStandingProjection {
   gameWinPct: number | null;
   opponentGameWinPct: number | null;
   entryStatus: "dropped" | null;
+  legendCode: string | null;
 }
 
 export interface PlayriftboundPhaseProjection {
@@ -355,6 +356,12 @@ function gameName(value: unknown): string | null {
   return text(text(value)?.replace(/#.*$/u, ""));
 }
 
+function legendCodeOf(player: Record<string, unknown> | null | undefined): string | null {
+  const deck = record(record(player?.tournamentConfig)?.deck);
+  const code = text(deck?.legend);
+  return code === null ? null : code.replace(/^[a-z0-9]+-/iu, (set) => set.toUpperCase());
+}
+
 function projectStandings(
   tournament: Record<string, unknown>,
   rounds: readonly RoundRef[],
@@ -385,6 +392,7 @@ function projectStandings(
       gameWinPct: fraction(standing?.gameWinPercentage),
       opponentGameWinPct: fraction(standing?.opponentGameWinPercentage),
       entryStatus: members.every((member) => member.status === "DROPPED") ? "dropped" : null,
+      legendCode: players.length === 1 ? legendCodeOf(players[0]) : null,
     });
   }
   return projections;

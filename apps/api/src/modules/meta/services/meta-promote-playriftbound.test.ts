@@ -81,6 +81,7 @@ function standing(overrides: Partial<PlayriftboundStandingRow> = {}): Playriftbo
     gameWinPct: 0.75,
     opponentGameWinPct: 0.5,
     entryStatus: null,
+    legendCode: null,
     fetchedAt: NOW,
     ...overrides,
   };
@@ -97,7 +98,20 @@ describe("playriftbound promotion facts", () => {
   function repos(rows: PlayriftboundStandingRow[], row = listing()) {
     return {
       playriftboundEvents: { byKey: () => Promise.resolve(row) },
-      playriftboundResults: { standings: () => Promise.resolve(rows) },
+      playriftboundResults: {
+        standings: () => Promise.resolve(rows),
+        legendCards: (codes: readonly string[]) =>
+          Promise.resolve(
+            new Map(
+              codes
+                .filter((code) => code === "SFD-187")
+                .map((code) => [
+                  code,
+                  { cardId: "card-reksai", name: "Void Burrower", type: "legend" },
+                ]),
+            ),
+          ),
+      },
     } as unknown as Repos;
   }
 
@@ -136,6 +150,26 @@ describe("playriftbound promotion facts", () => {
     });
   });
 
+  it("names a legend by its card and leaves an uncatalogued code without one", async () => {
+    const facts = await factsFor(
+      repos([
+        standing({ legendCode: "SFD-187" }),
+        standing({ teamId: "t2", playerId: "p2", rank: 2, legendCode: "XYZ-001" }),
+        standing({ teamId: "t3", playerId: "p3", rank: 3 }),
+      ]),
+      "playriftbound",
+      TOURNAMENT_ID,
+      CONTEXT,
+    );
+    expect(
+      facts?.standings.map(({ legendName, legendCardId }) => [legendName, legendCardId]),
+    ).toEqual([
+      ["Void Burrower", "card-reksai"],
+      [null, undefined],
+      [null, undefined],
+    ]);
+  });
+
   it("falls back to registrations before any standings exist", async () => {
     const facts = await factsFor(repos([]), "playriftbound", TOURNAMENT_ID, CONTEXT);
     expect(facts?.event.playerCount).toBe(20);
@@ -144,7 +178,10 @@ describe("playriftbound promotion facts", () => {
   it("answers null for a tournament the mirror does not hold", async () => {
     const empty = {
       playriftboundEvents: { byKey: () => Promise.resolve(undefined) },
-      playriftboundResults: { standings: () => Promise.resolve([]) },
+      playriftboundResults: {
+        standings: () => Promise.resolve([]),
+        legendCards: () => Promise.resolve(new Map()),
+      },
     } as unknown as Repos;
     expect(await factsFor(empty, "playriftbound", TOURNAMENT_ID, CONTEXT)).toBeNull();
   });
@@ -287,6 +324,7 @@ describe("playriftbound pairings", () => {
         phases: () => Promise.resolve([phase()]),
         matches: riotMatches,
         standings: () => Promise.resolve([]),
+        legendCards: () => Promise.resolve(new Map()),
       },
       meta: {
         rawStandingsForEvent: () =>

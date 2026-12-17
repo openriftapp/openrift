@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17
+
+### Other
+
+- fix(Meta): **Legends at large events** — standings for events that reveal each player's legend, such as the Brazil Showdown, now show those legends.
+
 ## 2026-12-16
 
 ### Other

@@ -6,7 +6,8 @@ import type {
   PlayriftboundEventPhasesTable,
   PlayriftboundEventStandingsTable,
 } from "../../../db/tables/meta-sources.js";
-import { replaceRows, replaceUnderEventLock } from "./mirror-results.js";
+import type { MirrorCardRef } from "./mirror-results.js";
+import { cardsByShortCode, replaceRows, replaceUnderEventLock } from "./mirror-results.js";
 
 export type PlayriftboundStandingRow = Selectable<PlayriftboundEventStandingsTable>;
 export type PlayriftboundPhaseRow = Selectable<PlayriftboundEventPhasesTable>;
@@ -49,6 +50,10 @@ export function playriftboundResultsRepo(db: Kysely<Database>) {
         .orderBy("tableNumber", "asc")
         .orderBy("sourceMatchId", "asc")
         .execute();
+    },
+
+    legendCards(codes: readonly string[]): Promise<Map<string, MirrorCardRef>> {
+      return cardsByShortCode(db, "EN", codes);
     },
 
     /** Wholesale: one detail response is the whole event, and standings re-rank every round. */
