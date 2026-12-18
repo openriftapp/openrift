@@ -1,3 +1,4 @@
+import { compareWithLanguagePreference } from "./printing-select.js";
 import type { Printing, PrintingImage } from "./types/catalog.js";
 import { LOW_RARITIES, WellKnown } from "./well-known.js";
 
@@ -23,7 +24,8 @@ type FallbackCandidateFields = StandardCheckFields &
     | "images"
     | "fallbackArtMode"
     | "fallbackImageId"
-  >;
+    | "side"
+  > & { pairedSide?: { cardId: string } };
 
 export type FallbackArtTag =
   | { kind: "substitute" }
@@ -39,10 +41,13 @@ type FallbackTagFields = Pick<
   "language" | "markers" | "artVariant" | "isOvernumbered" | "isSigned" | "finish"
 >;
 
-/** What the shown artwork has that this printing's own would not. A pinned substitute has no printing behind it, so `artPrinting` is null. */
+/**
+ * The printing's treatments the shown artwork lacks, plus its language when that differs.
+ * A pinned substitute has no printing behind it, so `artPrinting` is null.
+ */
 export function fallbackArtDifferences(
   printing: FallbackTagFields,
-  artPrinting: Pick<Printing, "language"> | null,
+  artPrinting: FallbackTagFields | null,
 ): FallbackArtTag[] {
   const tags: FallbackArtTag[] = [];
   if (artPrinting === null) {
@@ -50,23 +55,30 @@ export function fallbackArtDifferences(
   } else if (printing.language !== artPrinting.language) {
     tags.push({ kind: "language", language: artPrinting.language });
   }
+  const artMarkers = new Set(artPrinting?.markers.map((marker) => marker.slug));
   for (const marker of printing.markers) {
-    tags.push({ kind: "marker", slug: marker.slug, label: marker.label });
+    if (!artMarkers.has(marker.slug)) {
+      tags.push({ kind: "marker", slug: marker.slug, label: marker.label });
+    }
   }
   const artVariant = printing.artVariant || WellKnown.artVariant.NORMAL;
-  if (artVariant !== WellKnown.artVariant.NORMAL) {
+  if (
+    artVariant !== WellKnown.artVariant.NORMAL &&
+    (artPrinting?.artVariant || WellKnown.artVariant.NORMAL) !== artVariant
+  ) {
     tags.push({ kind: "artVariant", slug: artVariant });
   }
-  if (printing.isOvernumbered) {
+  if (printing.isOvernumbered && !artPrinting?.isOvernumbered) {
     tags.push({ kind: "overnumbered" });
   }
-  if (printing.isSigned) {
+  if (printing.isSigned && !artPrinting?.isSigned) {
     tags.push({ kind: "signed" });
   }
   if (
-    printing.finish === WellKnown.finish.METAL ||
-    printing.finish === WellKnown.finish.METAL_DELUXE ||
-    printing.finish === WellKnown.finish.SHATTER_FOIL
+    (printing.finish === WellKnown.finish.METAL ||
+      printing.finish === WellKnown.finish.METAL_DELUXE ||
+      printing.finish === WellKnown.finish.SHATTER_FOIL) &&
+    artPrinting?.finish !== printing.finish
   ) {
     tags.push({ kind: "finish", slug: printing.finish });
   }
@@ -114,7 +126,7 @@ export function isStandardPrinting(printing: StandardCheckFields): boolean {
   return finish === WellKnown.finish.NORMAL && printing.hasFoilTwin !== true;
 }
 
-export interface StandardArtFallback<T = Printing> {
+export interface ArtFallback<T = Printing> {
   printing: T | null;
   image: PrintingImage;
 }
@@ -127,7 +139,7 @@ function resolvePinnedArt<T extends FallbackCandidateFields>(
   imageId: string,
   printing: T,
   candidates: readonly T[],
-): StandardArtFallback<T> {
+): ArtFallback<T> {
   const source = candidates.find(
     (c) => c.printingId !== printing.printingId && c.images.some((img) => img.imageId === imageId),
   );
@@ -141,7 +153,7 @@ function resolvePinnedArt<T extends FallbackCandidateFields>(
 export function findStandardArtFallback<T extends FallbackCandidateFields>(
   printing: T,
   candidates: readonly T[],
-): StandardArtFallback<T> | null {
+): ArtFallback<T> | null {
   if (printing.fallbackArtMode === "none") {
     return null;
   }
@@ -153,6 +165,7 @@ export function findStandardArtFallback<T extends FallbackCandidateFields>(
       (c) =>
         c.printingId !== printing.printingId &&
         c.cardId === printing.cardId &&
+        (c.pairedSide?.cardId !== c.cardId || c.side === printing.side) &&
         isStandardPrinting(c),
     )
     .toSorted((a, b) => a.canonicalRank - b.canonicalRank);
@@ -172,4 +185,50 @@ export function findStandardArtFallback<T extends FallbackCandidateFields>(
     }
   }
   return null;
+}
+
+type MatchingArtCandidate = FallbackCandidateFields & Pick<Printing, "setId" | "shortCode">;
+
+/**
+ * A premium printing first tries the same collector number in its language or EN,
+ * then the standard printing. Admin overrides behave as in {@link findStandardArtFallback}.
+ */
+export function findPrintingArtFallback<T extends MatchingArtCandidate>(
+  printing: T,
+  candidates: readonly T[],
+): ArtFallback<T> | null {
+  if (
+    printing.fallbackArtMode === "none" ||
+    (printing.fallbackArtMode === "pinned" && printing.fallbackImageId !== undefined) ||
+    isStandardPrinting(printing)
+  ) {
+    return findStandardArtFallback(printing, candidates);
+  }
+  const languages = [printing.language, WellKnown.language.EN];
+  const markerSlugs = new Set(printing.markers.map((marker) => marker.slug));
+  const closest = candidates
+    .filter(
+      (candidate) =>
+        candidate.cardId === printing.cardId &&
+        candidate.printingId !== printing.printingId &&
+        candidate.setId === printing.setId &&
+        candidate.shortCode === printing.shortCode &&
+        candidate.pairedSide?.cardId === printing.pairedSide?.cardId &&
+        (printing.pairedSide?.cardId !== printing.cardId || candidate.side === printing.side) &&
+        languages.includes(candidate.language) &&
+        candidate.artVariant === printing.artVariant &&
+        candidate.isOvernumbered === printing.isOvernumbered &&
+        candidate.isSigned === printing.isSigned &&
+        candidate.finish === printing.finish &&
+        candidate.rarity === printing.rarity &&
+        candidate.size === printing.size &&
+        candidate.markers.length === markerSlugs.size &&
+        candidate.markers.every((marker) => markerSlugs.has(marker.slug)),
+    )
+    .toSorted((a, b) => compareWithLanguagePreference(a, b, languages))
+    .find((candidate) => candidate.images.length > 0);
+  const image = closest?.images[0];
+  return closest && image
+    ? { printing: closest, image }
+    : findStandardArtFallback(printing, candidates);
 }

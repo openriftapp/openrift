@@ -8,7 +8,7 @@ import { CornerRibbon } from "@/features/cards/components/card-ribbons";
 import { FallbackArtBadges } from "@/features/cards/components/fallback-art-badges";
 import { FoilOverlay } from "@/features/cards/components/foil-overlay";
 import { SuggestImageNotice } from "@/features/cards/components/suggest-image-notice";
-import { useStandardArtFallback } from "@/features/cards/hooks/use-standard-art-fallback";
+import { useArtFallback } from "@/features/cards/hooks/use-art-fallback";
 import {
   CARD_BORDER_RADIUS,
   CARD_BORDER_RADIUS_LANDSCAPE,
@@ -37,7 +37,7 @@ export function CardImage({
   loading?: "lazy";
 }) {
   const { card } = printing;
-  const getFallbackArt = useStandardArtFallback();
+  const getFallbackArt = useArtFallback();
   const frontImage = printing.images[0] ?? null;
   const [imgLoaded, setImgLoaded] = useState(false);
   // Keyed by URL, not printing id, so a reused instance retries a new printing's image.

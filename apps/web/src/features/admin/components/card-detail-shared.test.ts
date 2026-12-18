@@ -401,6 +401,26 @@ describe("findDerivedArtPrinting", () => {
     expect(derived?.id).toBe("p2");
   });
 
+  it("resolves the back face of a same-card double-sided printing to the matching back", () => {
+    const pairedFace = { cardId: "card-1" } as AdminPrintingResponse["pairedFace"];
+    const treatment = { isOvernumbered: true, setId: "set-1", shortCode: "OGN-001", pairedFace };
+    const frFront = acceptedPrinting({ id: "p1", side: 1, language: "FR", ...treatment });
+    const frBack = acceptedPrinting({ id: "p1", side: 2, language: "FR", ...treatment });
+    const enFront = acceptedPrinting({ id: "p2", side: 1, ...treatment });
+    const enBack = acceptedPrinting({ id: "p2", side: 2, ...treatment });
+
+    const derived = findDerivedArtPrinting(
+      frBack,
+      [frFront, frBack, enFront, enBack],
+      [
+        printingImage({ printingId: "p2", face: "front" }),
+        printingImage({ id: "img2", printingId: "p2", face: "back", imageFileId: "file-2" }),
+      ],
+    );
+
+    expect(derived).toBe(enBack);
+  });
+
   it("ignores images that are inactive or not rehosted", () => {
     const subject = acceptedPrinting({ id: "p1", finish: "metal" });
     const standard = acceptedPrinting({ id: "p2" });

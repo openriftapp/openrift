@@ -2,9 +2,9 @@ import type { LabelMap } from "@openrift/shared/enum-label";
 import type { PriceLookup } from "@openrift/shared/types/api/pricing";
 import type { Marketplace } from "@openrift/shared/types/pricing";
 
+import type { GetArtFallback } from "@/features/cards/hooks/use-art-fallback";
+import { useArtFallback } from "@/features/cards/hooks/use-art-fallback";
 import { usePrices } from "@/features/cards/hooks/use-prices";
-import type { GetStandardArtFallback } from "@/features/cards/hooks/use-standard-art-fallback";
-import { useStandardArtFallback } from "@/features/cards/hooks/use-standard-art-fallback";
 import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
 import { useDomainColors } from "@/hooks/use-domain-colors";
 import { useEnumOrders } from "@/hooks/use-enums";
@@ -23,7 +23,7 @@ export interface CardThumbnailDisplay {
   prices: PriceLookup;
   favoriteMarketplace: Marketplace;
   compactFmt: (n: number) => string;
-  getFallbackArt: GetStandardArtFallback;
+  getFallbackArt: GetArtFallback;
 }
 
 export function useCardThumbnailDisplay(): CardThumbnailDisplay {
@@ -39,7 +39,7 @@ export function useCardThumbnailDisplayWith(prices: PriceLookup): CardThumbnailD
   const coarsePointer = useCoarsePointer();
   const domainColors = useDomainColors();
   const { labels } = useEnumOrders();
-  const getFallbackArt = useStandardArtFallback();
+  const getFallbackArt = useArtFallback();
   const favoriteMarketplace = marketplaceOrder[0];
   return {
     fancyFan,

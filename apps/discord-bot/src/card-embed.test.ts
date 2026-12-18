@@ -535,6 +535,40 @@ describe("buildCardEmbed", () => {
     expect(embed.description).toBe("*Standard-printing artwork shown*");
   });
 
+  it("prefers the same-treatment printing and notes only the language", () => {
+    const snapshot = buildSnapshot(
+      makeCatalogResponse(
+        [makeBotCard()],
+        [
+          makeBotPrinting({ printingId: "p-standard", canonicalRank: 1 }),
+          makeBotPrinting({
+            printingId: "p-numbered",
+            canonicalRank: 2,
+            isOvernumbered: true,
+            images: [{ imageId: "0197f00dbeef" }],
+          }),
+          makeBotPrinting({
+            printingId: "p-noimg",
+            canonicalRank: 3,
+            language: "FR",
+            isOvernumbered: true,
+            images: [],
+          }),
+        ],
+      ),
+      makePricesResponse(),
+      makeInitResponse(),
+    );
+    const embed = buildCardEmbed({
+      card: snapshot.cards[0]!,
+      printing: snapshot.printingsByCardId.get("card-1")!.find((p) => p.printingId === "p-noimg"),
+      snapshot,
+      siteUrl: SITE,
+    });
+    expect(embed.image?.url).toBe(`${SITE}/media/cards/0197f00dbeef-full.webp`);
+    expect(embed.description).toBe("*Artwork from a matching printing shown (differs: EN)*");
+  });
+
   it("words the note generically for pinned substitute art", () => {
     const snapshot = buildSnapshot(
       makeCatalogResponse(

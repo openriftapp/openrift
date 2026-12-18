@@ -2,7 +2,7 @@
 import { labelMapOf } from "@openrift/shared/enum-label";
 import { EMPTY_PRICE_LOOKUP } from "@openrift/shared/price-lookup";
 import { indexBySideKey } from "@openrift/shared/printing-side";
-import type { StandardArtFallback } from "@openrift/shared/standard";
+import type { ArtFallback } from "@openrift/shared/standard";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -511,7 +511,7 @@ describe("CardThumbnail image error fallback", () => {
 });
 
 describe("CardThumbnail standard-art fallback", () => {
-  function fallbackTo(imageId: string, language: string): StandardArtFallback {
+  function fallbackTo(imageId: string, language: string): ArtFallback {
     const image = { face: "front" as const, imageId };
     const printing = stubPrinting({ language, images: [image] });
     return { printing, image };

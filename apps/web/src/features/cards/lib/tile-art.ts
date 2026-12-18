@@ -1,5 +1,6 @@
-import type { StandardArtFallback } from "@openrift/shared/standard";
-import { findStandardArtFallback } from "@openrift/shared/standard";
+import { sideKey } from "@openrift/shared/printing-side";
+import type { ArtFallback } from "@openrift/shared/standard";
+import { findPrintingArtFallback } from "@openrift/shared/standard";
 import type { Printing } from "@openrift/shared/types/catalog";
 
 import { frontImageId } from "@/features/cards/lib/card-meta";
@@ -7,12 +8,12 @@ import { frontImageId } from "@/features/cards/lib/card-meta";
 type PrintingsByCardId = ReadonlyMap<string, readonly Printing[]>;
 
 // Keyed by the candidates array, which is stable per catalog fetch.
-const fallbackCache = new WeakMap<readonly Printing[], Map<string, StandardArtFallback | null>>();
+const fallbackCache = new WeakMap<readonly Printing[], Map<string, ArtFallback | null>>();
 
-export function standardArtFallback(
+export function artFallback(
   printing: Printing,
   printingsByCardId: PrintingsByCardId | undefined,
-): StandardArtFallback | null {
+): ArtFallback | null {
   const candidates = printingsByCardId?.get(printing.cardId);
   if (!candidates) {
     return null;
@@ -22,18 +23,19 @@ export function standardArtFallback(
     byPrinting = new Map();
     fallbackCache.set(candidates, byPrinting);
   }
-  const cached = byPrinting.get(printing.printingId);
+  const key = sideKey(printing);
+  const cached = byPrinting.get(key);
   if (cached !== undefined) {
     return cached;
   }
-  const result = findStandardArtFallback(printing, candidates);
-  byPrinting.set(printing.printingId, result);
+  const result = findPrintingArtFallback(printing, candidates);
+  byPrinting.set(key, result);
   return result;
 }
 
 interface TileArt {
   imageId: string | null;
-  fallback: StandardArtFallback | null;
+  fallback: ArtFallback | null;
 }
 
 export const NO_TILE_ART: TileArt = { imageId: null, fallback: null };
@@ -41,7 +43,7 @@ export const NO_TILE_ART: TileArt = { imageId: null, fallback: null };
 /** A grid tile shows the printing's own image, else (or when it fails to load) the borrowed art. */
 export function tileArt(
   printing: Printing,
-  fallbackFor: (printing: Printing) => StandardArtFallback | null,
+  fallbackFor: (printing: Printing) => ArtFallback | null,
 ): TileArt {
   return { imageId: frontImageId(printing), fallback: fallbackFor(printing) };
 }
@@ -50,6 +52,6 @@ export function tileImageId(
   printing: Printing,
   printingsByCardId: PrintingsByCardId | undefined,
 ): string | null {
-  const art = tileArt(printing, (shown) => standardArtFallback(shown, printingsByCardId));
+  const art = tileArt(printing, (shown) => artFallback(shown, printingsByCardId));
   return art.imageId ?? art.fallback?.image.imageId ?? null;
 }
