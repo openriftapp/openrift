@@ -448,6 +448,11 @@ export async function loadUsers(
  * absent, same treatment. Altered copies never match automatically — a wish
  * means the clean card. Proxies never match.
  */
+/** Rule evaluation for matching must not let a proxy fill a keep slot. */
+export function withoutProxyRows<Row extends { isProxy: boolean }>(rows: readonly Row[]): Row[] {
+  return rows.filter((row) => !row.isProxy);
+}
+
 export function isMatchableCopy(meta: CopyMeta | undefined): meta is CopyMeta {
   return meta !== undefined && !meta.reserved && !meta.loaned && !meta.altered && !meta.proxy;
 }
@@ -599,7 +604,10 @@ export async function buildRuleEvalContexts(
       scopeByOwner.set(list.ownerUserId, printingScope);
     }
     for (const [ownerId, printingScope] of scopeByOwner) {
-      ownedCopiesByOwner.set(ownerId, await providers.ownedCopies(ownerId, [...printingScope]));
+      ownedCopiesByOwner.set(
+        ownerId,
+        withoutProxyRows(await providers.ownedCopies(ownerId, [...printingScope])),
+      );
     }
   }
 

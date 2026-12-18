@@ -179,6 +179,14 @@ export async function updateCopies(
   await transact(async (trxRepos) => {
     await loadWritableCopies(trxRepos, userId, copyIds);
 
+    if (normalized.isProxy === true) {
+      const reserved = await trxRepos.cardTrades.filterReservedCopyIds(copyIds);
+      if (reserved.length > 0) {
+        throw conflict("This card is reserved in a trade, so it can't be marked as a proxy.");
+      }
+      await trxRepos.lists.deleteTradeEntriesForCopies(copyIds, userId);
+    }
+
     await trxRepos.copies.updateMetadataBatchById(copyIds, {
       ...normalized,
       links: normalized.links ?? undefined,

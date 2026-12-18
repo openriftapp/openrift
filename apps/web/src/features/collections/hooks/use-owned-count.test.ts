@@ -92,12 +92,12 @@ describe("proxy copies", () => {
   const proxy = (printingId: string, collectionId: string) =>
     stubCopy({ printingId, collectionId, isProxy: true });
 
-  it("leaves proxies out of every owned count", () => {
+  it("counts proxies in their own collection but not in the owned totals", () => {
     const copies = [copy("garen", "deck-box", null), proxy("garen", "deck-box")];
 
-    expect(aggregateScopedCount(copies, "deck-box")).toEqual({ count: 1, totalCount: 1 });
+    expect(aggregateScopedCount(copies, "deck-box")).toEqual({ count: 2, totalCount: 1 });
     expect(aggregateScopedTotals(copies, ["garen"], "deck-box")).toMatchObject({
-      totals: { garen: 1 },
+      totals: { garen: 2 },
       allTotals: { garen: 1 },
     });
   });

@@ -24,7 +24,7 @@ import {
  * by the ownership check constraint), so no membership filter is needed here —
  * the caller has already established the viewer is a member. Eligibility runs
  * through {@link loadCopyMeta} and {@link isMatchableCopy}, the same pair the
- * match view uses, so a copy that is reserved, out on loan or altered can never
+ * match view uses, so a copy that is reserved, out on loan, altered or a proxy can never
  * count in one place and not the other.
  */
 async function loadGroupBoxContents(
@@ -101,7 +101,7 @@ export function friendGroupBoxWantsRepo(db: Kysely<Database>, providers?: ListRu
      *
      * Same amount semantics as the match view: demand is the viewer's manual
      * plus rule-derived wish entries, netted against firm live trades, and the
-     * boxes drop reserved, loaned and altered copies exactly as `buildSupply`
+     * boxes drop reserved, loaned, altered and proxy copies exactly as `buildSupply`
      * does. Only group-owned collections count — a member's personal collection
      * shared into the group is theirs, not the group's to take from.
      *

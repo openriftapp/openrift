@@ -1204,6 +1204,44 @@ describe("friendGroupMatchesRepo — dynamic rules (ADR-034)", () => {
     expect(rows.find((row) => row.cardId === "crd-2")).toMatchObject({ buyEntryId: null });
   });
 
+  it("never lets a proxy fill a trade rule's keep slot", async () => {
+    const queues = {
+      friendGroupListShares: [
+        [
+          tradeShare({
+            ownerUserId: "seller",
+            rules: [
+              {
+                kind: "trade",
+                filter: filters(),
+                collectionIds: null,
+                keepPerCard: { mode: "fixed", n: 1 },
+                keepCopyIds: [],
+              },
+            ],
+          }),
+        ],
+        [wishShare({ ownerUserId: "viewer" })],
+      ],
+      listEntries: [[], [demandEntry({ id: "e-w", cardId: "crd-1" })]],
+      copies: [[copyRow({ id: "cp-b-real", printingId: "prt-1", cardId: "crd-1" })]],
+      users: [[userRow({ id: "seller", name: "Alice", email: "a@x.com" })]],
+      printingSidesOrdered: [[printingRow({ id: "prt-1", name: "Annie" })]],
+    };
+    const providers = providersWith({
+      catalog: [makeCatalogPrinting("prt-1", "crd-1")],
+      owned: {
+        seller: [
+          ownedCopy({ copyId: "cp-a-proxy", printingId: "prt-1", cardId: "crd-1", isProxy: true }),
+          ownedCopy({ copyId: "cp-b-real", printingId: "prt-1", cardId: "crd-1" }),
+        ],
+      },
+    });
+    const repo = friendGroupMatchesRepo(makeDb(queues), providers);
+    const rows = await repo.othersHaveYourWants({ groupId: "g", viewerUserId: "viewer" });
+    expect(rows).toEqual([]);
+  });
+
   it("scopes a trade rule to its collectionIds (offers only in-scope copies)", async () => {
     const queues = {
       friendGroupListShares: [

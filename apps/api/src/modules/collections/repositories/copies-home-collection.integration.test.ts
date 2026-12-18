@@ -45,8 +45,12 @@ describe.skipIf(!ctx)("copiesRepo home-collection exemption (integration)", () =
     await deckbuildingPrefs.set(USER_ID, excludedId, false);
     await deckbuildingPrefs.set(USER_ID, otherExcludedId, false);
 
-    await copies.insertBatch([{ printingId: PRINTING_1.id, collectionId: openId }]);
     await copies.insertBatch([
+      { printingId: PRINTING_1.id, collectionId: openId },
+      { printingId: PRINTING_1.id, collectionId: openId, isProxy: true },
+    ]);
+    await copies.insertBatch([
+      { printingId: PRINTING_1.id, collectionId: excludedId, isProxy: true },
       { printingId: PRINTING_1.id, collectionId: excludedId },
       { printingId: PRINTING_1.id, collectionId: excludedId },
       { printingId: PRINTING_1.id, collectionId: excludedId },
@@ -116,6 +120,7 @@ describe.skipIf(!ctx)("copiesRepo home-collection exemption (integration)", () =
       .selectFrom("copies")
       .select("id")
       .where("collectionId", "=", excludedId)
+      .where("isProxy", "=", false)
       .limit(1)
       .execute();
     const loan = await db

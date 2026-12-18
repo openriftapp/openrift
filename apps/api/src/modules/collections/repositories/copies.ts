@@ -109,7 +109,8 @@ export function copiesRepo(db: Kysely<Database>) {
       )
       .leftJoin("collectionDeckbuildingPrefs as pref", (join) =>
         join.onRef("pref.collectionId", "=", "col.id").on("pref.userId", "=", userId),
-      );
+      )
+      .where("cp.isProxy", "=", false);
   }
 
   return {
@@ -292,7 +293,7 @@ export function copiesRepo(db: Kysely<Database>) {
         .where("cp.id", "=", id)
         .where((eb) =>
           personalOnly
-            ? eb("col.userId", "=", userId)
+            ? eb.and([eb("col.userId", "=", userId), eb("cp.isProxy", "=", false)])
             : eb.or([eb("col.userId", "=", userId), eb("gm.userId", "=", userId)]),
         )
         .executeTakeFirst();
@@ -316,7 +317,7 @@ export function copiesRepo(db: Kysely<Database>) {
         .where("cp.id", "in", ids)
         .where((eb) =>
           personalOnly
-            ? eb("col.userId", "=", userId)
+            ? eb.and([eb("col.userId", "=", userId), eb("cp.isProxy", "=", false)])
             : eb.or([eb("col.userId", "=", userId), eb("gm.userId", "=", userId)]),
         )
         .execute();
@@ -667,6 +668,7 @@ export function copiesRepo(db: Kysely<Database>) {
           eb.cast<number>(eb.fn.count("cp.id").distinct(), "integer").as("count"),
         ])
         .where((eb) => eb.or([eb("col.userId", "=", userId), eb("gm.userId", "=", userId)]))
+        .where("cp.isProxy", "=", false)
         .where((eb) =>
           eb.or([
             eb("lc.copyId", "is not", null),

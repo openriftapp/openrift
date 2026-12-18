@@ -11,6 +11,7 @@ import {
   loadManualEntries,
   loadSharedLists,
   loadUsers,
+  withoutProxyRows,
 } from "./friend-group-matches-shared.js";
 
 export interface GiverSupplyScope {
@@ -66,7 +67,9 @@ export async function resolveGiverPrintingSupply(
   const evalContext = {
     catalog: ruleCatalog?.printings ?? [],
     ownedCopies:
-      hasRules && providers ? await providers.ownedCopies(scope.giverUserId, [...giverScope]) : [],
+      hasRules && providers
+        ? withoutProxyRows(await providers.ownedCopies(scope.giverUserId, [...giverScope]))
+        : [],
     customTagAssignments: ruleCatalog?.customTagAssignments,
     vocabulary: ruleCatalog?.vocabulary,
     keywordReverseMap: ruleCatalog?.keywordReverseMap,
@@ -120,11 +123,13 @@ export async function resolveGiverPrintingSupply(
     }
   }
 
-  // Altered copies are outside matching entirely (see buildSupply); they
-  // don't count as an offered basis either.
+  // Altered copies and proxies are outside matching entirely (see buildSupply);
+  // they don't count as an offered basis either.
   const hasAny = [...offeredCopyIds].some((copyId) => {
     const meta = copyMeta.get(copyId);
-    return meta !== undefined && meta.printingId === scope.printingId && !meta.altered;
+    return (
+      meta !== undefined && meta.printingId === scope.printingId && !meta.altered && !meta.proxy
+    );
   });
   return { unreservedCopyIds: [...unreserved], hasAny };
 }
@@ -179,7 +184,7 @@ async function resolveTradelistHoldersForCard(
       tradeLists.filter((list) => list.rules.length > 0).map((list) => list.ownerUserId),
     );
     for (const ownerId of ruleOwners) {
-      ownedCopiesByOwner.set(ownerId, await providers.ownedCopies(ownerId));
+      ownedCopiesByOwner.set(ownerId, withoutProxyRows(await providers.ownedCopies(ownerId)));
     }
   }
 

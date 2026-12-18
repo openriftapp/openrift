@@ -19,7 +19,7 @@ import {
   csvExportFilename,
   csvExportLabels,
 } from "@/features/collections/lib/csv-export";
-import { stackCardName } from "@/features/collections/lib/stacked-entry";
+import { stackCardName, withoutProxies } from "@/features/collections/lib/stacked-entry";
 import type { StackedEntry } from "@/features/collections/lib/stacked-entry";
 import { useEnumOrders } from "@/hooks/use-enums";
 import { downloadCsv } from "@/lib/download";
@@ -73,6 +73,13 @@ function exportButtonLabel(unit: ExportUnit, count: number): string {
     return m.collections_export_cards({ count });
   }
   return m.collections_export_copies({ count });
+}
+
+export function payloadForFormat(payload: ExportPayload, format: ExportFormat): ExportPayload {
+  if (payload.mode === "cards" || format === "openrift" || !payload.copiesById) {
+    return payload;
+  }
+  return { ...payload, stacks: withoutProxies(payload.stacks, payload.copiesById) };
 }
 
 function payloadLines(payload: ExportPayload): CardLine[] {
@@ -160,23 +167,24 @@ export function ExportDialog({
     : [...TEXT_FORMATS];
   const csvFormats: CsvExportFormat[] = cardsOnly ? [] : CSV_FORMAT_KEYS;
 
-  const lines = payloadLines(payload);
+  const exported = payloadForFormat(payload, format);
+  const lines = payloadLines(exported);
   const count =
-    payload.mode === "cards"
-      ? payload.lines.reduce((sum, line) => sum + line.quantity, 0)
-      : payload.stacks.reduce((sum, stack) => sum + stack.copyIds.length, 0);
+    exported.mode === "cards"
+      ? exported.lines.reduce((sum, line) => sum + line.quantity, 0)
+      : exported.stacks.reduce((sum, stack) => sum + stack.copyIds.length, 0);
 
   const isText = isTextFormat(format);
-  const text = isText ? textForFormat(format, payload, lines, labels) : "";
+  const text = isText ? textForFormat(format, exported, lines, labels) : "";
 
   const handleDownload = () => {
-    if (isText || payload.mode !== "printings") {
+    if (isText || exported.mode !== "printings") {
       return;
     }
     const csv = CSV_EXPORT_FORMATS[format].generate(
-      [...payload.stacks],
+      [...exported.stacks],
       csvExportLabels(sets, labels),
-      payload.copiesById,
+      exported.copiesById,
     );
     downloadCsv(csv, csvExportFilename(format, filename));
     toast.success(successMessage);
