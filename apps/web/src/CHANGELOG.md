@@ -12,6 +12,7 @@
 ### Other
 
 - feat(Decks): **Twitch links on decks** — deck links and descriptions accept Twitch videos, clips and channels.
+- fix(Collection): **Proxy copies in the grid** — proxies are dimmed even next to a real copy, and a card you hold only as proxies keeps its copy menu and select checkbox.
 - fix(Cards): **Art for printings without an image** — a printing without its own image now borrows the art of the same printing in another language before the standard art.
 - fix(Cards): **Filters that run out of matches** — a filter whose last matching card or copy is gone stays in the filter bar so you can clear it.
 

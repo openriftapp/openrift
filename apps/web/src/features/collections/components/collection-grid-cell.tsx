@@ -105,6 +105,7 @@ export const CollectionGridCell = memo(function CollectionGridCell({
 
   const { data: cardCopies } = useCopyRowsForPrintings(siblingIds, true, collectionId);
   const cardCopyIds = cardCopies?.map((copy) => copy.id);
+  const hasCopiesInScope = (cardCopies?.length ?? 0) > 0;
 
   const onLoanCopies = stacked ? (cardCopies?.filter((copy) => copy.onLoan) ?? []) : [];
   const onLoanCount = onLoanCopies.filter(
@@ -290,7 +291,7 @@ export const CollectionGridCell = memo(function CollectionGridCell({
   };
 
   const imageOverlay =
-    mode === "select" && cardTotalInCollection > 0 ? (
+    mode === "select" && hasCopiesInScope ? (
       <SelectionCheckbox isSelected={isItemSelected} onToggle={() => dispatchItemToggle(itemId)} />
     ) : undefined;
 
@@ -305,11 +306,11 @@ export const CollectionGridCell = memo(function CollectionGridCell({
       onSiblingClick={(p) => dispatchSiblingClick(p)}
       siblings={inCardsView ? siblings : undefined}
       priceRange={showLibrary ? priceRange : undefined}
-      dimmed={cardTotalInCollection === 0}
+      dimmed={stacked ? !cardCopies?.some((copy) => !copy.isProxy) : singleCopy?.isProxy}
       strip={strip}
       imageOverlay={imageOverlay}
       contextMenu={
-        cardTotalInCollection > 0 ? (
+        hasCopiesInScope ? (
           <CollectionCardContextMenu
             itemId={itemId}
             printing={displayPrinting}
