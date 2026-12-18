@@ -1,3 +1,4 @@
+import { compareWithLanguagePreference } from "./printing-select.js";
 import type { Printing, PrintingImage } from "./types/catalog.js";
 import { LOW_RARITIES, WellKnown } from "./well-known.js";
 
@@ -172,4 +173,61 @@ export function findStandardArtFallback<T extends FallbackCandidateFields>(
     }
   }
   return null;
+}
+
+type MatchingArtCandidate = FallbackCandidateFields &
+  Pick<Printing, "setId" | "shortCode" | "side"> & {
+    pairedSide?: { cardId: string };
+  };
+
+/**
+ * Prefer the same printing treatment before trying the existing standard-art fallback.
+ * The ordered results also let PDF rendering try the standard image if the closer one fails to load.
+ */
+export function findPrintingArtFallbacks<T extends MatchingArtCandidate>(
+  printing: T,
+  candidates: readonly T[],
+): StandardArtFallback<T>[] {
+  const standard = findStandardArtFallback(printing, candidates);
+  if (
+    printing.fallbackArtMode === "none" ||
+    (printing.fallbackArtMode === "pinned" && printing.fallbackImageId !== undefined)
+  ) {
+    return standard === null ? [] : [standard];
+  }
+
+  const languages = [printing.language, WellKnown.language.EN];
+  const markerSlugs = new Set(printing.markers.map((marker) => marker.slug));
+  const equivalent = candidates
+    .filter(
+      (candidate) =>
+        candidate.cardId === printing.cardId &&
+        candidate.printingId !== printing.printingId &&
+        candidate.pairedSide?.cardId === printing.pairedSide?.cardId &&
+        (printing.pairedSide?.cardId !== printing.cardId || candidate.side === printing.side) &&
+        languages.includes(candidate.language) &&
+        candidate.images.length > 0 &&
+        candidate.artVariant === printing.artVariant &&
+        candidate.isOvernumbered === printing.isOvernumbered &&
+        candidate.isSigned === printing.isSigned &&
+        candidate.finish === printing.finish &&
+        candidate.rarity === printing.rarity &&
+        candidate.size === printing.size &&
+        candidate.markers.length === markerSlugs.size &&
+        candidate.markers.every((marker) => markerSlugs.has(marker.slug)),
+    )
+    .toSorted((a, b) => compareWithLanguagePreference(a, b, languages));
+  const sameSet = equivalent.filter((candidate) => candidate.setId === printing.setId);
+  const closest =
+    sameSet.find((candidate) => candidate.shortCode === printing.shortCode) ??
+    sameSet[0] ??
+    equivalent[0];
+  const image = closest?.images[0];
+  if (!closest || !image) {
+    return standard === null ? [] : [standard];
+  }
+  const first = { printing: closest, image };
+  return standard === null || standard.image.imageId === image.imageId
+    ? [first]
+    : [first, standard];
 }

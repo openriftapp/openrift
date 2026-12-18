@@ -1,5 +1,6 @@
+import { sideKey } from "@openrift/shared/printing-side";
 import type { StandardArtFallback } from "@openrift/shared/standard";
-import { findStandardArtFallback } from "@openrift/shared/standard";
+import { findPrintingArtFallbacks } from "@openrift/shared/standard";
 import type { Printing } from "@openrift/shared/types/catalog";
 
 import { frontImageId } from "@/features/cards/lib/card-meta";
@@ -22,12 +23,13 @@ export function standardArtFallback(
     byPrinting = new Map();
     fallbackCache.set(candidates, byPrinting);
   }
-  const cached = byPrinting.get(printing.printingId);
+  const key = sideKey(printing);
+  const cached = byPrinting.get(key);
   if (cached !== undefined) {
     return cached;
   }
-  const result = findStandardArtFallback(printing, candidates);
-  byPrinting.set(printing.printingId, result);
+  const result = findPrintingArtFallbacks(printing, candidates)[0] ?? null;
+  byPrinting.set(key, result);
   return result;
 }
 

@@ -2,7 +2,7 @@ import { hasFieldValue } from "@openrift/shared/catalog-field-compare";
 import { cardFieldsSchema } from "@openrift/shared/contracts/admin/card-mutations";
 import { REQUIRED_ACCEPT_PRINTING_FIELDS, resolveFinish } from "@openrift/shared/printing-accept";
 import { normalizeProvidedPrintingValue } from "@openrift/shared/printing-value-normalize";
-import { findStandardArtFallback } from "@openrift/shared/standard";
+import { findPrintingArtFallbacks } from "@openrift/shared/standard";
 import type {
   AdminPrintingImageResponse,
   AdminPrintingResponse,
@@ -180,8 +180,7 @@ export function deduplicateSourceImages(
 }
 
 /**
- * Mirrors findStandardArtFallback's catalog rule; only active, rehosted images
- * count, since an external-only image is not servable on the site.
+ * Use the catalog fallback rule for the automatic preview, with active rehosted images only.
  */
 export function findDerivedArtPrinting(
   printing: AdminPrintingResponse,
@@ -190,9 +189,13 @@ export function findDerivedArtPrinting(
 ): AdminPrintingResponse | null {
   const candidates = printings.map((p) => ({
     printingId: p.id,
+    side: p.side,
+    pairedSide: p.pairedFace ? { cardId: p.pairedFace.cardId } : undefined,
     cardId: p.cardId,
     language: p.language,
     canonicalRank: p.canonicalRank,
+    setId: p.setId,
+    shortCode: p.shortCode,
     rarity: p.rarity,
     artVariant: p.artVariant,
     isSigned: p.isSigned,
@@ -204,12 +207,16 @@ export function findDerivedArtPrinting(
       .filter((img) => img.isActive && img.rehostedUrl !== null)
       .map((img) => ({ imageId: img.imageFileId })),
   }));
-  const subject = candidates.find((c) => c.printingId === printing.id);
+  const subject = candidates.find(
+    (candidate) => candidate.printingId === printing.id && candidate.side === printing.side,
+  );
   if (!subject) {
     return null;
   }
-  const sourceId = findStandardArtFallback(subject, candidates)?.printing?.printingId;
-  return printings.find((p) => p.id === sourceId) ?? null;
+  const source = findPrintingArtFallbacks(subject, candidates)[0]?.printing;
+  return source
+    ? (printings.find((p) => p.id === source.printingId && p.side === source.side) ?? null)
+    : null;
 }
 
 export function sortByProviderOrder(providerSettings: ProviderSettingResponse[]) {

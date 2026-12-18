@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { fallbackArtDifferences, findStandardArtFallback, isStandardPrinting } from "./standard.js";
+import {
+  fallbackArtDifferences,
+  findPrintingArtFallbacks,
+  findStandardArtFallback,
+  isStandardPrinting,
+} from "./standard.js";
 import { makePrinting as stubPrinting } from "./test-factories.js";
 import type { Marker, Printing } from "./types/catalog.js";
 
@@ -278,6 +283,75 @@ describe("findStandardArtFallback", () => {
       const result = findStandardArtFallback(target, [target, standard]);
       expect(result?.printing?.printingId).toBe("p-std");
     });
+  });
+});
+
+describe("findPrintingArtFallbacks", () => {
+  const target = makePrinting({
+    printingId: "p-fr",
+    language: "FR",
+    isOvernumbered: true,
+    rarity: "showcase",
+    images: [],
+  });
+  const standard = makePrinting({
+    printingId: "p-en",
+    language: "EN",
+    rarity: "common",
+    finish: "normal",
+    images: [{ imageId: "img-standard" }],
+  });
+  const equivalent = makePrinting({
+    ...target,
+    printingId: "p-en-numbered",
+    language: "EN",
+    images: [{ imageId: "img-numbered" }],
+  });
+
+  it("tries the corresponding overnumbered printing before the standard printing", () => {
+    const fallbacks = findPrintingArtFallbacks(target, [target, standard, equivalent]);
+    expect(fallbacks.map((fallback) => fallback.image.imageId)).toEqual([
+      "img-numbered",
+      "img-standard",
+    ]);
+  });
+
+  it("keeps the existing standard fallback when no equivalent is available", () => {
+    const wrongCard = { ...equivalent, cardId: "other-card" };
+    expect(findPrintingArtFallbacks(target, [target, wrongCard, standard])[0]?.printing).toBe(
+      standard,
+    );
+  });
+
+  it("keeps the correct side when the same card appears on both faces", () => {
+    const pairedSide = {
+      faceId: "other-face",
+      cardId: target.cardId,
+      cardName: target.card.name,
+      cardSlug: target.card.slug,
+      shortCode: target.shortCode,
+    };
+    const back = { ...target, side: 2 as const, pairedSide };
+    const englishFront = { ...equivalent, side: 1 as const, pairedSide };
+    const englishBack = {
+      ...equivalent,
+      side: 2 as const,
+      pairedSide,
+      images: [{ imageId: "img-numbered-back" }],
+    };
+    expect(findPrintingArtFallbacks(back, [englishFront, englishBack])[0]?.image.imageId).toBe(
+      "img-numbered-back",
+    );
+  });
+
+  it("respects manual overrides even when there is a matching edition", () => {
+    expect(findPrintingArtFallbacks({ ...target, fallbackArtMode: "none" }, [equivalent])).toEqual(
+      [],
+    );
+    const pinned = { ...target, fallbackArtMode: "pinned" as const, fallbackImageId: "img-pinned" };
+    expect(
+      findPrintingArtFallbacks(pinned, [equivalent]).map((fallback) => fallback.image.imageId),
+    ).toEqual(["img-pinned"]);
   });
 });
 
