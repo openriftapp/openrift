@@ -3,7 +3,13 @@ import { straightenApostrophes } from "@openrift/shared/strings";
 import type { ListKind } from "@openrift/shared/types/api/list";
 import type { Marketplace } from "@openrift/shared/types/pricing";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowDownLeftIcon, HeartIcon, LockIcon, ShoppingCartIcon } from "lucide-react";
+import {
+  ArrowDownLeftIcon,
+  HeartIcon,
+  LockIcon,
+  PrinterIcon,
+  ShoppingCartIcon,
+} from "lucide-react";
 import { Suspense, useState } from "react";
 
 import { CopyTextButton } from "@/components/copy-text-button";
@@ -57,6 +63,8 @@ interface DeckMissingCardsDialogProps {
   mode?: "missing" | "prices";
   /** Pre-fills the wishlist name; shows the "Create wishlist" button when set (mode "missing"). */
   deckName?: string;
+  /** Shows the "Print proxies" button (mode "missing"); the dialog closes before it runs. */
+  onPrintProxies?: () => void;
 }
 
 function CardIdentity({
@@ -118,6 +126,7 @@ function MissingCardsDialogBody({
   marketplace,
   mode = "missing",
   deckName,
+  onPrintProxies,
 }: DeckMissingCardsDialogProps) {
   const [wishlistPickerOpen, setWishlistPickerOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
@@ -358,6 +367,19 @@ function MissingCardsDialogBody({
             getText={listText}
             size="sm"
           />
+          {onPrintProxies && mode === "missing" && sorted.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                onOpenChange(false);
+                onPrintProxies();
+              }}
+            >
+              <PrinterIcon className="size-3.5" />
+              {m.decks_dialog_print_title_proxies()}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
       <CardDetailOverlay

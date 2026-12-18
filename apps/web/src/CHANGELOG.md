@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18
+
+### Highlights
+
+- feat(Decks): **Proxies for missing cards** — print proxies of only the copies you don't own, from the print dialog or the missing cards list.
+
 ## 2026-12-17
 
 ### Other

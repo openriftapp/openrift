@@ -64,7 +64,7 @@ export interface DeckOwnershipData {
 
 /** A deck row's own share: rows of one card in one zone split its owned copies. */
 export function rowOwnership(
-  data: DeckOwnershipData | undefined,
+  data: Pick<DeckOwnershipData, "byDeckEntry"> | undefined,
   card: { cardId: string; zone: string; preferredPrintingId: string | null },
 ): CardOwnership | undefined {
   return data?.byDeckEntry.get(deckCardKey(card));

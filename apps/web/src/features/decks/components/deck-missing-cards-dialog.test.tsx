@@ -1,5 +1,5 @@
 import type { Marketplace } from "@openrift/shared/types/pricing";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type * as UseEnums from "@/hooks/use-enums";
@@ -94,6 +94,41 @@ describe("DeckMissingCardsDialog footer", () => {
     renderDialog("tcgplayer");
     const button = await screen.findByRole("button", { name: /Add 3 cards to TCGplayer cart/u });
     expect(button.hasAttribute("disabled")).toBe(true);
+  });
+});
+
+describe("DeckMissingCardsDialog print proxies", () => {
+  it("closes itself before handing over to the proxy printer", () => {
+    const onOpenChange = vi.fn();
+    const onPrintProxies = vi.fn();
+    render(
+      <DeckMissingCardsDialog
+        open
+        onOpenChange={onOpenChange}
+        missingCards={[jinx]}
+        totalMissingValue={undefined}
+        marketplace="cardmarket"
+        onPrintProxies={onPrintProxies}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Print proxies" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onPrintProxies).toHaveBeenCalledOnce();
+  });
+
+  it("offers no proxies in the price breakdown", () => {
+    render(
+      <DeckMissingCardsDialog
+        open
+        onOpenChange={() => {}}
+        missingCards={[jinx]}
+        totalMissingValue={undefined}
+        marketplace="cardmarket"
+        mode="prices"
+        onPrintProxies={() => {}}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Print proxies" })).toBeNull();
   });
 });
 

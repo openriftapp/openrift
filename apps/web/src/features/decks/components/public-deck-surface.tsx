@@ -22,6 +22,7 @@ import { DeckOverview } from "@/features/decks/components/deck-overview";
 import type { InferredZoneSlots } from "@/features/decks/components/deck-overview-zone-tile";
 import { DeckOwnershipNote } from "@/features/decks/components/deck-ownership-note";
 import { DeckPlanView } from "@/features/decks/components/deck-plan-view";
+import { DeckPrintDialog } from "@/features/decks/components/deck-print-dialog";
 import { useDeckItems } from "@/features/decks/hooks/use-deck-items";
 import { useViewerDeckOwnership } from "@/features/decks/hooks/use-viewer-deck-ownership";
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
@@ -147,6 +148,7 @@ function PublicDeckContent({
   } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [missingOpen, setMissingOpen] = useState(false);
+  const [proxiesOpen, setProxiesOpen] = useState(false);
   const [pendingClick, setPendingClick] = useState<CardOpenTarget | null>(null);
 
   const onHoverCard = (id: string | null, preferredPrintingId?: string | null) =>
@@ -268,6 +270,19 @@ function PublicDeckContent({
           marketplace={marketplace}
           mode={isLoggedIn ? "missing" : "prices"}
           deckName={data.deck.name}
+          onPrintProxies={() => setProxiesOpen(true)}
+        />
+      )}
+      {proxiesOpen && (
+        <DeckPrintDialog
+          kind="proxies"
+          open
+          onOpenChange={setProxiesOpen}
+          deckId={data.deck.id}
+          deckName={data.deck.name}
+          cards={builderCards}
+          ownershipData={ownershipData}
+          initialScope="missing"
         />
       )}
     </div>
