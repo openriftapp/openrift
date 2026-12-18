@@ -3,10 +3,11 @@ import { isCountedZone } from "@openrift/shared/deck-zones";
 import { clamp } from "@openrift/shared/math";
 
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
+import { proxyCoverageByDeckEntry } from "@/features/decks/lib/proxy-print-scope";
 import { m } from "@/paraglide/messages.js";
 
 /**
- * The five numbers always sum to the entry's quantity. Borrowed copies count
+ * The segments always sum to the entry's quantity. Borrowed copies count
  * as buildable and must not paint as missing.
  */
 export interface OwnershipBandSegments {
@@ -14,6 +15,7 @@ export interface OwnershipBandSegments {
   other: number;
   borrowed: number;
   locked: number;
+  proxy?: number;
   missing: number;
 }
 
@@ -42,7 +44,43 @@ export function ownershipBandSegments(
   };
 }
 
-const BAND_FILL_ORDER = ["exact", "other", "borrowed", "locked", "missing"] as const;
+/** Proxies only fill gaps left by owned, borrowed and locked copies. */
+export function withProxyCoverage(
+  band: OwnershipBandSegments,
+  proxyCount: number,
+): OwnershipBandSegments {
+  const proxy = Math.min(proxyCount, band.missing);
+  return proxy > 0 ? { ...band, proxy, missing: band.missing - proxy } : band;
+}
+
+/** Add proxy-only rows without adding bands for cards with no copies at all. */
+export function addProxyCoverageToBands(
+  cards: readonly DeckBuilderCard[],
+  bands: ReadonlyMap<string, OwnershipBandSegments>,
+  proxiesByCard: ReadonlyMap<string, number> | undefined,
+): ReadonlyMap<string, OwnershipBandSegments> {
+  // The grid allocates owned printings for its current display preferences.
+  const coverage = proxyCoverageByDeckEntry(
+    cards,
+    proxiesByCard,
+    (card) => bands.get(deckCardKey(card))?.missing ?? card.quantity,
+  );
+  if (coverage.size === 0) {
+    return bands;
+  }
+  const displayBands = new Map(bands);
+  for (const card of cards) {
+    const key = deckCardKey(card);
+    const proxies = coverage.get(key);
+    if (proxies) {
+      const band = bands.get(key) ?? ownershipBandSegments(card.quantity, 0, 0);
+      displayBands.set(key, withProxyCoverage(band, proxies));
+    }
+  }
+  return displayBands;
+}
+
+const BAND_FILL_ORDER = ["exact", "other", "borrowed", "locked", "proxy", "missing"] as const;
 
 export function copyBandSegments(
   band: OwnershipBandSegments,
@@ -51,7 +89,7 @@ export function copyBandSegments(
   const single: OwnershipBandSegments = { exact: 0, other: 0, borrowed: 0, locked: 0, missing: 0 };
   let filled = 0;
   for (const key of BAND_FILL_ORDER) {
-    filled += band[key];
+    filled += band[key] ?? 0;
     if (copyIndex < filled) {
       single[key] = 1;
       return single;
@@ -262,8 +300,21 @@ export function copyPrintingId(
 }
 
 export function ownershipBandTitle(quantity: number, segments: OwnershipBandSegments): string {
+  const title = realOwnershipBandTitle(quantity, segments);
+  const proxy = segments.proxy ?? 0;
+  if (proxy === 0) {
+    return title;
+  }
+  const proxyLabel = m.decks_overview_proxy_count({ count: proxy });
+  return title ? `${title} · ${proxyLabel}` : proxyLabel;
+}
+
+function realOwnershipBandTitle(quantity: number, segments: OwnershipBandSegments): string {
   const { exact, other, borrowed, locked } = segments;
   const needed = Math.max(0, quantity);
+  if (needed > 0 && exact + other + borrowed + locked === 0) {
+    return segments.missing > 0 ? m.decks_overview_missing_title({ count: segments.missing }) : "";
+  }
   const lockedSuffix = locked === 0 ? "" : m.decks_overview_band_suffix_locked({ count: locked });
   const borrowedSuffix =
     borrowed === 0 ? "" : m.decks_overview_band_suffix_borrowed({ count: borrowed });

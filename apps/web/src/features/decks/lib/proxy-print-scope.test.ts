@@ -4,9 +4,15 @@ import { describe, expect, it } from "vitest";
 
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import type { CardOwnership } from "@/features/decks/lib/deck-ownership-types";
+import { rowOwnership } from "@/features/decks/lib/deck-ownership-types";
 import { stubCardOwnership, stubDeckBuilderCard } from "@/test/factories";
 
-import { countProxiesByCard, proxyCopyCount, proxyPrintCards } from "./proxy-print-scope";
+import {
+  countProxiesByCard,
+  proxyCopyCount,
+  proxyCoverageByDeckEntry,
+  proxyPrintCards,
+} from "./proxy-print-scope";
 
 function ownershipFor(entries: [DeckBuilderCard, Partial<CardOwnership>][]) {
   return {
@@ -54,9 +60,32 @@ describe("proxyPrintCards", () => {
       [partly, { shortfall: 2 }],
       [second, { shortfall: 1 }],
     ]);
-    expect(proxyPrintCards([partly, second], "missing", split, new Map([["partly", 2]]))).toEqual([
+    const proxies = new Map([["partly", 2]]);
+    expect(
+      proxyCoverageByDeckEntry(
+        [partly, second],
+        proxies,
+        (card) => rowOwnership(split, card)?.unowned ?? 0,
+      ),
+    ).toEqual(new Map([[deckCardKey(partly), 2]]));
+    expect(proxyPrintCards([partly, second], "missing", split, proxies)).toEqual([
       { ...second, quantity: 1 },
     ]);
+  });
+
+  it("caps displayed proxies at the unowned quantity and skips overflow", () => {
+    const stock = new Map([
+      ["partly", 8],
+      ["spare", 8],
+    ]);
+    const split = ownershipFor([
+      [partly, { locked: 1, unowned: 1 }],
+      [overflow, { unowned: 2 }],
+    ]);
+
+    expect(
+      proxyCoverageByDeckEntry(cards, stock, (card) => rowOwnership(split, card)?.unowned ?? 0),
+    ).toEqual(new Map([[deckCardKey(partly), 1]]));
   });
 
   it("prints nothing when ownership has not loaded", () => {

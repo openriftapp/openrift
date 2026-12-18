@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DeckBoxPlan } from "@/features/decks/lib/deck-box";
+import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import { useDeckBoxOriginsStore } from "@/features/decks/stores/deck-box-origins-store";
 import { stubDeckBuilderCard, stubPrinting } from "@/test/factories";
 import { createStoreResetter } from "@/test/store-helpers";
@@ -30,6 +31,7 @@ const plan: DeckBoxPlan = {
           imageId: null,
           condition: null,
           grade: null,
+          isProxy: false,
           setId: "origins",
           collectionId: "shelf",
           collectionName: "Shelf",
@@ -92,17 +94,17 @@ const { DeckBoxTab } = await import("./deck-box-tab");
 
 const resetOrigins = createStoreResetter(useDeckBoxOriginsStore);
 
-function renderTab(onCardClick: () => void, missingCount = 0) {
+function renderTab(onCardClick: () => void, missingCount = 0, cards: DeckBuilderCard[] = []) {
   render(
     <DeckBoxTab
       deckId="deck-1"
-      cards={[]}
+      cards={cards}
       homeCollectionId="box"
       homeCollectionName="Deck box"
       missingCount={missingCount}
       sortCards={(zoneCards) => zoneCards}
-      groupCards={() => []}
-      groupBy="type"
+      groupCards={(zoneCards) => [{ key: "all", label: null, cards: zoneCards }]}
+      groupBy="none"
       groupDir="asc"
       setOrder={[]}
       onCardClick={onCardClick}
@@ -133,6 +135,35 @@ describe("DeckBoxTab", () => {
     plan.slots = [{ key: "x:0", cardId: "x", cardKey: "x", state: "missing", alternatives: [] }];
     renderTab(vi.fn(), 0);
     expect(screen.queryByRole("button", { name: /You don't own/u })).toBeNull();
+  });
+
+  it("labels the proxies in the rows and counts those already in the box", () => {
+    const copy = plan.extras[0]!.copies[0]!;
+    const card = stubDeckBuilderCard({ cardId: "card-1", cardName: "Jinx", quantity: 2 });
+    const cardKey = deckCardKey(card);
+    plan.slots = [
+      {
+        key: `${cardKey}:0`,
+        cardId: card.cardId,
+        cardKey,
+        state: "in-box",
+        copy: { ...copy, copyId: "proxy-in-box", isProxy: true },
+        alternatives: [],
+      },
+      {
+        key: `${cardKey}:1`,
+        cardId: card.cardId,
+        cardKey,
+        state: "available",
+        copy: { ...copy, copyId: "proxy-in-binder", isProxy: true },
+        alternatives: [],
+      },
+    ];
+
+    renderTab(vi.fn(), 0, [card]);
+
+    expect(screen.getAllByText("Proxy", { exact: true })).toHaveLength(2);
+    expect(screen.getByText("1 proxy", { exact: true })).toBeVisible();
   });
 
   it("opens the card detail when the row itself is clicked", () => {

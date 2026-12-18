@@ -28,6 +28,7 @@ function renderRow({
   locked = 0,
   lockedExcluded = 0,
   borrowed = 0,
+  proxies = 0,
   price,
   reserved,
   borrowedLenders,
@@ -36,6 +37,7 @@ function renderRow({
   locked?: number;
   lockedExcluded?: number;
   borrowed?: number;
+  proxies?: number;
   price?: number;
   reserved: { lock: boolean; borrowed: boolean; price: boolean };
   borrowedLenders?: Record<string, { name: string; count: number }[]>;
@@ -60,6 +62,7 @@ function renderRow({
         locked,
         lockedExcluded,
         borrowed,
+        proxies,
       })}
       rarityLabels={labelMapOf({})}
       domainLabels={labelMapOf({ fury: "Fury" })}
@@ -183,6 +186,22 @@ describe("per-copy rows", () => {
     const missing = renderRow({ reserved: NEITHER, copyIndex: 1 });
     expect(owned.querySelector('[aria-label^="Owned."]')).not.toBeNull();
     expect(missing.querySelector('[aria-label^="Missing."]')).not.toBeNull();
+  });
+
+  it("shows a proxy count on a stack and marks the corresponding copy", () => {
+    const stack = renderRow({ reserved: NEITHER, proxies: 1 });
+    const owned = renderRow({ reserved: NEITHER, copyIndex: 0, proxies: 1 });
+    const proxy = renderRow({ reserved: NEITHER, copyIndex: 1, proxies: 1 });
+
+    expect(ownershipTrigger(stack)).toHaveTextContent("1 proxy");
+    expect(ownershipTrigger(owned)).toHaveAttribute(
+      "aria-label",
+      "Owned. Where your copies of Jinx are",
+    );
+    expect(ownershipTrigger(proxy)).toHaveAttribute(
+      "aria-label",
+      "Proxy. Where your copies of Jinx are",
+    );
   });
 
   it("counts one copy per row instead of the card's total", () => {

@@ -3647,6 +3647,16 @@
   "decks_overview_pick_legend_hint": "选择一张传奇，解锁匹配的英雄并自动填充符文。",
   "decks_overview_price_as_shown": "按所示",
   "decks_overview_prices_from": "价格来自{marketplace}",
+  "decks_overview_proxy_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} 张代牌",
+        "countPlural=*": "{count} 张代牌"
+      }
+    }
+  ],
   "decks_overview_ready_to_play": "即刻可玩",
   "decks_overview_sideboard": "备牌",
   "decks_overview_sort_curve": "按费用曲线",

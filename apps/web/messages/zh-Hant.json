@@ -3647,6 +3647,16 @@
   "decks_overview_pick_legend_hint": "選擇傳奇即可解鎖相符的英雄，並自動填入符文。",
   "decks_overview_price_as_shown": "如所示",
   "decks_overview_prices_from": "價格來自 {marketplace}",
+  "decks_overview_proxy_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} 張代牌",
+        "countPlural=*": "{count} 張代牌"
+      }
+    }
+  ],
   "decks_overview_ready_to_play": "可直接上場",
   "decks_overview_sideboard": "備牌",
   "decks_overview_sort_curve": "曲線順序",

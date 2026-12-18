@@ -1,9 +1,16 @@
-import { ArrowDownLeftIcon, CheckIcon, HandHeartIcon, LockIcon, XIcon } from "lucide-react";
+import {
+  ArrowDownLeftIcon,
+  CheckIcon,
+  CopyIcon,
+  HandHeartIcon,
+  LockIcon,
+  XIcon,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LabeledOwnershipBand } from "@/features/decks/components/ownership-band";
-import { ownershipBandSegments } from "@/features/decks/lib/deck-ownership-band";
+import { ownershipBandSegments, withProxyCoverage } from "@/features/decks/lib/deck-ownership-band";
 import type { LockedReason } from "@/features/decks/lib/deck-ownership-reasons";
 import {
   borrowedLenderShares,
@@ -48,8 +55,16 @@ export function DeckOwnershipSummary({
   entry: CardOwnership;
   lenders: readonly BorrowedLender[];
 }) {
-  const band = ownershipBandSegments(entry.needed, entry.owned, 0, entry.borrowed, entry.locked);
-  const incoming = Math.min(entry.incoming, band.missing);
+  const ownership = ownershipBandSegments(
+    entry.needed,
+    entry.owned,
+    0,
+    entry.borrowed,
+    entry.locked,
+  );
+  const incoming = Math.min(entry.incoming, ownership.missing);
+  const band = withProxyCoverage(ownership, entry.proxies ?? 0);
+  const missing = band.missing - incoming;
   return (
     <div className="pb-2">
       <SectionHeading as="h3" size="sm" className="px-3 pt-2.5 pb-1.5">
@@ -87,6 +102,14 @@ export function DeckOwnershipSummary({
             count={share.count}
           />
         ))}
+        {band.proxy !== undefined && band.proxy > 0 && (
+          <SummaryRow
+            icon={CopyIcon}
+            iconClassName="text-warning"
+            label={m.collections_copies_marker_proxy()}
+            count={band.proxy}
+          />
+        )}
         {incoming > 0 && (
           <SummaryRow
             icon={ArrowDownLeftIcon}
@@ -95,12 +118,12 @@ export function DeckOwnershipSummary({
             count={incoming}
           />
         )}
-        {band.missing - incoming > 0 && (
+        {missing > 0 && (
           <SummaryRow
             icon={XIcon}
             iconClassName="text-warning"
             label={m.decks_overview_own_missing()}
-            count={band.missing - incoming}
+            count={missing}
           />
         )}
       </ul>

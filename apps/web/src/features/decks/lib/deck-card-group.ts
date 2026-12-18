@@ -193,7 +193,10 @@ export function copyRowGroups<Row extends { card: DeckBuilderCard; copyIndex?: n
   const byKey = Map.groupBy(rows, (row): "owned" | "locked" | "missing" => {
     const entry = options.getEntry?.(row.card);
     const status = entry ? copyOwnershipStatus(entry, row.copyIndex ?? 0) : "owned";
-    return status === "borrowed" ? "owned" : status;
+    if (status === "borrowed") {
+      return "owned";
+    }
+    return status === "proxy" ? "missing" : status;
   });
   const keys = (["owned", "locked", "missing"] as const).filter((key) => byKey.has(key));
   const ordered = options.dir === "desc" ? keys.toReversed() : keys;
