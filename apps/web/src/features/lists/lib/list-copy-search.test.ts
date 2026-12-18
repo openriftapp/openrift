@@ -39,7 +39,13 @@ function copyEntry(id: string, printingId: string): ListEntryDetailResponse {
   };
 }
 
-const altered: SearchCopy = { condition: null, grader: null, grade: null, isAltered: true };
+const altered: SearchCopy = {
+  condition: null,
+  grader: null,
+  grade: null,
+  isAltered: true,
+  isProxy: false,
+};
 const plain: SearchCopy = { ...altered, isAltered: false };
 
 describe("narrowCopyEntries", () => {

@@ -35,6 +35,7 @@ export interface CopiesTable {
   notesPublic: string | null;
   notesPrivate: string | null;
   isAltered: Generated<boolean>;
+  isProxy: Generated<boolean>;
   links: ColumnType<CopyLink[], CopyLink[] | undefined, CopyLink[]>;
   updatedXid: UpdatedXid;
 }
@@ -77,4 +78,5 @@ export interface CollectionEventsTable {
   toCollectionId: string | null;
   toCollectionName: string | null;
   createdAt: CreatedAt;
+  isProxy: Generated<boolean>;
 }

@@ -103,6 +103,7 @@ const EMPTY_STATE = {
   entrySource: [],
   conditions: [],
   altered: null,
+  proxy: null,
   graded: null,
   ownedCountMin: null,
   ownedCountMax: null,

@@ -29,6 +29,7 @@ function copy(overrides: Partial<TradeCopyRow> = {}): TradeCopyRow {
     notesPublic: null,
     notesPrivate: null,
     isAltered: false,
+    isProxy: false,
     links: [],
     ...overrides,
   };
@@ -196,6 +197,7 @@ describe("toCardTradeCopyOption", () => {
           notesPublic: "small nick",
           notesPrivate: "traded from Jinx",
           isAltered: false,
+          isProxy: false,
           links,
         }),
         true,
@@ -212,6 +214,7 @@ describe("toCardTradeCopyOption", () => {
       notesPublic: "small nick",
       notesPrivate: "traded from Jinx",
       isAltered: false,
+      isProxy: false,
       links,
       hasRecordedDetails: true,
     });

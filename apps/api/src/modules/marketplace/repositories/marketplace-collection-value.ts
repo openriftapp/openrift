@@ -27,8 +27,8 @@ export function marketplaceCollectionValueRepo(db: Kysely<Database>) {
       const rows = await sql<CollectionValue>`
         SELECT
           cp.collection_id AS "collectionId",
-          COALESCE(SUM(mvp.headline_cents), 0)::int AS "totalValueCents",
-          (COUNT(cp.id) - COUNT(mvp.headline_cents))::int AS "unpricedCopyCount"
+          COALESCE(SUM(mvp.headline_cents) FILTER (WHERE NOT cp.is_proxy), 0)::int AS "totalValueCents",
+          COUNT(*) FILTER (WHERE NOT cp.is_proxy AND mvp.headline_cents IS NULL)::int AS "unpricedCopyCount"
         FROM copies cp
         LEFT JOIN mv_latest_printing_prices mvp
           ON mvp.printing_id = cp.printing_id AND mvp.marketplace = ${marketplace}
@@ -46,8 +46,8 @@ export function marketplaceCollectionValueRepo(db: Kysely<Database>) {
       const rows = await sql<CollectionValue>`
         SELECT
           cp.collection_id AS "collectionId",
-          COALESCE(SUM(mvp.headline_cents), 0)::int AS "totalValueCents",
-          (COUNT(cp.id) - COUNT(mvp.headline_cents))::int AS "unpricedCopyCount"
+          COALESCE(SUM(mvp.headline_cents) FILTER (WHERE NOT cp.is_proxy), 0)::int AS "totalValueCents",
+          COUNT(*) FILTER (WHERE NOT cp.is_proxy AND mvp.headline_cents IS NULL)::int AS "unpricedCopyCount"
         FROM copies cp
         LEFT JOIN mv_latest_printing_prices mvp
           ON mvp.printing_id = cp.printing_id AND mvp.marketplace = ${marketplace}

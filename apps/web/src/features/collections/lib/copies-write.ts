@@ -218,6 +218,7 @@ function addCopyInput(copy: CopyResponse) {
     ...(copy.notesPublic === null ? {} : { notesPublic: copy.notesPublic }),
     ...(copy.notesPrivate === null ? {} : { notesPrivate: copy.notesPrivate }),
     ...(copy.isAltered ? { isAltered: true } : {}),
+    ...(copy.isProxy ? { isProxy: true } : {}),
     ...(copy.links.length > 0 ? { links: copy.links } : {}),
   };
 }
@@ -227,7 +228,7 @@ function metadataPatchOf(mutation: PendingMutation<CopyResponse>): CopyMetadataP
   if (registered) {
     return registered;
   }
-  const { condition, grader, grade, notesPublic, notesPrivate, isAltered, links } =
+  const { condition, grader, grade, notesPublic, notesPrivate, isAltered, isProxy, links } =
     mutation.changes;
   return definedCopyMetadataFields({
     condition,
@@ -236,6 +237,7 @@ function metadataPatchOf(mutation: PendingMutation<CopyResponse>): CopyMetadataP
     notesPublic,
     notesPrivate,
     isAltered,
+    isProxy,
     links,
   });
 }
@@ -448,7 +450,9 @@ async function writeInOrder(
   const changesTotals =
     inserts.length > 0 ||
     deletes.length > 0 ||
-    updates.some((mutation) => mutation.changes.collectionId !== undefined);
+    updates.some(
+      ({ changes }) => changes.collectionId !== undefined || changes.isProxy !== undefined,
+    );
   if (changesTotals) {
     void context.queryClient.invalidateQueries({ queryKey: collectionsKeys.all(context.userId) });
   }

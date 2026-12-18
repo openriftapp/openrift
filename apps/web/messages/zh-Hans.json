@@ -1652,6 +1652,7 @@
     }
   ],
   "collections_copies_marker_altered": "改造卡",
+  "collections_copies_marker_proxy": "代牌",
   "collections_copies_marker_note_public": "公开备注",
   "collections_copies_marker_note_private": "私密备注",
   "collections_copies_links": [
@@ -1680,9 +1681,11 @@
   "collections_copies_grader_placeholder": "选择评级机构",
   "collections_copies_grade_label": "评级分数",
   "collections_copies_altered_label": "改造卡（签名、彩绘或其他改动）",
+  "collections_copies_proxy_label": "代牌（替身卡，并非真卡）",
   "collections_bulk_details_keep": "保持不变",
   "collections_bulk_details_altered_yes": "改造卡",
   "collections_bulk_details_altered_no": "非改造卡",
+  "collections_bulk_details_proxy_no": "非代牌",
   "collections_bulk_details_save_failed": "无法保存详情。",
   "collections_bulk_details_title": [
     {
@@ -7872,7 +7875,7 @@
   "help_search_syntax_owned_ex_1": "你拥有 4 张或以上的卡牌",
   "help_search_syntax_owned_ex_2": "带有地区标签德玛西亚的卡牌",
   "help_search_syntax_copies_heading": "你的单张卡牌",
-  "help_search_syntax_copies_body": "在你的收藏、清单、实体卡类型清单的规则和卡牌浏览中，{#code}cond:{/code} 匹配单张卡牌的品相，{#code}copy:altered{/code} 和 {#code}copy:graded{/code} 匹配它的标记，{#code}grade{/code} 比较评级分数，{#code}grader:{/code} 匹配评级机构。同一张卡牌必须满足全部条件。{#code}cond>=excellent{/code} 表示 Excellent 或更好，也可以使用 {#code}nm{/code}、{#code}lp{/code} 等缩写。API 会拒绝这些键。",
+  "help_search_syntax_copies_body": "在你的收藏、清单、实体卡类型清单的规则和卡牌浏览中，{#code}cond:{/code} 匹配单张卡牌的品相，{#code}copy:altered{/code}、{#code}copy:graded{/code} 和 {#code}copy:proxy{/code} 匹配它的标记，{#code}grade{/code} 比较评级分数，{#code}grader:{/code} 匹配评级机构。同一张卡牌必须满足全部条件。{#code}cond>=excellent{/code} 表示 Excellent 或更好，也可以使用 {#code}nm{/code}、{#code}lp{/code} 等缩写。API 会拒绝这些键。",
   "help_search_syntax_copies_ex_1": "Near Mint 或更好的单张卡牌",
   "help_search_syntax_copies_ex_2": "改造过的英雄卡牌",
   "help_search_syntax_copies_ex_3": "评级 9 分或以上的单张卡牌",

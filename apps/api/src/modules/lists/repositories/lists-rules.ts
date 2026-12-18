@@ -4,6 +4,7 @@ import {
   evaluateListRules,
   expandList,
   ownedCopyPrintingScope,
+  ruleCopiesForIntent,
 } from "@openrift/shared/list-rule-eval";
 import type {
   KeepPriorityOrders,
@@ -130,7 +131,7 @@ export function listRulesRepo(db: Kysely<Database>, providers?: ListRuleProvider
 
       const listRows = await db
         .selectFrom("lists")
-        .select(["id", "kind", "rules", "ruleCombine", "userId"])
+        .select(["id", "intent", "kind", "rules", "ruleCombine", "userId"])
         .where("id", "in", [...listIds])
         .execute();
       const ruleLists = listRows
@@ -197,7 +198,7 @@ export function listRulesRepo(db: Kysely<Database>, providers?: ListRuleProvider
           list.kind,
           {
             catalog,
-            ownedCopies: ownedByOwner.get(list.userId) ?? [],
+            ownedCopies: ruleCopiesForIntent(list.intent, ownedByOwner.get(list.userId) ?? []),
             customTagAssignments,
             enumOrders,
             vocabulary,
@@ -304,7 +305,7 @@ async function expandAndEnrich(
 
   let ruleQuery = db
     .selectFrom("lists")
-    .select(["rules", "ruleCombine", "userId"])
+    .select(["intent", "rules", "ruleCombine", "userId"])
     .where("id", "=", scope.listId);
   if (scope.userId !== undefined) {
     ruleQuery = ruleQuery.where("userId", "=", scope.userId);
@@ -331,15 +332,18 @@ async function expandAndEnrich(
   // catalog alone (no rule's match depends on what is owned), so this is a pure
   // narrowing of the same result set — see `ownedCopyPrintingScope`.
   const ownedCopies = needsCopies
-    ? await providers.ownedCopies(
-        listRow.userId,
-        ownedCopyPrintingScope(rules, kind, {
-          catalog,
-          customTagAssignments,
-          priceLookup,
-          vocabulary,
-          keywordReverseMap,
-        }),
+    ? ruleCopiesForIntent(
+        listRow.intent,
+        await providers.ownedCopies(
+          listRow.userId,
+          ownedCopyPrintingScope(rules, kind, {
+            catalog,
+            customTagAssignments,
+            priceLookup,
+            vocabulary,
+            keywordReverseMap,
+          }),
+        ),
       )
     : [];
   // Trade rules rank owned copies by niceness (keep the nicer, offer the

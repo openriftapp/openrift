@@ -36,6 +36,7 @@ type CopyRow = Pick<
   | "notesPublic"
   | "notesPrivate"
   | "isAltered"
+  | "isProxy"
   | "links"
 > & {
   groupId: string | null;
@@ -56,6 +57,7 @@ type CopyMetadataRow = Pick<
   | "notesPublic"
   | "notesPrivate"
   | "isAltered"
+  | "isProxy"
   | "links"
 > & { collectionName: string };
 
@@ -66,6 +68,7 @@ const COPY_METADATA_COLUMNS = [
   "cp.notesPublic",
   "cp.notesPrivate",
   "cp.isAltered",
+  "cp.isProxy",
   "cp.links",
 ] as const;
 
@@ -376,6 +379,7 @@ export function copiesRepo(db: Kysely<Database>) {
           "notesPublic",
           "notesPrivate",
           "isAltered",
+          "isProxy",
           "links",
         ])
         .execute();
@@ -422,6 +426,7 @@ export function copiesRepo(db: Kysely<Database>) {
         notesPublic?: string | null;
         notesPrivate?: string | null;
         isAltered?: boolean;
+        isProxy?: boolean;
         links?: CopyLink[];
       },
     ): Promise<void> {
@@ -503,7 +508,8 @@ export function copiesRepo(db: Kysely<Database>) {
     /**
      * The user's own free copies of one printing. Free means neither out on a
      * live loan (physically absent) nor pinned to a live trade (committed
-     * elsewhere) — the two exclusions the buildable counts use.
+     * elsewhere) — the two exclusions the buildable counts use. Proxies are
+     * never handed over in a trade.
      *
      * Personal collections only (`col.userId`): a copy sitting in a group
      * collection is not the user's alone to dispose of. Group *sharing* is not
@@ -527,6 +533,7 @@ export function copiesRepo(db: Kysely<Database>) {
         ])
         .where("cp.printingId", "=", printingId)
         .where("col.userId", "=", userId)
+        .where("cp.isProxy", "=", false)
         .where(notPinnedToLoan)
         .where(notReservedByTrade)
         .execute();
@@ -715,6 +722,7 @@ export function copiesRepo(db: Kysely<Database>) {
           "cp.grader",
           "cp.grade",
           "cp.isAltered",
+          "cp.isProxy",
           sql<boolean>`(ctc.copy_id is not null)`.as("reserved"),
         ])
         .distinct()

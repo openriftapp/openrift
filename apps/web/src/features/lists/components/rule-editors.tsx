@@ -34,7 +34,7 @@ export function CopyRuleEditor({
   const { data: collections } = useCollections();
   const rules = useRuleEditorStore((state) => state.rules);
   const ruleCombine = useRuleEditorStore((state) => state.ruleCombine);
-  const ctx = useCopyRuleEvalContext();
+  const ctx = useCopyRuleEvalContext(intent);
 
   const collectionOptions = collections.map((collection) => ({
     value: collection.id,

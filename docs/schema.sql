@@ -378,6 +378,20 @@ CREATE FUNCTION public.image_files_keep_active_rehosted() RETURNS trigger
 
 
 --
+-- Name: mark_deleted_proxy_events(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.mark_deleted_proxy_events() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+    BEGIN
+      UPDATE collection_events SET is_proxy = true WHERE copy_id = OLD.id;
+      RETURN OLD;
+    END;
+    $$;
+
+
+--
 -- Name: marketplace_product_compute_norm_name(text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1799,6 +1813,7 @@ CREATE TABLE public.collection_events (
     to_collection_id uuid,
     to_collection_name text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    is_proxy boolean DEFAULT false NOT NULL,
     CONSTRAINT chk_collection_events_action CHECK ((action = ANY (ARRAY['added'::text, 'removed'::text, 'moved'::text]))),
     CONSTRAINT chk_collection_events_collection_presence CHECK ((((action = 'added'::text) AND ((to_collection_id IS NOT NULL) OR (to_collection_name IS NOT NULL))) OR ((action = 'removed'::text) AND ((from_collection_id IS NOT NULL) OR (from_collection_name IS NOT NULL))) OR ((action = 'moved'::text) AND ((from_collection_id IS NOT NULL) OR (from_collection_name IS NOT NULL)) AND ((to_collection_id IS NOT NULL) OR (to_collection_name IS NOT NULL)))))
 );
@@ -1872,6 +1887,7 @@ CREATE TABLE public.copies (
     is_altered boolean DEFAULT false NOT NULL,
     links jsonb DEFAULT '[]'::jsonb NOT NULL,
     updated_xid xid8 DEFAULT pg_current_xact_id() NOT NULL,
+    is_proxy boolean DEFAULT false NOT NULL,
     CONSTRAINT chk_copies_condition_or_graded CHECK (((condition IS NULL) OR (grader IS NULL))),
     CONSTRAINT chk_copies_grade_half_steps CHECK (((grade IS NULL) OR ((grade >= (1)::double precision) AND (grade <= (10)::double precision) AND ((grade * (2)::double precision) = trunc((grade * (2)::double precision)))))),
     CONSTRAINT chk_copies_grader_with_grade CHECK (((grader IS NULL) = (grade IS NULL))),
@@ -8947,6 +8963,13 @@ CREATE TRIGGER trg_languages_protect_well_known BEFORE DELETE OR UPDATE ON publi
 --
 
 CREATE TRIGGER trg_loan_copies_touch_copy AFTER INSERT OR DELETE ON public.loan_copies FOR EACH ROW EXECUTE FUNCTION public.trg_touch_pinned_copy();
+
+
+--
+-- Name: copies trg_mark_deleted_proxy_events; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_mark_deleted_proxy_events BEFORE DELETE ON public.copies FOR EACH ROW WHEN (old.is_proxy) EXECUTE FUNCTION public.mark_deleted_proxy_events();
 
 
 --

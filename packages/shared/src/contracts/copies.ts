@@ -21,6 +21,7 @@ const copyMetadataInputShape = {
   notesPublic: z.string().max(2000).nullish(),
   notesPrivate: z.string().max(2000).nullish(),
   isAltered: z.boolean().optional(),
+  isProxy: z.boolean().optional(),
   links: z.array(copyLinkSchema).max(10).optional(),
 };
 

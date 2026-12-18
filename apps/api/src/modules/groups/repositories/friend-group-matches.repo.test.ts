@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import type { Database } from "../../../db/tables.js";
 import { gravatarHashForEmail } from "../../../lib/gravatar.js";
 import type { ListRuleProviders } from "../../lists/repositories/lists-rules.js";
+import { isMatchableCopy } from "./friend-group-matches-shared.js";
 import { wantedCardPerWanter } from "./friend-group-matches-view.js";
 import { friendGroupMatchesRepo } from "./friend-group-matches.js";
 
@@ -139,6 +140,7 @@ function ownedCopy(overrides: Partial<OwnedCopyRow> & { copyId: string }): Owned
     grader: null,
     grade: null,
     isAltered: false,
+    isProxy: false,
     ...overrides,
   };
 }
@@ -1489,5 +1491,27 @@ describe("wantedCardPerWanter", () => {
     expect(
       wantedCardPerWanter([want("u-1", "gold", 2), want("u-1", "bird", 2)], "bird").get("u-1"),
     ).toBe("bird");
+  });
+});
+
+describe("isMatchableCopy", () => {
+  const meta = {
+    printingId: "prt-1",
+    cardId: "crd-1",
+    cardIds: ["crd-1"],
+    createdAt: new Date(0),
+    reserved: false,
+    loaned: false,
+    altered: false,
+    proxy: false,
+    condition: null,
+    grader: null,
+    grade: null,
+    notesPublic: null,
+  };
+
+  it("never matches a proxy", () => {
+    expect(isMatchableCopy(meta)).toBe(true);
+    expect(isMatchableCopy({ ...meta, proxy: true })).toBe(false);
   });
 });

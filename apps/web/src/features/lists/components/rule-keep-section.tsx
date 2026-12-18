@@ -25,7 +25,7 @@ export function RuleKeepSection({
   ruleCombine: ListRuleCombine | null;
   onListCopyIds: ReadonlySet<string>;
 }) {
-  const ctx = useCopyRuleEvalContext();
+  const ctx = useCopyRuleEvalContext(intent);
   const wording = copyPinWording(intent);
   const { printingsById } = useCards();
   const tradeRules = rules.filter((rule): rule is TradeRule => rule.kind === "trade");

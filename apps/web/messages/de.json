@@ -1652,6 +1652,7 @@
     }
   ],
   "collections_copies_marker_altered": "Verändert",
+  "collections_copies_marker_proxy": "Proxy",
   "collections_copies_marker_note_public": "Öffentliche Notiz",
   "collections_copies_marker_note_private": "Private Notiz",
   "collections_copies_links": [
@@ -1680,9 +1681,11 @@
   "collections_copies_grader_placeholder": "Bewerter wählen",
   "collections_copies_grade_label": "Note",
   "collections_copies_altered_label": "Verändert (signiert, bemalt oder anderweitig bearbeitet)",
+  "collections_copies_proxy_label": "Proxy (Platzhalter, keine echte Karte)",
   "collections_bulk_details_keep": "Nicht ändern",
   "collections_bulk_details_altered_yes": "Verändert",
   "collections_bulk_details_altered_no": "Nicht verändert",
+  "collections_bulk_details_proxy_no": "Kein Proxy",
   "collections_bulk_details_save_failed": "Die Details konnten nicht gespeichert werden.",
   "collections_bulk_details_title": [
     {
@@ -7873,7 +7876,7 @@
   "help_search_syntax_owned_ex_1": "Karten, von denen du 4 oder mehr Exemplare besitzt",
   "help_search_syntax_owned_ex_2": "Karten mit dem Regions-Tag Demacia",
   "help_search_syntax_copies_heading": "Deine Exemplare",
-  "help_search_syntax_copies_body": "In deinen Sammlungen, deinen Listen, den Regeln einer Liste vom Typ Exemplare und im Kartenbrowser prüft {#code}cond:{/code} den Zustand eines Exemplars, {#code}copy:altered{/code} und {#code}copy:graded{/code} seine Markierungen, {#code}grade{/code} seine Note und {#code}grader:{/code}, wer es bewertet hat. Ein Exemplar muss alle Bedingungen erfüllen. {#code}cond>=excellent{/code} heißt Excellent oder besser, und Kürzel wie {#code}nm{/code} und {#code}lp{/code} funktionieren. Die API lehnt diese Schlüssel ab.",
+  "help_search_syntax_copies_body": "In deinen Sammlungen, deinen Listen, den Regeln einer Liste vom Typ Exemplare und im Kartenbrowser prüft {#code}cond:{/code} den Zustand eines Exemplars, {#code}copy:altered{/code}, {#code}copy:graded{/code} und {#code}copy:proxy{/code} seine Markierungen, {#code}grade{/code} seine Note und {#code}grader:{/code}, wer es bewertet hat. Ein Exemplar muss alle Bedingungen erfüllen. {#code}cond>=excellent{/code} heißt Excellent oder besser, und Kürzel wie {#code}nm{/code} und {#code}lp{/code} funktionieren. Die API lehnt diese Schlüssel ab.",
   "help_search_syntax_copies_ex_1": "Exemplare in Near Mint oder besser",
   "help_search_syntax_copies_ex_2": "Veränderte Exemplare von Champions",
   "help_search_syntax_copies_ex_3": "Exemplare mit Note 9 oder höher",

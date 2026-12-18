@@ -23,7 +23,7 @@ function aggregateTotals(copies: readonly CopyResponse[]): Record<string, number
   const totals: Record<string, number> = {};
   for (const copy of copies) {
     // Group copies belong to the group, not the viewer; excluded from personal totals.
-    if (copy.groupId !== null) {
+    if (copy.groupId !== null || copy.isProxy) {
       continue;
     }
     totals[copy.printingId] = (totals[copy.printingId] ?? 0) + 1;
@@ -37,7 +37,7 @@ export function aggregateScopedCount(
 ): { count: number; totalCount: number } {
   let totalCount = 0;
   for (const copy of copies) {
-    if (copy.groupId === null) {
+    if (copy.groupId === null && !copy.isProxy) {
       totalCount += 1;
     }
   }
@@ -46,7 +46,7 @@ export function aggregateScopedCount(
   }
   let count = 0;
   for (const copy of copies) {
-    if (copy.collectionId === collectionId) {
+    if (copy.collectionId === collectionId && !copy.isProxy) {
       count += 1;
     }
   }
@@ -73,7 +73,7 @@ export function aggregateScopedTotals(
   }
   const totals: Record<string, number> = {};
   for (const copy of copies) {
-    if (copy.collectionId === collectionId) {
+    if (copy.collectionId === collectionId && !copy.isProxy) {
       totals[copy.printingId] = (totals[copy.printingId] ?? 0) + 1;
     }
   }
@@ -230,6 +230,9 @@ export function aggregateDeckBuildingCounts(
   const lockedReserved: Record<string, number> = {};
   const lockedExcluded: Record<string, number> = {};
   for (const copy of copies) {
+    if (copy.isProxy) {
+      continue;
+    }
     if (copy.onLoan) {
       locked[copy.printingId] = (locked[copy.printingId] ?? 0) + 1;
       lockedLoaned[copy.printingId] = (lockedLoaned[copy.printingId] ?? 0) + 1;
@@ -297,7 +300,7 @@ function aggregateByCollection(
 ): CopyCollectionBreakdownEntry[] {
   const counts = new Map<string, number>();
   for (const copy of copies) {
-    if (copy.groupId !== null) {
+    if (copy.groupId !== null || copy.isProxy) {
       continue;
     }
     counts.set(copy.collectionId, (counts.get(copy.collectionId) ?? 0) + 1);
@@ -361,7 +364,7 @@ export function aggregateByVariant<V extends OwnedBreakdownVariant>(
     buckets.set(variant.printingId, new Map());
   }
   for (const copy of copies) {
-    if (copy.groupId !== null && copy.collectionId !== viewCollectionId) {
+    if (copy.isProxy || (copy.groupId !== null && copy.collectionId !== viewCollectionId)) {
       continue;
     }
     const bucket = buckets.get(copy.printingId);

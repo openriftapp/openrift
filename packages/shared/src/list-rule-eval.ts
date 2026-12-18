@@ -8,7 +8,7 @@ import type { SearchVocabulary } from "./search-query/bind.js";
 import type { SearchCopy } from "./search-query/evaluate.js";
 import { searchPredicate, searchUsesCopyKeys } from "./search-query/evaluate.js";
 import { isStandardPrinting } from "./standard.js";
-import type { EntrySource, ListKind } from "./types/api/list.js";
+import type { EntrySource, ListIntent, ListKind } from "./types/api/list.js";
 import type { PriceLookup } from "./types/api/pricing.js";
 import type { TradePreference } from "./types/api/trade-preferences.js";
 import type { Card, Printing } from "./types/catalog.js";
@@ -70,6 +70,14 @@ export interface OwnedCopyRow extends SearchCopy {
   cardId: string;
   collectionId: string;
   reserved: boolean;
+}
+
+/** Only an organize list's rules may produce proxies. */
+export function ruleCopiesForIntent<Copy extends { isProxy: boolean }>(
+  intent: ListIntent,
+  copies: readonly Copy[],
+): Copy[] {
+  return intent === "organize" ? [...copies] : copies.filter((copy) => !copy.isProxy);
 }
 
 export interface RuleEvalContext {
@@ -216,14 +224,14 @@ function wishRuleTargets(
 }
 
 /**
- * Reserved copies (pinned to a live outgoing trade) don't count as owned,
+ * Reserved copies (pinned to a live outgoing trade) and proxies don't count as owned,
  * so they can't suppress a netOwned shortfall. A double-sided copy has a row
  * per card but is one copy of its printing.
  */
 function ownedCountsByPrinting(ctx: RuleEvalContext): Map<string, number> {
   const copiesByPrinting = new Map<string, Set<string>>();
   for (const copy of ctx.ownedCopies ?? []) {
-    if (copy.reserved) {
+    if (copy.reserved || copy.isProxy) {
       continue;
     }
     const copies = copiesByPrinting.get(copy.printingId) ?? new Set<string>();

@@ -6,6 +6,7 @@ export interface CopyMetadata {
   grade: number | null;
   notesPublic: string | null;
   isAltered: boolean;
+  isProxy: boolean;
   links: CopyLink[];
 }
 
@@ -14,6 +15,7 @@ export function copyHasMetadata(copy: CopyMetadata & { notesPrivate?: string | n
     copy.condition !== null ||
     copy.grader !== null ||
     copy.isAltered ||
+    copy.isProxy ||
     copy.notesPublic !== null ||
     (copy.notesPrivate ?? null) !== null ||
     copy.links.length > 0
@@ -34,7 +36,7 @@ export function copyMetadataWeight(copy: CopyMetadata & { notesPrivate?: string 
   if ((copy.notesPrivate ?? null) !== null) {
     weight += 2;
   }
-  if (copy.isAltered) {
+  if (copy.isAltered || copy.isProxy) {
     weight += 2;
   }
   if (copy.links.length > 0) {

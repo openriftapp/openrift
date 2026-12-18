@@ -114,6 +114,7 @@ export function toFilterState(
     entrySource: raw.entrySource ?? [],
     conditions: raw.conditions ?? [],
     altered: raw.altered ?? null,
+    proxy: raw.proxy ?? null,
     graded: raw.graded ?? null,
     signed: raw.signed ?? null,
     overnumbered: raw.overnumbered ?? null,
@@ -519,6 +520,15 @@ export const FILTER_DIMENSIONS: readonly FilterDimension[] = [
     activeLabels: (s) => flagLabels(s.altered, m.collections_copies_marker_altered()),
   },
   {
+    key: "proxy",
+    params: { flag: "proxy" },
+    unit: "copy",
+    section: "proxy",
+    hasContent: ({ availableFilters }) => availableFilters.copies?.hasProxy === true,
+    activeCount: (s) => setCount(s.proxy),
+    activeLabels: (s) => flagLabels(s.proxy, m.collections_copies_marker_proxy()),
+  },
+  {
     key: "graded",
     params: { flag: "graded" },
     unit: "copy",
@@ -538,7 +548,12 @@ export const FILTER_DIMENSIONS: readonly FilterDimension[] = [
   },
 ];
 
-export const COPY_FACET_PARAMS: ReadonlySet<string> = new Set(["conditions", "altered", "graded"]);
+export const COPY_FACET_PARAMS: ReadonlySet<string> = new Set([
+  "conditions",
+  "altered",
+  "proxy",
+  "graded",
+]);
 
 const BY_KEY = new Map(FILTER_DIMENSIONS.map((dimension) => [dimension.key, dimension]));
 
@@ -765,6 +780,7 @@ export const ACTIVE_FILTER_CHIPS: readonly ActiveFilterChip[] = [
   { kind: "flag", param: "overnumbered", label: () => m.cards_filter_flag_overnumbered() },
   { kind: "flag", param: "signed", label: () => m.cards_filter_flag_signed() },
   { kind: "flag", param: "altered", label: () => m.collections_copies_marker_altered() },
+  { kind: "flag", param: "proxy", label: () => m.collections_copies_marker_proxy() },
   { kind: "flag", param: "graded", label: () => m.cards_filter_flag_graded() },
   { kind: "presence", dimension: "markers", label: () => m.cards_filter_flag_promo() },
   { kind: "presence", dimension: "superTypes", label: () => presenceLabel("superTypes") },

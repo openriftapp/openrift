@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { stubPrinting } from "@/test/factories";
+import { stubCopy, stubPrinting } from "@/test/factories";
 
-import { stackCardName, stackSideForTile, stackSides } from "./stacked-entry";
+import { stackCardName, stackSideForTile, stackSides, withoutProxies } from "./stacked-entry";
 
 const bird = stubPrinting({
   printingId: "pair",
@@ -41,5 +41,17 @@ describe("stackSideForTile", () => {
 
   it("returns side 1 for a copy tile", () => {
     expect(stackSideForTile(pairStack, "c1")).toBe(bird);
+  });
+});
+
+describe("withoutProxies", () => {
+  it("drops proxy copies and stacks left with none", () => {
+    const real = stubCopy({ id: "real" });
+    const proxy = stubCopy({ id: "proxy", isProxy: true });
+    const copyById = new Map([real, proxy].map((copy) => [copy.id, copy]));
+    const mixed = { printingId: "a", printing: bird, copyIds: ["real", "proxy"] };
+    const proxyOnly = { printingId: "b", printing: bird, copyIds: ["proxy"] };
+
+    expect(withoutProxies([mixed, proxyOnly], copyById)).toEqual([{ ...mixed, copyIds: ["real"] }]);
   });
 });

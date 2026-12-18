@@ -148,6 +148,7 @@ function setupHooks(filterStateOverrides: Partial<MoreFilterState> = {}) {
     toggleNoImage: vi.fn(),
     toggleStandard: vi.fn(),
     toggleAltered: vi.fn(),
+    toggleProxy: vi.fn(),
     toggleGraded: vi.fn(),
   };
   mockUseFilterValues.mockReturnValue({
@@ -190,6 +191,7 @@ function setupHooks(filterStateOverrides: Partial<MoreFilterState> = {}) {
       entrySource: [],
       conditions: [],
       altered: null,
+      proxy: null,
       graded: null,
       markersEx: [],
       channelsEx: [],
@@ -381,6 +383,35 @@ describe("FilterMoreMenu", () => {
     expect(actions.setArrayFilter).toHaveBeenCalledWith("owned", expect.any(Array));
   });
 
+  it("shows Proxy only when proxy copies are available and toggles it", async () => {
+    const user = userEvent.setup();
+    const actions = setupHooks();
+    const { rerender } = render(
+      <FilterMoreMenu
+        availableFilters={makeAvailable({
+          copies: { conditions: [], hasAltered: false, hasProxy: false, hasGraded: false },
+        })}
+        activeCount={0}
+        topLevelUnits={DEFAULT_TOP}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.queryByRole("menuitem", { name: /Proxy/u })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "More" }));
+    rerender(
+      <FilterMoreMenu
+        availableFilters={makeAvailable({
+          copies: { conditions: [], hasAltered: false, hasProxy: true, hasGraded: false },
+        })}
+        activeCount={0}
+        topLevelUnits={DEFAULT_TOP}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(await screen.findByRole("menuitem", { name: /Proxy/u }));
+    expect(actions.toggleProxy).toHaveBeenCalledOnce();
+  });
+
   it("offers the copy facets where the viewer's copies are loaded", async () => {
     const user = userEvent.setup();
     const actions = setupHooks();
@@ -390,7 +421,12 @@ describe("FilterMoreMenu", () => {
     render(
       <FilterMoreMenu
         availableFilters={makeAvailable({
-          copies: { conditions: ["near-mint"], hasAltered: true, hasGraded: false },
+          copies: {
+            conditions: ["near-mint"],
+            hasAltered: true,
+            hasProxy: false,
+            hasGraded: false,
+          },
         })}
         activeCount={0}
         topLevelUnits={DEFAULT_TOP}

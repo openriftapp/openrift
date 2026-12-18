@@ -67,6 +67,10 @@ const NOT_APPLICABLE: Record<
     predicate: "Copy facets read the viewer's copies; use-collection-card-data applies them.",
     stats: HIDDEN_ON_STATS,
   },
+  proxy: {
+    predicate: "Copy facets read the viewer's copies; use-collection-card-data applies them.",
+    stats: HIDDEN_ON_STATS,
+  },
   graded: {
     predicate: "Copy facets read the viewer's copies; use-collection-card-data applies them.",
     stats: HIDDEN_ON_STATS,
@@ -132,6 +136,7 @@ const PARAM_SAMPLES: Record<string, unknown> = {
   entrySource: ["manual"],
   conditions: ["near-mint"],
   altered: true,
+  proxy: true,
   graded: true,
   ownedCountMin: 1,
   ownedCountMax: 1,

@@ -98,11 +98,16 @@ describe.skipIf(!ctx)("friendGroupMatchesRepo.boxWantsForViewer (integration)", 
   async function addCopy(
     collectionId: string,
     printingId: string,
-    values: { isAltered?: boolean } = {},
+    values: { isAltered?: boolean; isProxy?: boolean } = {},
   ) {
     const copy = await db
       .insertInto("copies")
-      .values({ collectionId, printingId, isAltered: values.isAltered ?? false })
+      .values({
+        collectionId,
+        printingId,
+        isAltered: values.isAltered ?? false,
+        isProxy: values.isProxy ?? false,
+      })
       .returningAll()
       .executeTakeFirstOrThrow();
     createdCopyIds.push(copy.id);
@@ -203,13 +208,14 @@ describe.skipIf(!ctx)("friendGroupMatchesRepo.boxWantsForViewer (integration)", 
     expect(PRINTING_2.cardId).toBe(CARD_FURY_SPELL.id);
   });
 
-  it("skips a loaned or altered copy", async () => {
+  it("skips a loaned, altered or proxy copy", async () => {
     const group = await createGroup();
     const box = await createBox(group.id);
     const loaned = await addCopy(box.id, PRINTING_1.id);
     await addCopy(box.id, PRINTING_1.id, { isAltered: true });
+    await addCopy(box.id, PRINTING_1.id, { isProxy: true });
     const takeable = await addCopy(box.id, PRINTING_1.id);
-    await wantCard(VIEWER_ID, CARD_FURY_UNIT.id, 3);
+    await wantCard(VIEWER_ID, CARD_FURY_UNIT.id, 4);
 
     await loanOut(MEMBER_ID, loaned.id, PRINTING_1.id);
     expect(takeable.id).not.toBe(loaned.id);

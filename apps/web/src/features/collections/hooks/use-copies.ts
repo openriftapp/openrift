@@ -105,6 +105,7 @@ function optimisticCopy(
     notesPublic: input.notesPublic ?? null,
     notesPrivate: input.notesPrivate ?? null,
     isAltered: input.isAltered ?? false,
+    isProxy: input.isProxy ?? false,
     links: input.links ?? [],
     onLoan: false,
     reserved: false,

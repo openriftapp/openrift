@@ -10,7 +10,7 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import { WellKnown, isAlwaysFoilRarity, isFoilFinish } from "@openrift/shared/well-known";
 
 import type { StackedEntry } from "@/features/collections/lib/stacked-entry";
-import { stackCardName } from "@/features/collections/lib/stacked-entry";
+import { stackCardName, withoutProxies } from "@/features/collections/lib/stacked-entry";
 import { csvLanguageName } from "@/lib/csv-language-names";
 import type { DownloadName } from "@/lib/download";
 import { downloadFilename } from "@/lib/download";
@@ -54,6 +54,7 @@ const HEADERS = [
   "Grader",
   "Grade",
   "Altered",
+  "Proxy",
   "Public Notes",
   "Private Notes",
   "Links",
@@ -99,6 +100,7 @@ function groupStackByMetadata(
           copy.grader,
           copy.grade,
           copy.isAltered,
+          copy.isProxy,
           copy.notesPublic,
           copy.notesPrivate,
           copy.links,
@@ -155,6 +157,7 @@ export function generateExportCSV(
         copy?.grader ?? "",
         copy?.grade === undefined || copy.grade === null ? "" : String(copy.grade),
         copy?.isAltered ? "Yes" : "",
+        copy?.isProxy ? "Yes" : "",
         copy?.notesPublic ?? "",
         copy?.notesPrivate ?? "",
         encodeLinks(copy),
@@ -464,6 +467,13 @@ export function generateRiftCoreCSV(stacks: StackedEntry[], labels: CsvExportLab
   return lines.join("\n");
 }
 
+function ownedStacks(
+  stacks: StackedEntry[],
+  copiesById: ReadonlyMap<string, CopyResponse> | undefined,
+): StackedEntry[] {
+  return copiesById ? withoutProxies(stacks, copiesById) : stacks;
+}
+
 export type CsvExportFormat = "openrift" | "piltover" | "riftmana" | "riftcore";
 
 export const CSV_EXPORT_FORMATS: Record<
@@ -486,13 +496,20 @@ export const CSV_EXPORT_FORMATS: Record<
   piltover: {
     label: "Piltover Archive CSV",
     filenamePrefix: "piltover",
-    generate: generatePiltoverArchiveCSV,
+    generate: (stacks, labels, copiesById) =>
+      generatePiltoverArchiveCSV(ownedStacks(stacks, copiesById), labels, copiesById),
   },
-  riftmana: { label: "RiftMana CSV", filenamePrefix: "riftmana", generate: generateRiftManaCSV },
+  riftmana: {
+    label: "RiftMana CSV",
+    filenamePrefix: "riftmana",
+    generate: (stacks, labels, copiesById) =>
+      generateRiftManaCSV(ownedStacks(stacks, copiesById), labels, copiesById),
+  },
   riftcore: {
     label: "RiftCore CSV",
     filenamePrefix: "riftcore",
-    generate: (stacks, labels) => generateRiftCoreCSV(stacks, labels),
+    generate: (stacks, labels, copiesById) =>
+      generateRiftCoreCSV(ownedStacks(stacks, copiesById), labels),
   },
 };
 

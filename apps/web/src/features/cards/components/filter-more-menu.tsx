@@ -202,6 +202,7 @@ export function FilterMoreMenu({
     toggleSigned,
     toggleOvernumbered,
     toggleAltered,
+    toggleProxy,
     toggleGraded,
     cyclePresence,
     toggleBanned,
@@ -485,6 +486,14 @@ export function FilterMoreMenu({
       onToggle={toggleAltered}
     />
   ) : null;
+  const proxyNode = shows("proxy") ? (
+    <FlagMenuItem
+      key="proxy"
+      label={m.collections_copies_marker_proxy()}
+      state={filterState.proxy}
+      onToggle={toggleProxy}
+    />
+  ) : null;
   const gradedNode = shows("graded") ? (
     <FlagMenuItem
       key="graded"
@@ -553,7 +562,7 @@ export function FilterMoreMenu({
       ],
     },
     { id: "market", items: [ownedNode, copiesNode, sourceNode, priceNode] },
-    { id: "copy", items: [conditionsNode, alteredNode, gradedNode] },
+    { id: "copy", items: [conditionsNode, alteredNode, proxyNode, gradedNode] },
   ]
     .map((block) => ({ id: block.id, items: block.items.filter(Boolean) }))
     .filter((block) => block.items.length > 0);

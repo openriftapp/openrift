@@ -1652,6 +1652,7 @@
     }
   ],
   "collections_copies_marker_altered": "변형됨",
+  "collections_copies_marker_proxy": "프록시",
   "collections_copies_marker_note_public": "공개 메모",
   "collections_copies_marker_note_private": "비공개 메모",
   "collections_copies_links": [
@@ -1680,9 +1681,11 @@
   "collections_copies_grader_placeholder": "평가 기관 선택",
   "collections_copies_grade_label": "등급",
   "collections_copies_altered_label": "변형됨 (사인, 페인팅 등 개조)",
+  "collections_copies_proxy_label": "프록시 (대용 카드, 실제 카드 아님)",
   "collections_bulk_details_keep": "그대로 두기",
   "collections_bulk_details_altered_yes": "변형됨",
   "collections_bulk_details_altered_no": "변형 안 됨",
+  "collections_bulk_details_proxy_no": "프록시 아님",
   "collections_bulk_details_save_failed": "정보를 저장하지 못했습니다.",
   "collections_bulk_details_title": [
     {
@@ -7872,7 +7875,7 @@
   "help_search_syntax_owned_ex_1": "4장 이상 가진 카드",
   "help_search_syntax_owned_ex_2": "지역 태그 데마시아가 있는 카드",
   "help_search_syntax_copies_heading": "내 카드 상태",
-  "help_search_syntax_copies_body": "컬렉션, 목록, 사본 유형 목록의 규칙과 카드 브라우저에서 {#code}cond:{/code}는 카드 한 장의 상태를, {#code}copy:altered{/code}와 {#code}copy:graded{/code}는 표시를, {#code}grade{/code}는 등급을, {#code}grader:{/code}는 등급 평가 기관을 확인합니다. 한 장이 모든 조건을 만족해야 합니다. {#code}cond>=excellent{/code}는 Excellent 이상을 뜻하며 {#code}nm{/code}, {#code}lp{/code} 같은 약어도 쓸 수 있습니다. API에서는 거부됩니다.",
+  "help_search_syntax_copies_body": "컬렉션, 목록, 사본 유형 목록의 규칙과 카드 브라우저에서 {#code}cond:{/code}는 카드 한 장의 상태를, {#code}copy:altered{/code}, {#code}copy:graded{/code}, {#code}copy:proxy{/code}는 표시를, {#code}grade{/code}는 등급을, {#code}grader:{/code}는 등급 평가 기관을 확인합니다. 한 장이 모든 조건을 만족해야 합니다. {#code}cond>=excellent{/code}는 Excellent 이상을 뜻하며 {#code}nm{/code}, {#code}lp{/code} 같은 약어도 쓸 수 있습니다. API에서는 거부됩니다.",
   "help_search_syntax_copies_ex_1": "Near Mint 이상인 카드",
   "help_search_syntax_copies_ex_2": "변형됨 표시된 챔피언 카드",
   "help_search_syntax_copies_ex_3": "등급 9 이상으로 평가된 카드",

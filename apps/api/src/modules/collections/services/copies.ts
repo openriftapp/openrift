@@ -26,6 +26,7 @@ interface AddCopyInput {
   notesPublic?: string | null;
   notesPrivate?: string | null;
   isAltered?: boolean;
+  isProxy?: boolean;
   links?: CopyLink[];
 }
 
@@ -41,6 +42,7 @@ interface AddCopyResult {
   notesPublic: string | null;
   notesPrivate: string | null;
   isAltered: boolean;
+  isProxy: boolean;
   links: CopyLink[];
   /** Always false for a just-created copy. */
   onLoan: boolean;
@@ -78,6 +80,7 @@ export async function addCopies(
       notesPublic: item.notesPublic ?? null,
       notesPrivate: item.notesPrivate ?? null,
       isAltered: item.isAltered ?? false,
+      isProxy: item.isProxy ?? false,
       links: item.links ?? undefined,
     }));
 
