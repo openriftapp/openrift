@@ -2,7 +2,7 @@ import { hasFieldValue } from "@openrift/shared/catalog-field-compare";
 import { cardFieldsSchema } from "@openrift/shared/contracts/admin/card-mutations";
 import { REQUIRED_ACCEPT_PRINTING_FIELDS, resolveFinish } from "@openrift/shared/printing-accept";
 import { normalizeProvidedPrintingValue } from "@openrift/shared/printing-value-normalize";
-import { findPrintingArtFallbacks } from "@openrift/shared/standard";
+import { findPrintingArtFallback } from "@openrift/shared/standard";
 import type {
   AdminPrintingImageResponse,
   AdminPrintingResponse,
@@ -180,7 +180,8 @@ export function deduplicateSourceImages(
 }
 
 /**
- * Use the catalog fallback rule for the automatic preview, with active rehosted images only.
+ * Mirrors findPrintingArtFallback's catalog rule; only active, rehosted images
+ * count, since an external-only image is not servable on the site.
  */
 export function findDerivedArtPrinting(
   printing: AdminPrintingResponse,
@@ -213,7 +214,7 @@ export function findDerivedArtPrinting(
   if (!subject) {
     return null;
   }
-  const source = findPrintingArtFallbacks(subject, candidates)[0]?.printing;
+  const source = findPrintingArtFallback(subject, candidates)?.printing;
   return source
     ? (printings.find((p) => p.id === source.printingId && p.side === source.side) ?? null)
     : null;

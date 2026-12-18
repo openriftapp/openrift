@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   fallbackArtDifferences,
-  findPrintingArtFallbacks,
+  findPrintingArtFallback,
   findStandardArtFallback,
   isStandardPrinting,
 } from "./standard.js";
@@ -286,7 +286,7 @@ describe("findStandardArtFallback", () => {
   });
 });
 
-describe("findPrintingArtFallbacks", () => {
+describe("findPrintingArtFallback", () => {
   const target = makePrinting({
     printingId: "p-fr",
     language: "FR",
@@ -308,19 +308,36 @@ describe("findPrintingArtFallbacks", () => {
     images: [{ imageId: "img-numbered" }],
   });
 
-  it("tries the corresponding overnumbered printing before the standard printing", () => {
-    const fallbacks = findPrintingArtFallbacks(target, [target, standard, equivalent]);
-    expect(fallbacks.map((fallback) => fallback.image.imageId)).toEqual([
+  it("prefers the same-treatment printing over the standard printing", () => {
+    expect(findPrintingArtFallback(target, [target, standard, equivalent])?.image.imageId).toBe(
       "img-numbered",
-      "img-standard",
-    ]);
+    );
   });
 
-  it("keeps the existing standard fallback when no equivalent is available", () => {
+  it("prefers the same collector number within the set", () => {
+    const otherCode = {
+      ...equivalent,
+      printingId: "p-other",
+      shortCode: "OTHER-1",
+      canonicalRank: -1,
+    };
+    const sameCode = { ...equivalent, canonicalRank: 5 };
+    expect(findPrintingArtFallback(target, [otherCode, sameCode])?.printing).toBe(sameCode);
+  });
+
+  it("ignores same-treatment printings from another set", () => {
+    const otherSet = { ...equivalent, setId: "other-set" };
+    expect(findPrintingArtFallback(target, [target, otherSet, standard])?.printing).toBe(standard);
+  });
+
+  it("skips a same-treatment printing without an image", () => {
+    const imageless = { ...equivalent, images: [] };
+    expect(findPrintingArtFallback(target, [imageless, standard])?.printing).toBe(standard);
+  });
+
+  it("ignores printings of another card", () => {
     const wrongCard = { ...equivalent, cardId: "other-card" };
-    expect(findPrintingArtFallbacks(target, [target, wrongCard, standard])[0]?.printing).toBe(
-      standard,
-    );
+    expect(findPrintingArtFallback(target, [target, wrongCard, standard])?.printing).toBe(standard);
   });
 
   it("keeps the correct side when the same card appears on both faces", () => {
@@ -339,19 +356,17 @@ describe("findPrintingArtFallbacks", () => {
       pairedSide,
       images: [{ imageId: "img-numbered-back" }],
     };
-    expect(findPrintingArtFallbacks(back, [englishFront, englishBack])[0]?.image.imageId).toBe(
+    expect(findPrintingArtFallback(back, [englishFront, englishBack])?.image.imageId).toBe(
       "img-numbered-back",
     );
   });
 
   it("respects manual overrides even when there is a matching edition", () => {
-    expect(findPrintingArtFallbacks({ ...target, fallbackArtMode: "none" }, [equivalent])).toEqual(
-      [],
-    );
-    const pinned = { ...target, fallbackArtMode: "pinned" as const, fallbackImageId: "img-pinned" };
     expect(
-      findPrintingArtFallbacks(pinned, [equivalent]).map((fallback) => fallback.image.imageId),
-    ).toEqual(["img-pinned"]);
+      findPrintingArtFallback({ ...target, fallbackArtMode: "none" }, [equivalent]),
+    ).toBeNull();
+    const pinned = { ...target, fallbackArtMode: "pinned" as const, fallbackImageId: "img-pinned" };
+    expect(findPrintingArtFallback(pinned, [equivalent])?.image.imageId).toBe("img-pinned");
   });
 });
 
@@ -388,6 +403,22 @@ describe("fallbackArtDifferences", () => {
       { kind: "signed" },
       { kind: "finish", slug: "metal" },
     ]);
+  });
+
+  it("omits treatments the art already shows", () => {
+    const treated = {
+      markers: [aMarker],
+      artVariant: "altart" as const,
+      isOvernumbered: true,
+      isSigned: true,
+      finish: "metal" as const,
+    };
+    expect(
+      fallbackArtDifferences(
+        makePrinting({ ...treated, language: "FR" }),
+        makePrinting({ ...treated, language: "EN" }),
+      ),
+    ).toEqual([{ kind: "language", language: "EN" }]);
   });
 
   it("ignores foil finishes", () => {

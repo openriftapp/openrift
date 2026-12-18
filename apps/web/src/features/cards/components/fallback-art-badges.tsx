@@ -1,4 +1,5 @@
 import { enumLabel } from "@openrift/shared/enum-label";
+import { fallbackArtDifferences } from "@openrift/shared/standard";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
 import { GlobeIcon, ImagesIcon } from "lucide-react";
@@ -18,54 +19,59 @@ export function FallbackArtBadges({
   artPrinting: Printing | null;
 }) {
   const { labels } = useEnumOrders();
-  const badges: ReactNode[] = [];
-  if (artPrinting === null) {
-    badges.push(
-      <span key="substitute" className={PILL_CLASS}>
-        <ImagesIcon aria-hidden="true" className="size-[6cqi]" />
-        {m.cards_fallback_substitute_art()}
-      </span>,
-    );
-  } else if (printing.language !== artPrinting.language) {
-    badges.push(
-      <span key="language" className={PILL_CLASS}>
-        <GlobeIcon aria-hidden="true" className="size-[6cqi]" />
-        {artPrinting.language}
-      </span>,
-    );
-  }
-  for (const marker of printing.markers) {
-    badges.push(
-      <span key={`marker-${marker.slug}`} className={PILL_CLASS}>
-        {marker.label}
-      </span>,
-    );
-  }
-  const artVariant = printing.artVariant || WellKnown.artVariant.NORMAL;
-  if (artVariant !== WellKnown.artVariant.NORMAL) {
-    badges.push(
-      <span key="art-variant" className={PILL_CLASS}>
-        {enumLabel(labels.artVariants, artVariant)}
-      </span>,
-    );
-  }
-  if (printing.isSigned) {
-    badges.push(
-      <span key="signed" className={PILL_CLASS}>
-        {m.cards_flag_signed()}
-      </span>,
-    );
-  }
-  if (
-    printing.finish === WellKnown.finish.METAL ||
-    printing.finish === WellKnown.finish.METAL_DELUXE
-  ) {
-    badges.push(
-      <span key="finish" className={PILL_CLASS}>
-        {enumLabel(labels.finishes, printing.finish)}
-      </span>,
-    );
-  }
+  const badges = fallbackArtDifferences(printing, artPrinting).flatMap((tag): ReactNode[] => {
+    switch (tag.kind) {
+      case "substitute": {
+        return [
+          <span key="substitute" className={PILL_CLASS}>
+            <ImagesIcon aria-hidden="true" className="size-[6cqi]" />
+            {m.cards_fallback_substitute_art()}
+          </span>,
+        ];
+      }
+      case "language": {
+        return [
+          <span key="language" className={PILL_CLASS}>
+            <GlobeIcon aria-hidden="true" className="size-[6cqi]" />
+            {tag.language}
+          </span>,
+        ];
+      }
+      case "marker": {
+        return [
+          <span key={`marker-${tag.slug}`} className={PILL_CLASS}>
+            {tag.label}
+          </span>,
+        ];
+      }
+      case "artVariant": {
+        return [
+          <span key="art-variant" className={PILL_CLASS}>
+            {enumLabel(labels.artVariants, tag.slug)}
+          </span>,
+        ];
+      }
+      case "signed": {
+        return [
+          <span key="signed" className={PILL_CLASS}>
+            {m.cards_flag_signed()}
+          </span>,
+        ];
+      }
+      case "finish": {
+        return tag.slug === WellKnown.finish.SHATTER_FOIL
+          ? []
+          : [
+              <span key="finish" className={PILL_CLASS}>
+                {enumLabel(labels.finishes, tag.slug)}
+              </span>,
+            ];
+      }
+      default: {
+        return [];
+      }
+    }
+  });
   if (badges.length === 0) {
     return null;
   }
