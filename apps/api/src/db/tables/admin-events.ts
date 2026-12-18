@@ -79,6 +79,7 @@ export type AdminEventAction =
   | "meta-catalog.undismiss-bulk"
   | "meta-catalog.unpublish-bulk"
   | "meta-catalog.undismiss"
+  | "meta-catalog.import"
   | "meta-catalog.remove"
   | "meta-catalog.settings"
   | "meta-catalog.template"

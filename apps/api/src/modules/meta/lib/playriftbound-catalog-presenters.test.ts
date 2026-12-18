@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import type { PlayriftboundListRow } from "../repositories/playriftbound-events.js";
-import { toPlayriftboundCatalogRow } from "./playriftbound-catalog-presenters.js";
+import {
+  toPlayriftboundCatalogRow,
+  toPlayriftboundImportResult,
+} from "./playriftbound-catalog-presenters.js";
 
 const NOW = new Date("2026-10-18T12:00:00Z");
 
@@ -44,6 +47,7 @@ function row(overrides: Partial<PlayriftboundListRow> = {}): PlayriftboundListRo
     checkStage: 1,
     resultsFetchedAt: NOW,
     deckPolicyReadAt: null,
+    isListed: true,
     stagedPlayerCount: 10,
     stagedMatchCount: 15,
     ...overrides,
@@ -86,5 +90,28 @@ describe("toPlayriftboundCatalogRow", () => {
       heldBy: null,
       sourceUrl: "https://playriftbound.com/en-US/events/117000000000000001",
     });
+  });
+});
+
+describe("toPlayriftboundImportResult", () => {
+  it("names the event and its archive page once it is stored", () => {
+    expect(toPlayriftboundImportResult({ status: "imported", row: row() })).toEqual({
+      outcome: "added",
+      eventName: "Nexus Night",
+      metaEventSlug: "nexus-night",
+    });
+    expect(
+      toPlayriftboundImportResult({ status: "known", row: row({ metaEventSlug: null }) }),
+    ).toEqual({ outcome: "known", eventName: "Nexus Night", metaEventSlug: null });
+  });
+
+  it("reports a failure as the source being unavailable", () => {
+    expect(toPlayriftboundImportResult({ status: "failed" })).toEqual({
+      outcome: "unavailable",
+      eventName: null,
+      metaEventSlug: null,
+    });
+    expect(toPlayriftboundImportResult({ status: "not_found" }).outcome).toBe("not_found");
+    expect(toPlayriftboundImportResult({ status: "busy" }).outcome).toBe("busy");
   });
 });

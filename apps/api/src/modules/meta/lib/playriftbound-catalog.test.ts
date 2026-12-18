@@ -10,6 +10,7 @@ import {
   projectDeckSubmission,
   projectSearchResult,
   projectTournamentDetail,
+  projectTournamentListing,
   SEARCH_RADIUS_METERS,
 } from "./playriftbound-catalog.js";
 
@@ -111,6 +112,48 @@ describe("projectSearchResult", () => {
       searchNode({ registrantCounts: [{ status: "REGISTERED", count: 15 }] }),
     );
     expect(before?.event.contentHash).not.toBe(after?.event.contentHash);
+  });
+});
+
+describe("projectTournamentListing", () => {
+  function tournamentDetail(overrides: Record<string, unknown> = {}) {
+    const { tournament } = searchNode();
+    return {
+      ...tournament,
+      organizerId: ORGANIZER.id,
+      visibility: "UNLISTED",
+      config: { __typename: "RiftboundTournamentConfig", ...tournament.config },
+      ...overrides,
+    };
+  }
+
+  it("hashes like the search row of the same event, so a later crawl reads no change", () => {
+    const listing = projectTournamentListing(tournamentDetail(), ORGANIZER.name);
+    expect(listing?.event).toEqual(projectSearchResult(searchNode())?.event);
+    expect(listing?.organizer).toMatchObject({ id: ORGANIZER.id, name: ORGANIZER.name });
+  });
+
+  it("reads the visibility", () => {
+    expect(projectTournamentListing(tournamentDetail(), ORGANIZER.name)?.isListed).toBe(false);
+    expect(
+      projectTournamentListing(tournamentDetail({ visibility: "LISTED" }), ORGANIZER.name)
+        ?.isListed,
+    ).toBe(true);
+  });
+
+  it("keeps the event without an organizer when the organizer has no name", () => {
+    const listing = projectTournamentListing(tournamentDetail(), null);
+    expect(listing?.organizer).toBeNull();
+    expect(listing?.event.organizerId).toBeNull();
+  });
+
+  it("refuses an event of another game", () => {
+    expect(
+      projectTournamentListing(
+        tournamentDetail({ config: { __typename: "TftTournamentConfig" } }),
+        ORGANIZER.name,
+      ),
+    ).toBeNull();
   });
 });
 

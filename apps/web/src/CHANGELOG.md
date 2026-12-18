@@ -2,6 +2,10 @@
 
 ## 2026-12-18
 
+### Highlights
+
+- feat(Meta): **Add missing events by link** — events missing from playriftbound.com's search, such as unlisted championships, can be added from the events page by their link.
+
 ### Other
 
 - fix(Cards): **Art for printings without an image** — a printing without its own image now borrows the art of the same printing in another language before the standard art.

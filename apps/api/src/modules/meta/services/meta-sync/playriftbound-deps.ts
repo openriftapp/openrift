@@ -24,3 +24,23 @@ export function createPlayriftboundSyncDeps(env: PlayriftboundSyncEnv): Playrift
     }),
   };
 }
+
+interface PlayriftboundRequestContext {
+  repos: PlayriftboundSyncEnv["repos"];
+  transact: PlayriftboundSyncEnv["transact"];
+  io: { fetch: PlayriftboundSyncEnv["fetch"] };
+  config: { metaSync: { playriftboundBaseUrl: string } };
+}
+
+export function playriftboundDepsOf(
+  context: PlayriftboundRequestContext,
+  log: PlayriftboundSyncEnv["log"],
+): PlayriftboundSyncDeps {
+  return createPlayriftboundSyncDeps({
+    repos: context.repos,
+    transact: context.transact,
+    fetch: context.io.fetch,
+    log,
+    baseUrl: context.config.metaSync.playriftboundBaseUrl,
+  });
+}

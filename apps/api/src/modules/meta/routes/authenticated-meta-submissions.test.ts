@@ -6,6 +6,7 @@ import { registerRouterForTest } from "../../../test/mount-router.js";
 import { readJson } from "../../../test/read-json.js";
 import type { Variables } from "../../../types.js";
 import {
+  EVENT_SUGGESTIONS_PER_HOUR,
   metaSubmissionsRouter,
   mountMetaSubmissionsMiddleware,
 } from "./authenticated-meta-submissions";
@@ -15,6 +16,7 @@ const mockMeta = { creditVisibility: vi.fn(), setCreditVisibility: vi.fn() };
 const mockSubmitMetaDeck = vi.fn();
 const mockSubmitMetaEventCorrection = vi.fn();
 const mockNotifyAdmins = vi.fn();
+const mockRunPlayriftboundImport = vi.fn();
 
 const USER_ID = "a0000000-0001-4000-a000-000000000001";
 const EVENT_ID = "b0000000-0001-4000-a000-000000000001";
@@ -27,8 +29,11 @@ app.use("*", async (c, next) => {
     submitMetaDeck: mockSubmitMetaDeck,
     submitMetaEventCorrection: mockSubmitMetaEventCorrection,
     notifyAdminsOfMetaSubmission: mockNotifyAdmins,
+    runPlayriftboundImport: mockRunPlayriftboundImport,
   } as never);
   c.set("transact", vi.fn() as never);
+  c.set("config", { metaSync: { playriftboundBaseUrl: "https://source.test" } } as never);
+  c.set("io", { fetch: vi.fn() } as never);
   await next();
 });
 registerRouterForTest(app, metaSubmissionsRouter);
@@ -505,5 +510,72 @@ describe("POST /meta/submissions/event-corrections", () => {
     expect(res.status).toBe(429);
     const json = await readJson(res);
     expect(json.message).toContain("10 submissions");
+  });
+});
+
+describe("POST /api/v1/meta/event-suggestions", () => {
+  function suggest(link: string) {
+    return app.request("/api/v1/meta/event-suggestions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ link }),
+    });
+  }
+
+  beforeEach(() => {
+    mockRunPlayriftboundImport.mockReset();
+  });
+
+  it("imports the event the link names", async () => {
+    mockRunPlayriftboundImport.mockResolvedValue({
+      status: "imported",
+      row: { name: "Regional Championship", metaEventSlug: "regional-championship" },
+      errors: [],
+    });
+
+    const res = await suggest("https://playriftbound.com/en-US/events/117000000000000001");
+
+    expect(res.status).toBe(200);
+    expect(await readJson(res)).toEqual({
+      outcome: "added",
+      eventName: "Regional Championship",
+      metaEventSlug: "regional-championship",
+    });
+    expect(mockRunPlayriftboundImport).toHaveBeenCalledWith(
+      expect.anything(),
+      "117000000000000001",
+      "api",
+    );
+  });
+
+  it("refuses a link to another site", async () => {
+    const res = await suggest("https://example.com/events/117000000000000001");
+
+    expect(res.status).toBe(400);
+    expect(mockRunPlayriftboundImport).not.toHaveBeenCalled();
+  });
+});
+
+describe("event suggestion rate limit", () => {
+  const limited = new Hono<{ Variables: Variables }>();
+  limited.use("*", async (c, next) => {
+    c.set("user", { id: USER_ID } as never);
+    await next();
+  });
+  mountMetaSubmissionsMiddleware(limited);
+  limited.post("/api/v1/meta/event-suggestions", (c) => c.json({ ok: true }));
+
+  it("refuses a user past the hourly limit", async () => {
+    const suggest = () => limited.request("/api/v1/meta/event-suggestions", { method: "POST" });
+    for (let index = 0; index < EVENT_SUGGESTIONS_PER_HOUR; index++) {
+      const allowed = await suggest();
+      expect(allowed.status).toBe(200);
+    }
+
+    const res = await suggest();
+
+    expect(res.status).toBe(429);
+    const body = await readJson(res);
+    expect(body.message).toContain(`${EVENT_SUGGESTIONS_PER_HOUR} events per hour`);
   });
 });
