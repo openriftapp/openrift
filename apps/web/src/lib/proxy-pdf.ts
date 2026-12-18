@@ -53,7 +53,7 @@ export interface ProxyCard {
   printingId: string | null;
   name: string;
   imageFullUrl: string | null;
-  fallbackImageFullUrl?: string;
+  fallbackImageFullUrl: string | null;
   card: Card;
   rarity: Rarity;
   publicCode: string;
@@ -70,7 +70,7 @@ export function proxyRenderKey(proxyCard: ProxyCard): string {
     : `${proxyCard.printingId}:${proxyCard.cardId}`;
 }
 
-/** Keep explicit editions. For card entries, prefer a pinned printing, then the viewer's language. */
+/** A printing entry prints that edition; a card entry prints its pinned printing, else the viewer's language. */
 export function resolveProxyCards(
   entries: readonly ProxyPrintEntry[],
   catalog: CatalogResponse,
@@ -107,7 +107,7 @@ export function resolveProxyCards(
     const firstImageId = printing?.images[0]?.imageId ?? null;
     const imageFullUrl = firstImageId ? imageUrl(firstImageId, "full") : null;
     const fallback = printing ? findPrintingArtFallback(printing, candidates) : null;
-    const fallbackImageFullUrl = fallback ? imageUrl(fallback.image.imageId, "full") : undefined;
+    const fallbackImageFullUrl = fallback ? imageUrl(fallback.image.imageId, "full") : null;
     const flavorText = printing?.flavorText ?? null;
     const errata = errataForLanguage(card.errata, printing?.language ?? WellKnown.language.EN);
     const rulesText = printing?.printedRulesText ?? errata?.correctedRulesText ?? null;
@@ -183,16 +183,15 @@ export async function prerenderImageCards(
 
   for (const [key, proxyCard] of uniqueCards) {
     onProgress?.(++completed, total);
-    const urls = new Set([proxyCard.imageFullUrl, proxyCard.fallbackImageFullUrl]);
+    const urls = [proxyCard.imageFullUrl, proxyCard.fallbackImageFullUrl].filter(
+      (url) => url !== null,
+    );
     for (const url of urls) {
-      if (!url) {
-        continue;
-      }
       try {
         rendered.set(key, await loadImageAsDataUrl(url));
         break;
-      } catch {
-        // Try the next available image before falling back to the card's text.
+      } catch (error) {
+        console.error(`Failed to load image "${url}" for "${proxyCard.name}":`, error);
       }
     }
   }

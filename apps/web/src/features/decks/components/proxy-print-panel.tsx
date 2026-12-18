@@ -1,5 +1,6 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
 import type { CatalogResponse } from "@openrift/shared/types/api/catalog";
+import type { DeckZone } from "@openrift/shared/types/enums";
 import { WellKnown } from "@openrift/shared/well-known";
 import { useQueryClient } from "@tanstack/react-query";
 import { PrinterIcon } from "lucide-react";
@@ -35,7 +36,7 @@ import { useConstant } from "@/lib/use-constant";
 import { m } from "@/paraglide/messages.js";
 import { useDisplayStore } from "@/stores/display-store";
 
-type OrderProxyCards = (zoneOrder: string[]) => readonly ProxyPrintEntry[];
+type OrderProxyCards = (zoneOrder: DeckZone[]) => readonly ProxyPrintEntry[];
 
 const RENDER_WIDTH_PX = 504;
 
@@ -108,7 +109,9 @@ async function generateProxyPdf({
   const languageRows = init.enums.languages;
   const languageOrder = effectiveLanguageOrder(languages, languageRows);
   const zoneRows = init.enums.deckZones;
-  const zoneOrder = zoneRows.toSorted((a, b) => a.sortOrder - b.sortOrder).map((zone) => zone.slug);
+  const zoneOrder = zoneRows
+    .toSorted((a, b) => a.sortOrder - b.sortOrder)
+    .map((zone) => zone.slug as DeckZone);
 
   const orderedCards = orderCards?.(zoneOrder) ?? cards;
   const proxyCards = resolveProxyCards(orderedCards, catalog, languageOrder);

@@ -19,15 +19,7 @@ import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
 import { PageTopBarButton, PageTopBarIconButton } from "@/components/layout/page-top-bar";
 import { TopBarSlotPortal } from "@/components/layout/top-bar-slot";
-import { ProxyPrintPanel } from "@/components/proxy-print-panel";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,6 +37,7 @@ import type { ListMoveCopiesAction } from "@/features/lists/components/list-entr
 import { ListExportDialog } from "@/features/lists/components/list-export-dialog";
 import { ListHeader } from "@/features/lists/components/list-header";
 import { ListImportDialog } from "@/features/lists/components/list-import-dialog";
+import { ListPrintDialog } from "@/features/lists/components/list-print-dialog";
 import { ListShareDialog } from "@/features/lists/components/list-share-dialog";
 import { RuleEditorDialog } from "@/features/lists/components/rule-editor-dialog";
 import { useListEntryWritesPending } from "@/features/lists/hooks/use-list-entry-writes-pending";
@@ -362,23 +355,12 @@ export function ListPage({ listId }: ListPageProps) {
       {shareDialog}
       {exportDialog}
       {printOpen && canPrintProxies && (
-        <Dialog open onOpenChange={setPrintOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{m.decks_dialog_print_title_proxies()}</DialogTitle>
-              <DialogDescription>{m.lists_page_print_proxies_description()}</DialogDescription>
-            </DialogHeader>
-            <ProxyPrintPanel
-              cards={data.entries.map((entry) =>
-                entry.kind === "card"
-                  ? { cardId: entry.cardId, preferredPrintingId: null, quantity: entry.quantity }
-                  : { printingId: entry.printingId, quantity: entry.quantity },
-              )}
-              source={{ name: data.list.name, id: listId, kind: "list" }}
-              onDone={() => setPrintOpen(false)}
-            />
-          </DialogContent>
-        </Dialog>
+        <ListPrintDialog
+          listId={listId}
+          listName={data.list.name}
+          entries={data.entries}
+          onOpenChange={setPrintOpen}
+        />
       )}
       {importDialog}
       {ruleDialog}

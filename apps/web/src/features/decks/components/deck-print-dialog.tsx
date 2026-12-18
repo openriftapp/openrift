@@ -2,7 +2,6 @@ import { FileTextIcon, PrinterIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ProxyPrintPanel } from "@/components/proxy-print-panel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -16,6 +15,7 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SimpleSelect } from "@/components/ui/simple-select";
+import { ProxyPrintPanel } from "@/features/decks/components/proxy-print-panel";
 import { useDeckCards } from "@/features/decks/hooks/use-deck-builder";
 import { useLocalDeckImageBody } from "@/features/decks/hooks/use-local-deck-image-body";
 import { useIsLocalDeck } from "@/features/decks/hooks/use-local-decks";
@@ -116,9 +116,7 @@ function DeckProxyPrintPanel({
     <ProxyPrintPanel
       cards={printCards}
       source={{ name: deckName, id: deckId, kind: "deck" }}
-      orderCards={(zoneOrder) =>
-        sortCardsLikeSidebar(printCards, zoneOrder as DeckBuilderCard["zone"][])
-      }
+      orderCards={(zoneOrder) => sortCardsLikeSidebar(printCards, zoneOrder)}
       leadingFields={
         offerMissing
           ? ({ generating }) => (

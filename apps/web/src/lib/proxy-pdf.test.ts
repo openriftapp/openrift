@@ -4,10 +4,15 @@ import type {
   CatalogResponsePrintingValue,
   CatalogSetResponse,
 } from "@openrift/shared/types/api/catalog";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { sortCardsLikeSidebar } from "@/features/decks/lib/deck-card-sort";
-import { assembleProxyPdf, proxyRenderKey, resolveProxyCards } from "@/lib/proxy-pdf";
+import {
+  assembleProxyPdf,
+  prerenderImageCards,
+  proxyRenderKey,
+  resolveProxyCards,
+} from "@/lib/proxy-pdf";
 import { resetIdCounter, stubCard, stubDeckBuilderCard, stubPrinting } from "@/test/factories";
 
 const saved = vi.hoisted(() => [] as string[]);
@@ -23,6 +28,13 @@ vi.mock("@/lib/pdf-document", () => ({
     text: () => {},
     save: (filename: string) => saved.push(filename),
   }),
+}));
+
+vi.mock("@/lib/load-image", () => ({
+  loadImage: (src: string) =>
+    src.includes("broken")
+      ? Promise.reject(new Error("Image failed to load"))
+      : Promise.resolve({ naturalWidth: 2, naturalHeight: 3 }),
 }));
 
 function stubSet(overrides: Partial<CatalogSetResponse> = {}): CatalogSetResponse {
@@ -116,13 +128,12 @@ describe("resolveProxyCards", () => {
       "EN",
     ]);
 
-    expect(proxies).toHaveLength(3);
-    for (const proxy of proxies) {
-      expect(proxy.printingId).toBe(chinese.printingId);
-    }
+    expect(proxies.map((proxy) => proxy.printingId)).toEqual(
+      Array.from({ length: 3 }, () => chinese.printingId),
+    );
   });
 
-  it("uses the catalog’s equivalent English overnumbered image as the fallback", () => {
+  it("falls back to the matching English overnumbered art when the printing has no image", () => {
     const card = stubCard({ name: "Test Card" });
     const english = stubPrinting({
       cardId: "card-1",
@@ -308,12 +319,69 @@ describe("proxyRenderKey", () => {
   });
 });
 
+describe("prerenderImageCards", () => {
+  const proxyCard = {
+    cardId: "card-1",
+    printingId: "printing-1",
+    name: "Test Card",
+    card: stubCard(),
+    rarity: "common" as const,
+    publicCode: "OGN-001",
+    artist: "",
+    flavorText: null,
+    rulesText: null,
+    effectText: null,
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal("document", {
+      createElement: () => ({
+        getContext: () => ({ drawImage: () => {} }),
+        toDataURL: () => "data:image/png;base64,drawn",
+      }),
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["has no image", null],
+    ["has an image that fails to load", "/media/cards/broken-full.webp"],
+  ])("renders the fallback art when the printing %s", async (_case, imageFullUrl) => {
+    const rendered = await prerenderImageCards([
+      { ...proxyCard, imageFullUrl, fallbackImageFullUrl: "/media/cards/fallback-full.webp" },
+    ]);
+
+    expect(rendered.get("printing-1:card-1")).toEqual({
+      dataUrl: "data:image/png;base64,drawn",
+      rotated: false,
+    });
+  });
+
+  it("leaves the card out when neither image loads", async () => {
+    const rendered = await prerenderImageCards([
+      {
+        ...proxyCard,
+        imageFullUrl: "/media/cards/broken-full.webp",
+        fallbackImageFullUrl: "/media/cards/broken-fallback-full.webp",
+      },
+    ]);
+
+    expect(rendered.size).toBe(0);
+  });
+});
+
 describe("assembleProxyPdf", () => {
   const proxyCard = {
     cardId: "card-1",
     printingId: null,
     name: "沙漠皇帝",
     imageFullUrl: null,
+    fallbackImageFullUrl: null,
     card: stubCard(),
     rarity: "common" as const,
     publicCode: "OGN-001",
