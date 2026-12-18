@@ -6,7 +6,7 @@ import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import type { CardOwnership } from "@/features/decks/lib/deck-ownership-types";
 import { stubCardOwnership, stubDeckBuilderCard } from "@/test/factories";
 
-import { proxyCopyCount, proxyPrintCards } from "./proxy-print-scope";
+import { countProxiesByCard, proxyCopyCount, proxyPrintCards } from "./proxy-print-scope";
 
 function ownershipFor(entries: [DeckBuilderCard, Partial<CardOwnership>][]) {
   return {
@@ -44,6 +44,21 @@ describe("proxyPrintCards", () => {
     expect(proxyPrintCards([partly], "missing", locked)).toEqual([{ ...partly, quantity: 1 }]);
   });
 
+  it("leaves out copies the viewer already has as proxies, across the card's rows", () => {
+    const second = stubDeckBuilderCard({
+      cardId: "partly",
+      quantity: 1,
+      zone: "sideboard" as DeckZone,
+    });
+    const split = ownershipFor([
+      [partly, { shortfall: 2 }],
+      [second, { shortfall: 1 }],
+    ]);
+    expect(proxyPrintCards([partly, second], "missing", split, new Map([["partly", 2]]))).toEqual([
+      { ...second, quantity: 1 },
+    ]);
+  });
+
   it("prints nothing when ownership has not loaded", () => {
     expect(proxyPrintCards(cards, "missing", undefined)).toEqual([]);
   });
@@ -54,5 +69,29 @@ describe("proxyCopyCount", () => {
     expect(
       proxyCopyCount([stubDeckBuilderCard({ quantity: 3 }), stubDeckBuilderCard({ quantity: 2 })]),
     ).toBe(5);
+  });
+});
+
+describe("countProxiesByCard", () => {
+  const printingsById = {
+    "p-1": { cardId: "c-1" },
+    "p-2": { cardId: "c-1" },
+    "p-3": { cardId: "c-2" },
+  };
+
+  it("counts the viewer's own proxies per card across printings", () => {
+    const copies = [
+      { printingId: "p-1", groupId: null, isProxy: true },
+      { printingId: "p-2", groupId: null, isProxy: true },
+      { printingId: "p-3", groupId: null, isProxy: false },
+      { printingId: "p-3", groupId: "group-1", isProxy: true },
+    ];
+    expect(countProxiesByCard(copies, printingsById)).toEqual(new Map([["c-1", 2]]));
+  });
+
+  it("skips printings missing from the catalogue", () => {
+    expect(
+      countProxiesByCard([{ printingId: "gone", groupId: null, isProxy: true }], printingsById),
+    ).toEqual(new Map());
   });
 });

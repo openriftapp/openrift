@@ -6,7 +6,7 @@
 
 - feat(Collection): **Mark copies as proxies** — a proxy stays in its collection and deck box but no longer counts as a card you own, so it leaves out collection value, owned counts, wishlist rules and trades. Find them with `copy:proxy`.
 - feat(Meta): **Add missing events by link** — events missing from playriftbound.com's search, such as unlisted championships, can be added from the events page by their link.
-- feat(Decks): **Proxies for missing cards** — print proxies of only the copies you don't own, from the print dialog or the missing cards list.
+- feat(Decks): **Proxies for missing cards** — print proxies of only the copies you neither own nor already have as proxies, from the print dialog or the missing cards list.
 
 ### Other
 

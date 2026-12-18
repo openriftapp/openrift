@@ -8,12 +8,13 @@ import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-type
 import type * as ShareImage from "@/lib/share-image";
 import { stubCardOwnership, stubDeckBuilderCard } from "@/test/factories";
 
-const { fetchImageBlobMock, fetchImageBlobFromPostMock, downloadImageAsPdfMock, session } =
+const { fetchImageBlobMock, fetchImageBlobFromPostMock, downloadImageAsPdfMock, session, proxies } =
   vi.hoisted(() => ({
     fetchImageBlobMock: vi.fn(),
     fetchImageBlobFromPostMock: vi.fn(),
     downloadImageAsPdfMock: vi.fn(),
     session: { data: undefined as { user: { id: string } } | undefined },
+    proxies: new Map<string, number>(),
   }));
 
 vi.mock("@/lib/share-image", async (importOriginal) => ({
@@ -32,6 +33,10 @@ vi.mock("@/hooks/use-session", () => ({ useSession: () => session }));
 
 vi.mock("@/features/decks/hooks/use-viewer-deck-ownership", () => ({
   useViewerDeckOwnership: () => undefined,
+}));
+
+vi.mock("@/features/decks/hooks/use-proxy-copies-by-card", () => ({
+  useProxyCopiesByCard: (enabled: boolean) => (enabled ? proxies : undefined),
 }));
 
 // Only the client read is stubbed; the module graph pulls a real QueryClient through the server cache.
@@ -139,6 +144,7 @@ describe("DeckPrintDialog proxy scope", () => {
 
   beforeEach(() => {
     session.data = { user: { id: "user-1" } };
+    proxies.clear();
   });
 
   it("hides the choice from a logged-out viewer", () => {
@@ -155,6 +161,12 @@ describe("DeckPrintDialog proxy scope", () => {
   it("opens on the missing copies when asked to", () => {
     renderProxies({ ownershipData, initialScope: "missing" });
     expect(screen.getByText("Missing cards only (2)")).toBeTruthy();
+  });
+
+  it("counts copies the viewer already has as proxies as not missing", () => {
+    proxies.set("card-1", 1);
+    renderProxies({ ownershipData, initialScope: "missing" });
+    expect(screen.getByText("Missing cards only (1)")).toBeTruthy();
   });
 
   it("opens on the entire deck by default", () => {

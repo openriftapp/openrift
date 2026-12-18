@@ -29,6 +29,7 @@ import type { CatalogEntry } from "@/features/cards/lib/catalog-queries";
 import { useDeckCards } from "@/features/decks/hooks/use-deck-builder";
 import { useLocalDeckImageBody } from "@/features/decks/hooks/use-local-deck-image-body";
 import { useIsLocalDeck } from "@/features/decks/hooks/use-local-decks";
+import { useProxyCopiesByCard } from "@/features/decks/hooks/use-proxy-copies-by-card";
 import { useViewerDeckOwnership } from "@/features/decks/hooks/use-viewer-deck-ownership";
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import { sortCardsLikeSidebar } from "@/features/decks/lib/deck-card-sort";
@@ -276,8 +277,13 @@ function ProxyPrintPanel({
   });
   const offerMissing = isLoggedIn && (ownershipData !== undefined || computeViewerOwnership);
   const ownership = offerMissing ? (ownershipData ?? viewerOwnership) : undefined;
-  const printCards = proxyPrintCards(cards, offerMissing ? scope : "all", ownership);
-  const missingCount = ownership?.missingCount;
+  const proxiesByCard = useProxyCopiesByCard(offerMissing);
+  const missingCards =
+    ownership && proxiesByCard
+      ? proxyPrintCards(cards, "missing", ownership, proxiesByCard)
+      : undefined;
+  const printCards = offerMissing && scope === "missing" ? (missingCards ?? []) : cards;
+  const missingCount = missingCards && proxyCopyCount(missingCards);
 
   const handleGenerate = async () => {
     if (printCards.length === 0) {
