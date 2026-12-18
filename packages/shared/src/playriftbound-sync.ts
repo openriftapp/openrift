@@ -8,9 +8,9 @@ export function playriftboundExternalId(playerId: string): string {
   return `${PLAYRIFTBOUND_EXTERNAL_ID_PREFIX}${playerId}`;
 }
 
-export const playriftboundEventIdSchema = z.string().regex(/^[1-9]\d{0,19}$/u);
+export const playriftboundEventIdSchema = z.string().regex(/^[1-9]\d{0,18}$/u);
 
-const EVENT_PATH = /\/events\/(?<id>[1-9]\d{0,19})(?:[/?#]|$)/u;
+const EVENT_PATH = /\/events\/(?<id>[1-9]\d{0,18})(?:[/?#]|$)/u;
 
 export function parsePlayriftboundEventId(input: string): string | null {
   const trimmed = input.trim();

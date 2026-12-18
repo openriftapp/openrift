@@ -1,4 +1,5 @@
 import { metaSubmissionsContract } from "@openrift/shared/contracts/meta-submissions";
+import type { PlayriftboundEventImportResult } from "@openrift/shared/contracts/meta-submissions";
 import type {
   MetaCreditVisibilityResponse,
   MetaEventCorrectionInput,
@@ -6,7 +7,7 @@ import type {
   MetaSubmissionResult,
 } from "@openrift/shared/types/api/meta";
 import type { MetaCreditVisibility } from "@openrift/shared/types/enums";
-import { isDefinedError, safe } from "@orpc/client";
+import { isDefinedError, ORPCError, safe } from "@orpc/client";
 import {
   queryOptions,
   useInfiniteQuery,
@@ -16,11 +17,11 @@ import {
 } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import { metaSubmissionsKeys } from "@/features/meta/lib/meta-query-keys";
+import { metaKeys, metaSubmissionsKeys } from "@/features/meta/lib/meta-query-keys";
 import { metaSubmissionsQueryOptions } from "@/features/meta/lib/meta-submissions-queries";
 import { useRequiredUserId } from "@/hooks/use-session";
 import { withCookies } from "@/lib/server-fns/middleware";
-import { apiOrpcClient } from "@/lib/server-fns/orpc-client";
+import { apiOrpcClient, browserApiOrpcClient } from "@/lib/server-fns/orpc-client";
 
 /**
  * The meta archive's signed-in surfaces. Nothing here writes anything public: a
@@ -111,6 +112,41 @@ export function useSubmitMetaEventCorrection() {
       if (outcome.ok) {
         void queryClient.invalidateQueries({ queryKey: metaSubmissionsKeys.all(userId) });
         void queryClient.invalidateQueries({ queryKey: metaSubmissionsKeys.pendingForEvents });
+      }
+    },
+  });
+}
+
+export type MetaEventSuggestionOutcome =
+  | { ok: true; result: PlayriftboundEventImportResult }
+  | { ok: false; problem: "bad_link" | "rate_limited" };
+
+/** Calls the API from the browser: an import can outlast the proxy's limit on server functions. */
+async function suggestPlayriftboundEvent(input: {
+  link: string;
+}): Promise<MetaEventSuggestionOutcome> {
+  const { error, data: result } = await safe(
+    browserApiOrpcClient(metaSubmissionsContract).suggestPlayriftboundEvent(input),
+  );
+  if (!error) {
+    return { ok: true, result };
+  }
+  if (isDefinedError(error) && error.code === "BAD_REQUEST") {
+    return { ok: false, problem: "bad_link" };
+  }
+  if (error instanceof ORPCError && error.code === "TOO_MANY_REQUESTS") {
+    return { ok: false, problem: "rate_limited" };
+  }
+  throw error;
+}
+
+export function useSuggestPlayriftboundEvent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: suggestPlayriftboundEvent,
+    onSuccess: (outcome) => {
+      if (outcome.ok && outcome.result.outcome === "added") {
+        void queryClient.invalidateQueries({ queryKey: metaKeys.all });
       }
     },
   });

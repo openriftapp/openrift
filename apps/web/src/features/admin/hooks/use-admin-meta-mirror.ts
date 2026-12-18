@@ -25,7 +25,7 @@ import { catalogDayBoundary } from "@/features/admin/lib/meta-catalog-display";
 import { metaKeys } from "@/features/meta/lib/meta-query-keys";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { withCookies } from "@/lib/server-fns/middleware";
-import { apiOrpcClient } from "@/lib/server-fns/orpc-client";
+import { apiOrpcClient, browserApiOrpcClient } from "@/lib/server-fns/orpc-client";
 
 export const META_MIRROR_PAGE_SIZE = 50;
 
@@ -261,6 +261,15 @@ const collectRowFn = createServerFn({ method: "POST" })
 export function useCollectMirrorRow() {
   return useMutationWithInvalidation<MetaSyncTriggerResult, RowTarget>({
     mutationFn: (vars) => collectRowFn({ data: vars }),
+    invalidates: writeInvalidates,
+  });
+}
+
+/** Calls the API from the browser: an import can outlast the proxy's limit on server functions. */
+export function useImportPlayriftboundEvent() {
+  return useMutationWithInvalidation({
+    mutationFn: (vars: { link: string }) =>
+      browserApiOrpcClient(adminMetaCatalogContract).playriftboundImport(vars),
     invalidates: writeInvalidates,
   });
 }

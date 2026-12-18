@@ -1,4 +1,5 @@
 import type { PlayriftboundCatalogRow } from "@openrift/shared/contracts/admin/meta-catalog";
+import type { PlayriftboundEventImportResult } from "@openrift/shared/contracts/meta-submissions";
 import { playriftboundEventUrl } from "@openrift/shared/playriftbound-links";
 
 import { isoOrNull } from "../../../lib/iso-date.js";
@@ -31,5 +32,29 @@ export function toPlayriftboundCatalogRow(row: PlayriftboundListRow): Playriftbo
     stagedMatchCount: row.stagedMatchCount,
     heldBy: row.heldBy,
     sourceUrl: playriftboundEventUrl(row.tournamentId),
+  };
+}
+
+interface PlayriftboundImportOutcomeInput {
+  status: "known" | "imported" | "not_found" | "unavailable" | "busy" | "failed";
+  row?: Pick<PlayriftboundListRow, "name" | "metaEventSlug">;
+}
+
+const IMPORT_OUTCOMES = {
+  imported: "added",
+  known: "known",
+  not_found: "not_found",
+  unavailable: "unavailable",
+  failed: "unavailable",
+  busy: "busy",
+} as const;
+
+export function toPlayriftboundImportResult(
+  outcome: PlayriftboundImportOutcomeInput,
+): PlayriftboundEventImportResult {
+  return {
+    outcome: IMPORT_OUTCOMES[outcome.status],
+    eventName: outcome.row?.name ?? null,
+    metaEventSlug: outcome.row?.metaEventSlug ?? null,
   };
 }

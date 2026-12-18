@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ms0bATF9xhAHd4NFjVMeMd5jmxtQLrl9IUUsbzCxVNa4RUSZVBbIyOaCn3arvzK
+\restrict ZGoFXWU0UIdW30oRp40ZvkqzThHSvLIREt8FGbhgymuJYuRt9BIs9mXZY0efyQb
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -3932,6 +3932,7 @@ CREATE TABLE public.playriftbound_events (
     deck_submission_policy text,
     deck_submission_due_at timestamp with time zone,
     deck_policy_read_at timestamp with time zone,
+    is_listed boolean DEFAULT true NOT NULL,
     CONSTRAINT chk_playriftbound_events_content_hash CHECK ((content_hash <> ''::text)),
     CONSTRAINT chk_playriftbound_events_entry_fee_minor CHECK (((entry_fee_minor IS NULL) OR (entry_fee_minor >= 0))),
     CONSTRAINT chk_playriftbound_events_name CHECK (((length(name) >= 1) AND (length(name) <= 200))),
@@ -11854,5 +11855,5 @@ ALTER TABLE ONLY public.uvsgames_format_mappings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ms0bATF9xhAHd4NFjVMeMd5jmxtQLrl9IUUsbzCxVNa4RUSZVBbIyOaCn3arvzK
+\unrestrict ZGoFXWU0UIdW30oRp40ZvkqzThHSvLIREt8FGbhgymuJYuRt9BIs9mXZY0efyQb
 

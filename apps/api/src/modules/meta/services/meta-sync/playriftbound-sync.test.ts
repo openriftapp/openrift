@@ -576,6 +576,7 @@ function dueRow(overrides: Partial<PlayriftboundRecheckRow> = {}): Playriftbound
     deckSubmissionDueAt: null,
     resultsFetchedAt: null,
     deckPolicyReadAt: null,
+    isListed: true,
     triage: "accepted",
     metaEventId: "live-1",
     metaEventSlug: "summoner-skirmish",

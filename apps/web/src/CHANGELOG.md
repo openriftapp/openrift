@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18
+
+### Highlights
+
+- feat(Meta): **Add missing events by link** — events missing from playriftbound.com's search, such as unlisted championships, can be added from the events page by their link.
+
 ## 2026-12-17
 
 ### Other

@@ -51,6 +51,7 @@ function listing(overrides: Partial<PlayriftboundListRow> = {}): PlayriftboundLi
     deckSubmissionDueAt: null,
     resultsFetchedAt: NOW,
     deckPolicyReadAt: null,
+    isListed: true,
     triage: "accepted",
     metaEventId: "live-1",
     metaEventSlug: "summoner-skirmish",

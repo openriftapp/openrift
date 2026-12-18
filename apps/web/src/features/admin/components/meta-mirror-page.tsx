@@ -3,7 +3,7 @@ import type { LabelMap } from "@openrift/shared/enum-label";
 import { formatDayTime } from "@openrift/shared/format-date";
 import { META_CATALOG_PROVIDERS, META_CATALOG_SORTS } from "@openrift/shared/types/enums";
 import { getRouteApi } from "@tanstack/react-router";
-import { SlidersHorizontalIcon, TagsIcon } from "lucide-react";
+import { LinkIcon, SlidersHorizontalIcon, TagsIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import {
   MirrorRail,
   MirrorStateSelect,
 } from "@/features/admin/components/meta-mirror-filters";
+import { MetaMirrorImportDialog } from "@/features/admin/components/meta-mirror-import-dialog";
 import {
   MirrorRowActions,
   MirrorSelectionBar,
@@ -118,6 +119,7 @@ export function MetaMirrorPage() {
   const [publishing, setPublishing] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [vocabularyOpen, setVocabularyOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const { sort, direction, serverSort } = urlTableSort({
     key: filters.eventSort,
@@ -195,6 +197,12 @@ export function MetaMirrorPage() {
               >
                 <TagsIcon />
                 <span className="hidden sm:inline">Event types and formats</span>
+              </PageTopBarButton>
+            )}
+            {source === "playriftbound" && (
+              <PageTopBarButton aria-label="Add event by link" onClick={() => setImportOpen(true)}>
+                <LinkIcon />
+                <span className="hidden sm:inline">Add event by link</span>
               </PageTopBarButton>
             )}
             <PageTopBarButton aria-label="Auto-publish rule" onClick={() => setRulesOpen(true)}>
@@ -311,6 +319,7 @@ export function MetaMirrorPage() {
       />
       {rulesOpen && <MetaAutoAcceptDialog source={source} onClose={() => setRulesOpen(false)} />}
       {vocabularyOpen && <MetaSourceVocabularyDialog onClose={() => setVocabularyOpen(false)} />}
+      {importOpen && <MetaMirrorImportDialog onClose={() => setImportOpen(false)} />}
     </>
   );
 }

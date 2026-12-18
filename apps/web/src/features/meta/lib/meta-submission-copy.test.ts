@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   metaCreditPreview,
+  metaEventSuggestionProblem,
+  metaEventSuggestionSentence,
   metaSubmissionCompletenessLabels,
   metaSubmissionExplanation,
   metaSubmissionFormTitles,
@@ -114,5 +116,42 @@ describe("metaSubmissionReasonsFor", () => {
       expect(metaSubmissionReasonSentences()[reason]).toBeTruthy();
       expect(metaSubmissionReasonSentences()[reason]).not.toContain("list");
     }
+  });
+});
+
+describe("metaEventSuggestionSentence", () => {
+  const found = { eventName: "Summoner Skirmish", metaEventSlug: "summoner-skirmish" };
+
+  it("says whether the event reached the archive", () => {
+    expect(metaEventSuggestionSentence({ outcome: "added", ...found })).toBe(
+      "Summoner Skirmish is now in the archive.",
+    );
+    expect(metaEventSuggestionSentence({ outcome: "added", ...found, metaEventSlug: null })).toBe(
+      "Summoner Skirmish was found and is waiting for review.",
+    );
+    expect(metaEventSuggestionSentence({ outcome: "known", ...found, metaEventSlug: null })).toBe(
+      "Summoner Skirmish is already known but not in the archive.",
+    );
+  });
+
+  it("tells a busy import apart from an unreachable source", () => {
+    const none = { eventName: null, metaEventSlug: null };
+    expect(metaEventSuggestionSentence({ outcome: "busy", ...none })).toBe(
+      "Another event is being added right now. Try again in a minute.",
+    );
+    expect(metaEventSuggestionSentence({ outcome: "unavailable", ...none })).toBe(
+      "playriftbound.com can't be reached right now. Try again later.",
+    );
+  });
+});
+
+describe("metaEventSuggestionProblem", () => {
+  it("explains a refused link and the hourly limit", () => {
+    expect(metaEventSuggestionProblem("bad_link")).toBe(
+      "Paste the link of an event on playriftbound.com.",
+    );
+    expect(metaEventSuggestionProblem("rate_limited")).toBe(
+      "You've added a lot of events this hour. Try again later.",
+    );
   });
 });

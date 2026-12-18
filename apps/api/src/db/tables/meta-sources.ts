@@ -307,6 +307,7 @@ export interface PlayriftboundEventsTable {
   deckSubmissionPolicy: string | null;
   deckSubmissionDueAt: Date | null;
   deckPolicyReadAt: Date | null;
+  isListed: Generated<boolean>;
 }
 
 export interface PlayriftboundEventChecksTable {

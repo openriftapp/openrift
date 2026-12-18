@@ -17,6 +17,10 @@ import {
 } from "../../types/enums.js";
 import type { PlayloltcgStatus } from "../../types/enums.js";
 import { authedRoute } from "../_base.js";
+import {
+  playriftboundEventImportInputSchema,
+  playriftboundEventImportResultSchema,
+} from "../meta-submissions.js";
 
 const TAG = "Admin - Meta catalogue";
 const BASE = "/api/admin/v1/meta/catalogue";
@@ -783,6 +787,12 @@ export const adminMetaCatalogContract = {
       BAD_REQUEST: { message: "Publish this event before collecting its results" },
     })
     .output(metaSyncTriggerResultSchema),
+
+  playriftboundImport: authedRoute
+    .route({ method: "POST", path: `${BASE}/playriftbound/events/import`, tags: [TAG] })
+    .errors({ BAD_REQUEST: { message: "Not a playriftbound event link" } })
+    .input(playriftboundEventImportInputSchema)
+    .output(playriftboundEventImportResultSchema),
 
   fetchEvent: authedRoute
     .route({ method: "POST", path: `${BASE}/sync/fetch`, tags: [TAG] })

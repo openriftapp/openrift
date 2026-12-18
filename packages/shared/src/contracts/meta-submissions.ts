@@ -90,6 +90,26 @@ export const metaEventCorrectionInputSchema = z.object({
   note: z.string().trim().min(1).max(2000),
 });
 
+export const playriftboundEventImportInputSchema = z.object({
+  link: z.string().trim().min(1).max(2000),
+});
+
+export const PLAYRIFTBOUND_IMPORT_OUTCOMES = [
+  "added",
+  "known",
+  "not_found",
+  "unavailable",
+  "busy",
+] as const;
+
+export const playriftboundEventImportResultSchema = z.object({
+  outcome: z.enum(PLAYRIFTBOUND_IMPORT_OUTCOMES),
+  eventName: z.string().nullable(),
+  metaEventSlug: z.string().nullable(),
+});
+
+export type PlayriftboundEventImportResult = z.infer<typeof playriftboundEventImportResultSchema>;
+
 export const metaSubmissionResultSchema = z.object({
   id: z.string(),
   unresolvedNames: z.array(z.string()),
@@ -160,6 +180,15 @@ export const metaSubmissionsContract = {
     })
     .input(metaEventCorrectionInputSchema)
     .output(z.object({ id: z.string() })),
+
+  suggestPlayriftboundEvent: authedRoute
+    .route({ method: "POST", path: `${BASE}/event-suggestions`, tags: [TAG] })
+    .errors({
+      BAD_REQUEST: { message: "Not a playriftbound event link" },
+      TOO_MANY_REQUESTS: { message: "Too many event suggestions" },
+    })
+    .input(playriftboundEventImportInputSchema)
+    .output(playriftboundEventImportResultSchema),
 
   list: authedRoute
     .route({ method: "GET", path: `${BASE}/submissions`, tags: [TAG] })

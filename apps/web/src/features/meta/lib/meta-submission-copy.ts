@@ -1,3 +1,4 @@
+import type { PlayriftboundEventImportResult } from "@openrift/shared/contracts/meta-submissions";
 import { META_SUBMISSION_REASONS } from "@openrift/shared/types/enums";
 import type {
   MetaCreditVisibility,
@@ -151,4 +152,36 @@ export function metaCreditPreview(
     return { creditedAs: name.length > 0 ? name : null, usesDisplayNameFallback: true };
   }
   return { creditedAs: name.length > 0 ? name : null, usesDisplayNameFallback: false };
+}
+
+export function metaEventSuggestionSentence(result: PlayriftboundEventImportResult): string {
+  const event = result.eventName ?? "";
+  const published = result.metaEventSlug !== null;
+  switch (result.outcome) {
+    case "added": {
+      return published
+        ? m.meta_suggest_event_added_published({ event })
+        : m.meta_suggest_event_added_review({ event });
+    }
+    case "known": {
+      return published
+        ? m.meta_suggest_event_known_published({ event })
+        : m.meta_suggest_event_known_review({ event });
+    }
+    case "not_found": {
+      return m.meta_suggest_event_not_found();
+    }
+    case "unavailable": {
+      return m.meta_suggest_event_unavailable();
+    }
+    case "busy": {
+      return m.meta_suggest_event_busy();
+    }
+  }
+}
+
+export function metaEventSuggestionProblem(problem: "bad_link" | "rate_limited"): string {
+  return problem === "bad_link"
+    ? m.meta_suggest_event_bad_link()
+    : m.meta_suggest_event_rate_limited();
 }

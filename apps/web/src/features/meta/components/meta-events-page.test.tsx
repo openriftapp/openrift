@@ -89,6 +89,9 @@ vi.mock("@/features/meta/hooks/use-meta", () => ({
   }),
 }));
 vi.mock("@/features/meta/hooks/use-meta-eras", () => ({ useMetaEras: () => [] }));
+vi.mock("@/features/meta/components/meta-suggest-event-band", () => ({
+  MetaSuggestEventBand: () => null,
+}));
 vi.mock("@/features/meta/components/meta-scope-bar", async () => {
   const actual = await vi.importActual<Record<string, unknown>>(
     "@/features/meta/components/meta-scope-bar",

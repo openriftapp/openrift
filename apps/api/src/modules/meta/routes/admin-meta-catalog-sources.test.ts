@@ -94,6 +94,7 @@ const meta = {
 };
 const adminEvents = { insert: vi.fn() };
 const scheduler = { runNow: vi.fn(), isEnabled: vi.fn(() => false) };
+const runPlayriftboundImport = vi.fn();
 
 const requestRepos = {
   uvsgamesEvents,
@@ -131,6 +132,7 @@ app.use("*", async (c, next) => {
   c.set("config", { metaSync: META_SYNC } as never);
   c.set("io", { fetch: vi.fn() } as never);
   c.set("scheduler", scheduler as never);
+  c.set("services", { runPlayriftboundImport } as never);
   await next();
 });
 registerRouterForTest(app, adminMetaCatalogRouter);
@@ -809,5 +811,61 @@ describe("catalogue lists", () => {
       bucket: { name: "final", rule: RULE },
     });
     expect(playriftboundEvents.bucketCounts).toHaveBeenCalledWith(filters, RULE);
+  });
+});
+
+describe("playriftbound import", () => {
+  beforeEach(() => {
+    runPlayriftboundImport.mockReset();
+    adminEvents.insert.mockClear();
+  });
+
+  it("imports by link and audits a new event", async () => {
+    runPlayriftboundImport.mockResolvedValue({
+      status: "imported",
+      row: { name: "Regional Championship", metaEventSlug: null },
+      errors: [],
+    });
+
+    const res = await post("/playriftbound/events/import", {
+      link: "https://playriftbound.com/en-US/events/117000000000000001",
+    });
+
+    expect(res.status).toBe(200);
+    expect(await readJson(res)).toEqual({
+      outcome: "added",
+      eventName: "Regional Championship",
+      metaEventSlug: null,
+    });
+    expect(runPlayriftboundImport).toHaveBeenCalledWith(
+      expect.anything(),
+      "117000000000000001",
+      "admin",
+    );
+    const audit = adminEvents.insert.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(audit).toMatchObject({
+      action: "meta-catalog.import",
+      entityId: "playriftbound:117000000000000001",
+    });
+  });
+
+  it("does not audit an event the mirror already had", async () => {
+    runPlayriftboundImport.mockResolvedValue({
+      status: "known",
+      row: { name: "Regional Championship", metaEventSlug: "regional" },
+      errors: [],
+    });
+
+    const res = await post("/playriftbound/events/import", { link: "117000000000000001" });
+
+    expect(res.status).toBe(200);
+    expect(adminEvents.insert).not.toHaveBeenCalled();
+  });
+
+  it("refuses text that names no event", async () => {
+    const res = await post("/playriftbound/events/import", { link: "Regional Championship" });
+
+    expect(res.status).toBe(400);
+    expect(runPlayriftboundImport).not.toHaveBeenCalled();
   });
 });
