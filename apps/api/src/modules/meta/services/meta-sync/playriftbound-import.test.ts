@@ -237,6 +237,15 @@ describe("runPlayriftboundImport", () => {
     expect(queries).toContain("GetCompeteTournamentForRiftboundPlayer");
   });
 
+  it("reads a listed event again that never reached the archive", async () => {
+    const { deps, upserted } = fakeDeps({
+      known: storedRow({ isListed: true, metaEventId: null, metaEventSlug: null }),
+    });
+    const result = await runPlayriftboundImport(deps, ID, "api");
+    expect(result.status).toBe("imported");
+    expect(upserted).toEqual([expect.objectContaining({ tournamentId: ID, isListed: false })]);
+  });
+
   it("stores the organizer of a user's import without coordinates", async () => {
     const { deps, organizers } = fakeDeps();
     await runPlayriftboundImport(deps, ID, "api");

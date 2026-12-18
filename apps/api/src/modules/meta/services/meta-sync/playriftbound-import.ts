@@ -129,7 +129,7 @@ export async function runPlayriftboundImport(
   trigger: JobTrigger,
 ): Promise<PlayriftboundImportOutcome> {
   const known = await deps.repos.playriftboundEvents.byKey(tournamentId);
-  if (known !== undefined && (known.isListed || known.metaEventId !== null)) {
+  if (known !== undefined && known.metaEventId !== null) {
     return { status: "known", row: known, errors: [] };
   }
   const skip = await metaJobSkipReason(deps.repos.jobRuns, IMPORT_JOB_KIND, clock(deps));
