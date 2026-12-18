@@ -1,6 +1,7 @@
 import type { DeckDetailResponse } from "@openrift/shared/types/api/deck";
 import type { Marketplace } from "@openrift/shared/types/pricing";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { DeckCoverPickerDialog } from "@/features/decks/components/deck-cover-dialog";
@@ -21,6 +22,7 @@ import { useDeleteDeck } from "@/features/decks/hooks/use-decks";
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
 import { deleteLocalDeck } from "@/features/decks/lib/local-decks-collection";
+import type { ProxyPrintScope } from "@/features/decks/lib/proxy-print-scope";
 import { m } from "@/paraglide/messages.js";
 import { useCommandPaletteStore } from "@/stores/command-palette-store";
 
@@ -51,6 +53,7 @@ export function DeckEditorDialogs({
   const quickAddOpen = useCommandPaletteStore((state) => state.quickAddOpen);
   const setQuickAddOpen = useCommandPaletteStore((state) => state.setQuickAddOpen);
   const { open, setDialogOpen } = dialogs;
+  const [proxyScope, setProxyScope] = useState<ProxyPrintScope>("all");
 
   const handleDelete = () => {
     setDialogOpen("delete", false);
@@ -166,8 +169,16 @@ export function DeckEditorDialogs({
       {open.proxies && (
         <DeckPrintDialog
           kind="proxies"
+          cards={cards}
+          ownershipData={ownershipData}
+          initialScope={proxyScope}
           open
-          onOpenChange={(next) => setDialogOpen("proxies", next)}
+          onOpenChange={(next) => {
+            setDialogOpen("proxies", next);
+            if (!next) {
+              setProxyScope("all");
+            }
+          }}
           deckId={deckId}
           deckName={deck.name}
         />
@@ -189,6 +200,10 @@ export function DeckEditorDialogs({
           totalMissingValue={ownershipData.missingValue}
           marketplace={marketplace}
           deckName={deck.name}
+          onPrintProxies={() => {
+            setProxyScope("missing");
+            setDialogOpen("proxies", true);
+          }}
         />
       )}
       <DeckQuickAdd

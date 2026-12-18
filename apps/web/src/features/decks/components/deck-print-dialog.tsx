@@ -29,10 +29,15 @@ import type { CatalogEntry } from "@/features/cards/lib/catalog-queries";
 import { useDeckCards } from "@/features/decks/hooks/use-deck-builder";
 import { useLocalDeckImageBody } from "@/features/decks/hooks/use-local-deck-image-body";
 import { useIsLocalDeck } from "@/features/decks/hooks/use-local-decks";
+import { useProxyCopiesByCard } from "@/features/decks/hooks/use-proxy-copies-by-card";
+import { useViewerDeckOwnership } from "@/features/decks/hooks/use-viewer-deck-ownership";
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import { sortCardsLikeSidebar } from "@/features/decks/lib/deck-card-sort";
+import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
 import type { LocalDeckImageBody } from "@/features/decks/lib/local-deck-image-body";
 import { isLocalDeck } from "@/features/decks/lib/local-decks-collection";
+import type { ProxyPrintScope } from "@/features/decks/lib/proxy-print-scope";
+import { proxyCopyCount, proxyPrintCards } from "@/features/decks/lib/proxy-print-scope";
 import type { PublicDeckSource } from "@/features/decks/lib/public-deck-source";
 import type {
   RegistrationFields,
@@ -237,13 +242,20 @@ function ProxyPrintPanel({
   cards,
   deckId,
   deckName,
+  ownershipData,
+  computeViewerOwnership,
+  initialScope,
   onDone,
 }: {
   cards: DeckBuilderCard[];
   deckId: string;
   deckName: string;
+  ownershipData?: DeckOwnershipData;
+  computeViewerOwnership: boolean;
+  initialScope: ProxyPrintScope;
   onDone: () => void;
 }) {
+  const [scope, setScope] = useState<ProxyPrintScope>(initialScope);
   const [renderMode, setRenderMode] = useState<ProxyRenderMode>("image");
   const [pageSize, setPageSize] = useState<ProxyPageSize>("a4");
   const [cutLines, setCutLines] = useState(false);
@@ -255,9 +267,26 @@ function ProxyPrintPanel({
   const renderHandoff = useConstant(createRenderHandoff);
   const queryClient = useQueryClient();
   const languages = useDisplayStore((state) => state.languages);
+  const marketplace = useDisplayStore((state) => state.marketplaceOrder[0]);
+  const { data: session } = useSession();
+  const isLoggedIn = Boolean(session?.user);
+  const viewerOwnership = useViewerDeckOwnership(cards, {
+    enabled: computeViewerOwnership && isLoggedIn,
+    isLoggedIn,
+    marketplace,
+  });
+  const offerMissing = isLoggedIn && (ownershipData !== undefined || computeViewerOwnership);
+  const ownership = offerMissing ? (ownershipData ?? viewerOwnership) : undefined;
+  const proxiesByCard = useProxyCopiesByCard(offerMissing);
+  const missingCards =
+    ownership && proxiesByCard
+      ? proxyPrintCards(cards, "missing", ownership, proxiesByCard)
+      : undefined;
+  const printCards = offerMissing && scope === "missing" ? (missingCards ?? []) : cards;
+  const missingCount = missingCards && proxyCopyCount(missingCards);
 
   const handleGenerate = async () => {
-    if (cards.length === 0) {
+    if (printCards.length === 0) {
       return;
     }
 
@@ -272,7 +301,7 @@ function ProxyPrintPanel({
 
     try {
       await generateProxyPdf({
-        cards,
+        cards: printCards,
         catalog,
         languages,
         renderMode,
@@ -300,6 +329,29 @@ function ProxyPrintPanel({
   return (
     <DialogForm onSubmit={() => void handleGenerate()}>
       <div className="flex flex-col gap-4">
+        {offerMissing && (
+          <Field>
+            <FieldLabel htmlFor="proxy-scope">{m.decks_dialog_print_proxy_scope()}</FieldLabel>
+            <SimpleSelect<ProxyPrintScope>
+              id="proxy-scope"
+              items={[
+                {
+                  value: "all",
+                  label: m.decks_dialog_print_proxy_scope_all({ count: proxyCopyCount(cards) }),
+                },
+                {
+                  value: "missing",
+                  label: m.decks_dialog_print_proxy_scope_missing({ count: missingCount ?? "…" }),
+                  disabled: !missingCount,
+                },
+              ]}
+              value={scope}
+              onChange={setScope}
+              disabled={generating}
+              className="w-full"
+            />
+          </Field>
+        )}
         <Field>
           <FieldLabel htmlFor="proxy-render-mode">{m.decks_dialog_print_render_mode()}</FieldLabel>
           <SimpleSelect
@@ -351,7 +403,7 @@ function ProxyPrintPanel({
           type="submit"
           className="self-start"
           pending={generating}
-          disabled={cards.length === 0}
+          disabled={printCards.length === 0}
         >
           <PrinterIcon className="size-4" />
           {generating
@@ -636,6 +688,9 @@ interface DeckPrintDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   cards?: DeckBuilderCard[];
+  ownershipData?: DeckOwnershipData;
+  computeViewerOwnership?: boolean;
+  initialScope?: ProxyPrintScope;
 }
 
 function printTitles(): Record<DeckPrintKind, string> {
@@ -652,6 +707,9 @@ export function DeckPrintDialog({
   open,
   onOpenChange,
   cards: cardsProp,
+  ownershipData,
+  computeViewerOwnership = false,
+  initialScope = "all",
 }: DeckPrintDialogProps) {
   // Subscribing only when cardsProp is omitted keeps the deck-list menus from
   // opening one draft per row; the editor still gets the live draft.
@@ -670,6 +728,9 @@ export function DeckPrintDialog({
             cards={cards}
             deckId={deckId}
             deckName={deckName}
+            ownershipData={ownershipData}
+            computeViewerOwnership={computeViewerOwnership}
+            initialScope={initialScope}
             onDone={() => onOpenChange(false)}
           />
         ) : (
