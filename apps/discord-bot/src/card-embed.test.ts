@@ -566,7 +566,7 @@ describe("buildCardEmbed", () => {
       siteUrl: SITE,
     });
     expect(embed.image?.url).toBe(`${SITE}/media/cards/0197f00dbeef-full.webp`);
-    expect(embed.description).toBe("*Matching-printing artwork shown (differs: EN)*");
+    expect(embed.description).toBe("*Artwork from a matching printing shown (differs: EN)*");
   });
 
   it("words the note generically for pinned substitute art", () => {

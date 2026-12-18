@@ -125,7 +125,7 @@ export function isStandardPrinting(printing: StandardCheckFields): boolean {
   return finish === WellKnown.finish.NORMAL && printing.hasFoilTwin !== true;
 }
 
-export interface StandardArtFallback<T = Printing> {
+export interface ArtFallback<T = Printing> {
   printing: T | null;
   image: PrintingImage;
 }
@@ -138,7 +138,7 @@ function resolvePinnedArt<T extends FallbackCandidateFields>(
   imageId: string,
   printing: T,
   candidates: readonly T[],
-): StandardArtFallback<T> {
+): ArtFallback<T> {
   const source = candidates.find(
     (c) => c.printingId !== printing.printingId && c.images.some((img) => img.imageId === imageId),
   );
@@ -152,7 +152,7 @@ function resolvePinnedArt<T extends FallbackCandidateFields>(
 export function findStandardArtFallback<T extends FallbackCandidateFields>(
   printing: T,
   candidates: readonly T[],
-): StandardArtFallback<T> | null {
+): ArtFallback<T> | null {
   if (printing.fallbackArtMode === "none") {
     return null;
   }
@@ -191,28 +191,29 @@ type MatchingArtCandidate = FallbackCandidateFields &
   };
 
 /**
- * Prefers a printing of the same set with the same treatment (same collector number first),
+ * A premium printing first tries the same collector number in its language or EN,
  * then the standard printing. Admin overrides behave as in {@link findStandardArtFallback}.
  */
 export function findPrintingArtFallback<T extends MatchingArtCandidate>(
   printing: T,
   candidates: readonly T[],
-): StandardArtFallback<T> | null {
+): ArtFallback<T> | null {
   if (
     printing.fallbackArtMode === "none" ||
-    (printing.fallbackArtMode === "pinned" && printing.fallbackImageId !== undefined)
+    (printing.fallbackArtMode === "pinned" && printing.fallbackImageId !== undefined) ||
+    isStandardPrinting(printing)
   ) {
     return findStandardArtFallback(printing, candidates);
   }
   const languages = [printing.language, WellKnown.language.EN];
   const markerSlugs = new Set(printing.markers.map((marker) => marker.slug));
-  const sameCode = (candidate: T) => (candidate.shortCode === printing.shortCode ? 0 : 1);
   const closest = candidates
     .filter(
       (candidate) =>
         candidate.cardId === printing.cardId &&
         candidate.printingId !== printing.printingId &&
         candidate.setId === printing.setId &&
+        candidate.shortCode === printing.shortCode &&
         candidate.pairedSide?.cardId === printing.pairedSide?.cardId &&
         (printing.pairedSide?.cardId !== printing.cardId || candidate.side === printing.side) &&
         languages.includes(candidate.language) &&
@@ -225,7 +226,7 @@ export function findPrintingArtFallback<T extends MatchingArtCandidate>(
         candidate.markers.length === markerSlugs.size &&
         candidate.markers.every((marker) => markerSlugs.has(marker.slug)),
     )
-    .toSorted((a, b) => sameCode(a) - sameCode(b) || compareWithLanguagePreference(a, b, languages))
+    .toSorted((a, b) => compareWithLanguagePreference(a, b, languages))
     .find((candidate) => candidate.images.length > 0);
   const image = closest?.images[0];
   return closest && image

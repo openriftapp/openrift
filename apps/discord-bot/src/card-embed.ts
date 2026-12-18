@@ -173,11 +173,12 @@ function resolveEmbedArt(
   }
   const tags = fallbackArtNotes(printing, fallback.printing, snapshot.labels);
   const source =
-    printing.fallbackArtMode === "pinned" || fallback.printing === null
+    (printing.fallbackArtMode === "pinned" && printing.fallbackImageId !== undefined) ||
+    fallback.printing === null
       ? "Substitute artwork"
       : isStandardPrinting(fallback.printing)
         ? "Standard-printing artwork"
-        : "Matching-printing artwork";
+        : "Artwork from a matching printing";
   return {
     imageId: fallback.image.imageId,
     fallbackNote:

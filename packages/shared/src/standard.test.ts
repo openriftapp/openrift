@@ -314,15 +314,27 @@ describe("findPrintingArtFallback", () => {
     );
   });
 
-  it("prefers the same collector number within the set", () => {
-    const otherCode = {
-      ...equivalent,
-      printingId: "p-other",
-      shortCode: "OTHER-1",
-      canonicalRank: -1,
-    };
-    const sameCode = { ...equivalent, canonicalRank: 5 };
-    expect(findPrintingArtFallback(target, [otherCode, sameCode])?.printing).toBe(sameCode);
+  it("ignores another collector number in the same set", () => {
+    const otherCode = { ...equivalent, printingId: "p-other", shortCode: "SET-001b" };
+    expect(findPrintingArtFallback(target, [target, otherCode, standard])?.printing).toBe(standard);
+  });
+
+  it("keeps a standard printing on its own language before the EN printing of its set", () => {
+    const plain = makePrinting({ printingId: "p-fr", language: "FR", images: [] });
+    const frReprint = makePrinting({
+      printingId: "p-fr-reprint",
+      language: "FR",
+      setId: "set-2",
+      shortCode: "SET2-010",
+      canonicalRank: 9,
+      images: [{ imageId: "img-fr" }],
+    });
+    const enSameSet = makePrinting({
+      printingId: "p-en",
+      language: "EN",
+      images: [{ imageId: "img-en" }],
+    });
+    expect(findPrintingArtFallback(plain, [plain, enSameSet, frReprint])?.printing).toBe(frReprint);
   });
 
   it("ignores same-treatment printings from another set", () => {

@@ -4,7 +4,7 @@
 
 ### Other
 
-- fix(Cards): **Art for printings without an image** — a printing with no image of its own now shows the art of the same printing in English from the same set, such as the English overnumbered Kai'Sa for the French one, before falling back to the standard art.
+- fix(Cards): **Art for printings without an image** — a printing without its own image now borrows the art of the same printing in another language before the standard art.
 
 ## 2026-12-17
 

@@ -5,7 +5,7 @@ import { errataForLanguage } from "@openrift/shared/errata";
 import { cardBansFor, standardSetLegality } from "@openrift/shared/format-legality";
 import { imageSrcSet, imageUrl } from "@openrift/shared/image-url";
 import { sideKey } from "@openrift/shared/printing-side";
-import type { StandardArtFallback } from "@openrift/shared/standard";
+import type { ArtFallback } from "@openrift/shared/standard";
 import type { Printing, PrintingPairedSide } from "@openrift/shared/types/catalog";
 import type { Domain, Rarity } from "@openrift/shared/types/enums";
 import { WellKnown, isBaseBanFormat, isFoilFinish } from "@openrift/shared/well-known";
@@ -362,7 +362,7 @@ function displayCard(printing: Printing) {
   };
 }
 
-function fallbackArtStep(printing: Printing, fallback: StandardArtFallback | null) {
+function fallbackArtStep(printing: Printing, fallback: ArtFallback | null) {
   if (fallback === null) {
     return null;
   }
@@ -372,7 +372,7 @@ function fallbackArtStep(printing: Printing, fallback: StandardArtFallback | nul
   };
 }
 
-function siblingFallbackArt(fallback: StandardArtFallback | null) {
+function siblingFallbackArt(fallback: ArtFallback | null) {
   return fallback === null ? null : { imageId: fallback.image.imageId, overlay: null };
 }
 
