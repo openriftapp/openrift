@@ -345,6 +345,15 @@ describe("visibleFilterDimensions", () => {
     expect(visibleFilterDimensions(AVAILABILITY, undefined, EMPTY_STATE)).not.toContain("graded");
   });
 
+  it("keeps a lone pre-selected language hidden", () => {
+    const visible = visibleFilterDimensions(
+      { ...AVAILABILITY, availableLanguages: ["EN"] },
+      undefined,
+      state({ languages: ["EN"] }),
+    );
+    expect(visible).not.toContain("languages");
+  });
+
   it("still hides an active axis the surface hides", () => {
     const visible = visibleFilterDimensions(
       AVAILABILITY,

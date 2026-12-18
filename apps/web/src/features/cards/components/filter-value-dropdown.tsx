@@ -8,6 +8,7 @@ import type { MultiSelectComboboxProps } from "@/components/multi-select-combobo
 import { MultiSelectCombobox } from "@/components/multi-select-combobox";
 import { useFilterActions, useFilterValues } from "@/features/cards/hooks/use-card-filters";
 import { buildChannelBreadcrumbs } from "@/features/cards/lib/channel-breadcrumbs";
+import { withSelectedValues } from "@/features/cards/lib/filter-dimensions";
 import {
   presenceFlagCount,
   presenceLabel,
@@ -52,7 +53,11 @@ const DROPDOWNS: Record<string, (ctx: DropdownContext) => DropdownSpec> = {
     label: m.cards_filter_unit_languages(),
     searchPlaceholder: m.cards_filter_search_languages(),
     emptyText: m.cards_filter_empty_languages(),
-    options: (ctx.availableLanguages ?? []).map((value) => ({
+    options: withSelectedValues(
+      ctx.availableLanguages ?? [],
+      ctx.filterState.languages,
+      ctx.filterState.languagesEx,
+    ).map((value) => ({
       value,
       label: enumLabel(ctx.languageLabels, value),
     })),
@@ -71,7 +76,11 @@ const DROPDOWNS: Record<string, (ctx: DropdownContext) => DropdownSpec> = {
     label: m.cards_filter_unit_sets_plural(),
     searchPlaceholder: m.cards_filter_search_sets(),
     emptyText: m.cards_filter_empty_sets(),
-    options: ctx.availableFilters.sets.map((value) => {
+    options: withSelectedValues(
+      ctx.availableFilters.sets,
+      ctx.filterState.sets,
+      ctx.filterState.setsEx,
+    ).map((value) => {
       const name = ctx.setDisplayLabel?.(value) ?? value;
       return name === value ? { value, label: value } : { value, label: name, prefix: value };
     }),
@@ -91,7 +100,11 @@ const DROPDOWNS: Record<string, (ctx: DropdownContext) => DropdownSpec> = {
     label: m.cards_filter_unit_domains(),
     searchPlaceholder: m.cards_filter_search_domains(),
     emptyText: m.cards_filter_empty_domains(),
-    options: ctx.availableFilters.domains.map((value) => ({
+    options: withSelectedValues(
+      ctx.availableFilters.domains,
+      ctx.filterState.domains,
+      ctx.filterState.domainsEx,
+    ).map((value) => ({
       value,
       label: formatDomainFilterLabel(value, ctx.labels.domains),
     })),
@@ -111,7 +124,11 @@ const DROPDOWNS: Record<string, (ctx: DropdownContext) => DropdownSpec> = {
     label: m.cards_filter_unit_rarities(),
     searchPlaceholder: m.cards_filter_search_rarities(),
     emptyText: m.cards_filter_empty_rarities(),
-    options: ctx.availableFilters.rarities.map((value) => ({
+    options: withSelectedValues(
+      ctx.availableFilters.rarities,
+      ctx.filterState.rarities,
+      ctx.filterState.raritiesEx,
+    ).map((value) => ({
       value,
       label: enumLabel(ctx.labels.rarities, value),
     })),
@@ -131,7 +148,11 @@ const DROPDOWNS: Record<string, (ctx: DropdownContext) => DropdownSpec> = {
     label: m.cards_filter_unit_types(),
     searchPlaceholder: m.cards_filter_search_types(),
     emptyText: m.cards_filter_empty_types(),
-    options: ctx.availableFilters.types.map((value) => ({
+    options: withSelectedValues(
+      ctx.availableFilters.types,
+      ctx.filterState.types,
+      ctx.filterState.typesEx,
+    ).map((value) => ({
       value,
       label: enumLabel(ctx.labels.cardTypes, value),
     })),
@@ -152,7 +173,11 @@ const DROPDOWNS: Record<string, (ctx: DropdownContext) => DropdownSpec> = {
     label: m.cards_filter_unit_super_types(),
     searchPlaceholder: m.cards_filter_search_super_types(),
     emptyText: m.cards_filter_empty_super_types(),
-    options: ctx.availableFilters.superTypes.map((value) => ({
+    options: withSelectedValues(
+      ctx.availableFilters.superTypes,
+      ctx.filterState.superTypes,
+      ctx.filterState.superTypesEx,
+    ).map((value) => ({
       value,
       label: enumLabel(ctx.labels.superTypes, value),
     })),
@@ -275,11 +300,19 @@ export function FilterVariantDropdown({
     filterState.artVariants,
     filterState.artVariantsEx,
   );
-  const artVariantOptions = availableFilters.artVariants.map((value) => ({
+  const artVariantOptions = withSelectedValues(
+    availableFilters.artVariants,
+    filterState.artVariants,
+    filterState.artVariantsEx,
+  ).map((value) => ({
     value,
     label: enumLabel(labels.artVariants, value),
   }));
-  const finishOptions = availableFilters.finishes.map((value) => ({
+  const finishOptions = withSelectedValues(
+    availableFilters.finishes,
+    filterState.finishes,
+    filterState.finishesEx,
+  ).map((value) => ({
     value,
     label: enumLabel(labels.finishes, value),
   }));

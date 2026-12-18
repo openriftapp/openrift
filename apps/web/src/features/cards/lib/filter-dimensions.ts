@@ -813,7 +813,7 @@ function isOffered(
 ): boolean {
   return (
     dimension.hasContent(input) ||
-    (activeState !== undefined && dimension.activeCount(activeState) > 0)
+    (activeState !== undefined && !dimension.keptOnClear && dimension.activeCount(activeState) > 0)
   );
 }
 

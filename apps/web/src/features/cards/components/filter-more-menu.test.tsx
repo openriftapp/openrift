@@ -137,6 +137,7 @@ interface MoreFilterState {
   standard: boolean | null;
   conditions: string[];
   graded: boolean | null;
+  rarities: string[];
 }
 
 function setupHooks(filterStateOverrides: Partial<MoreFilterState> = {}) {
@@ -631,6 +632,26 @@ describe("FilterMoreMenu", () => {
     );
     await user.click(screen.getByRole("button", { name: "More" }));
     expect(await screen.findByText("Domain")).toBeInTheDocument();
+  });
+
+  it("labels a selected value whose option is gone in a demoted core row", async () => {
+    const user = userEvent.setup();
+    setupHooks({ rarities: ["epic"] });
+    mockUseEnumOrders.mockReturnValue({
+      labels: { rarities: labelMap([{ slug: "epic", label: "Epic" }]) },
+    });
+    const withoutRarities = new Set(
+      PREFERENCE_DEFAULTS.topLevelFilters.filter((key) => key !== "rarities"),
+    );
+    render(
+      <FilterMoreMenu
+        availableFilters={makeAvailable()}
+        activeCount={1}
+        topLevelUnits={withoutRarities}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: /More/u }));
+    expect(await screen.findByRole("combobox", { name: /Epic/u })).toBeInTheDocument();
   });
 
   it("keeps a promoted chip unit out of the menu", async () => {
