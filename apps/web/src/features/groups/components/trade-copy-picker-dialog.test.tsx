@@ -77,6 +77,7 @@ function makeCopy(id: string, overrides: Partial<CardTradeCopyOption> = {}): Car
     notesPublic: null,
     notesPrivate: null,
     isAltered: false,
+    isProxy: false,
     links: [],
     hasRecordedDetails: false,
     ...overrides,

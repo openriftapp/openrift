@@ -68,7 +68,6 @@ export interface CollectionSidebarPrefsTable {
 }
 
 export interface CollectionEventsTable {
-  wasProxy: Generated<boolean>;
   id: Generated<string>;
   userId: string;
   action: ActivityAction;
@@ -79,4 +78,5 @@ export interface CollectionEventsTable {
   toCollectionId: string | null;
   toCollectionName: string | null;
   createdAt: CreatedAt;
+  isProxy: Generated<boolean>;
 }

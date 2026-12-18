@@ -166,19 +166,22 @@ describe("preferredListId", () => {
 });
 
 describe("personalCopyIdsByPrinting", () => {
-  it("groups personal copies by printing and excludes group-owned copies", () => {
+  it("groups personal copies by printing and excludes group-owned copies and proxies", () => {
     const result = personalCopyIdsByPrinting([
-      { id: "c1", printingId: "p1", groupId: null },
-      { id: "c2", printingId: "p1", groupId: null },
-      { id: "c3", printingId: "p2", groupId: null },
-      { id: "c4", printingId: "p1", groupId: "group-1" },
+      { id: "c1", printingId: "p1", groupId: null, isProxy: false },
+      { id: "c2", printingId: "p1", groupId: null, isProxy: false },
+      { id: "c3", printingId: "p2", groupId: null, isProxy: false },
+      { id: "c4", printingId: "p1", groupId: "group-1", isProxy: false },
+      { id: "c5", printingId: "p2", groupId: null, isProxy: true },
     ]);
     expect(result.get("p1")).toEqual(["c1", "c2"]);
     expect(result.get("p2")).toEqual(["c3"]);
   });
 
   it("returns an empty map when every copy is group-owned", () => {
-    const result = personalCopyIdsByPrinting([{ id: "c1", printingId: "p1", groupId: "g1" }]);
+    const result = personalCopyIdsByPrinting([
+      { id: "c1", printingId: "p1", groupId: "g1", isProxy: false },
+    ]);
     expect(result.size).toBe(0);
   });
 });

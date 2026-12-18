@@ -96,6 +96,7 @@ export function cardmarketOverlayRepo(db: Kysely<Database>) {
           WHERE p.marketplace = ${CARDMARKET}
             AND p.finish IN ('normal', 'foil')
             AND col.user_id = ${userId}
+            AND NOT c.is_proxy
           GROUP BY p.external_id, p.finish
         ),
         priced AS (

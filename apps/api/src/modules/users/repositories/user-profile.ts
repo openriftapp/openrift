@@ -51,6 +51,7 @@ export function userProfileRepo(db: Kysely<Database>) {
           sql<number>`count(distinct p.card_id)::int`.as("uniqueCards"),
         ])
         .where("col.userId", "=", userId)
+        .where("c.isProxy", "=", false)
         .executeTakeFirst();
       return { copies: row?.copies ?? 0, uniqueCards: row?.uniqueCards ?? 0 };
     },

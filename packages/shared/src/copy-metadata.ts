@@ -6,7 +6,7 @@ export interface CopyMetadata {
   grade: number | null;
   notesPublic: string | null;
   isAltered: boolean;
-  isProxy?: boolean;
+  isProxy: boolean;
   links: CopyLink[];
 }
 

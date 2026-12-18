@@ -14,6 +14,7 @@ const BARE_COPY = {
   notesPublic: null,
   notesPrivate: null,
   isAltered: false,
+  isProxy: false,
   links: [],
 };
 
@@ -68,6 +69,7 @@ describe("copyMetadataWeight", () => {
       notesPublic: "signed at worlds",
       notesPrivate: "bought from a friend",
       isAltered: true,
+      isProxy: false,
       links: [{ url: "https://example.com/a.jpg" }],
     };
     expect(copyMetadataWeight(loaded)).toBe(11);

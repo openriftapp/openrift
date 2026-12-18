@@ -99,16 +99,17 @@ interface OwnedCopy {
   id: string;
   printingId: string;
   groupId: string | null;
+  isProxy: boolean;
 }
 
 /**
  * Group-owned copies belong to a shared pool, not the viewer, so they can't
- * be offered in a personal trade.
+ * be offered in a personal trade. Proxies are never offered.
  */
 export function personalCopyIdsByPrinting(copies: readonly OwnedCopy[]): Map<string, string[]> {
   const byPrinting = new Map<string, string[]>();
   for (const copy of copies) {
-    if (copy.groupId !== null) {
+    if (copy.groupId !== null || copy.isProxy) {
       continue;
     }
     const existing = byPrinting.get(copy.printingId);

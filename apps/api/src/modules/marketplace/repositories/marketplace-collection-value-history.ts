@@ -277,7 +277,7 @@ export function marketplaceCollectionValueHistoryRepo(db: Kysely<Database>) {
         LEFT JOIN collections cf ON cf.id = ce.from_collection_id
         LEFT JOIN collections ctc ON ctc.id = ce.to_collection_id
         WHERE ${eventOwnerClause}
-          AND NOT ce.was_proxy
+          AND NOT ce.is_proxy
           AND NOT EXISTS (SELECT 1 FROM copies cp WHERE cp.id = ce.copy_id AND cp.is_proxy)
           ${windowClause}
           ${scopeFragment}

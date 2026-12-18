@@ -508,7 +508,8 @@ export function copiesRepo(db: Kysely<Database>) {
     /**
      * The user's own free copies of one printing. Free means neither out on a
      * live loan (physically absent) nor pinned to a live trade (committed
-     * elsewhere) — the two exclusions the buildable counts use.
+     * elsewhere) — the two exclusions the buildable counts use. Proxies are
+     * never handed over in a trade.
      *
      * Personal collections only (`col.userId`): a copy sitting in a group
      * collection is not the user's alone to dispose of. Group *sharing* is not
@@ -532,6 +533,7 @@ export function copiesRepo(db: Kysely<Database>) {
         ])
         .where("cp.printingId", "=", printingId)
         .where("col.userId", "=", userId)
+        .where("cp.isProxy", "=", false)
         .where(notPinnedToLoan)
         .where(notReservedByTrade)
         .execute();

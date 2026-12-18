@@ -24,7 +24,11 @@ import { useStackedCopies } from "@/features/collections/hooks/use-stacked-copie
 import type { CardStats } from "@/features/collections/lib/card-stats";
 import { computeCardStats } from "@/features/collections/lib/card-stats";
 import type { StackedEntry } from "@/features/collections/lib/stacked-entry";
-import { stackCardName, stackSides } from "@/features/collections/lib/stacked-entry";
+import {
+  stackCardName,
+  stackSides,
+  withoutProxies,
+} from "@/features/collections/lib/stacked-entry";
 import type {
   CompletionCountMode,
   CompletionGroupBy,
@@ -530,7 +534,8 @@ export function useCollectionStats(
   collectionId?: string,
   scope?: CompletionScopePreference,
 ): CollectionStatsResult {
-  const { stacks: allStacks, isReady } = useStackedCopies(collectionId);
+  const { stacks: stackedCopies, copyById, isReady } = useStackedCopies(collectionId);
+  const allStacks = withoutProxies(stackedCopies, copyById);
   const { allPrintings } = useCards();
   const { data: setList } = useSuspenseQuery(publicSetListQueryOptions);
   const prices = usePrices();

@@ -58,6 +58,7 @@ export function stubCopy(overrides: Partial<CopyResponse> = {}): CopyResponse {
     notesPublic: null,
     notesPrivate: null,
     isAltered: false,
+    isProxy: false,
     links: [],
     ...overrides,
   };

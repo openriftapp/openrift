@@ -385,7 +385,7 @@ CREATE FUNCTION public.mark_deleted_proxy_events() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
     BEGIN
-      UPDATE collection_events SET was_proxy = true WHERE copy_id = OLD.id;
+      UPDATE collection_events SET is_proxy = true WHERE copy_id = OLD.id;
       RETURN OLD;
     END;
     $$;
@@ -1813,7 +1813,7 @@ CREATE TABLE public.collection_events (
     to_collection_id uuid,
     to_collection_name text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    was_proxy boolean DEFAULT false NOT NULL,
+    is_proxy boolean DEFAULT false NOT NULL,
     CONSTRAINT chk_collection_events_action CHECK ((action = ANY (ARRAY['added'::text, 'removed'::text, 'moved'::text]))),
     CONSTRAINT chk_collection_events_collection_presence CHECK ((((action = 'added'::text) AND ((to_collection_id IS NOT NULL) OR (to_collection_name IS NOT NULL))) OR ((action = 'removed'::text) AND ((from_collection_id IS NOT NULL) OR (from_collection_name IS NOT NULL))) OR ((action = 'moved'::text) AND ((from_collection_id IS NOT NULL) OR (from_collection_name IS NOT NULL)) AND ((to_collection_id IS NOT NULL) OR (to_collection_name IS NOT NULL)))))
 );

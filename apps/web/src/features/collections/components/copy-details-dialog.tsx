@@ -321,7 +321,7 @@ function CopyEditor({
   );
   const [grader, setGrader] = useState<string>(copy.grader ?? "");
   const [gradeText, setGradeText] = useState<string>(copy.grade === null ? "" : String(copy.grade));
-  const [isProxy, setIsProxy] = useState(copy.isProxy ?? false);
+  const [isProxy, setIsProxy] = useState(copy.isProxy);
   const [isAltered, setIsAltered] = useState(copy.isAltered);
   const [notesPublic, setNotesPublic] = useState(copy.notesPublic ?? "");
   const [notesPrivate, setNotesPrivate] = useState(copy.notesPrivate ?? "");

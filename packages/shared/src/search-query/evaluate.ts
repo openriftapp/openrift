@@ -25,7 +25,7 @@ export interface SearchCopy {
   grader: string | null;
   grade: number | null;
   isAltered: boolean;
-  isProxy?: boolean;
+  isProxy: boolean;
 }
 
 export interface SearchContext {
@@ -478,7 +478,7 @@ function clausePredicate(
     }
     case "copy": {
       if (value === "proxy") {
-        return copyPredicate((copy) => copy.isProxy === true);
+        return copyPredicate((copy) => copy.isProxy);
       }
       return value === "altered"
         ? copyPredicate((copy) => copy.isAltered)

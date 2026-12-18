@@ -23,3 +23,19 @@ export function stackCardName(stack: StackedEntry): string {
     .map((side) => legendDisplayName(side.card))
     .join(" // ");
 }
+
+export function withoutProxies(
+  stacks: readonly StackedEntry[],
+  copyById: ReadonlyMap<string, { isProxy: boolean }>,
+): StackedEntry[] {
+  const owned: StackedEntry[] = [];
+  for (const stack of stacks) {
+    const copyIds = stack.copyIds.filter((id) => copyById.get(id)?.isProxy !== true);
+    if (copyIds.length === stack.copyIds.length) {
+      owned.push(stack);
+    } else if (copyIds.length > 0) {
+      owned.push({ ...stack, copyIds });
+    }
+  }
+  return owned;
+}

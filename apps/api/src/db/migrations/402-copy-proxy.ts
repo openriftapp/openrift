@@ -3,11 +3,12 @@ import { sql } from "kysely";
 
 export async function up(db: Kysely<unknown>): Promise<void> {
   await sql`
-    ALTER TABLE collection_events ADD COLUMN was_proxy boolean NOT NULL DEFAULT false;
+    ALTER TABLE copies ADD COLUMN is_proxy boolean NOT NULL DEFAULT false;
+    ALTER TABLE collection_events ADD COLUMN is_proxy boolean NOT NULL DEFAULT false;
 
     CREATE FUNCTION mark_deleted_proxy_events() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
-      UPDATE collection_events SET was_proxy = true WHERE copy_id = OLD.id;
+      UPDATE collection_events SET is_proxy = true WHERE copy_id = OLD.id;
       RETURN OLD;
     END;
     $$;
@@ -22,6 +23,7 @@ export async function down(db: Kysely<unknown>): Promise<void> {
   await sql`
     DROP TRIGGER trg_mark_deleted_proxy_events ON copies;
     DROP FUNCTION mark_deleted_proxy_events();
-    ALTER TABLE collection_events DROP COLUMN was_proxy;
+    ALTER TABLE collection_events DROP COLUMN is_proxy;
+    ALTER TABLE copies DROP COLUMN is_proxy;
   `.execute(db);
 }

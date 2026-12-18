@@ -365,6 +365,7 @@ export interface CopyMeta {
   reserved: boolean;
   loaned: boolean;
   altered: boolean;
+  proxy: boolean;
   condition: string | null;
   grader: string | null;
   grade: number | null;
@@ -393,6 +394,7 @@ export async function loadCopyMeta(
       )`.as("cardIds"),
       "cp.createdAt",
       "cp.isAltered",
+      "cp.isProxy",
       "cp.condition",
       "cp.grader",
       "cp.grade",
@@ -411,6 +413,7 @@ export async function loadCopyMeta(
       reserved: row.reserved,
       loaned: row.loaned,
       altered: row.isAltered,
+      proxy: row.isProxy,
       condition: row.condition,
       grader: row.grader,
       grade: row.grade,
@@ -443,10 +446,10 @@ export async function loadUsers(
  * Whether a physical copy may take part in matching at all. Copies reserved by
  * a live trade are invisible to matching; copies out on a loan are physically
  * absent, same treatment. Altered copies never match automatically — a wish
- * means the clean card.
+ * means the clean card. Proxies never match.
  */
 export function isMatchableCopy(meta: CopyMeta | undefined): meta is CopyMeta {
-  return meta !== undefined && !meta.reserved && !meta.loaned && !meta.altered;
+  return meta !== undefined && !meta.reserved && !meta.loaned && !meta.altered && !meta.proxy;
 }
 
 export function buildSupply(

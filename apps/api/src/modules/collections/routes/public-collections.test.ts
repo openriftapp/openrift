@@ -79,6 +79,7 @@ const dbCopy = {
   notesPublic: "Pack fresh",
   notesPrivate: "secret",
   isAltered: false,
+  isProxy: false,
   links: [],
 };
 
@@ -174,6 +175,7 @@ describe("GET /api/v1/collections/share/:token", () => {
       grade: null,
       notesPublic: "Pack fresh",
       isAltered: false,
+      isProxy: false,
       links: [],
     });
     expect(json.items[0]).not.toHaveProperty("collectionId");

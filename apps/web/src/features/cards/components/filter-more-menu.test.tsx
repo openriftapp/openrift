@@ -389,7 +389,7 @@ describe("FilterMoreMenu", () => {
     const { rerender } = render(
       <FilterMoreMenu
         availableFilters={makeAvailable({
-          copies: { conditions: [], hasAltered: false, hasGraded: false },
+          copies: { conditions: [], hasAltered: false, hasProxy: false, hasGraded: false },
         })}
         activeCount={0}
         topLevelUnits={DEFAULT_TOP}
@@ -401,7 +401,7 @@ describe("FilterMoreMenu", () => {
     rerender(
       <FilterMoreMenu
         availableFilters={makeAvailable({
-          copies: { conditions: [], hasAltered: false, hasGraded: false, hasProxy: true },
+          copies: { conditions: [], hasAltered: false, hasProxy: true, hasGraded: false },
         })}
         activeCount={0}
         topLevelUnits={DEFAULT_TOP}
@@ -421,7 +421,12 @@ describe("FilterMoreMenu", () => {
     render(
       <FilterMoreMenu
         availableFilters={makeAvailable({
-          copies: { conditions: ["near-mint"], hasAltered: true, hasGraded: false },
+          copies: {
+            conditions: ["near-mint"],
+            hasAltered: true,
+            hasProxy: false,
+            hasGraded: false,
+          },
         })}
         activeCount={0}
         topLevelUnits={DEFAULT_TOP}

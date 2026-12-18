@@ -16,6 +16,7 @@ export interface ImportCopyMetadata {
   grader?: string;
   grade?: number;
   isAltered?: boolean;
+  isProxy?: boolean;
   notesPublic?: string;
   notesPrivate?: string;
   links?: CopyLink[];
@@ -329,6 +330,7 @@ function parseOpenRiftMetadata(record: Record<string, string>): ImportCopyMetada
   const graded = grader !== undefined && Number.isFinite(grade);
   const condition = graded ? undefined : conditionSlugFromSource(record["Condition"]);
   const isAltered = /^(?:yes|true|1)$/iu.test(record["Altered"]?.trim() ?? "");
+  const isProxy = /^(?:yes|true|1)$/iu.test(record["Proxy"]?.trim() ?? "");
   const notesPublic = record["Public Notes"]?.trim() || undefined;
   const notesPrivate = record["Private Notes"]?.trim() || undefined;
   const links = parseLinksCell(record["Links"]);
@@ -337,6 +339,7 @@ function parseOpenRiftMetadata(record: Record<string, string>): ImportCopyMetada
     ...(condition && { condition }),
     ...(graded && { grader, grade }),
     ...(isAltered && { isAltered }),
+    ...(isProxy && { isProxy }),
     ...(notesPublic && { notesPublic }),
     ...(notesPrivate && { notesPrivate }),
     ...(links && { links }),

@@ -489,6 +489,7 @@ describe("GET /api/v1/trades/:id/copy-options", () => {
           notesPublic: null,
           notesPrivate: null,
           isAltered: false,
+          isProxy: false,
           links: [],
           hasRecordedDetails: false,
         },

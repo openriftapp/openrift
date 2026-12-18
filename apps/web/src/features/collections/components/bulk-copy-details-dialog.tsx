@@ -16,6 +16,8 @@ import { useCopiesCollection } from "@/features/collections/hooks/use-copies-col
 import {
   BULK_ALTERED,
   BULK_KEEP,
+  BULK_NOT_PROXY,
+  BULK_PROXY,
   BULK_UNALTERED,
   BULK_UNRECORDED,
   bulkCopyDetailsPatch,
@@ -135,8 +137,8 @@ function BulkCopyDetailsForm({
             id="bulk-copy-proxy"
             items={[
               { value: BULK_KEEP, label: m.collections_bulk_details_keep() },
-              { value: "proxy", label: m.collections_copies_marker_proxy() },
-              { value: "original", label: m.collections_bulk_details_proxy_no() },
+              { value: BULK_PROXY, label: m.collections_copies_marker_proxy() },
+              { value: BULK_NOT_PROXY, label: m.collections_bulk_details_proxy_no() },
             ]}
             value={proxy}
             onChange={setProxy}

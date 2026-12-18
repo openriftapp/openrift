@@ -514,11 +514,11 @@ describe("search query evaluation", () => {
     const COPIES: Record<string, SearchCopy[]> = {
       "p-garen": [
         { condition: "near-mint", grader: null, grade: null, isAltered: false, isProxy: true },
-        { condition: "light-played", grader: null, grade: null, isAltered: true },
+        { condition: "light-played", grader: null, grade: null, isAltered: true, isProxy: false },
       ],
       "p-annie": [
-        { condition: null, grader: "psa", grade: 9, isAltered: false },
-        { condition: "mint", grader: null, grade: null, isAltered: true },
+        { condition: null, grader: "psa", grade: 9, isAltered: false, isProxy: false },
+        { condition: "mint", grader: null, grade: null, isAltered: true, isProxy: false },
       ],
     };
     const withCopies: FilterCardsOptions = {

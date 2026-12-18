@@ -11,7 +11,7 @@ import {
 import type { StackedEntry } from "@/features/collections/lib/stacked-entry";
 import { stubCopy, stubPrinting } from "@/test/factories";
 
-const NONE: CopyFacets = { conditions: [], altered: null, graded: null };
+const NONE: CopyFacets = { conditions: [], altered: null, proxy: null, graded: null };
 
 const nearMint = stubCopy({ id: "nm", condition: "near-mint" });
 const alteredPlayed = stubCopy({ id: "pl", condition: "played", isAltered: true });
@@ -53,7 +53,7 @@ describe("matchesCopyFacets", () => {
     expect(matchesCopyFacets(nearMint, { ...NONE, proxy: true })).toBe(false);
     expect(matchesCopyFacets(proxy, { ...NONE, proxy: false })).toBe(false);
     expect(availableCopyFilters([proxy], []).hasProxy).toBe(true);
-    expect(availableCopyFilters([nearMint], []).hasProxy).toBeUndefined();
+    expect(availableCopyFilters([nearMint], []).hasProxy).toBe(false);
   });
 
   it("needs one copy to pass every facet", () => {
@@ -67,13 +67,19 @@ describe("availableCopyFilters", () => {
   it("lists the held conditions in the given order", () => {
     expect(
       availableCopyFilters([alteredPlayed, nearMint, graded], ["mint", "near-mint", "played"]),
-    ).toEqual({ conditions: ["near-mint", "played"], hasAltered: true, hasGraded: true });
+    ).toEqual({
+      conditions: ["near-mint", "played"],
+      hasAltered: true,
+      hasProxy: false,
+      hasGraded: true,
+    });
   });
 
   it("finds nothing in an empty collection", () => {
     expect(availableCopyFilters([], ["mint"])).toEqual({
       conditions: [],
       hasAltered: false,
+      hasProxy: false,
       hasGraded: false,
     });
   });
