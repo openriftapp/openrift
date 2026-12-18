@@ -242,7 +242,7 @@ function ProxyPrintPanel({
   deckId,
   deckName,
   ownershipData,
-  publicDeck,
+  computeViewerOwnership,
   initialScope,
   onDone,
 }: {
@@ -250,7 +250,7 @@ function ProxyPrintPanel({
   deckId: string;
   deckName: string;
   ownershipData?: DeckOwnershipData;
-  publicDeck: boolean;
+  computeViewerOwnership: boolean;
   initialScope: ProxyPrintScope;
   onDone: () => void;
 }) {
@@ -270,17 +270,14 @@ function ProxyPrintPanel({
   const { data: session } = useSession();
   const isLoggedIn = Boolean(session?.user);
   const viewerOwnership = useViewerDeckOwnership(cards, {
-    enabled: publicDeck && isLoggedIn,
+    enabled: computeViewerOwnership && isLoggedIn,
     isLoggedIn,
     marketplace,
   });
-  const ownership = isLoggedIn ? (ownershipData ?? viewerOwnership) : undefined;
-  const effectiveScope = isLoggedIn ? scope : "all";
-  const printCards = proxyPrintCards(cards, effectiveScope, ownership);
-  const missingCount =
-    ownership === undefined
-      ? undefined
-      : proxyCopyCount(proxyPrintCards(cards, "missing", ownership));
+  const offerMissing = isLoggedIn && (ownershipData !== undefined || computeViewerOwnership);
+  const ownership = offerMissing ? (ownershipData ?? viewerOwnership) : undefined;
+  const printCards = proxyPrintCards(cards, offerMissing ? scope : "all", ownership);
+  const missingCount = ownership?.missingCount;
 
   const handleGenerate = async () => {
     if (printCards.length === 0) {
@@ -326,7 +323,7 @@ function ProxyPrintPanel({
   return (
     <DialogForm onSubmit={() => void handleGenerate()}>
       <div className="flex flex-col gap-4">
-        {isLoggedIn && (
+        {offerMissing && (
           <Field>
             <FieldLabel htmlFor="proxy-scope">{m.decks_dialog_print_proxy_scope()}</FieldLabel>
             <SimpleSelect<ProxyPrintScope>
@@ -686,7 +683,7 @@ interface DeckPrintDialogProps {
   onOpenChange: (open: boolean) => void;
   cards?: DeckBuilderCard[];
   ownershipData?: DeckOwnershipData;
-  publicDeck?: boolean;
+  computeViewerOwnership?: boolean;
   initialScope?: ProxyPrintScope;
 }
 
@@ -705,7 +702,7 @@ export function DeckPrintDialog({
   onOpenChange,
   cards: cardsProp,
   ownershipData,
-  publicDeck = false,
+  computeViewerOwnership = false,
   initialScope = "all",
 }: DeckPrintDialogProps) {
   // Subscribing only when cardsProp is omitted keeps the deck-list menus from
@@ -726,7 +723,7 @@ export function DeckPrintDialog({
             deckId={deckId}
             deckName={deckName}
             ownershipData={ownershipData}
-            publicDeck={publicDeck}
+            computeViewerOwnership={computeViewerOwnership}
             initialScope={initialScope}
             onDone={() => onOpenChange(false)}
           />

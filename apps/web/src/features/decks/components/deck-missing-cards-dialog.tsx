@@ -63,7 +63,6 @@ interface DeckMissingCardsDialogProps {
   mode?: "missing" | "prices";
   /** Pre-fills the wishlist name; shows the "Create wishlist" button when set (mode "missing"). */
   deckName?: string;
-  /** Shows the "Print proxies" button (mode "missing"); the dialog closes before it runs. */
   onPrintProxies?: () => void;
 }
 

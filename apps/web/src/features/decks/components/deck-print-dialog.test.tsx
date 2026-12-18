@@ -1,18 +1,20 @@
+import { deckCardKey } from "@openrift/shared/deck-cards";
 import type * as ReactQuery from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
 import type * as ShareImage from "@/lib/share-image";
-import { stubDeckBuilderCard } from "@/test/factories";
+import { stubCardOwnership, stubDeckBuilderCard } from "@/test/factories";
 
-const { fetchImageBlobMock, fetchImageBlobFromPostMock, downloadImageAsPdfMock } = vi.hoisted(
-  () => ({
+const { fetchImageBlobMock, fetchImageBlobFromPostMock, downloadImageAsPdfMock, session } =
+  vi.hoisted(() => ({
     fetchImageBlobMock: vi.fn(),
     fetchImageBlobFromPostMock: vi.fn(),
     downloadImageAsPdfMock: vi.fn(),
-  }),
-);
+    session: { data: undefined as { user: { id: string } } | undefined },
+  }));
 
 vi.mock("@/lib/share-image", async (importOriginal) => ({
   ...(await importOriginal<typeof ShareImage>()),
@@ -26,7 +28,11 @@ vi.mock("@/lib/site-config", () => ({ getSiteUrl: () => "https://openrift.app" }
 
 vi.mock("@/features/decks/hooks/use-deck-builder", () => ({ useDeckCards: () => [] }));
 
-vi.mock("@/hooks/use-session", () => ({ useSession: () => ({ data: undefined }) }));
+vi.mock("@/hooks/use-session", () => ({ useSession: () => session }));
+
+vi.mock("@/features/decks/hooks/use-viewer-deck-ownership", () => ({
+  useViewerDeckOwnership: () => undefined,
+}));
 
 // Only the client read is stubbed; the module graph pulls a real QueryClient through the server cache.
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
@@ -34,7 +40,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
   useQueryClient: () => ({}),
 }));
 
-import { DeckSheetPrintPanel } from "./deck-print-dialog";
+import { DeckPrintDialog, DeckSheetPrintPanel } from "./deck-print-dialog";
 
 const cards = [stubDeckBuilderCard({ cardId: "card-1", cardName: "Yasuo", quantity: 3 })];
 
@@ -107,5 +113,52 @@ describe("DeckSheetPrintPanel", () => {
     expect(fetchImageBlobMock).toHaveBeenCalledWith(
       "https://openrift.app/api/v1/decks/deck-1/image.png?size=hq",
     );
+  });
+});
+
+describe("DeckPrintDialog proxy scope", () => {
+  const yasuo = cards[0];
+  const ownershipData = {
+    byDeckEntry: new Map([[deckCardKey(yasuo), stubCardOwnership({ shortfall: 2 })]]),
+    missingCount: 2,
+  } as Partial<DeckOwnershipData> as DeckOwnershipData;
+
+  function renderProxies(props: Partial<Parameters<typeof DeckPrintDialog>[0]> = {}) {
+    return render(
+      <DeckPrintDialog
+        kind="proxies"
+        open
+        onOpenChange={() => {}}
+        deckId="deck-1"
+        deckName="Yasuo Aggro"
+        cards={cards}
+        {...props}
+      />,
+    );
+  }
+
+  beforeEach(() => {
+    session.data = { user: { id: "user-1" } };
+  });
+
+  it("hides the choice from a logged-out viewer", () => {
+    session.data = undefined;
+    renderProxies({ ownershipData });
+    expect(screen.queryByText("Cards to print")).toBeNull();
+  });
+
+  it("hides the choice where no ownership can be known", () => {
+    renderProxies();
+    expect(screen.queryByText("Cards to print")).toBeNull();
+  });
+
+  it("opens on the missing copies when asked to", () => {
+    renderProxies({ ownershipData, initialScope: "missing" });
+    expect(screen.getByText("Missing cards only (2)")).toBeTruthy();
+  });
+
+  it("opens on the entire deck by default", () => {
+    renderProxies({ ownershipData });
+    expect(screen.getByText("Entire deck (3)")).toBeTruthy();
   });
 });

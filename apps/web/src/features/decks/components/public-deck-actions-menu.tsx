@@ -142,7 +142,7 @@ export function PublicDeckActionsMenu({
         <DeckPrintDialog
           open
           kind={dialog}
-          publicDeck
+          computeViewerOwnership
           onOpenChange={openChange(dialog)}
           deckId={deckId}
           deckName={deckName}

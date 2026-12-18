@@ -40,7 +40,7 @@ describe("proxyPrintCards", () => {
   });
 
   it("does not count locked copies as missing", () => {
-    const locked = ownershipFor([[partly, { shortfall: 2, locked: 1 }]]);
+    const locked = ownershipFor([[partly, { shortfall: 2, unowned: 1 }]]);
     expect(proxyPrintCards([partly], "missing", locked)).toEqual([{ ...partly, quantity: 1 }]);
   });
 
