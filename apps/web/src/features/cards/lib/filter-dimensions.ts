@@ -806,22 +806,45 @@ export function filterDimension(key: string): FilterDimension {
   return dimension;
 }
 
+function isOffered(
+  dimension: FilterDimension,
+  input: FilterDimensionAvailability,
+  activeState?: FilterDimensionState,
+): boolean {
+  return (
+    dimension.hasContent(input) ||
+    (activeState !== undefined && !dimension.keptOnClear && dimension.activeCount(activeState) > 0)
+  );
+}
+
 export function visibleFilterDimensions(
   input: FilterDimensionAvailability,
   hiddenSections?: ReadonlySet<string>,
+  activeState?: FilterDimensionState,
 ): ReadonlySet<string> {
   const visible = new Set<string>();
   for (const dimension of FILTER_DIMENSIONS) {
-    if (!hiddenSections?.has(dimension.section) && dimension.hasContent(input)) {
+    if (!hiddenSections?.has(dimension.section) && isOffered(dimension, input, activeState)) {
       visible.add(dimension.key);
     }
   }
   return visible;
 }
 
-export function sectionHasContent(section: string, input: FilterDimensionAvailability): boolean {
+export function withSelectedValues(
+  offered: readonly string[],
+  ...selected: readonly (readonly string[])[]
+): string[] {
+  return [...new Set([...offered, ...selected.flat()])];
+}
+
+export function sectionHasContent(
+  section: string,
+  input: FilterDimensionAvailability,
+  activeState?: FilterDimensionState,
+): boolean {
   return FILTER_DIMENSIONS.some(
-    (dimension) => dimension.section === section && dimension.hasContent(input),
+    (dimension) => dimension.section === section && isOffered(dimension, input, activeState),
   );
 }
 

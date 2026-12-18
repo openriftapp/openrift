@@ -13,6 +13,7 @@ import {
   entrySources,
   filterDimension,
   ownedBuckets,
+  withSelectedValues,
 } from "@/features/cards/lib/filter-dimensions";
 import { nextOversize, oversizeCount, oversizeState } from "@/features/cards/lib/oversize-filter";
 import {
@@ -71,7 +72,11 @@ export function FilterChipSections({
     visibleCustomTagCategories === undefined ? true : visibleCustomTagCategories.has(category),
   );
   const { categories: tagCategories, categoryByTag } = useTagCategories();
-  const tagGroups = groupTagsByCategory(availableFilters.tags, tagCategories, categoryByTag);
+  const tagGroups = groupTagsByCategory(
+    withSelectedValues(availableFilters.tags, filterState.tags, filterState.tagsEx),
+    tagCategories,
+    categoryByTag,
+  );
   const selected = (key: keyof typeof filterState) => {
     const urlValue = filterState[key];
     const arr = Array.isArray(urlValue) ? urlValue : [];
@@ -401,7 +406,10 @@ export function FilterChipSections({
           placeholder={placeholder}
           searchPlaceholder={m.cards_filter_search_conditions()}
           emptyText={m.cards_filter_empty_options()}
-          options={(availableFilters.copies?.conditions ?? []).map((slug) => ({
+          options={withSelectedValues(
+            availableFilters.copies?.conditions ?? [],
+            filterState.conditions,
+          ).map((slug) => ({
             value: slug,
             label: enumLabel(labels.conditions, slug),
           }))}

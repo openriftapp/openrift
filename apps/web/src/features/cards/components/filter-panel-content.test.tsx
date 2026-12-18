@@ -340,6 +340,30 @@ function setupBadgeHooks(filterStateOverrides: Partial<BadgeFilterState> = {}) {
       noImage: null,
       standard: null,
       search: "",
+      markersEx: [],
+      channelsEx: [],
+      customTagsEx: [],
+      keywords: [],
+      keywordsEx: [],
+      cardSizes: [],
+      markersPresence: null,
+      superTypesPresence: null,
+      customTagsPresence: null,
+      channelsPresence: null,
+      keywordsPresence: null,
+      conditions: [],
+      altered: null,
+      graded: null,
+      energyMin: null,
+      energyMax: null,
+      mightMin: null,
+      mightMax: null,
+      powerMin: null,
+      powerMax: null,
+      priceMin: null,
+      priceMax: null,
+      ownedCountMin: null,
+      ownedCountMax: null,
       ...filterStateOverrides,
     },
   });
@@ -385,6 +409,18 @@ describe("FilterBadgeSections — hiddenSections gating", () => {
       />,
     );
     expect(queryByText("Finish")).not.toBeNull();
+  });
+
+  it("keeps the Finish section while a finish is selected after its options run out", () => {
+    setupBadgeHooks({ finishes: ["foil"] });
+    const { queryByText } = render(
+      <FilterBadgeSections
+        availableFilters={makeAvailable({ finishes: [] })}
+        hiddenSections={new Set(["owned"])}
+      />,
+    );
+    expect(queryByText("Finish")).not.toBeNull();
+    expect(queryByText("foil")).not.toBeNull();
   });
 
   it("hides the Finish section when finishes is in hiddenSections", () => {

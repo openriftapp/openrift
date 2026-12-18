@@ -182,6 +182,13 @@ describe("FilterIconCluster", () => {
     );
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("keeps a selected option that is no longer offered, so it can be toggled off", async () => {
+    const user = userEvent.setup();
+    const { onSignedToggle } = renderCluster({ options: [], included: ["fury"] });
+    await user.click(screen.getByRole("button", { name: "Fury" }));
+    expect(onSignedToggle).toHaveBeenCalledWith("fury", "include");
+  });
 });
 
 describe("FilterDropdownChip", () => {
@@ -344,6 +351,15 @@ describe("OwnedFilterChip", () => {
     await user.click(screen.getByRole("button", { name: "Owned" }));
     expect(await screen.findByRole("button", { name: "Full Playset" })).toBeInTheDocument();
     expect(screen.queryByText("Copies")).not.toBeInTheDocument();
+  });
+
+  it("keeps an active Copies range clearable when nothing is owned", async () => {
+    const user = userEvent.setup();
+    const { setOwnedCountRange } = setupOwnedHooks({ ownedCountMin: 2 });
+    render(<OwnedFilterChip availableFilters={makeAvailable()} ownedCountMax={0} />);
+    await user.click(screen.getByRole("button", { name: /Copies/u }));
+    await user.click(await screen.findByRole("button", { name: /clear copies filter/iu }));
+    expect(setOwnedCountRange).toHaveBeenCalledWith(null, null);
   });
 
   it("offers only the Copies slider and ignores a bucket selection when buckets are hidden", async () => {

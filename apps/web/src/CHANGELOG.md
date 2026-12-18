@@ -10,6 +10,7 @@
 ### Other
 
 - fix(Cards): **Art for printings without an image** — a printing without its own image now borrows the art of the same printing in another language before the standard art.
+- fix(Cards): **Filters that run out of matches** — a filter whose last matching card or copy is gone stays in the filter bar so you can clear it.
 
 ## 2026-12-17
 

@@ -1,6 +1,9 @@
 import { PREFERENCE_DEFAULTS } from "@openrift/shared/types/api/preferences";
 
-import type { FilterDimensionAvailability } from "@/features/cards/lib/filter-dimensions";
+import type {
+  FilterDimensionAvailability,
+  FilterDimensionState,
+} from "@/features/cards/lib/filter-dimensions";
 import { sectionHasContent } from "@/features/cards/lib/filter-dimensions";
 import { m } from "@/paraglide/messages.js";
 
@@ -128,10 +131,14 @@ export function resolveTopLevelUnits(topLevelFilters: Iterable<string>): Readonl
 
 interface ApplicabilityInput extends FilterDimensionAvailability {
   surfaceHiddenSections?: ReadonlySet<string>;
+  activeState?: FilterDimensionState;
 }
 
 function sectionApplies(section: string, input: ApplicabilityInput): boolean {
-  return !input.surfaceHiddenSections?.has(section) && sectionHasContent(section, input);
+  return (
+    !input.surfaceHiddenSections?.has(section) &&
+    sectionHasContent(section, input, input.activeState)
+  );
 }
 
 export function getApplicablePlacementUnits(input: ApplicabilityInput): FilterPlacementUnit[] {
