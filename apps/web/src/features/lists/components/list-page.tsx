@@ -6,6 +6,7 @@ import {
   EllipsisVerticalIcon,
   LibraryBigIcon,
   PencilIcon,
+  PrinterIcon,
   Share2Icon,
   SparklesIcon,
   Trash2Icon,
@@ -36,6 +37,7 @@ import type { ListMoveCopiesAction } from "@/features/lists/components/list-entr
 import { ListExportDialog } from "@/features/lists/components/list-export-dialog";
 import { ListHeader } from "@/features/lists/components/list-header";
 import { ListImportDialog } from "@/features/lists/components/list-import-dialog";
+import { ListPrintDialog } from "@/features/lists/components/list-print-dialog";
 import { ListShareDialog } from "@/features/lists/components/list-share-dialog";
 import { RuleEditorDialog } from "@/features/lists/components/rule-editor-dialog";
 import { useListEntryWritesPending } from "@/features/lists/hooks/use-list-entry-writes-pending";
@@ -62,6 +64,7 @@ export function ListPage({ listId }: ListPageProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [ruleOpen, setRuleOpen] = useState(false);
 
@@ -124,6 +127,7 @@ export function ListPage({ listId }: ListPageProps) {
 
   const entriesCount = data.entries.length;
   const activeRuleCount = data.list.rules.length;
+  const canPrintProxies = data.list.intent === "wish" || data.list.intent === "organize";
 
   const renderTopBar = (selectActions: ReactNode = null, moveCopies?: ListMoveCopiesAction) => {
     const topBar = (
@@ -182,6 +186,15 @@ export function ListPage({ listId }: ListPageProps) {
                   <DownloadIcon className="size-4" />
                   {m.lists_page_export()}
                 </DropdownMenuItem>
+                {canPrintProxies && (
+                  <DropdownMenuItem
+                    disabled={entriesCount === 0}
+                    onClick={() => setPrintOpen(true)}
+                  >
+                    <PrinterIcon className="size-4" />
+                    {m.decks_dialog_print_title_proxies()}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
                   <Trash2Icon className="size-4" />
                   {m.lists_page_delete_list()}
@@ -341,6 +354,14 @@ export function ListPage({ listId }: ListPageProps) {
       {deleteDialog}
       {shareDialog}
       {exportDialog}
+      {printOpen && canPrintProxies && (
+        <ListPrintDialog
+          listId={listId}
+          listName={data.list.name}
+          entries={data.entries}
+          onOpenChange={setPrintOpen}
+        />
+      )}
       {importDialog}
       {ruleDialog}
     </>

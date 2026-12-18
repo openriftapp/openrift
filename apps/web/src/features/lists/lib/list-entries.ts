@@ -7,6 +7,7 @@ import type {
 import type { Printing } from "@openrift/shared/types/catalog";
 
 import type { CardViewerItem } from "@/lib/card-viewer-types";
+import type { ProxyPrintEntry } from "@/lib/proxy-pdf";
 import { m } from "@/paraglide/messages.js";
 
 export function emptyStateCopy(kind: ListKind): { title: string; description: string } {
@@ -373,4 +374,12 @@ export function buildEntryByKey(
     }
   }
   return result;
+}
+
+export function proxyPrintEntries(entries: readonly ListEntryDetailResponse[]): ProxyPrintEntry[] {
+  return entries.map((entry) =>
+    entry.kind === "card"
+      ? { cardId: entry.cardId, preferredPrintingId: null, quantity: entry.quantity }
+      : { printingId: entry.printingId, quantity: entry.quantity },
+  );
 }

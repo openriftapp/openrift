@@ -11,6 +11,7 @@ import {
   kindToView,
   listQuantityByPrinting,
   listTileCounts,
+  proxyPrintEntries,
   resolveCopyMoveTarget,
   resolveEntryPrinting,
   selectableEntryIds,
@@ -57,6 +58,22 @@ function copyEntry(id: string | null, copyId: string, printingId: string): ListE
     onLoan: false,
   };
 }
+
+describe("proxyPrintEntries", () => {
+  it("leaves card entries to the language preference and keeps printing and copy editions", () => {
+    const entries = [
+      { ...cardEntry("e1", "c1"), quantity: 3 },
+      { ...printingEntry("e2", "p2"), quantity: 2 },
+      copyEntry(null, "copy-1", "p3"),
+    ];
+
+    expect(proxyPrintEntries(entries)).toEqual([
+      { cardId: "c1", preferredPrintingId: null, quantity: 3 },
+      { printingId: "p2", quantity: 2 },
+      { printingId: "p3", quantity: 1 },
+    ]);
+  });
+});
 
 describe("kindToView", () => {
   it("maps each list kind to its view mode", () => {

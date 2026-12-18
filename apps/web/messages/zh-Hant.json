@@ -2608,6 +2608,7 @@
   "lists_page_dynamic_rules": "動態規則",
   "lists_page_import": "匯入…",
   "lists_page_export": "匯出…",
+  "lists_page_print_proxies_description": "按此清單中的數量產生可列印的代用卡 PDF。",
   "lists_page_delete_list": "刪除清單",
   "lists_page_empty_no_rule_matches": "目前還沒有符合這份清單規則的卡牌。",
   "lists_page_empty_rules_pitch": "動態清單會自己填滿：規則設定一次，每張符合的卡牌就會自動加入。",

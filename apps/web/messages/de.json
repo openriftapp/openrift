@@ -2608,6 +2608,7 @@
   "lists_page_dynamic_rules": "Dynamische Regeln",
   "lists_page_import": "Importieren…",
   "lists_page_export": "Exportieren…",
+  "lists_page_print_proxies_description": "Erstellt eine druckbare Proxy-PDF mit den Mengen aus dieser Liste.",
   "lists_page_delete_list": "Liste löschen",
   "lists_page_empty_no_rule_matches": "Noch passt nichts zu den Regeln dieser Liste.",
   "lists_page_empty_rules_pitch": "Eine dynamische Liste füllt sich selbst: Leg einmal eine Regel fest, und jede passende Karte kommt von allein dazu.",
