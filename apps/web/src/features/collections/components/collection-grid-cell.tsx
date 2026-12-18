@@ -305,7 +305,7 @@ export const CollectionGridCell = memo(function CollectionGridCell({
       onSiblingClick={(p) => dispatchSiblingClick(p)}
       siblings={inCardsView ? siblings : undefined}
       priceRange={showLibrary ? priceRange : undefined}
-      dimmed={cardTotalInCollection === 0}
+      dimmed={stacked ? cardTotalInCollection === 0 : singleCopy?.isProxy}
       strip={strip}
       imageOverlay={imageOverlay}
       contextMenu={

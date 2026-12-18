@@ -22,6 +22,7 @@ const copiesByPrinting: Record<string, string[]> = {
   "p-y": ["cy1"],
 };
 
+const proxyCopyIds = new Set<string>();
 const reservedCopyIds = new Set<string>();
 const loanedCopyIds = new Set<string>();
 let liveAnnotations: CardTradeLiveAnnotation[] = [];
@@ -37,6 +38,7 @@ vi.mock("@/features/collections/hooks/use-owned-count", () => ({
         stubCopy({
           id,
           printingId,
+          isProxy: proxyCopyIds.has(id),
           reserved: reservedCopyIds.has(id),
           onLoan: loanedCopyIds.has(id),
         }),
@@ -64,21 +66,23 @@ interface StripProbeProps {
   tradeAnnotation?: CardTradeLiveAnnotation | null;
 }
 
-// Renders imageOverlay and the strip's extras/tradeAnnotation only, skipping the
-// thumbnail tree; a real count strip would drag in the owned-collections popover.
+// Probes the card image and strip props without mounting the thumbnail tree or
+// the owned-collections popover.
 vi.mock("@/features/cards/components/card-cell", () => ({
   CardCell: ({
+    dimmed,
     imageOverlay,
     strip,
     wrap,
     contextMenu,
   }: {
+    dimmed?: boolean;
     imageOverlay?: ReactNode;
     strip?: ReactElement<StripProbeProps>;
     wrap?: ReactNode;
     contextMenu?: ReactElement<{ addTargetName?: string }>;
   }) => (
-    <div>
+    <div data-testid="collection-cell" data-dimmed={dimmed}>
       {contextMenu ? (
         <div
           data-testid="cell-menu"
@@ -245,6 +249,26 @@ describe("CollectionGridCell strip gating", () => {
   it("still renders the aggregate count strip on a stacked tile in browse mode", () => {
     renderStripCell({ stacked: true, mode: "browse" });
     expect(screen.getByTestId("cell-strip").dataset.stripKind).toBe("CardCountStrip");
+  });
+});
+
+describe("CollectionGridCell copy dimming", () => {
+  beforeEach(() => {
+    resetSelection();
+    proxyCopyIds.add("cx1");
+  });
+  afterEach(() => {
+    proxyCopyIds.clear();
+    resetSelection();
+  });
+
+  it.each([
+    { itemId: "cx1", kind: "proxy", dimmed: "true" },
+    { itemId: "cx2", kind: "real copy", dimmed: "false" },
+  ])("gives a $kind its own dim state when both copies share a printing", ({ itemId, dimmed }) => {
+    renderStripCell({ stacked: false, mode: "browse", itemId });
+
+    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", dimmed);
   });
 });
 
