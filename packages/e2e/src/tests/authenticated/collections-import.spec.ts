@@ -117,7 +117,7 @@ async function fetchCopies(request: APIRequestContext, collectionId: string): Pr
 // Mirrors generateExportCSV in apps/web/src/features/collections/lib/csv-export.ts.
 const EXPORT_HEADER =
   "Card ID,Card Name,Rarity,Type,Domain,Finish,Art Variant,Overnumbered,Promo,Language,Quantity," +
-  "Condition,Grader,Grade,Altered,Public Notes,Private Notes,Links";
+  "Condition,Grader,Grade,Altered,Proxy,Public Notes,Private Notes,Links";
 
 function csvFields(line: string): string[] {
   const fields: string[] = [];
