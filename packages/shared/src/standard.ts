@@ -24,7 +24,8 @@ type FallbackCandidateFields = StandardCheckFields &
     | "images"
     | "fallbackArtMode"
     | "fallbackImageId"
-  >;
+    | "side"
+  > & { pairedSide?: { cardId: string } };
 
 export type FallbackArtTag =
   | { kind: "substitute" }
@@ -164,6 +165,7 @@ export function findStandardArtFallback<T extends FallbackCandidateFields>(
       (c) =>
         c.printingId !== printing.printingId &&
         c.cardId === printing.cardId &&
+        (c.pairedSide?.cardId !== c.cardId || c.side === printing.side) &&
         isStandardPrinting(c),
     )
     .toSorted((a, b) => a.canonicalRank - b.canonicalRank);
@@ -185,10 +187,7 @@ export function findStandardArtFallback<T extends FallbackCandidateFields>(
   return null;
 }
 
-type MatchingArtCandidate = FallbackCandidateFields &
-  Pick<Printing, "setId" | "shortCode" | "side"> & {
-    pairedSide?: { cardId: string };
-  };
+type MatchingArtCandidate = FallbackCandidateFields & Pick<Printing, "setId" | "shortCode">;
 
 /**
  * A premium printing first tries the same collector number in its language or EN,

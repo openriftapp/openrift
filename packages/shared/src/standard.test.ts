@@ -126,6 +126,33 @@ describe("isStandardPrinting", () => {
 describe("findStandardArtFallback", () => {
   const frontImage = (imageId: string) => [{ imageId }];
 
+  it("takes the same face from a standard printing whose faces are both this card", () => {
+    const pairedSide = {
+      faceId: "other-face",
+      cardId: "00000000-0000-0000-0000-000000000001",
+      cardName: "Card",
+      cardSlug: "card",
+      shortCode: "SET-001",
+    };
+    const back = makePrinting({
+      printingId: "p-target",
+      side: 2,
+      pairedSide,
+      artVariant: "altart",
+      images: [],
+    });
+    const standardFront = makePrinting({
+      printingId: "p-standard",
+      side: 1,
+      pairedSide,
+      images: frontImage("img-front"),
+    });
+    const standardBack = { ...standardFront, side: 2 as const, images: frontImage("img-back") };
+    expect(findStandardArtFallback(back, [standardFront, standardBack])?.image.imageId).toBe(
+      "img-back",
+    );
+  });
+
   it("prefers the same-language standard printing over the EN one", () => {
     const target = makePrinting({ printingId: "p-target", language: "SC", artVariant: "altart" });
     const scStandard = makePrinting({
