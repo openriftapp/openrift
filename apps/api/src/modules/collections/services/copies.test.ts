@@ -6,7 +6,13 @@ import {
   CANCEL_WITHOUT_ASKING,
   consentedTradeCancels,
 } from "../../groups/services/trade-supply.js";
-import { addCopies, disposeCopies, moveCopies, previewDisposeTradeCancels } from "./copies.js";
+import {
+  addCopies,
+  disposeCopies,
+  moveCopies,
+  previewDisposeTradeCancels,
+  updateCopies,
+} from "./copies.js";
 
 function mockTransact(trxRepos: Repos): Transact {
   return (fn) => fn(trxRepos) as any;
@@ -89,6 +95,7 @@ function createMockRepos(overrides: {
       lockByIds: (copyIds: string[]) => Promise.resolve(copyIds),
       moveBatchById: () => Promise.resolve(),
       deleteBatchById: () => Promise.resolve(),
+      updateMetadataBatchById: () => Promise.resolve(),
     },
     collectionEvents: {
       insert: (events: { copyId: string | null }[]) => {
@@ -524,6 +531,36 @@ describe("moveCopies", () => {
     const transact = mockTransact(repos);
 
     await moveCopies(repos, transact, "user-1", ["copy-1"], "col-2", CANCEL_WITHOUT_ASKING);
+  });
+});
+
+describe("updateCopies", () => {
+  const proxyRepos = (overrides: { reservedCopies?: string[]; dropped?: string[] }) =>
+    createMockRepos({
+      writableCollections: ["col-1"],
+      fetchedCopies: [
+        { id: "copy-1", printingId: "p-1", collectionId: "col-1", collectionName: "Binder" },
+      ],
+      reservedCopies: overrides.reservedCopies,
+      droppedTradeEntryCopyIds: overrides.dropped,
+    });
+
+  it("refuses to mark a copy reserved in a trade as a proxy", async () => {
+    const repos = proxyRepos({ reservedCopies: ["copy-1"] });
+
+    await expect(
+      updateCopies(mockTransact(repos), "user-1", ["copy-1"], { isProxy: true }),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+
+  it("drops trade-list entries only when copies become proxies", async () => {
+    const dropped: string[] = [];
+    const repos = proxyRepos({ dropped });
+
+    await updateCopies(mockTransact(repos), "user-1", ["copy-1"], { isProxy: false });
+    expect(dropped).toEqual([]);
+    await updateCopies(mockTransact(repos), "user-1", ["copy-1"], { isProxy: true });
+    expect(dropped).toEqual(["copy-1"]);
   });
 });
 

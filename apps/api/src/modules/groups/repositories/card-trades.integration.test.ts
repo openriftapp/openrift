@@ -483,6 +483,14 @@ describe.skipIf(!ctx)("cardTradesRepo (integration)", () => {
     expect(row?.lastActorUserId).toBeNull();
   });
 
+  it("auto-cancels a pending request whose only copy became a proxy", async () => {
+    const { group, copyIds } = await setupMatch(1);
+    const trade = await request(group, 1);
+    await db.updateTable("copies").set({ isProxy: true }).where("id", "=", copyIds[0]!).execute();
+    const result = await acceptTrade(transact, trade.id, GIVER_ID);
+    expect(result.status).toBe("cancelled");
+  });
+
   it("offers and accepts a trade whose supply is a dynamic trade rule, not manual copies (ADR-034)", async () => {
     const { group } = await setupRuleMatch(1);
     expect(await availableForReceiver(group.id)).toBe(1);

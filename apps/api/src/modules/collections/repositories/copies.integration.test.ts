@@ -800,7 +800,7 @@ describe.skipIf(!groupCtx)("copies in group collections (integration)", () => {
   });
 
   describe("filterAccessibleByViewer", () => {
-    const copyIds = { own: "", pooled: "", stranger: "" };
+    const copyIds = { own: "", proxy: "", pooled: "", stranger: "" };
     const collectionIds: string[] = [];
     let strangerId: string;
 
@@ -822,6 +822,10 @@ describe.skipIf(!groupCtx)("copies in group collections (integration)", () => {
         { printingId: PRINTING_1.id, collectionId: pooledCollectionId },
         { printingId: PRINTING_1.id, collectionId: stranger!.id },
       ]);
+      const [proxy] = await copies.insertBatch([
+        { printingId: PRINTING_1.id, collectionId: own!.id, isProxy: true },
+      ]);
+      copyIds.proxy = proxy!.id;
       const byCollection = new Map(inserted.map((row) => [row.collectionId, row.id]));
       copyIds.own = byCollection.get(own!.id)!;
       copyIds.pooled = byCollection.get(pooledCollectionId)!;
@@ -837,13 +841,13 @@ describe.skipIf(!groupCtx)("copies in group collections (integration)", () => {
     });
 
     it.each([
-      { personalOnly: false, expected: ["own", "pooled"] as const },
+      { personalOnly: false, expected: ["own", "proxy", "pooled"] as const },
       { personalOnly: true, expected: ["own"] as const },
     ])(
       "keeps $expected copies when personalOnly is $personalOnly",
       async ({ personalOnly, expected }) => {
         const result = await copies.filterAccessibleByViewer(
-          [copyIds.own, copyIds.pooled, copyIds.stranger],
+          [copyIds.own, copyIds.proxy, copyIds.pooled, copyIds.stranger],
           userId,
           personalOnly,
         );

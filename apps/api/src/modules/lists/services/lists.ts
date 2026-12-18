@@ -120,7 +120,7 @@ export async function moveListEntries(
         true,
       );
       if (owned.length !== entries.length) {
-        throw badRequest("Group-shared copies can't be moved to a wish or trade list");
+        throw badRequest("Group-shared copies and proxies can't be moved to a wish or trade list");
       }
     }
     const shared = { listId: toListId, userId, kind: destination.kind };

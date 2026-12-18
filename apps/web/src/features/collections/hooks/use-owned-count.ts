@@ -46,7 +46,7 @@ export function aggregateScopedCount(
   }
   let count = 0;
   for (const copy of copies) {
-    if (copy.collectionId === collectionId && !copy.isProxy) {
+    if (copy.collectionId === collectionId) {
       count += 1;
     }
   }
@@ -73,7 +73,7 @@ export function aggregateScopedTotals(
   }
   const totals: Record<string, number> = {};
   for (const copy of copies) {
-    if (copy.collectionId === collectionId && !copy.isProxy) {
+    if (copy.collectionId === collectionId) {
       totals[copy.printingId] = (totals[copy.printingId] ?? 0) + 1;
     }
   }
