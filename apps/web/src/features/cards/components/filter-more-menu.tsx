@@ -21,7 +21,6 @@ import {
 } from "@/features/cards/components/filter-value-dropdown";
 import { useFilterActions, useFilterValues } from "@/features/cards/hooks/use-card-filters";
 import {
-  useOfferedFilterState,
   useSingleActiveFilterLabel,
   useVisibleFilterDimensions,
 } from "@/features/cards/hooks/use-filter-dimensions";
@@ -29,6 +28,7 @@ import {
   entrySources,
   filterDimension,
   ownedBuckets,
+  withSelectedValues,
 } from "@/features/cards/lib/filter-dimensions";
 import { nextOversize, oversizeCount, oversizeState } from "@/features/cards/lib/oversize-filter";
 import type { PresenceParamValue } from "@/features/cards/lib/presence-filter";
@@ -212,14 +212,12 @@ export function FilterMoreMenu({
     toggleStandard,
   } = actions;
   const { labels } = useEnumOrders();
-  const activeState = useOfferedFilterState();
   const visibleDimensions = useVisibleFilterDimensions({
     availableFilters,
     availableLanguages,
     hiddenSections,
     visibleCustomTagCategories,
     ownedCountMax,
-    activeState,
   });
   const singleActiveLabel = useSingleActiveFilterLabel({
     availableFilters,
@@ -232,7 +230,7 @@ export function FilterMoreMenu({
   );
   const { categories: tagCategories, categoryByTag } = useTagCategories();
   const tagGroups = groupTagsByCategory(
-    [...new Set([...availableFilters.tags, ...filterState.tags, ...filterState.tagsEx])],
+    withSelectedValues(availableFilters.tags, filterState.tags, filterState.tagsEx),
     tagCategories,
     categoryByTag,
   );
@@ -475,7 +473,10 @@ export function FilterMoreMenu({
     <MoreDimension
       key="conditions"
       label={m.collections_copies_condition_label()}
-      options={(availableFilters.copies?.conditions ?? []).map((slug) => ({
+      options={withSelectedValues(
+        availableFilters.copies?.conditions ?? [],
+        filterState.conditions,
+      ).map((slug) => ({
         value: slug,
         label: enumLabel(labels.conditions, slug),
       }))}

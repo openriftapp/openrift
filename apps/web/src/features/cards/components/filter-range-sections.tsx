@@ -1,10 +1,11 @@
 import type { AvailableFilters } from "@openrift/shared/filters-available";
 import type { RangeKey } from "@openrift/shared/types/search";
 import { NONE } from "@openrift/shared/types/search";
-import { CircleSlashIcon } from "lucide-react";
+import { CircleSlashIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { use, useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import type { FilterPanelContentProps } from "@/features/cards/components/filter-panel-content";
 import { LabelledRow, LabelledRowLayoutContext } from "@/features/cards/components/labelled-row";
@@ -97,28 +98,28 @@ export function FilterRangeSections({
               ...(showRangeUnit("stats") ? statRangeSections() : []),
               ...(showRangeUnit("price") ? [priceSection] : []),
             ];
-  const showCopies = (scope === "all" || scope === "copies") && showRangeUnit("owned");
+  const copiesActive = filterState.ownedCountMin !== null || filterState.ownedCountMax !== null;
+  const showCopies =
+    (scope === "all" || scope === "copies") &&
+    showRangeUnit("owned") &&
+    ((ownedCountMax ?? 0) > 0 || copiesActive);
 
   const valueClassName = valueClassNameOverride ?? (scope === "stats" ? "w-8" : undefined);
 
   return (
     <>
-      {showCopies &&
-        !hiddenSections?.has("owned") &&
-        ((ownedCountMax ?? 0) > 0 ||
-          (scope === "copies" &&
-            (filterState.ownedCountMin !== null || filterState.ownedCountMax !== null))) && (
-          <RangeFilterSection
-            label={m.cards_filter_range_copies()}
-            availableMin={0}
-            availableMax={ownedCountMax ?? 0}
-            selectedMin={filterState.ownedCountMin}
-            selectedMax={filterState.ownedCountMax}
-            onChange={(min, max) => setOwnedCountRange(min, max)}
-            labelClassName={labelClassName}
-            valueClassName={valueClassName}
-          />
-        )}
+      {showCopies && !hiddenSections?.has("owned") && (
+        <RangeFilterSection
+          label={m.cards_filter_range_copies()}
+          availableMin={0}
+          availableMax={ownedCountMax ?? 0}
+          selectedMin={filterState.ownedCountMin}
+          selectedMax={filterState.ownedCountMax}
+          onChange={(min, max) => setOwnedCountRange(min, max)}
+          labelClassName={labelClassName}
+          valueClassName={valueClassName}
+        />
+      )}
       {sections.map(({ key, label, ...rest }) => {
         if (hiddenSections?.has(key)) {
           return null;
@@ -132,11 +133,13 @@ export function FilterRangeSections({
             : undefined;
         const hasNone =
           facetedHasNone ?? (hasNullKey ? (availableFilters[hasNullKey] as boolean) : false);
-        // Keep an active price range visible in More even without priced cards.
+        // Price hides without priced cards unless a price range is set; other ranges
+        // always render, disabled when degenerate.
         if (
           key === "price" &&
           available.max === 0 &&
-          (scope !== "price" || (ranges.price.min === null && ranges.price.max === null))
+          ranges.price.min === null &&
+          ranges.price.max === null
         ) {
           return null;
         }
@@ -343,6 +346,16 @@ function RangeFilterSection({
         >
           {renderValue(displayMax)}
         </span>
+        {isDegenerate && (selectedMin !== null || selectedMax !== null) && (
+          <Button
+            variant="ghost-muted"
+            size="icon-xs"
+            aria-label={m.cards_filter_clear_named({ label })}
+            onClick={() => onChange(null, null)}
+          >
+            <XIcon />
+          </Button>
+        )}
       </div>
     </LabelledRow>
   );

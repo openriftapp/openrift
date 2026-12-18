@@ -8,6 +8,7 @@ import { Pressable } from "@/components/ui/pressable";
 import { LabelledRow } from "@/features/cards/components/labelled-row";
 import { ToggleBadge } from "@/features/cards/components/toggle-badge";
 import { collapseFilterOptions } from "@/features/cards/lib/collapse-filter-options";
+import { withSelectedValues } from "@/features/cards/lib/filter-dimensions";
 import type { SignedFilterBinding } from "@/lib/filter-sign";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
@@ -46,7 +47,8 @@ export function FilterSection({
   collapsible?: ReadonlySet<string>;
 }) {
   const [expanded, setExpanded] = useState(false);
-  if (!children && !trailing && (!options || options.length === 0)) {
+  const hasSelection = (selected?.length ?? 0) + (excluded?.length ?? 0) > 0;
+  if (!children && !trailing && !hasSelection && (!options || options.length === 0)) {
     return null;
   }
   const allOptions = options ?? [];
@@ -135,12 +137,7 @@ function FilterBadgeGrid({
   /** Extra control(s) rendered inline after the badges (e.g. the Signed flag in Art Variant). */
   trailing?: ReactNode;
 }) {
-  // A selected/excluded value can drop out of `options` when the available set
-  // narrows; append it after the real options so it stays toggleable.
-  const orphaned = [...(selected ?? []), ...(excluded ?? [])].filter(
-    (value, index, all) => !options.includes(value) && all.indexOf(value) === index,
-  );
-  const renderedOptions = orphaned.length > 0 ? [...options, ...orphaned] : options;
+  const renderedOptions = withSelectedValues(options, selected ?? [], excluded ?? []);
 
   return (
     <div className={cn("flex flex-1 flex-wrap gap-1", className)}>

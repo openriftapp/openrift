@@ -135,6 +135,8 @@ interface MoreFilterState {
   banned: boolean | null;
   errata: boolean | null;
   standard: boolean | null;
+  conditions: string[];
+  graded: boolean | null;
 }
 
 function setupHooks(filterStateOverrides: Partial<MoreFilterState> = {}) {
@@ -439,6 +441,30 @@ describe("FilterMoreMenu", () => {
     await user.click(await screen.findByRole("combobox", { name: "Condition" }));
     await user.click(await screen.findByRole("option", { name: /Near Mint/u }));
     expect(actions.setArrayFilter).toHaveBeenCalledWith("conditions", ["near-mint"]);
+  });
+
+  it("keeps active copy facets clearable after the last matching copy leaves", async () => {
+    const user = userEvent.setup();
+    const actions = setupHooks({ graded: true, conditions: ["near-mint"] });
+    mockUseEnumOrders.mockReturnValue({
+      labels: { conditions: labelMap([{ slug: "near-mint", label: "Near Mint" }]) },
+    });
+    render(
+      <FilterMoreMenu
+        availableFilters={makeAvailable({
+          copies: { conditions: [], hasAltered: false, hasProxy: false, hasGraded: false },
+        })}
+        activeCount={2}
+        topLevelUnits={DEFAULT_TOP}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: /More/u }));
+    expect(screen.queryByRole("menuitem", { name: /Altered/u })).toBeNull();
+    await user.click(await screen.findByRole("menuitem", { name: /Graded/u }));
+    expect(actions.toggleGraded).toHaveBeenCalledOnce();
+    await user.click(await screen.findByRole("combobox", { name: /Near Mint/u }));
+    await user.click(await screen.findByRole("option", { name: /Near Mint/u }));
+    expect(actions.setArrayFilter).toHaveBeenCalledWith("conditions", []);
   });
 
   it("leaves the copy facets out without the viewer's copies", async () => {

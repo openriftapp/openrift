@@ -13,6 +13,7 @@ import {
   filterDimension,
   sectionHasContent,
   visibleFilterDimensions,
+  withSelectedValues,
 } from "@/features/cards/lib/filter-dimensions";
 import { FILTER_PLACEMENT_UNITS } from "@/features/cards/lib/filter-sections";
 
@@ -329,6 +330,38 @@ describe("visibleFilterDimensions", () => {
     expect(visibleFilterDimensions({ ...AVAILABILITY, entrySourceAvailable: true })).toContain(
       "source",
     );
+  });
+
+  it("keeps an active axis with no content left", () => {
+    const active = state({ graded: true, conditions: ["near_mint"], ownedCountMin: 2 });
+    const visible = visibleFilterDimensions(AVAILABILITY, undefined, active);
+    expect(visible).toContain("graded");
+    expect(visible).toContain("conditions");
+    expect(visible).toContain("copies");
+    expect(visible).not.toContain("altered");
+  });
+
+  it("drops an axis once its filter is cleared and it has no content", () => {
+    expect(visibleFilterDimensions(AVAILABILITY, undefined, EMPTY_STATE)).not.toContain("graded");
+  });
+
+  it("still hides an active axis the surface hides", () => {
+    const visible = visibleFilterDimensions(
+      AVAILABILITY,
+      new Set(["graded"]),
+      state({ graded: true }),
+    );
+    expect(visible).not.toContain("graded");
+  });
+});
+
+describe("withSelectedValues", () => {
+  it("appends selected values that are no longer offered", () => {
+    expect(withSelectedValues(["a", "b"], ["c"], ["b", "d"])).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("returns the selections alone when nothing is offered", () => {
+    expect(withSelectedValues([], ["x"])).toEqual(["x"]);
   });
 });
 

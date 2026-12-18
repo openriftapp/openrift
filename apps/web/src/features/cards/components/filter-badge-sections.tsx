@@ -4,6 +4,7 @@ import { FilterSection } from "@/features/cards/components/filter-badge-row";
 import { FlagBadge } from "@/features/cards/components/filter-flag-badge";
 import type { FilterPanelContentProps } from "@/features/cards/components/filter-panel-content";
 import { useFilterActions, useFilterValues } from "@/features/cards/hooks/use-card-filters";
+import { useVisibleFilterDimensions } from "@/features/cards/hooks/use-filter-dimensions";
 import { useEnumOrders, useLanguageLabels } from "@/hooks/use-enums";
 import { formatDomainFilterLabel } from "@/lib/domain";
 import { bindSignedFilter } from "@/lib/filter-sign";
@@ -27,14 +28,15 @@ export function FilterBadgeSections({
   const actions = useFilterActions();
   const { toggleSigned, toggleOvernumbered } = actions;
   const languageLabels = useLanguageLabels();
+  const visible = useVisibleFilterDimensions({
+    availableFilters,
+    availableLanguages,
+    hiddenSections,
+  });
   const showUnit = (unit: string) => units === undefined || units.has(unit);
-  const signedApplicable = availableFilters.hasSigned && !hiddenSections?.has("signed");
-  const overnumberedApplicable =
-    availableFilters.hasOvernumbered && !hiddenSections?.has("overnumbered");
-  const artVariantShown =
-    showUnit("variant") &&
-    availableFilters.artVariants.length > 1 &&
-    !hiddenSections?.has("artVariants");
+  const signedApplicable = visible.has("signed");
+  const overnumberedApplicable = visible.has("overnumbered");
+  const artVariantShown = showUnit("variant") && visible.has("artVariants");
   const signedInArtVariant = signedApplicable && artVariantShown;
   const overnumberedInArtVariant = overnumberedApplicable && artVariantShown;
   const artVariantFlags = (
@@ -65,26 +67,23 @@ export function FilterBadgeSections({
   };
   return (
     <>
-      {showUnit("languages") &&
-        availableLanguages &&
-        availableLanguages.length > 1 &&
-        !hiddenSections?.has("languages") && (
-          <FilterSection
-            label={m.cards_filter_unit_languages()}
-            options={availableLanguages}
-            selected={filterState.languages}
-            excluded={filterState.languagesEx}
-            signed={bindSignedFilter(
-              actions,
-              "languages",
-              "languagesEx",
-              filterState.languages,
-              filterState.languagesEx,
-            )}
-            displayLabel={(code) => enumLabel(languageLabels, code)}
-            counts={filterCounts?.languages}
-          />
-        )}
+      {showUnit("languages") && visible.has("languages") && (
+        <FilterSection
+          label={m.cards_filter_unit_languages()}
+          options={availableLanguages ?? []}
+          selected={filterState.languages}
+          excluded={filterState.languagesEx}
+          signed={bindSignedFilter(
+            actions,
+            "languages",
+            "languagesEx",
+            filterState.languages,
+            filterState.languagesEx,
+          )}
+          displayLabel={(code) => enumLabel(languageLabels, code)}
+          counts={filterCounts?.languages}
+        />
+      )}
       {showUnit("sets") && !hiddenSections?.has("sets") && (
         <FilterSection
           label={m.cards_filter_unit_sets()}
@@ -153,26 +152,24 @@ export function FilterBadgeSections({
           counts={filterCounts?.types}
         />
       )}
-      {showUnit("superTypes") &&
-        availableFilters.superTypes.length > 0 &&
-        !hiddenSections?.has("superTypes") && (
-          <FilterSection
-            label={m.cards_filter_unit_super_types()}
-            options={availableFilters.superTypes}
-            selected={selected("superTypes")}
-            excluded={filterState.superTypesEx}
-            signed={bindSignedFilter(
-              actions,
-              "superTypes",
-              "superTypesEx",
-              filterState.superTypes,
-              filterState.superTypesEx,
-            )}
-            iconPath={(v) => getFilterIconPath("superTypes", v)}
-            displayLabel={(v) => enumLabel(labels.superTypes, v)}
-            counts={filterCounts?.superTypes}
-          />
-        )}
+      {showUnit("superTypes") && visible.has("superTypes") && (
+        <FilterSection
+          label={m.cards_filter_unit_super_types()}
+          options={availableFilters.superTypes}
+          selected={selected("superTypes")}
+          excluded={filterState.superTypesEx}
+          signed={bindSignedFilter(
+            actions,
+            "superTypes",
+            "superTypesEx",
+            filterState.superTypes,
+            filterState.superTypesEx,
+          )}
+          iconPath={(v) => getFilterIconPath("superTypes", v)}
+          displayLabel={(v) => enumLabel(labels.superTypes, v)}
+          counts={filterCounts?.superTypes}
+        />
+      )}
       {artVariantShown && (
         <FilterSection
           label={m.cards_filter_label_art_variant()}
@@ -191,25 +188,23 @@ export function FilterBadgeSections({
           trailing={artVariantFlags}
         />
       )}
-      {showUnit("variant") &&
-        availableFilters.finishes.length > 1 &&
-        !hiddenSections?.has("finishes") && (
-          <FilterSection
-            label={m.cards_filter_label_finish()}
-            options={availableFilters.finishes}
-            selected={filterState.finishes}
-            excluded={filterState.finishesEx}
-            signed={bindSignedFilter(
-              actions,
-              "finishes",
-              "finishesEx",
-              filterState.finishes,
-              filterState.finishesEx,
-            )}
-            displayLabel={(v) => enumLabel(labels.finishes, v)}
-            counts={filterCounts?.finishes}
-          />
-        )}
+      {showUnit("variant") && visible.has("finishes") && (
+        <FilterSection
+          label={m.cards_filter_label_finish()}
+          options={availableFilters.finishes}
+          selected={filterState.finishes}
+          excluded={filterState.finishesEx}
+          signed={bindSignedFilter(
+            actions,
+            "finishes",
+            "finishesEx",
+            filterState.finishes,
+            filterState.finishesEx,
+          )}
+          displayLabel={(v) => enumLabel(labels.finishes, v)}
+          counts={filterCounts?.finishes}
+        />
+      )}
     </>
   );
 }
