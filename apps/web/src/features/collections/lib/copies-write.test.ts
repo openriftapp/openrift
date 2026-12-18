@@ -330,6 +330,19 @@ describe("persisting copy writes", () => {
     await vi.waitFor(() => expect(collection.toArray).toEqual([]));
   });
 
+  it("refreshes collection totals when toggling proxy status", async () => {
+    const collection = await copiesOnServer([stubCopy({ id: "c1", isProxy: false })]);
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+    for (const isProxy of [true, false]) {
+      invalidate.mockClear();
+      await updateCopyMetadata(collection, ["c1"], { isProxy }).when("settled");
+      expect(invalidate.mock.calls.map(([filters]) => filters?.queryKey)).toContainEqual([
+        "collections",
+        userId,
+      ]);
+    }
+  });
+
   it("refreshes collection totals after a move but not after a detail edit", async () => {
     const collection = await copiesOnServer([stubCopy({ id: "c1", collectionId: "source" })]);
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");

@@ -119,6 +119,7 @@ export function useFilterValues() {
     copyFacets: {
       conditions: filterState.conditions,
       altered: filterState.altered,
+      proxy: filterState.proxy,
       graded: filterState.graded,
     },
     isSigned: filterState.signed ?? null,
@@ -366,6 +367,7 @@ export function useFilterActions() {
       | "signed"
       | "overnumbered"
       | "altered"
+      | "proxy"
       | "graded"
       | "banned"
       | "errata"
@@ -391,6 +393,7 @@ export function useFilterActions() {
   const toggleSigned = () => toggleFlag("signed");
   const toggleOvernumbered = () => toggleFlag("overnumbered");
   const toggleAltered = () => toggleFlag("altered");
+  const toggleProxy = () => toggleFlag("proxy");
   const toggleGraded = () => toggleFlag("graded");
   const toggleBanned = () => toggleFlag("banned");
   const toggleErrata = () => toggleFlag("errata");
@@ -420,6 +423,7 @@ export function useFilterActions() {
   const clearSigned = () => updateSearch({ signed: undefined });
   const clearOvernumbered = () => updateSearch({ overnumbered: undefined });
   const clearAltered = () => updateSearch({ altered: undefined });
+  const clearProxy = () => updateSearch({ proxy: undefined });
   const clearGraded = () => updateSearch({ graded: undefined });
   const clearBanned = () => updateSearch({ banned: undefined });
   const clearErrata = () => updateSearch({ errata: undefined });
@@ -464,6 +468,7 @@ export function useFilterActions() {
     toggleSigned,
     toggleOvernumbered,
     toggleAltered,
+    toggleProxy,
     toggleGraded,
     cyclePresence,
     clearPresence,
@@ -474,6 +479,7 @@ export function useFilterActions() {
     clearSigned,
     clearOvernumbered,
     clearAltered,
+    clearProxy,
     clearGraded,
     clearBanned,
     clearErrata,

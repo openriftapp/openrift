@@ -16,6 +16,8 @@ import { useCopiesCollection } from "@/features/collections/hooks/use-copies-col
 import {
   BULK_ALTERED,
   BULK_KEEP,
+  BULK_NOT_PROXY,
+  BULK_PROXY,
   BULK_UNALTERED,
   BULK_UNRECORDED,
   bulkCopyDetailsPatch,
@@ -69,10 +71,11 @@ function BulkCopyDetailsForm({
   const copiesCollection = useCopiesCollection();
   const conditions = useConditionList();
   const [condition, setCondition] = useState(BULK_KEEP);
+  const [proxy, setProxy] = useState(BULK_KEEP);
   const [altered, setAltered] = useState(BULK_KEEP);
 
   const gradedCount = copyIds.filter((id) => copiesCollection?.get(id)?.grader).length;
-  const patch = bulkCopyDetailsPatch({ condition, altered });
+  const patch = bulkCopyDetailsPatch({ condition, altered, proxy });
   const changed = Object.keys(patch).length > 0;
 
   const handleSave = async () => {
@@ -124,6 +127,21 @@ function BulkCopyDetailsForm({
             ]}
             value={altered}
             onChange={setAltered}
+            className="w-full"
+          />
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor="bulk-copy-proxy">{m.collections_copies_proxy_label()}</FieldLabel>
+          <SimpleSelect
+            id="bulk-copy-proxy"
+            items={[
+              { value: BULK_KEEP, label: m.collections_bulk_details_keep() },
+              { value: BULK_PROXY, label: m.collections_copies_marker_proxy() },
+              { value: BULK_NOT_PROXY, label: m.collections_bulk_details_proxy_no() },
+            ]}
+            value={proxy}
+            onChange={setProxy}
             className="w-full"
           />
         </Field>

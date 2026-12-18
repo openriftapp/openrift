@@ -1,6 +1,6 @@
 import type { CopyResponse } from "@openrift/shared/types/api/collection";
 import type { LucideIcon } from "lucide-react";
-import { FileTextIcon, LinkIcon, LockIcon, PaintbrushIcon } from "lucide-react";
+import { CopyIcon, FileTextIcon, LinkIcon, LockIcon, PaintbrushIcon } from "lucide-react";
 
 import { m } from "@/paraglide/messages.js";
 
@@ -17,6 +17,9 @@ export interface CopyMarker {
 /** Excludes condition/grade and loan status: each surface renders those its own way. */
 export function copyMarkers(copy: CopyResponse): CopyMarker[] {
   const markers: CopyMarker[] = [];
+  if (copy.isProxy) {
+    markers.push({ key: "proxy", icon: CopyIcon, label: m.collections_copies_marker_proxy() });
+  }
   if (copy.isAltered) {
     markers.push({
       key: "altered",

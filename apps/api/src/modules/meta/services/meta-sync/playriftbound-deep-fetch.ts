@@ -50,7 +50,7 @@ export async function readPlayriftboundUpdatedAt(
   }
 }
 
-async function readDetail(
+export async function readPlayriftboundDetail(
   deps: PlayriftboundSyncDeps,
   tournamentId: string,
 ): Promise<{ raw: unknown; empty: boolean }> {
@@ -66,7 +66,7 @@ export async function readPlayriftboundDeckSubmission(
   deps: PlayriftboundSyncDeps,
   tournamentId: string,
 ): Promise<boolean> {
-  const { raw } = await readDetail(deps, tournamentId);
+  const { raw } = await readPlayriftboundDetail(deps, tournamentId);
   const deckSubmission = projectDeckSubmission(raw);
   await deps.repos.playriftboundEvents.setDeckSubmission(tournamentId, deckSubmission, clock(deps));
   return deckSubmission !== null;
@@ -95,7 +95,7 @@ export async function playriftboundDeepFetch(
   let raw: unknown;
   let empty = false;
   try {
-    ({ raw, empty } = await readDetail(deps, tournamentId));
+    ({ raw, empty } = await readPlayriftboundDetail(deps, tournamentId));
   } catch (error) {
     if (isRunStopping(error) || error instanceof RunDeadlineError) {
       throw error;

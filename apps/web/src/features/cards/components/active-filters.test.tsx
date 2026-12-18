@@ -65,6 +65,7 @@ const EMPTY_FILTER_STATE = {
   entrySource: [],
   conditions: [],
   altered: null,
+  proxy: null,
   graded: null,
   ownedCountMin: null,
   ownedCountMax: null,
@@ -521,7 +522,12 @@ describe("ActiveFilters standard flag + exclude chips (ADR-034)", () => {
 
   it("shows copy facet chips only where the viewer's copies are loaded", () => {
     setupExcludeHooks({ conditions: ["near-mint"], altered: true });
-    const copies = { conditions: ["near-mint"], hasAltered: true, hasGraded: false };
+    const copies = {
+      conditions: ["near-mint"],
+      hasAltered: true,
+      hasProxy: false,
+      hasGraded: false,
+    };
 
     const withCopies = render(<ActiveFilters availableFilters={makeAvailable({ copies })} />);
     expect(withCopies.getByText("Altered")).toBeInTheDocument();

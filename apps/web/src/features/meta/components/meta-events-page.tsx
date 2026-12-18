@@ -29,6 +29,7 @@ import {
 import { MetaPager } from "@/features/meta/components/meta-pager";
 import { MetaScopeBar, ScopeSelect } from "@/features/meta/components/meta-scope-bar";
 import { MetaScopeEmpty } from "@/features/meta/components/meta-scope-empty";
+import { MetaSuggestEventBand } from "@/features/meta/components/meta-suggest-event-band";
 import {
   useMetaCounts,
   useMetaEventDayCounts,
@@ -276,6 +277,9 @@ export function MetaEventsPage() {
             </div>
           </>
         )}
+        <div className="mt-8">
+          <MetaSuggestEventBand />
+        </div>
       </div>
     </div>
   );

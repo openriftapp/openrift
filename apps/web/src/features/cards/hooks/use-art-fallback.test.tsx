@@ -6,7 +6,7 @@ import { renderHook } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
 import { describe, expect, it } from "vitest";
 
-import { useStandardArtFallback } from "@/features/cards/hooks/use-standard-art-fallback";
+import { useArtFallback } from "@/features/cards/hooks/use-art-fallback";
 import { catalogKeys } from "@/features/cards/lib/cards-query-keys";
 import { buildCardsResult, completeCatalogEntry } from "@/features/cards/lib/catalog-queries";
 import type { UseCardsResult } from "@/features/cards/lib/catalog-queries";
@@ -58,11 +58,11 @@ function setup(catalog?: CatalogResponse, subset?: UseCardsResult) {
       </QueryClientProvider>
     );
   }
-  const { result } = renderHook(() => useStandardArtFallback(), { wrapper });
+  const { result } = renderHook(() => useArtFallback(), { wrapper });
   return { client, result };
 }
 
-describe("useStandardArtFallback", () => {
+describe("useArtFallback", () => {
   it("resolves fallback art from the cached catalog", () => {
     const target = stubPrinting({
       printingId: "p-target",

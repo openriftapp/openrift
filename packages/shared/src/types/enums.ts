@@ -12,7 +12,7 @@ export type SuperType = string & Record<never, never>;
 
 export type CardFace = "front" | "back";
 
-/** `auto` derives from `findStandardArtFallback`, `pinned` uses `fallback_image_file_id`, `none` suppresses the substitute. Backed by a CHECK constraint, not a reference table. */
+/** `auto` derives from `findPrintingArtFallback`, `pinned` uses `fallback_image_file_id`, `none` suppresses the substitute. Backed by a CHECK constraint, not a reference table. */
 export type FallbackArtMode = "auto" | "pinned" | "none";
 
 /** Backed by `art_variants` reference table. */

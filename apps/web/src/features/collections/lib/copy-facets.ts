@@ -8,11 +8,17 @@ export const NO_SEARCH_COPIES: readonly SearchCopy[] = [];
 export interface CopyFacets {
   conditions: readonly string[];
   altered: boolean | null;
+  proxy: boolean | null;
   graded: boolean | null;
 }
 
 export function copyFacetsActive(facets: CopyFacets): boolean {
-  return facets.conditions.length > 0 || facets.altered !== null || facets.graded !== null;
+  return (
+    facets.conditions.length > 0 ||
+    facets.altered !== null ||
+    facets.proxy !== null ||
+    facets.graded !== null
+  );
 }
 
 export function matchesCopyFacets(copy: SearchCopy, facets: CopyFacets): boolean {
@@ -20,6 +26,7 @@ export function matchesCopyFacets(copy: SearchCopy, facets: CopyFacets): boolean
     (facets.conditions.length === 0 ||
       (copy.condition !== null && facets.conditions.includes(copy.condition))) &&
     (facets.altered === null || facets.altered === copy.isAltered) &&
+    (facets.proxy === null || facets.proxy === copy.isProxy) &&
     (facets.graded === null || facets.graded === (copy.grader !== null))
   );
 }
@@ -31,17 +38,20 @@ export function availableCopyFilters(
 ): AvailableCopyFilters {
   const conditions = new Set<string>();
   let hasAltered = false;
+  let hasProxy = false;
   let hasGraded = false;
   for (const copy of copies) {
     if (copy.condition !== null) {
       conditions.add(copy.condition);
     }
     hasAltered ||= copy.isAltered;
+    hasProxy ||= copy.isProxy;
     hasGraded ||= copy.grader !== null;
   }
   return {
     conditions: conditionOrder.filter((slug) => conditions.has(slug)),
     hasAltered,
+    hasProxy,
     hasGraded,
   };
 }

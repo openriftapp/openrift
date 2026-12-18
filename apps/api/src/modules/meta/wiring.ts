@@ -36,6 +36,7 @@ import { retierMetaEvents } from "./services/meta-retier.js";
 import { notifyAdminsOfMetaSubmission } from "./services/meta-submission-notifications.js";
 import { notifySubmitterOfMetaAcceptance } from "./services/meta-submission-thanks.js";
 import { submitMetaDeck, submitMetaEventCorrection } from "./services/meta-submission.js";
+import { runPlayriftboundImport } from "./services/meta-sync/playriftbound-import.js";
 import { fetchUvsgamesEvent } from "./services/meta-sync/uvsgames-on-demand.js";
 import { loadTournamentListTarget, sendTournamentLists } from "./services/meta-tournament-lists.js";
 
@@ -74,6 +75,7 @@ export interface MetaServices {
   notifyAdminsOfMetaSubmission: typeof notifyAdminsOfMetaSubmission;
   notifySubmitterOfMetaAcceptance: typeof notifySubmitterOfMetaAcceptance;
   fetchUvsgamesEvent: typeof fetchUvsgamesEvent;
+  runPlayriftboundImport: typeof runPlayriftboundImport;
   loadTournamentListTarget: typeof loadTournamentListTarget;
   sendTournamentLists: typeof sendTournamentLists;
 }
@@ -119,6 +121,7 @@ export function createMetaServices(emailDeps?: EmailDeps): MetaServices {
     notifyAdminsOfMetaSubmission: bindEmailDeps(notifyAdminsOfMetaSubmission, emailDeps),
     notifySubmitterOfMetaAcceptance: bindEmailDeps(notifySubmitterOfMetaAcceptance, emailDeps),
     fetchUvsgamesEvent,
+    runPlayriftboundImport,
     loadTournamentListTarget,
     sendTournamentLists,
   };

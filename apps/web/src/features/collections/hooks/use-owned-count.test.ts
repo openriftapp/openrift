@@ -88,6 +88,28 @@ describe("aggregateScopedTotals", () => {
   });
 });
 
+describe("proxy copies", () => {
+  const proxy = (printingId: string, collectionId: string) =>
+    stubCopy({ printingId, collectionId, isProxy: true });
+
+  it("leaves proxies out of every owned count", () => {
+    const copies = [copy("garen", "deck-box", null), proxy("garen", "deck-box")];
+
+    expect(aggregateScopedCount(copies, "deck-box")).toEqual({ count: 1, totalCount: 1 });
+    expect(aggregateScopedTotals(copies, ["garen"], "deck-box")).toMatchObject({
+      totals: { garen: 1 },
+      allTotals: { garen: 1 },
+    });
+  });
+
+  it("leaves proxies out of the deck-building stock", () => {
+    const counts = aggregateDeckBuildingCounts([proxy("garen", "shelf")], new Map());
+
+    expect(counts.available).toEqual({});
+    expect(counts.locked).toEqual({});
+  });
+});
+
 describe("aggregateDeckBuildingCounts", () => {
   // "red-box" is a deck's home collection: excluded from deck building in
   // general, but the deck stored in it must still see its own cards.

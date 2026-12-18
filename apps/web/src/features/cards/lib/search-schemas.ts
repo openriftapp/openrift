@@ -67,6 +67,7 @@ export const filterSearchSchema = z.object({
   entrySource: entrySourceFilter(),
   conditions: stringArray(),
   altered: boolFlag(),
+  proxy: boolFlag(),
   graded: boolFlag(),
   signed: boolFlag(),
   overnumbered: boolFlag(),

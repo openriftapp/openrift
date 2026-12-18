@@ -135,6 +135,9 @@ interface MoreFilterState {
   banned: boolean | null;
   errata: boolean | null;
   standard: boolean | null;
+  conditions: string[];
+  graded: boolean | null;
+  rarities: string[];
 }
 
 function setupHooks(filterStateOverrides: Partial<MoreFilterState> = {}) {
@@ -148,6 +151,7 @@ function setupHooks(filterStateOverrides: Partial<MoreFilterState> = {}) {
     toggleNoImage: vi.fn(),
     toggleStandard: vi.fn(),
     toggleAltered: vi.fn(),
+    toggleProxy: vi.fn(),
     toggleGraded: vi.fn(),
   };
   mockUseFilterValues.mockReturnValue({
@@ -190,6 +194,7 @@ function setupHooks(filterStateOverrides: Partial<MoreFilterState> = {}) {
       entrySource: [],
       conditions: [],
       altered: null,
+      proxy: null,
       graded: null,
       markersEx: [],
       channelsEx: [],
@@ -381,6 +386,35 @@ describe("FilterMoreMenu", () => {
     expect(actions.setArrayFilter).toHaveBeenCalledWith("owned", expect.any(Array));
   });
 
+  it("shows Proxy only when proxy copies are available and toggles it", async () => {
+    const user = userEvent.setup();
+    const actions = setupHooks();
+    const { rerender } = render(
+      <FilterMoreMenu
+        availableFilters={makeAvailable({
+          copies: { conditions: [], hasAltered: false, hasProxy: false, hasGraded: false },
+        })}
+        activeCount={0}
+        topLevelUnits={DEFAULT_TOP}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.queryByRole("menuitem", { name: /Proxy/u })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "More" }));
+    rerender(
+      <FilterMoreMenu
+        availableFilters={makeAvailable({
+          copies: { conditions: [], hasAltered: false, hasProxy: true, hasGraded: false },
+        })}
+        activeCount={0}
+        topLevelUnits={DEFAULT_TOP}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(await screen.findByRole("menuitem", { name: /Proxy/u }));
+    expect(actions.toggleProxy).toHaveBeenCalledOnce();
+  });
+
   it("offers the copy facets where the viewer's copies are loaded", async () => {
     const user = userEvent.setup();
     const actions = setupHooks();
@@ -390,7 +424,12 @@ describe("FilterMoreMenu", () => {
     render(
       <FilterMoreMenu
         availableFilters={makeAvailable({
-          copies: { conditions: ["near-mint"], hasAltered: true, hasGraded: false },
+          copies: {
+            conditions: ["near-mint"],
+            hasAltered: true,
+            hasProxy: false,
+            hasGraded: false,
+          },
         })}
         activeCount={0}
         topLevelUnits={DEFAULT_TOP}
@@ -403,6 +442,30 @@ describe("FilterMoreMenu", () => {
     await user.click(await screen.findByRole("combobox", { name: "Condition" }));
     await user.click(await screen.findByRole("option", { name: /Near Mint/u }));
     expect(actions.setArrayFilter).toHaveBeenCalledWith("conditions", ["near-mint"]);
+  });
+
+  it("keeps active copy facets clearable after the last matching copy leaves", async () => {
+    const user = userEvent.setup();
+    const actions = setupHooks({ graded: true, conditions: ["near-mint"] });
+    mockUseEnumOrders.mockReturnValue({
+      labels: { conditions: labelMap([{ slug: "near-mint", label: "Near Mint" }]) },
+    });
+    render(
+      <FilterMoreMenu
+        availableFilters={makeAvailable({
+          copies: { conditions: [], hasAltered: false, hasProxy: false, hasGraded: false },
+        })}
+        activeCount={2}
+        topLevelUnits={DEFAULT_TOP}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: /More/u }));
+    expect(screen.queryByRole("menuitem", { name: /Altered/u })).toBeNull();
+    await user.click(await screen.findByRole("menuitem", { name: /Graded/u }));
+    expect(actions.toggleGraded).toHaveBeenCalledOnce();
+    await user.click(await screen.findByRole("combobox", { name: /Near Mint/u }));
+    await user.click(await screen.findByRole("option", { name: /Near Mint/u }));
+    expect(actions.setArrayFilter).toHaveBeenCalledWith("conditions", []);
   });
 
   it("leaves the copy facets out without the viewer's copies", async () => {
@@ -569,6 +632,26 @@ describe("FilterMoreMenu", () => {
     );
     await user.click(screen.getByRole("button", { name: "More" }));
     expect(await screen.findByText("Domain")).toBeInTheDocument();
+  });
+
+  it("labels a selected value whose option is gone in a demoted core row", async () => {
+    const user = userEvent.setup();
+    setupHooks({ rarities: ["epic"] });
+    mockUseEnumOrders.mockReturnValue({
+      labels: { rarities: labelMap([{ slug: "epic", label: "Epic" }]) },
+    });
+    const withoutRarities = new Set(
+      PREFERENCE_DEFAULTS.topLevelFilters.filter((key) => key !== "rarities"),
+    );
+    render(
+      <FilterMoreMenu
+        availableFilters={makeAvailable()}
+        activeCount={1}
+        topLevelUnits={withoutRarities}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: /More/u }));
+    expect(await screen.findByRole("combobox", { name: /Epic/u })).toBeInTheDocument();
   });
 
   it("keeps a promoted chip unit out of the menu", async () => {

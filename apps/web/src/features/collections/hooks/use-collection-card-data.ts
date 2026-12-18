@@ -67,7 +67,7 @@ interface UseCollectionCardDataParams {
   countsEnabled?: boolean;
 }
 
-const NO_COPY_FACETS: CopyFacets = { conditions: [], altered: null, graded: null };
+const NO_COPY_FACETS: CopyFacets = { conditions: [], altered: null, proxy: null, graded: null };
 
 /**
  * Bridges useStackedCopies with the shared filter/sort pipeline so collection

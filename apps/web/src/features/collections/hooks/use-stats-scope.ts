@@ -10,6 +10,7 @@ export const HIDDEN_FILTER_SECTIONS = new Set([
   "source",
   "conditions",
   "altered",
+  "proxy",
   "graded",
   "noImage",
   "superTypes",

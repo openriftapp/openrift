@@ -201,7 +201,7 @@ export function listEntriesRepo(db: Kysely<Database>) {
     },
 
     /**
-     * With `personalOnly` (trade/wish lists), only copies in the user's own
+     * With `personalOnly` (trade/wish lists), only non-proxy copies in the user's own
      * collections qualify — a card you merely have group access to isn't
      * yours to trade away or to wish for. Without it (organize lists), shared
      * group collections the user belongs to count too.
@@ -232,7 +232,7 @@ export function listEntriesRepo(db: Kysely<Database>) {
         .where("cp.id", "in", [...copyIds])
         .where((eb) =>
           personalOnly
-            ? eb("col.userId", "=", userId)
+            ? eb.and([eb("col.userId", "=", userId), eb("cp.isProxy", "=", false)])
             : eb.or([eb("col.userId", "=", userId), eb("gm.userId", "=", userId)]),
         )
         .execute();

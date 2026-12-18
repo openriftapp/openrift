@@ -4,7 +4,14 @@
 
 ### Highlights
 
+- feat(Collection): **Mark copies as proxies** — a proxy stays in its collection and deck box but no longer counts as a card you own, so it leaves out collection value, owned counts, wishlist rules and trades. Find them with `copy:proxy`.
+- feat(Meta): **Add missing events by link** — events missing from playriftbound.com's search, such as unlisted championships, can be added from the events page by their link.
 - feat(Decks): **Proxies for missing cards** — print proxies of only the copies you don't own, from the print dialog or the missing cards list.
+
+### Other
+
+- fix(Cards): **Art for printings without an image** — a printing without its own image now borrows the art of the same printing in another language before the standard art.
+- fix(Cards): **Filters that run out of matches** — a filter whose last matching card or copy is gone stays in the filter bar so you can clear it.
 
 ## 2026-12-17
 

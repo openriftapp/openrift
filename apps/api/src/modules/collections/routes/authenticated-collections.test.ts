@@ -166,6 +166,7 @@ const dbCopy = {
   notesPublic: null,
   notesPrivate: null,
   isAltered: false,
+  isProxy: false,
   links: [],
 };
 

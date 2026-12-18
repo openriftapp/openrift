@@ -16,6 +16,7 @@ function copy(copyId: string, printingId: string, cardId = "flash"): OwnedCopyRo
     grader: null,
     grade: null,
     isAltered: false,
+    isProxy: false,
   };
 }
 

@@ -9,6 +9,7 @@ import { stubCopy } from "@/test/factories";
 
 import type { CsvExportLabels } from "./csv-export";
 import {
+  CSV_EXPORT_FORMATS,
   csvExportFilename,
   generateExportCSV,
   generatePiltoverArchiveCSV,
@@ -97,7 +98,7 @@ describe("generateExportCSV", () => {
     const headers = csv.split("\n")[0];
     expect(headers).toBe(
       "Card ID,Card Name,Rarity,Type,Domain,Finish,Art Variant,Overnumbered,Promo,Language,Quantity," +
-        "Condition,Grader,Grade,Altered,Public Notes,Private Notes,Links",
+        "Condition,Grader,Grade,Altered,Proxy,Public Notes,Private Notes,Links",
     );
   });
 
@@ -110,14 +111,16 @@ describe("generateExportCSV", () => {
     });
     const csv = generateExportCSV([stack]);
     const lines = csv.split("\n");
-    expect(lines[1]).toBe("OGN-042,Promo Card,common,unit,Arcane,normal,normal,,nexus,EN,2,,,,,,,");
+    expect(lines[1]).toBe(
+      "OGN-042,Promo Card,common,unit,Arcane,normal,normal,,nexus,EN,2,,,,,,,,",
+    );
   });
 
   it("exports empty promo field for non-promo cards", () => {
     const stack = makeStack({ shortCode: "OGN-001", name: "Regular Card" });
     const csv = generateExportCSV([stack]);
     const lines = csv.split("\n");
-    expect(lines[1]).toBe("OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,,,");
+    expect(lines[1]).toBe("OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,,,,");
   });
 
   it("writes Yes in the Overnumbered column beside the art variant", () => {
@@ -130,7 +133,7 @@ describe("generateExportCSV", () => {
     const csv = generateExportCSV([stack]);
     const lines = csv.split("\n");
     expect(lines[1]).toBe(
-      "OGN-303a,Loose Cannon,common,unit,Arcane,normal,altart,Yes,,EN,1,,,,,,,",
+      "OGN-303a,Loose Cannon,common,unit,Arcane,normal,altart,Yes,,EN,1,,,,,,,,",
     );
   });
 
@@ -139,7 +142,7 @@ describe("generateExportCSV", () => {
     const csv = generateExportCSV([stack]);
     const lines = csv.split("\n");
     expect(lines[1]).toBe(
-      "OGN-001,Unit Gear,common,unit / gear,Arcane,normal,normal,,,EN,1,,,,,,,",
+      "OGN-001,Unit Gear,common,unit / gear,Arcane,normal,normal,,,EN,1,,,,,,,,",
     );
   });
 
@@ -163,12 +166,12 @@ describe("generateExportCSV", () => {
     const lines = csv.split("\n");
     expect(lines).toHaveLength(4);
     expect(lines[1]).toBe(
-      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,2,near-mint,,,,,,",
+      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,2,near-mint,,,,,,,",
     );
     expect(lines[2]).toBe(
-      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,played,,,Yes,,,",
+      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,played,,,Yes,,,,",
     );
-    expect(lines[3]).toBe("OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,,,");
+    expect(lines[3]).toBe("OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,,,,");
   });
 
   it("exports grading, notes, and encoded links", () => {
@@ -193,7 +196,7 @@ describe("generateExportCSV", () => {
     const csv = generateExportCSV([stack], copiesById);
     const lines = csv.split("\n");
     expect(lines[1]).toBe(
-      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,psa,9.5,,Pack fresh,From Worlds," +
+      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,psa,9.5,,,Pack fresh,From Worlds," +
         "https://example.com/a.jpg|Front; https://example.com/b.jpg",
     );
   });
@@ -240,6 +243,17 @@ describe("generateExportCSV", () => {
       notesPublic: "=SUM(A1)",
       notesPrivate: "-signed, +1 foil",
     });
+  });
+
+  it("marks proxies in their own column and gives the flag back on re-import", () => {
+    const stack = makeStack({ shortCode: "OGN-001", name: "Regular Card", copyCount: 1 });
+    stack.copyIds = ["c1"];
+    const copiesById = new Map([["c1", stubCopy({ id: "c1", isProxy: true })]]);
+    const csv = generateExportCSV([stack], copiesById);
+    expect(csv.split("\n")[1]).toBe(
+      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,Yes,,,",
+    );
+    expect(parseImportData(csv).entries[0]!.metadata).toEqual({ isProxy: true });
   });
 
   it("emits straight apostrophes for card names with curly ones", () => {
@@ -589,6 +603,23 @@ describe("generateRiftCoreCSV", () => {
     expect(byKey.get("OGN-025:foil")).toMatchObject({ quantity: 1 });
     expect(byKey.get("OGN-030a:normal")).toMatchObject({ artVariant: "altart" });
     expect(byKey.get("OGN-123*:normal")?.isOvernumbered).toBeUndefined();
+  });
+});
+
+describe("CSV_EXPORT_FORMATS", () => {
+  it("leaves proxies out of exports for other trackers", () => {
+    const stack = makeStack({ shortCode: "OGN-001", copyCount: 2 });
+    stack.copyIds = ["real", "proxy"];
+    const copiesById = new Map([
+      ["real", stubCopy({ id: "real" })],
+      ["proxy", stubCopy({ id: "proxy", isProxy: true })],
+    ]);
+    const quantity = (format: "openrift" | "riftcore") =>
+      parseImportData(
+        CSV_EXPORT_FORMATS[format].generate([stack], LABELS, copiesById),
+      ).entries.reduce((sum, entry) => sum + entry.quantity, 0);
+    expect(quantity("openrift")).toBe(2);
+    expect(quantity("riftcore")).toBe(1);
   });
 });
 

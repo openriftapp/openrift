@@ -2,6 +2,7 @@ import type { AvailableFilters } from "@openrift/shared/filters-available";
 import { PREFERENCE_DEFAULTS } from "@openrift/shared/types/api/preferences";
 import { describe, expect, it } from "vitest";
 
+import { toFilterState } from "./filter-dimensions";
 import {
   DEFAULT_TOP_LEVEL_UNITS,
   FILTER_PLACEMENT_UNITS,
@@ -108,6 +109,15 @@ describe("filter-sections", () => {
         customTagCategoryCount: 0,
       });
       expect(signedOnly.map((unit) => unit.key)).toContain("variant");
+    });
+
+    it("offers a unit with no content while one of its filters is active", () => {
+      const input = { availableFilters: makeAvailable(), customTagCategoryCount: 0 };
+      const graded = toFilterState({ graded: true }, "cards", "id", "asc", "set", "asc");
+      expect(getApplicablePlacementUnits(input).map((unit) => unit.key)).not.toContain("copy");
+      expect(
+        getApplicablePlacementUnits({ ...input, activeState: graded }).map((unit) => unit.key),
+      ).toContain("copy");
     });
 
     it("respects the surface's own hides", () => {

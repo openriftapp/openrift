@@ -1,19 +1,25 @@
 import { metaSubmissionsContract } from "@openrift/shared/contracts/meta-submissions";
 import { ERROR_CODES } from "@openrift/shared/error-codes";
+import { parsePlayriftboundEventId } from "@openrift/shared/playriftbound-sync";
 import { implement } from "@orpc/server";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 
 import { keysetPage } from "../../../lib/keyset-cursor.js";
+import { perUserHourlyLimit } from "../../../middleware/user-rate-limit.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
 import { orpcErrorResponse } from "../../../orpc/error-body.js";
 import type { Variables } from "../../../types.js";
 import { toMetaSubmission } from "../lib/meta-presenters.js";
+import { toPlayriftboundImportResult } from "../lib/playriftbound-catalog-presenters.js";
+import { playriftboundDepsOf } from "../services/meta-sync/index.js";
 
 const MAX_BODY_BYTES = 128 * 1024;
 
 const DEFAULT_LIST_LIMIT = 25;
+
+export const EVENT_SUGGESTIONS_PER_HOUR = 10;
 
 const os = implement(metaSubmissionsContract).$context<ApiContext>().use(requireAuthedUser);
 
@@ -86,6 +92,27 @@ export const metaSubmissionsRouter = {
     return { id: result.submissionId };
   }),
 
+  suggestPlayriftboundEvent: os.suggestPlayriftboundEvent.handler(
+    async ({ input, context, errors }) => {
+      const tournamentId = parsePlayriftboundEventId(input.link);
+      if (tournamentId === null) {
+        throw errors.BAD_REQUEST({ message: "Paste the link of an event on playriftbound.com." });
+      }
+      const outcome = await context.services.runPlayriftboundImport(
+        playriftboundDepsOf(context, context.log),
+        tournamentId,
+        "api",
+      );
+      if (outcome.status === "failed" || outcome.status === "unavailable") {
+        context.log.warn(
+          { tournamentId, errors: outcome.errors },
+          "playriftbound event suggestion failed",
+        );
+      }
+      return toPlayriftboundImportResult(outcome);
+    },
+  ),
+
   list: os.list.handler(async ({ input, context }) => {
     const limit = input.limit ?? DEFAULT_LIST_LIMIT;
     const rows = await context.repos.metaSubmissions.listByUser(context.userId, {
@@ -128,4 +155,11 @@ export function mountMetaSubmissionsMiddleware(app: Hono<{ Variables: Variables 
   });
   app.use("/api/v1/meta/submissions", guard);
   app.use("/api/v1/meta/submissions/event-corrections", guard);
+  app.use(
+    "/api/v1/meta/event-suggestions",
+    perUserHourlyLimit(
+      EVENT_SUGGESTIONS_PER_HOUR,
+      `You can suggest up to ${EVENT_SUGGESTIONS_PER_HOUR} events per hour. Please try again later.`,
+    ),
+  );
 }

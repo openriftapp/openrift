@@ -1652,6 +1652,7 @@
     }
   ],
   "collections_copies_marker_altered": "改造卡",
+  "collections_copies_marker_proxy": "代牌",
   "collections_copies_marker_note_public": "公開備註",
   "collections_copies_marker_note_private": "私人備註",
   "collections_copies_links": [
@@ -1680,9 +1681,11 @@
   "collections_copies_grader_placeholder": "選擇評級機構",
   "collections_copies_grade_label": "評級分數",
   "collections_copies_altered_label": "改造（簽名、彩繪或其他改動）",
+  "collections_copies_proxy_label": "代牌（替身卡，並非真卡）",
   "collections_bulk_details_keep": "保持不變",
   "collections_bulk_details_altered_yes": "改造",
   "collections_bulk_details_altered_no": "未改造",
+  "collections_bulk_details_proxy_no": "非代牌",
   "collections_bulk_details_save_failed": "無法儲存詳細資料。",
   "collections_bulk_details_title": [
     {
@@ -7875,7 +7878,7 @@
   "help_search_syntax_owned_ex_1": "你擁有 4 張或以上的卡牌",
   "help_search_syntax_owned_ex_2": "帶有地區標籤德瑪西亞的卡牌",
   "help_search_syntax_copies_heading": "你的單張卡牌",
-  "help_search_syntax_copies_body": "在你的收藏、清單、實體卡類型清單的規則和卡牌瀏覽中，{#code}cond:{/code} 比對單張卡牌的卡況，{#code}copy:altered{/code} 和 {#code}copy:graded{/code} 比對它的標記，{#code}grade{/code} 比較評級分數，{#code}grader:{/code} 比對評級機構。同一張卡牌必須符合全部條件。{#code}cond>=excellent{/code} 表示 Excellent 或更好，也可以使用 {#code}nm{/code}、{#code}lp{/code} 等縮寫。API 會拒絕這些鍵。",
+  "help_search_syntax_copies_body": "在你的收藏、清單、實體卡類型清單的規則和卡牌瀏覽中，{#code}cond:{/code} 比對單張卡牌的卡況，{#code}copy:altered{/code}、{#code}copy:graded{/code} 和 {#code}copy:proxy{/code} 比對它的標記，{#code}grade{/code} 比較評級分數，{#code}grader:{/code} 比對評級機構。同一張卡牌必須符合全部條件。{#code}cond>=excellent{/code} 表示 Excellent 或更好，也可以使用 {#code}nm{/code}、{#code}lp{/code} 等縮寫。API 會拒絕這些鍵。",
   "help_search_syntax_copies_ex_1": "Near Mint 或更好的單張卡牌",
   "help_search_syntax_copies_ex_2": "改造過的英雄卡牌",
   "help_search_syntax_copies_ex_3": "評級 9 分或以上的單張卡牌",
@@ -11103,5 +11106,23 @@
   "contribute_wizard_send": "送出",
   "contribute_wizard_sent_title": "謝謝！正在等待審核。",
   "contribute_wizard_sent_again": "繼續貢獻",
-  "contribute_wizard_sent_submissions": "你的提交"
+  "contribute_wizard_sent_submissions": "你的提交",
+  "meta_suggest_event_title": "缺少某個賽事？",
+  "meta_suggest_event_description": "playriftbound.com 搜尋中未列出的賽事可以透過連結新增。",
+  "meta_suggest_event_open": "新增賽事",
+  "meta_suggest_event_sign_in": "登入後新增賽事",
+  "meta_suggest_event_dialog_title": "從 playriftbound.com 新增賽事",
+  "meta_suggest_event_dialog_description": "賽事資訊和排名將從賽事頁面讀取。",
+  "meta_suggest_event_link_label": "賽事連結",
+  "meta_suggest_event_submit": "新增賽事",
+  "meta_suggest_event_added_published": "{event} 已加入檔案。",
+  "meta_suggest_event_added_review": "已找到 {event}，正在等待審核。",
+  "meta_suggest_event_known_published": "{event} 已在檔案中。",
+  "meta_suggest_event_known_review": "{event} 已被記錄，但尚未加入檔案。",
+  "meta_suggest_event_not_found": "該連結下未找到 Riftbound 賽事。",
+  "meta_suggest_event_unavailable": "目前無法連線 playriftbound.com，請稍後再試。",
+  "meta_suggest_event_view": "開啟賽事",
+  "meta_suggest_event_busy": "正在新增另一個賽事，請一分鐘後再試。",
+  "meta_suggest_event_bad_link": "請貼上 playriftbound.com 上的賽事連結。",
+  "meta_suggest_event_rate_limited": "你這一小時內已新增了很多賽事，請稍後再試。"
 }

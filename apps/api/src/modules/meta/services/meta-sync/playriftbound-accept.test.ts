@@ -59,6 +59,7 @@ function row(overrides: Partial<PlayriftboundListRow> = {}): PlayriftboundListRo
     checkStage: 0,
     resultsFetchedAt: null,
     deckPolicyReadAt: null,
+    isListed: true,
     stagedPlayerCount: 0,
     stagedMatchCount: 0,
     ...overrides,

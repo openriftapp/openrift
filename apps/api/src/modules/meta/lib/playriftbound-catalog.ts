@@ -156,6 +156,33 @@ export function projectSearchResult(raw: unknown): {
   return { event: { ...fields, contentHash: playriftboundContentHash(fields) }, organizer };
 }
 
+export interface PlayriftboundListingProjection {
+  event: PlayriftboundEventProjection;
+  organizer: PlayriftboundOrganizerProjection | null;
+  isListed: boolean;
+}
+
+/**
+ * The detail query's tournament has the search's shape, so it hashes the same
+ * as a crawled row. Null for an event of another game.
+ */
+export function projectTournamentListing(
+  raw: unknown,
+  organizerName: string | null,
+): PlayriftboundListingProjection | null {
+  const tournament = record(raw);
+  if (record(tournament?.config)?.__typename !== "RiftboundTournamentConfig") {
+    return null;
+  }
+  const projected = projectSearchResult({
+    tournament,
+    organizer: { id: tournament?.organizerId, name: organizerName },
+  });
+  return projected === null
+    ? null
+    : { ...projected, isListed: text(tournament?.visibility) !== "UNLISTED" };
+}
+
 interface PlayriftboundStandingProjection {
   teamId: string;
   playerId: string | null;

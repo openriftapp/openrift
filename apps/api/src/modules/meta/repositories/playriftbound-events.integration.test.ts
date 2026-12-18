@@ -40,6 +40,7 @@ const KEYS = {
   deckPending: "990000000000000021",
   deckRead: "990000000000000022",
   deckNone: "990000000000000023",
+  unlisted: "990000000000000024",
 } as const;
 const ALL_KEYS = Object.values(KEYS);
 const ORGANIZER_ID = "pri-organizer-1";
@@ -199,7 +200,11 @@ describe.skipIf(!ctx)("playriftboundEventsRepo", () => {
 
   it("flags a row the window no longer returns, and a re-sighting clears it", async () => {
     await repo.upsertBatch(
-      [row({ tournamentId: KEYS.gone }), row({ tournamentId: KEYS.unlocated, organizerId: null })],
+      [
+        row({ tournamentId: KEYS.gone }),
+        row({ tournamentId: KEYS.unlocated, organizerId: null }),
+        row({ tournamentId: KEYS.unlisted, isListed: false }),
+      ],
       SEEN,
     );
     const marked = await repo.markMissing({
@@ -214,6 +219,13 @@ describe.skipIf(!ctx)("playriftboundEventsRepo", () => {
     // The crawl never searched where an event with no located store is.
     const unlocated = await repo.byKey(KEYS.unlocated);
     expect(unlocated?.missingSince).toBeNull();
+    const unlisted = await repo.byKey(KEYS.unlisted);
+    expect(unlisted).toMatchObject({ isListed: false, missingSince: null });
+
+    const listedNow = await repo.upsertBatch([row({ tournamentId: KEYS.unlisted })], SEEN);
+    expect(listedNow.changed).toEqual([KEYS.unlisted]);
+    const relisted = await repo.byKey(KEYS.unlisted);
+    expect(relisted?.isListed).toBe(true);
 
     const back = await repo.upsertBatch([row({ tournamentId: KEYS.gone })], SEEN);
     expect(back.changed).toEqual([KEYS.gone]);

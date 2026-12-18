@@ -761,6 +761,7 @@ function candidate(id: string, overrides: Record<string, unknown> = {}) {
     notesPublic: null,
     notesPrivate: null,
     isAltered: false,
+    isProxy: false,
     links: [],
     ...overrides,
   };

@@ -8,7 +8,11 @@ import { MARKETPLACE_LINKS } from "@openrift/shared/marketplace";
 import { memberNameEnglish } from "@openrift/shared/member-name";
 import { formatCents } from "@openrift/shared/money";
 import { cardUrl } from "@openrift/shared/site-paths";
-import { fallbackArtDifferences, findStandardArtFallback } from "@openrift/shared/standard";
+import {
+  fallbackArtDifferences,
+  findPrintingArtFallback,
+  isStandardPrinting,
+} from "@openrift/shared/standard";
 import { truncateWithEllipsis } from "@openrift/shared/strings";
 import type { PrintingMarketplaceLinks } from "@openrift/shared/types/api/pricing";
 import type { CardErrata } from "@openrift/shared/types/catalog";
@@ -153,7 +157,7 @@ export function fallbackArtNotes(
   });
 }
 
-/** Like the site's card browser, falls back to the standard printing's artwork (same language, else EN) when there's none of its own. */
+/** Like the site's card browser, borrows another printing's artwork when there's none of its own. */
 function resolveEmbedArt(
   card: CatalogCard,
   printing: CatalogPrinting | undefined,
@@ -163,15 +167,18 @@ function resolveEmbedArt(
   if (!printing || ownImage) {
     return { imageId: ownImage?.imageId };
   }
-  const fallback = findStandardArtFallback(printing, snapshot.printingsByCardId.get(card.id) ?? []);
+  const fallback = findPrintingArtFallback(printing, snapshot.printingsByCardId.get(card.id) ?? []);
   if (!fallback) {
     return {};
   }
   const tags = fallbackArtNotes(printing, fallback.printing, snapshot.labels);
-  // A pinned substitute can be any artwork an admin chose, so only the
-  // derived case may claim the art comes from the standard printing.
   const source =
-    printing.fallbackArtMode === "pinned" ? "Substitute artwork" : "Standard-printing artwork";
+    (printing.fallbackArtMode === "pinned" && printing.fallbackImageId !== undefined) ||
+    fallback.printing === null
+      ? "Substitute artwork"
+      : isStandardPrinting(fallback.printing)
+        ? "Standard-printing artwork"
+        : "Artwork from a matching printing";
   return {
     imageId: fallback.image.imageId,
     fallbackNote:

@@ -39,6 +39,7 @@ export function ownedCopiesFromCounts(
           grader: null,
           grade: null,
           isAltered: false,
+          isProxy: false,
         });
       }
     }
@@ -71,6 +72,7 @@ export function ownedCopiesFromCopyList(
         grader: copy.grader,
         grade: copy.grade,
         isAltered: copy.isAltered,
+        isProxy: copy.isProxy,
       });
     }
   }

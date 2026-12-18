@@ -30,6 +30,21 @@ interface FilterSurface {
   ownedBucketsHidden?: boolean;
 }
 
+export function useOfferedFilterState(): FilterDimensionState {
+  const { filterState } = useFilterValues();
+  const meta = useFilterMetaOptional();
+  const sourceOff = meta?.entrySourceAvailable !== true && filterState.entrySource.length > 0;
+  const bucketsOff = meta?.ownedBucketsHidden === true && filterState.owned.length > 0;
+  if (!sourceOff && !bucketsOff) {
+    return filterState;
+  }
+  return {
+    ...filterState,
+    entrySource: sourceOff ? [] : filterState.entrySource,
+    owned: bucketsOff ? [] : filterState.owned,
+  };
+}
+
 /**
  * A hook (not a bare call) so `availableFilters` stays out of the render-heavy
  * caller: React Compiler treats a value passed into a call as maybe-mutated.
@@ -45,6 +60,7 @@ export function useVisibleFilterDimensions({
 }: FilterSurface): ReadonlySet<string> {
   const { byCategory } = useCustomTagList();
   const meta = useFilterMetaOptional();
+  const activeState = useOfferedFilterState();
   const customTagCategoryCount = [...byCategory.keys()].filter((category) =>
     visibleCustomTagCategories === undefined ? true : visibleCustomTagCategories.has(category),
   ).length;
@@ -58,22 +74,8 @@ export function useVisibleFilterDimensions({
       ownedBucketsHidden: ownedBucketsHidden ?? meta?.ownedBucketsHidden,
     },
     hiddenSections,
+    activeState,
   );
-}
-
-function useOfferedFilterState(): FilterDimensionState {
-  const { filterState } = useFilterValues();
-  const meta = useFilterMetaOptional();
-  const sourceOff = meta?.entrySourceAvailable !== true && filterState.entrySource.length > 0;
-  const bucketsOff = meta?.ownedBucketsHidden === true && filterState.owned.length > 0;
-  if (!sourceOff && !bucketsOff) {
-    return filterState;
-  }
-  return {
-    ...filterState,
-    entrySource: sourceOff ? [] : filterState.entrySource,
-    owned: bucketsOff ? [] : filterState.owned,
-  };
 }
 
 /** Promoted units surface their counts on their own chips instead. */

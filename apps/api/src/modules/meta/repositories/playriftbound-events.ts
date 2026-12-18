@@ -48,7 +48,7 @@ import { upsertMirrorRows } from "./mirror-upsert.js";
 
 type PlayriftboundEventRow = Selectable<PlayriftboundEventsTable>;
 
-export type PlayriftboundUpsertInput = PlayriftboundEventProjection;
+export type PlayriftboundUpsertInput = PlayriftboundEventProjection & { isListed?: boolean };
 
 export interface PlayriftboundTierInputRow {
   metaEventId: string;
@@ -248,7 +248,12 @@ export function playriftboundEventsRepo(db: Kysely<Database>) {
       seenAt: Date,
     ): Promise<MirrorUpsertResult<string>> {
       return await upsertMirrorRows(
-        rows.map((row) => ({ ...row, lastSeenAt: seenAt, missingSince: null })),
+        rows.map((row) => ({
+          ...row,
+          isListed: row.isListed ?? true,
+          lastSeenAt: seenAt,
+          missingSince: null,
+        })),
         {
           keyOf: (row) => row.tournamentId,
           write: async (batch) => {
@@ -274,10 +279,12 @@ export function playriftboundEventsRepo(db: Kysely<Database>) {
                     contentHash: eb.ref("excluded.contentHash"),
                     lastSeenAt: eb.ref("excluded.lastSeenAt"),
                     missingSince: eb.ref("excluded.missingSince"),
+                    isListed: eb.ref("excluded.isListed"),
                   }))
                   .where(
                     sql<SqlBool>`playriftbound_events.content_hash is distinct from excluded.content_hash
-                    or playriftbound_events.missing_since is not null`,
+                    or playriftbound_events.missing_since is not null
+                    or playriftbound_events.is_listed is distinct from excluded.is_listed`,
                   ),
               )
               .returning(["tournamentId", sql<boolean>`(xmax = 0)`.as("inserted")])
@@ -295,7 +302,10 @@ export function playriftboundEventsRepo(db: Kysely<Database>) {
       );
     },
 
-    /** Only events at a located store: the crawl searches nowhere else, so nothing else was missed. */
+    /**
+     * Only listed events at a located store: the crawl searches nowhere else and
+     * never sees an unlisted event, so nothing else was missed.
+     */
     async markMissing(params: {
       from: Date;
       to: Date;
@@ -316,6 +326,7 @@ export function playriftboundEventsRepo(db: Kysely<Database>) {
               .where("longitude", "is not", null),
           ),
         )
+        .where("isListed", "=", true)
         .where("startAt", ">=", params.from)
         .where("startAt", "<", dueBefore(params.to))
         .where(sql<SqlBool>`date_trunc('milliseconds', last_seen_at) < ${params.seenBefore}`)

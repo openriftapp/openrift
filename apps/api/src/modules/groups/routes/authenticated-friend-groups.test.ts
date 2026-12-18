@@ -1191,6 +1191,7 @@ describe("friend-groups route", () => {
       notesPublic: "Pack fresh",
       notesPrivate: "paid too much",
       isAltered: false,
+      isProxy: false,
       links: [],
     };
 

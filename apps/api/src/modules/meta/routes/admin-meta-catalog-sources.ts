@@ -12,6 +12,7 @@ import {
 } from "@openrift/shared/contracts/admin/meta-catalog";
 import { META_SOURCE_JOB_KINDS } from "@openrift/shared/job-run-kinds";
 import { createLogger } from "@openrift/shared/logger";
+import { parsePlayriftboundEventId } from "@openrift/shared/playriftbound-sync";
 import type { InferSchemaOutput } from "@orpc/contract";
 import { implement } from "@orpc/server";
 
@@ -33,7 +34,10 @@ import { recordAdminEvent } from "../../system/services/record-admin-event.js";
 import { runJobAsync } from "../../system/services/run-job.js";
 import { toMetaCatalogRow } from "../lib/meta-catalog-presenters.js";
 import { toPlayloltcgCatalogRow } from "../lib/playloltcg-catalog-presenters.js";
-import { toPlayriftboundCatalogRow } from "../lib/playriftbound-catalog-presenters.js";
+import {
+  toPlayriftboundCatalogRow,
+  toPlayriftboundImportResult,
+} from "../lib/playriftbound-catalog-presenters.js";
 import { toTopdeckCatalogRow } from "../lib/topdeck-catalog-presenters.js";
 import type {
   MetaAutoPublishRule,
@@ -54,6 +58,7 @@ import type {
   TopdeckSyncDeps,
 } from "../services/meta-sync/index.js";
 import {
+  createPlayriftboundSyncDeps,
   acceptCatalogEvent,
   autoAcceptCatalogBacklog,
   backfillCatalog,
@@ -78,7 +83,6 @@ import {
   acceptPlayriftboundEvent,
   autoAcceptPlayriftboundBacklog,
   backfillPlayriftbound,
-  createPlayriftboundSyncDeps,
   fetchPlayriftboundEvent,
   isPlayriftboundRecheckNoop,
   isPlayriftboundSyncNoop,
@@ -779,4 +783,26 @@ export const adminMetaCatalogSourcesRouter = {
   playriftboundDismiss: os.playriftboundDismiss.handler(playriftbound.dismiss),
   playriftboundUndismiss: os.playriftboundUndismiss.handler(playriftbound.undismiss),
   playriftboundFetchEvent: os.playriftboundFetchEvent.handler(fetchHandler(PLAYRIFTBOUND)),
+  playriftboundImport: os.playriftboundImport.handler(async ({ input, context }) => {
+    const tournamentId = parsePlayriftboundEventId(input.link);
+    if (tournamentId === null) {
+      throw badRequest("Paste a playriftbound event link or id.");
+    }
+    const outcome = await context.services.runPlayriftboundImport(
+      playriftboundDeps(context),
+      tournamentId,
+      "admin",
+    );
+    if (outcome.status === "imported") {
+      await recordAdminEvent(context.repos, context.userId, {
+        action: "meta-catalog.import",
+        entityType: "meta-catalog",
+        entityId: `${PLAYRIFTBOUND_PROVIDER}:${tournamentId}`,
+      });
+    }
+    if (outcome.status === "failed" || outcome.status === "unavailable") {
+      log.warn({ tournamentId, errors: outcome.errors }, "playriftbound import failed");
+    }
+    return toPlayriftboundImportResult(outcome);
+  }),
 };

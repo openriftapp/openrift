@@ -31,11 +31,12 @@ This document describes OpenRift's own format. The app can also export in Piltov
 | 13  | Grader        | Grading company slug, lowercase (empty when ungraded)                    | `psa`, `bgs`, `cgc`                                               |
 | 14  | Grade         | Numeric grade (set only together with Grader)                            | `9.5`, `10`                                                       |
 | 15  | Altered       | `Yes` when the copy is altered, empty otherwise                          | `Yes`                                                             |
-| 16  | Public Notes  | Free-text note visible to other users                                    | `Pack fresh`                                                      |
-| 17  | Private Notes | Free-text note visible only to the owner                                 | `From Worlds side event`                                          |
-| 18  | Links         | `url\|label` entries joined by `; ` (label optional)                     | `https://example.com/front.jpg\|Front; https://example.com/b.jpg` |
+| 16  | Proxy         | `Yes` when the copy is a proxy, empty otherwise                          | `Yes`                                                             |
+| 17  | Public Notes  | Free-text note visible to other users                                    | `Pack fresh`                                                      |
+| 18  | Private Notes | Free-text note visible only to the owner                                 | `From Worlds side event`                                          |
+| 19  | Links         | `url\|label` entries joined by `; ` (label optional)                     | `https://example.com/front.jpg\|Front; https://example.com/b.jpg` |
 
-Columns 12–18 carry per-copy metadata. Condition and grading are mutually exclusive: a graded row has Grader + Grade and an empty Condition. All seven are empty when no metadata is recorded — older exports without these columns still import fine. An export written before the Overnumbered column carried the value as an `overnumbered` art variant; the importer still reads that.
+Columns 12–19 carry per-copy metadata. Condition and grading are mutually exclusive: a graded row has Grader + Grade and an empty Condition. All eight are empty when no metadata is recorded — older exports without these columns still import fine. An export written before the Overnumbered column carried the value as an `overnumbered` art variant; the importer still reads that.
 
 ## Card ID format
 
@@ -83,11 +84,11 @@ Fields containing commas, double quotes, or newlines are wrapped in double quote
 - Rows are sorted by Card ID (set prefix, then short code).
 - The Type and Domain columns may contain `/` as a separator for multi-type / multi-domain cards. Split on `/` to get individual values.
 - Quantity is always a positive integer. The same Card ID may appear on multiple rows differing in the `Finish` column (foil vs normal), and the same card may appear under multiple Card IDs (art variants).
-- A printing+finish combination may itself span multiple rows, one per distinct metadata state (columns 11–17). To get a total count, sum Quantity over rows sharing `Card ID + Finish + Language`.
+- A printing+finish combination may itself span multiple rows, one per distinct metadata state (columns 12–19). To get a total count, sum Quantity over rows sharing `Card ID + Finish + Language`.
 
 ## Other formats
 
-Besides its own format, OpenRift exports in the formats of other collection tools, so a collection or list can be carried over. All of them round-trip through OpenRift's importer, but each loses the information its format cannot express:
+Besides its own format, OpenRift exports in the formats of other collection tools, so a collection or list can be carried over. All of them round-trip through OpenRift's importer, but each loses the information its format cannot express. None of them has a proxy flag, so proxies are left out:
 
 - **Piltover Archive** — one row per printing and condition. Finish is a `-Foil` suffix on the Variant Number (omitted for always-foil rarities, which the format infers), promos are an extra label suffix. No grading or notes; graded and unrecorded copies export as `NM`.
 - **RiftMana** — one row per card and language, with separate Normal/Foil quantity columns and per-condition counts encoded as `NM:2;LP:1` cells. Promo printings get the `-p` Card ID suffix, losing the specific promo type. The price and notes columns are left empty.

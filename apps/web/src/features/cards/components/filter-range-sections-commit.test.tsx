@@ -134,3 +134,72 @@ describe("FilterRangeSections commit timing", () => {
     expect(setOwnedCountRange).toHaveBeenCalledWith(1, 3);
   });
 });
+
+describe("FilterRangeSections with no range left", () => {
+  let setRange: ReturnType<typeof vi.fn>;
+  let setOwnedCountRange: ReturnType<typeof vi.fn>;
+
+  function mockState(
+    filterState: { ownedCountMin: number | null; ownedCountMax: number | null },
+    price: { min: number | null; max: number | null } = { min: null, max: null },
+  ) {
+    mockUseFilterValues.mockReturnValue({
+      ranges: {
+        energy: { min: null, max: null },
+        might: { min: null, max: null },
+        power: { min: null, max: null },
+        price,
+      },
+      filterState,
+    });
+  }
+
+  beforeEach(() => {
+    setRange = vi.fn();
+    setOwnedCountRange = vi.fn();
+    mockUseFilterActions.mockReturnValue({ setRange, setOwnedCountRange });
+    mockUseDisplayStore.mockImplementation(
+      (selector: (state: { marketplaceOrder: string[] }) => unknown) =>
+        selector({ marketplaceOrder: ["cardtrader"] }),
+    );
+  });
+
+  afterEach(() => {
+    mockUseFilterValues.mockReset();
+    mockUseFilterActions.mockReset();
+    mockUseDisplayStore.mockReset();
+  });
+
+  it("keeps an active Copies range clearable after the last copy leaves", () => {
+    mockState({ ownedCountMin: 2, ownedCountMax: null });
+    const { getByRole } = render(
+      <FilterRangeSections availableFilters={AVAILABLE} ownedCountMax={0} scope="copies" />,
+    );
+    fireEvent.click(getByRole("button", { name: /clear copies filter/iu }));
+    expect(setOwnedCountRange).toHaveBeenCalledWith(null, null);
+  });
+
+  it("hides an inactive Copies range when nothing is owned", () => {
+    mockState({ ownedCountMin: null, ownedCountMax: null });
+    const { queryByText } = render(
+      <FilterRangeSections availableFilters={AVAILABLE} ownedCountMax={0} scope="copies" />,
+    );
+    expect(queryByText("drag-move")).toBeNull();
+  });
+
+  it("keeps an active Price range clearable when nothing is priced", () => {
+    mockState({ ownedCountMin: null, ownedCountMax: null }, { min: 5, max: null });
+    const unpriced = { ...AVAILABLE, price: { min: 0, max: 0 } } as AvailableFilters;
+    const { getByRole } = render(<FilterRangeSections availableFilters={unpriced} scope="price" />);
+    fireEvent.click(getByRole("button", { name: /clear price filter/iu }));
+    expect(setRange).toHaveBeenCalledWith("price", null, null);
+  });
+
+  it("offers no clear button on a range with room to slide", () => {
+    mockState({ ownedCountMin: 2, ownedCountMax: null });
+    const { queryByRole } = render(
+      <FilterRangeSections availableFilters={AVAILABLE} ownedCountMax={4} scope="copies" />,
+    );
+    expect(queryByRole("button", { name: /clear copies filter/iu })).toBeNull();
+  });
+});

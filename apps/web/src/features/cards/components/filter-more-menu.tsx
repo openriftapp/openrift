@@ -28,6 +28,7 @@ import {
   entrySources,
   filterDimension,
   ownedBuckets,
+  withSelectedValues,
 } from "@/features/cards/lib/filter-dimensions";
 import { nextOversize, oversizeCount, oversizeState } from "@/features/cards/lib/oversize-filter";
 import type { PresenceParamValue } from "@/features/cards/lib/presence-filter";
@@ -124,7 +125,7 @@ function MoreDimension({
   flag?: { label: string; state: boolean | null; count?: number; onToggle: () => void };
   anyCount?: number;
 }) {
-  if (options.length === 0) {
+  if (options.length === 0 && included.length === 0 && !excluded?.length) {
     return null;
   }
   const counts = new Map(
@@ -202,6 +203,7 @@ export function FilterMoreMenu({
     toggleSigned,
     toggleOvernumbered,
     toggleAltered,
+    toggleProxy,
     toggleGraded,
     cyclePresence,
     toggleBanned,
@@ -227,7 +229,11 @@ export function FilterMoreMenu({
     visibleCustomTagCategories === undefined ? true : visibleCustomTagCategories.has(category),
   );
   const { categories: tagCategories, categoryByTag } = useTagCategories();
-  const tagGroups = groupTagsByCategory(availableFilters.tags, tagCategories, categoryByTag);
+  const tagGroups = groupTagsByCategory(
+    withSelectedValues(availableFilters.tags, filterState.tags, filterState.tagsEx),
+    tagCategories,
+    categoryByTag,
+  );
 
   /**
    * Variant and Stats resolve through their own axes (artVariants / finishes /
@@ -467,7 +473,10 @@ export function FilterMoreMenu({
     <MoreDimension
       key="conditions"
       label={m.collections_copies_condition_label()}
-      options={(availableFilters.copies?.conditions ?? []).map((slug) => ({
+      options={withSelectedValues(
+        availableFilters.copies?.conditions ?? [],
+        filterState.conditions,
+      ).map((slug) => ({
         value: slug,
         label: enumLabel(labels.conditions, slug),
       }))}
@@ -483,6 +492,14 @@ export function FilterMoreMenu({
       label={m.collections_copies_marker_altered()}
       state={filterState.altered}
       onToggle={toggleAltered}
+    />
+  ) : null;
+  const proxyNode = shows("proxy") ? (
+    <FlagMenuItem
+      key="proxy"
+      label={m.collections_copies_marker_proxy()}
+      state={filterState.proxy}
+      onToggle={toggleProxy}
     />
   ) : null;
   const gradedNode = shows("graded") ? (
@@ -553,7 +570,7 @@ export function FilterMoreMenu({
       ],
     },
     { id: "market", items: [ownedNode, copiesNode, sourceNode, priceNode] },
-    { id: "copy", items: [conditionsNode, alteredNode, gradedNode] },
+    { id: "copy", items: [conditionsNode, alteredNode, proxyNode, gradedNode] },
   ]
     .map((block) => ({ id: block.id, items: block.items.filter(Boolean) }))
     .filter((block) => block.items.length > 0);

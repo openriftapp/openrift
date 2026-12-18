@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ms0bATF9xhAHd4NFjVMeMd5jmxtQLrl9IUUsbzCxVNa4RUSZVBbIyOaCn3arvzK
+\restrict ZGoFXWU0UIdW30oRp40ZvkqzThHSvLIREt8FGbhgymuJYuRt9BIs9mXZY0efyQb
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -374,6 +374,20 @@ CREATE FUNCTION public.image_files_keep_active_rehosted() RETURNS trigger
       END IF;
       RETURN NEW;
     END
+    $$;
+
+
+--
+-- Name: mark_deleted_proxy_events(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.mark_deleted_proxy_events() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+    BEGIN
+      UPDATE collection_events SET is_proxy = true WHERE copy_id = OLD.id;
+      RETURN OLD;
+    END;
     $$;
 
 
@@ -1799,6 +1813,7 @@ CREATE TABLE public.collection_events (
     to_collection_id uuid,
     to_collection_name text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    is_proxy boolean DEFAULT false NOT NULL,
     CONSTRAINT chk_collection_events_action CHECK ((action = ANY (ARRAY['added'::text, 'removed'::text, 'moved'::text]))),
     CONSTRAINT chk_collection_events_collection_presence CHECK ((((action = 'added'::text) AND ((to_collection_id IS NOT NULL) OR (to_collection_name IS NOT NULL))) OR ((action = 'removed'::text) AND ((from_collection_id IS NOT NULL) OR (from_collection_name IS NOT NULL))) OR ((action = 'moved'::text) AND ((from_collection_id IS NOT NULL) OR (from_collection_name IS NOT NULL)) AND ((to_collection_id IS NOT NULL) OR (to_collection_name IS NOT NULL)))))
 );
@@ -1872,6 +1887,7 @@ CREATE TABLE public.copies (
     is_altered boolean DEFAULT false NOT NULL,
     links jsonb DEFAULT '[]'::jsonb NOT NULL,
     updated_xid xid8 DEFAULT pg_current_xact_id() NOT NULL,
+    is_proxy boolean DEFAULT false NOT NULL,
     CONSTRAINT chk_copies_condition_or_graded CHECK (((condition IS NULL) OR (grader IS NULL))),
     CONSTRAINT chk_copies_grade_half_steps CHECK (((grade IS NULL) OR ((grade >= (1)::double precision) AND (grade <= (10)::double precision) AND ((grade * (2)::double precision) = trunc((grade * (2)::double precision)))))),
     CONSTRAINT chk_copies_grader_with_grade CHECK (((grader IS NULL) = (grade IS NULL))),
@@ -3932,6 +3948,7 @@ CREATE TABLE public.playriftbound_events (
     deck_submission_policy text,
     deck_submission_due_at timestamp with time zone,
     deck_policy_read_at timestamp with time zone,
+    is_listed boolean DEFAULT true NOT NULL,
     CONSTRAINT chk_playriftbound_events_content_hash CHECK ((content_hash <> ''::text)),
     CONSTRAINT chk_playriftbound_events_entry_fee_minor CHECK (((entry_fee_minor IS NULL) OR (entry_fee_minor >= 0))),
     CONSTRAINT chk_playriftbound_events_name CHECK (((length(name) >= 1) AND (length(name) <= 200))),
@@ -8949,6 +8966,13 @@ CREATE TRIGGER trg_loan_copies_touch_copy AFTER INSERT OR DELETE ON public.loan_
 
 
 --
+-- Name: copies trg_mark_deleted_proxy_events; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_mark_deleted_proxy_events BEFORE DELETE ON public.copies FOR EACH ROW WHEN (old.is_proxy) EXECUTE FUNCTION public.mark_deleted_proxy_events();
+
+
+--
 -- Name: markers trg_markers_catalog_version; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -11854,5 +11878,5 @@ ALTER TABLE ONLY public.uvsgames_format_mappings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ms0bATF9xhAHd4NFjVMeMd5jmxtQLrl9IUUsbzCxVNa4RUSZVBbIyOaCn3arvzK
+\unrestrict ZGoFXWU0UIdW30oRp40ZvkqzThHSvLIREt8FGbhgymuJYuRt9BIs9mXZY0efyQb
 

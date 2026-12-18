@@ -25,7 +25,11 @@ import {
   useVisibleFilterDimensions,
 } from "@/features/cards/hooks/use-filter-dimensions";
 import { clusterLabelsFit, occupiesRowWidth } from "@/features/cards/lib/cluster-label-fit";
-import { filterDimension, ownedBuckets } from "@/features/cards/lib/filter-dimensions";
+import {
+  filterDimension,
+  ownedBuckets,
+  withSelectedValues,
+} from "@/features/cards/lib/filter-dimensions";
 import { presenceFlagCount, presenceToFlagState } from "@/features/cards/lib/presence-filter";
 import { useEnumOrders } from "@/hooks/use-enums";
 import { formatDomainFilterLabel } from "@/lib/domain";
@@ -79,7 +83,8 @@ export function FilterIconCluster({
   /** Render the text label + count next to each icon (see useClusterLabelsFit). */
   showLabels?: boolean;
 }) {
-  if (options.length === 0) {
+  const shownOptions = withSelectedValues(options, included, excluded);
+  if (shownOptions.length === 0) {
     return null;
   }
   const activeSign = sign ?? "include";
@@ -105,7 +110,7 @@ export function FilterIconCluster({
         onValueChange={(next) => onValueChange(next as string[])}
         aria-label={m.cards_filter_dimension_aria({ label })}
       >
-        {options.map((option) => {
+        {shownOptions.map((option) => {
           const count = counts?.get(option);
           const icon = iconPath(option);
           const isIncluded = included.includes(option);
@@ -384,8 +389,8 @@ export function OwnedFilterChip({
 > & { showBuckets?: boolean }) {
   const { filterState } = useFilterValues();
   const { toggleArrayFilter } = useFilterActions();
-  const showCopiesSlider = ownedCountMax !== undefined && ownedCountMax > 0;
   const copiesActive = filterState.ownedCountMin !== null || filterState.ownedCountMax !== null;
+  const showCopiesSlider = (ownedCountMax ?? 0) > 0 || copiesActive;
   const bucketCount = showBuckets ? filterState.owned.length : 0;
   const activeCount = bucketCount + Number(copiesActive);
   const bucketLabel = (value: string | undefined) =>

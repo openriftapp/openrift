@@ -1,4 +1,6 @@
 import type { RuleEvalContext } from "@openrift/shared/list-rule-eval";
+import { ruleCopiesForIntent } from "@openrift/shared/list-rule-eval";
+import type { ListIntent } from "@openrift/shared/types/api/list";
 
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { useCatalogSearchVocabulary } from "@/features/cards/hooks/use-catalog-search-vocabulary";
@@ -12,7 +14,7 @@ import { useKeywordReverseMap } from "@/hooks/use-keyword-reverse-map";
 import { useGlobalLegality } from "@/hooks/use-viewer-legality";
 
 /** Personal copies only, like the server's `ownedRowsForUser`; undefined while copies load. */
-export function useCopyRuleEvalContext(): RuleEvalContext | undefined {
+export function useCopyRuleEvalContext(intent: ListIntent): RuleEvalContext | undefined {
   const { allPrintings, printingsById } = useCards();
   const customTagAssignments = useCustomTagAssignments();
   const { orders } = useEnumOrders();
@@ -27,7 +29,10 @@ export function useCopyRuleEvalContext(): RuleEvalContext | undefined {
   }
   return {
     catalog: allPrintings,
-    ownedCopies: ownedCopiesFromCopyList(copiesStore.data, printingsById),
+    ownedCopies: ruleCopiesForIntent(
+      intent,
+      ownedCopiesFromCopyList(copiesStore.data, printingsById),
+    ),
     customTagAssignments,
     enumOrders: { ...orders, conditions },
     priceLookup,

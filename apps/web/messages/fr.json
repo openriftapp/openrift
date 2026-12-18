@@ -1652,6 +1652,7 @@
     }
   ],
   "collections_copies_marker_altered": "Altérée",
+  "collections_copies_marker_proxy": "Proxy",
   "collections_copies_marker_note_public": "Note publique",
   "collections_copies_marker_note_private": "Note privée",
   "collections_copies_links": [
@@ -1680,9 +1681,11 @@
   "collections_copies_grader_placeholder": "Choisir un gradeur",
   "collections_copies_grade_label": "Note",
   "collections_copies_altered_label": "Altérée (signée, peinte ou modifiée autrement)",
+  "collections_copies_proxy_label": "Proxy (substitut, pas une vraie carte)",
   "collections_bulk_details_keep": "Ne pas modifier",
   "collections_bulk_details_altered_yes": "Altérée",
   "collections_bulk_details_altered_no": "Non altérée",
+  "collections_bulk_details_proxy_no": "Carte originale",
   "collections_bulk_details_save_failed": "Impossible d'enregistrer les détails.",
   "collections_bulk_details_title": [
     {
@@ -7877,7 +7880,7 @@
   "help_search_syntax_owned_ex_1": "Cartes dont vous possédez 4 exemplaires ou plus",
   "help_search_syntax_owned_ex_2": "Cartes avec le tag de région Demacia",
   "help_search_syntax_copies_heading": "Vos exemplaires",
-  "help_search_syntax_copies_body": "Dans vos collections, vos listes, les règles d'une liste de type Exemplaires et le navigateur de cartes, {#code}cond:{/code} vérifie l'état d'un exemplaire, {#code}copy:altered{/code} et {#code}copy:graded{/code} ses marqueurs, {#code}grade{/code} sa note de gradation et {#code}grader:{/code} la société de gradation. Un même exemplaire doit tout remplir. {#code}cond>=excellent{/code} signifie excellent ou mieux, et les abréviations comme {#code}nm{/code} et {#code}lp{/code} fonctionnent. L'API refuse ces clés.",
+  "help_search_syntax_copies_body": "Dans vos collections, vos listes, les règles d'une liste de type Exemplaires et le navigateur de cartes, {#code}cond:{/code} vérifie l'état d'un exemplaire, {#code}copy:altered{/code}, {#code}copy:graded{/code} et {#code}copy:proxy{/code} ses marqueurs, {#code}grade{/code} sa note de gradation et {#code}grader:{/code} la société de gradation. Un même exemplaire doit tout remplir. {#code}cond>=excellent{/code} signifie excellent ou mieux, et les abréviations comme {#code}nm{/code} et {#code}lp{/code} fonctionnent. L'API refuse ces clés.",
   "help_search_syntax_copies_ex_1": "Exemplaires en Near Mint ou mieux",
   "help_search_syntax_copies_ex_2": "Exemplaires altérés de champions",
   "help_search_syntax_copies_ex_3": "Exemplaires gradés 9 ou plus",
@@ -11113,5 +11116,23 @@
   "contribute_wizard_send": "Envoyer",
   "contribute_wizard_sent_title": "Merci ! C'est en attente de vérification.",
   "contribute_wizard_sent_again": "Contribuer autre chose",
-  "contribute_wizard_sent_submissions": "Vos contributions"
+  "contribute_wizard_sent_submissions": "Vos contributions",
+  "meta_suggest_event_title": "Un événement manque ?",
+  "meta_suggest_event_description": "Les événements de playriftbound.com absents de sa recherche peuvent être ajoutés grâce à leur lien.",
+  "meta_suggest_event_open": "Ajouter un événement",
+  "meta_suggest_event_sign_in": "Connectez-vous pour ajouter un événement",
+  "meta_suggest_event_dialog_title": "Ajouter un événement de playriftbound.com",
+  "meta_suggest_event_dialog_description": "Ses détails et son classement sont lus sur la page de l'événement.",
+  "meta_suggest_event_link_label": "Lien de l'événement",
+  "meta_suggest_event_submit": "Ajouter l'événement",
+  "meta_suggest_event_added_published": "{event} figure désormais dans les archives.",
+  "meta_suggest_event_added_review": "{event} a été trouvé et attend une vérification.",
+  "meta_suggest_event_known_published": "{event} figure déjà dans les archives.",
+  "meta_suggest_event_known_review": "{event} est déjà connu, mais ne figure pas dans les archives.",
+  "meta_suggest_event_not_found": "Aucun événement Riftbound trouvé à ce lien.",
+  "meta_suggest_event_unavailable": "playriftbound.com est injoignable pour le moment. Réessayez plus tard.",
+  "meta_suggest_event_view": "Ouvrir l'événement",
+  "meta_suggest_event_busy": "Un autre événement est en cours d'ajout. Réessayez dans une minute.",
+  "meta_suggest_event_bad_link": "Collez le lien d'un événement sur playriftbound.com.",
+  "meta_suggest_event_rate_limited": "Vous avez ajouté beaucoup d'événements cette heure-ci. Réessayez plus tard."
 }

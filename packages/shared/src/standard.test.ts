@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { fallbackArtDifferences, findStandardArtFallback, isStandardPrinting } from "./standard.js";
+import {
+  fallbackArtDifferences,
+  findPrintingArtFallback,
+  findStandardArtFallback,
+  isStandardPrinting,
+} from "./standard.js";
 import { makePrinting as stubPrinting } from "./test-factories.js";
 import type { Marker, Printing } from "./types/catalog.js";
 
@@ -120,6 +125,33 @@ describe("isStandardPrinting", () => {
 
 describe("findStandardArtFallback", () => {
   const frontImage = (imageId: string) => [{ imageId }];
+
+  it("takes the same face from a standard printing whose faces are both this card", () => {
+    const pairedSide = {
+      faceId: "other-face",
+      cardId: "00000000-0000-0000-0000-000000000001",
+      cardName: "Card",
+      cardSlug: "card",
+      shortCode: "SET-001",
+    };
+    const back = makePrinting({
+      printingId: "p-target",
+      side: 2,
+      pairedSide,
+      artVariant: "altart",
+      images: [],
+    });
+    const standardFront = makePrinting({
+      printingId: "p-standard",
+      side: 1,
+      pairedSide,
+      images: frontImage("img-front"),
+    });
+    const standardBack = { ...standardFront, side: 2 as const, images: frontImage("img-back") };
+    expect(findStandardArtFallback(back, [standardFront, standardBack])?.image.imageId).toBe(
+      "img-back",
+    );
+  });
 
   it("prefers the same-language standard printing over the EN one", () => {
     const target = makePrinting({ printingId: "p-target", language: "SC", artVariant: "altart" });
@@ -281,6 +313,102 @@ describe("findStandardArtFallback", () => {
   });
 });
 
+describe("findPrintingArtFallback", () => {
+  const target = makePrinting({
+    printingId: "p-fr",
+    language: "FR",
+    isOvernumbered: true,
+    rarity: "showcase",
+    images: [],
+  });
+  const standard = makePrinting({
+    printingId: "p-en",
+    language: "EN",
+    rarity: "common",
+    finish: "normal",
+    images: [{ imageId: "img-standard" }],
+  });
+  const equivalent = makePrinting({
+    ...target,
+    printingId: "p-en-numbered",
+    language: "EN",
+    images: [{ imageId: "img-numbered" }],
+  });
+
+  it("prefers the same-treatment printing over the standard printing", () => {
+    expect(findPrintingArtFallback(target, [target, standard, equivalent])?.image.imageId).toBe(
+      "img-numbered",
+    );
+  });
+
+  it("ignores another collector number in the same set", () => {
+    const otherCode = { ...equivalent, printingId: "p-other", shortCode: "SET-001b" };
+    expect(findPrintingArtFallback(target, [target, otherCode, standard])?.printing).toBe(standard);
+  });
+
+  it("keeps a standard printing on its own language before the EN printing of its set", () => {
+    const plain = makePrinting({ printingId: "p-fr", language: "FR", images: [] });
+    const frReprint = makePrinting({
+      printingId: "p-fr-reprint",
+      language: "FR",
+      setId: "set-2",
+      shortCode: "SET2-010",
+      canonicalRank: 9,
+      images: [{ imageId: "img-fr" }],
+    });
+    const enSameSet = makePrinting({
+      printingId: "p-en",
+      language: "EN",
+      images: [{ imageId: "img-en" }],
+    });
+    expect(findPrintingArtFallback(plain, [plain, enSameSet, frReprint])?.printing).toBe(frReprint);
+  });
+
+  it("ignores same-treatment printings from another set", () => {
+    const otherSet = { ...equivalent, setId: "other-set" };
+    expect(findPrintingArtFallback(target, [target, otherSet, standard])?.printing).toBe(standard);
+  });
+
+  it("skips a same-treatment printing without an image", () => {
+    const imageless = { ...equivalent, images: [] };
+    expect(findPrintingArtFallback(target, [imageless, standard])?.printing).toBe(standard);
+  });
+
+  it("ignores printings of another card", () => {
+    const wrongCard = { ...equivalent, cardId: "other-card" };
+    expect(findPrintingArtFallback(target, [target, wrongCard, standard])?.printing).toBe(standard);
+  });
+
+  it("keeps the correct side when the same card appears on both faces", () => {
+    const pairedSide = {
+      faceId: "other-face",
+      cardId: target.cardId,
+      cardName: target.card.name,
+      cardSlug: target.card.slug,
+      shortCode: target.shortCode,
+    };
+    const back = { ...target, side: 2 as const, pairedSide };
+    const englishFront = { ...equivalent, side: 1 as const, pairedSide };
+    const englishBack = {
+      ...equivalent,
+      side: 2 as const,
+      pairedSide,
+      images: [{ imageId: "img-numbered-back" }],
+    };
+    expect(findPrintingArtFallback(back, [englishFront, englishBack])?.image.imageId).toBe(
+      "img-numbered-back",
+    );
+  });
+
+  it("respects manual overrides even when there is a matching edition", () => {
+    expect(
+      findPrintingArtFallback({ ...target, fallbackArtMode: "none" }, [equivalent]),
+    ).toBeNull();
+    const pinned = { ...target, fallbackArtMode: "pinned" as const, fallbackImageId: "img-pinned" };
+    expect(findPrintingArtFallback(pinned, [equivalent])?.image.imageId).toBe("img-pinned");
+  });
+});
+
 describe("fallbackArtDifferences", () => {
   it("is empty for a plain printing with the same language", () => {
     expect(fallbackArtDifferences(makePrinting(), makePrinting())).toEqual([]);
@@ -314,6 +442,22 @@ describe("fallbackArtDifferences", () => {
       { kind: "signed" },
       { kind: "finish", slug: "metal" },
     ]);
+  });
+
+  it("omits treatments the art already shows", () => {
+    const treated = {
+      markers: [aMarker],
+      artVariant: "altart" as const,
+      isOvernumbered: true,
+      isSigned: true,
+      finish: "metal" as const,
+    };
+    expect(
+      fallbackArtDifferences(
+        makePrinting({ ...treated, language: "FR" }),
+        makePrinting({ ...treated, language: "EN" }),
+      ),
+    ).toEqual([{ kind: "language", language: "EN" }]);
   });
 
   it("ignores foil finishes", () => {

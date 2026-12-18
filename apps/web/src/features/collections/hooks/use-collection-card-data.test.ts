@@ -616,7 +616,7 @@ describe("useCollectionCardData", () => {
       const { result } = renderHook(() =>
         useCollectionCardData({
           ...baseParams(),
-          copyFacets: { conditions: ["near-mint"], altered: null, graded: null },
+          copyFacets: { conditions: ["near-mint"], altered: null, proxy: null, graded: null },
         }),
       );
 
@@ -632,7 +632,7 @@ describe("useCollectionCardData", () => {
       const { result } = renderHook(() =>
         useCollectionCardData({
           ...baseParams(),
-          copyFacets: { conditions: ["near-mint"], altered: null, graded: null },
+          copyFacets: { conditions: ["near-mint"], altered: null, proxy: null, graded: null },
           narrowCopies: false,
         }),
       );
@@ -660,6 +660,7 @@ describe("useCollectionCardData", () => {
       expect(result.current.availableFilters.copies).toEqual({
         conditions: ["near-mint", "played"],
         hasAltered: true,
+        hasProxy: false,
         hasGraded: false,
       });
     });

@@ -6,6 +6,7 @@ import {
   evaluateListRules,
   expandList,
   ownedCopyPrintingScope,
+  ruleCopiesForIntent,
   splitTradeCopies,
 } from "./list-rule-eval.js";
 import type {
@@ -17,6 +18,7 @@ import type {
 import { priceLookupFromMap } from "./price-lookup.js";
 import { catalogSearchVocabulary } from "./search-query/vocabulary.js";
 import { makePrinting as stubPrinting } from "./test-factories.js";
+import type { ListIntent } from "./types/api/list.js";
 import type { TradePreference } from "./types/api/trade-preferences.js";
 import type { Printing } from "./types/catalog.js";
 import type { CardType } from "./types/enums.js";
@@ -67,6 +69,7 @@ function ownedCopy(overrides: Partial<OwnedCopyRow> & { copyId: string }): Owned
     grader: null,
     grade: null,
     isAltered: false,
+    isProxy: false,
     ...overrides,
   };
 }
@@ -237,6 +240,21 @@ describe("evaluateListRule — wish", () => {
     const byCard = new Map(out.map((entry) => [entry.cardId, entry.quantity]));
     expect(byCard.get("c1")).toBe(2);
     expect(byCard.get("c2")).toBe(1);
+  });
+
+  it("netOwned does not count a proxy as owned", () => {
+    const rule: ListRule = {
+      kind: "wish",
+      filter: filters({ sets: ["set-alpha"] }),
+      quantity: { mode: "playset", multiplier: 1 },
+      excludeIds: [],
+      netOwned: true,
+    };
+    const ownedCopies = [1, 2, 3].map((index) =>
+      ownedCopy({ copyId: `x${index}`, printingId: "p1", cardId: "c1", isProxy: index === 3 }),
+    );
+    const out = evaluateListRule(rule, "card", { catalog, ownedCopies });
+    expect(out.find((entry) => entry.cardId === "c1")?.quantity).toBe(1);
   });
 
   it("netOwned drops cards already at the target", () => {
@@ -454,6 +472,22 @@ describe("evaluateListRule — trade", () => {
       ownedCopies,
     });
     expect(out.map((entry) => entry.copyId)).toEqual(["cpRare"]);
+  });
+
+  it("offers proxies only to an organize list's rules", () => {
+    const ownedCopies = [
+      ownedCopy({ copyId: "proxy", printingId: "p1", cardId: "c1", isProxy: true }),
+      ownedCopy({ copyId: "original", printingId: "p1", cardId: "c1" }),
+    ];
+    const rule = tradeRule({ filter: filters({ search: "copy:proxy" }) });
+    const offeredFor = (intent: ListIntent) =>
+      evaluateListRule(rule, "copy", {
+        catalog,
+        ownedCopies: ruleCopiesForIntent(intent, ownedCopies),
+      }).map((entry) => entry.copyId);
+    expect(offeredFor("organize")).toEqual(["proxy"]);
+    expect(offeredFor("trade")).toEqual([]);
+    expect(offeredFor("wish")).toEqual([]);
   });
 
   it("offers only the copies that are themselves altered", () => {

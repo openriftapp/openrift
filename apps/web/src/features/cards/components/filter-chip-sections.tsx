@@ -13,6 +13,7 @@ import {
   entrySources,
   filterDimension,
   ownedBuckets,
+  withSelectedValues,
 } from "@/features/cards/lib/filter-dimensions";
 import { nextOversize, oversizeCount, oversizeState } from "@/features/cards/lib/oversize-filter";
 import {
@@ -57,6 +58,7 @@ export function FilterChipSections({
     toggleSigned,
     toggleOvernumbered,
     toggleAltered,
+    toggleProxy,
     toggleGraded,
     cyclePresence,
     toggleBanned,
@@ -70,7 +72,11 @@ export function FilterChipSections({
     visibleCustomTagCategories === undefined ? true : visibleCustomTagCategories.has(category),
   );
   const { categories: tagCategories, categoryByTag } = useTagCategories();
-  const tagGroups = groupTagsByCategory(availableFilters.tags, tagCategories, categoryByTag);
+  const tagGroups = groupTagsByCategory(
+    withSelectedValues(availableFilters.tags, filterState.tags, filterState.tagsEx),
+    tagCategories,
+    categoryByTag,
+  );
   const selected = (key: keyof typeof filterState) => {
     const urlValue = filterState[key];
     const arr = Array.isArray(urlValue) ? urlValue : [];
@@ -90,6 +96,7 @@ export function FilterChipSections({
   const showSource = shows("source");
   const showConditions = shows("conditions");
   const showAltered = shows("altered");
+  const showProxy = shows("proxy");
   const showGraded = shows("graded");
   const showOversize = shows("cardSizes");
   const showSigned = shows("signed") && !shows("artVariants");
@@ -399,7 +406,10 @@ export function FilterChipSections({
           placeholder={placeholder}
           searchPlaceholder={m.cards_filter_search_conditions()}
           emptyText={m.cards_filter_empty_options()}
-          options={(availableFilters.copies?.conditions ?? []).map((slug) => ({
+          options={withSelectedValues(
+            availableFilters.copies?.conditions ?? [],
+            filterState.conditions,
+          ).map((slug) => ({
             value: slug,
             label: enumLabel(labels.conditions, slug),
           }))}
@@ -410,7 +420,7 @@ export function FilterChipSections({
       ),
     });
   }
-  if (showAltered || showGraded) {
+  if (showAltered || showProxy || showGraded) {
     entries.push({
       key: "copyFlags",
       label: m.cards_filter_unit_copy(),
@@ -421,6 +431,14 @@ export function FilterChipSections({
               label={m.collections_copies_marker_altered()}
               state={filterState.altered}
               onClick={toggleAltered}
+              triggerStyle={triggerStyle}
+            />
+          )}
+          {showProxy && (
+            <FlagBadge
+              label={m.collections_copies_marker_proxy()}
+              state={filterState.proxy}
+              onClick={toggleProxy}
               triggerStyle={triggerStyle}
             />
           )}

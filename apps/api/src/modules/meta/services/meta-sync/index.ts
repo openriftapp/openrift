@@ -37,7 +37,7 @@ export { acceptTopdeckEvent, autoAcceptTopdeckBacklog } from "./topdeck-accept.j
 export type { TopdeckAcceptSummary } from "./topdeck-accept.js";
 export { backfillTopdeck, isTopdeckSyncNoop, syncTopdeckCatalog } from "./topdeck-sync.js";
 export type { TopdeckBackfillOptions, TopdeckSyncResult } from "./topdeck-sync.js";
-export { createPlayriftboundSyncDeps } from "./playriftbound-deps.js";
+export { createPlayriftboundSyncDeps, playriftboundDepsOf } from "./playriftbound-deps.js";
 export type { PlayriftboundSyncDeps } from "./playriftbound-deps.js";
 export {
   acceptPlayriftboundEvent,

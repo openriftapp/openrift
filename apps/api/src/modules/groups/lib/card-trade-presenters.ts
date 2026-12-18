@@ -39,6 +39,7 @@ export interface TradeCopyRow {
   notesPublic: string | null;
   notesPrivate: string | null;
   isAltered: boolean;
+  isProxy: boolean;
   links: CopyLink[];
 }
 
@@ -134,6 +135,7 @@ export function toCardTradeCopyOption(
     notesPublic: copy.notesPublic,
     notesPrivate: copy.notesPrivate,
     isAltered: copy.isAltered,
+    isProxy: copy.isProxy,
     links: copy.links,
     hasRecordedDetails: copyHasMetadata(copy),
   };
