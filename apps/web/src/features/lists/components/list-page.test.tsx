@@ -413,6 +413,7 @@ describe("ListPage", () => {
       "Dynamic rules",
       "Import…",
       "Export…",
+      "Print proxies",
       "Delete list",
     ]);
     await closeOpenMenu(user);
@@ -430,6 +431,7 @@ describe("ListPage", () => {
       "Dynamic rules",
       "Move copies to collection…",
       "Export…",
+      "Print proxies",
       "Delete list",
     ]);
     await closeOpenMenu(user);

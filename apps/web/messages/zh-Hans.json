@@ -2608,6 +2608,7 @@
   "lists_page_dynamic_rules": "动态规则",
   "lists_page_import": "导入…",
   "lists_page_export": "导出…",
+  "lists_page_print_proxies_description": "按此列表中的数量生成可打印的代用卡 PDF。",
   "lists_page_delete_list": "删除清单",
   "lists_page_empty_no_rule_matches": "暂时没有符合这份清单规则的内容。",
   "lists_page_empty_rules_pitch": "动态清单会自动填充：只需设定一次规则，每张符合条件的卡牌都会自动加入。",

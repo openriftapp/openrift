@@ -106,6 +106,64 @@ describe("resolveProxyCards", () => {
     expect(proxies[0]!.imageFullUrl).toBe("/media/cards/sc-image-id-bb-full.webp");
   });
 
+  it("prints the exact edition and quantity requested by a list entry", () => {
+    const card = stubCard({ name: "Test Card" });
+    const english = stubPrinting({ cardId: "card-1", setId: "set-1", language: "EN", card });
+    const chinese = stubPrinting({ cardId: "card-1", setId: "set-1", language: "SC", card });
+    const catalog = buildCatalog([stubSet({ id: "set-1" })], [english, chinese]);
+
+    const proxies = resolveProxyCards([{ printingId: chinese.printingId, quantity: 3 }], catalog, [
+      "EN",
+    ]);
+
+    expect(proxies).toHaveLength(3);
+    for (const proxy of proxies) {
+      expect(proxy.printingId).toBe(chinese.printingId);
+    }
+  });
+
+  it("uses the catalog’s equivalent English overnumbered image as the fallback", () => {
+    const card = stubCard({ name: "Test Card" });
+    const english = stubPrinting({
+      cardId: "card-1",
+      setId: "set-1",
+      language: "EN",
+      rarity: "common",
+      finish: "normal",
+      images: [{ imageId: "standard" }],
+      card,
+    });
+    const overnumbered = stubPrinting({
+      cardId: "card-1",
+      setId: "set-1",
+      shortCode: "OGN-299",
+      language: "EN",
+      isOvernumbered: true,
+      images: [{ imageId: "numbered" }],
+      card,
+    });
+    const french = stubPrinting({
+      cardId: "card-1",
+      setId: "set-1",
+      shortCode: "OGN-299",
+      language: "FR",
+      isOvernumbered: true,
+      images: [],
+      card,
+    });
+    const catalog = buildCatalog([stubSet({ id: "set-1" })], [english, french, overnumbered]);
+    const proxies = resolveProxyCards([{ printingId: french.printingId, quantity: 2 }], catalog, [
+      "FR",
+    ]);
+
+    expect(proxies).toHaveLength(2);
+    expect(proxies[0]).toMatchObject({
+      printingId: french.printingId,
+      imageFullUrl: null,
+      fallbackImageFullUrl: "/media/cards/numbered-full.webp",
+    });
+  });
+
   it("respects the user language preference when no printing is pinned", () => {
     const card = stubCard({ slug: "RB1-002", name: "Lang Sensitive" });
     const scPrinting = stubPrinting({
@@ -273,11 +331,13 @@ describe("assembleProxyPdf", () => {
 
   it("names the file after the deck, told apart by the deck id when the name has no Latin letters", async () => {
     saved.length = 0;
-    await assembleProxyPdf([proxyCard], new Map(), { ...options, deckName: "Kai's Deck" });
     await assembleProxyPdf([proxyCard], new Map(), {
       ...options,
-      deckName: "沙漠皇帝",
-      deckId: "019d6c25-b081-74b3-a901-64da4ae01dab",
+      source: { name: "Kai's Deck", kind: "deck" },
+    });
+    await assembleProxyPdf([proxyCard], new Map(), {
+      ...options,
+      source: { name: "沙漠皇帝", id: "019d6c25-b081-74b3-a901-64da4ae01dab", kind: "deck" },
     });
     expect(saved).toEqual(["kais-deck-proxies.pdf", "deck-4ae01dab-proxies.pdf"]);
   });

@@ -6,6 +6,7 @@ import {
   EllipsisVerticalIcon,
   LibraryBigIcon,
   PencilIcon,
+  PrinterIcon,
   Share2Icon,
   SparklesIcon,
   Trash2Icon,
@@ -18,7 +19,15 @@ import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
 import { PageTopBarButton, PageTopBarIconButton } from "@/components/layout/page-top-bar";
 import { TopBarSlotPortal } from "@/components/layout/top-bar-slot";
+import { ProxyPrintPanel } from "@/components/proxy-print-panel";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -62,6 +71,7 @@ export function ListPage({ listId }: ListPageProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [ruleOpen, setRuleOpen] = useState(false);
 
@@ -124,6 +134,7 @@ export function ListPage({ listId }: ListPageProps) {
 
   const entriesCount = data.entries.length;
   const activeRuleCount = data.list.rules.length;
+  const canPrintProxies = data.list.intent === "wish" || data.list.intent === "organize";
 
   const renderTopBar = (selectActions: ReactNode = null, moveCopies?: ListMoveCopiesAction) => {
     const topBar = (
@@ -182,6 +193,15 @@ export function ListPage({ listId }: ListPageProps) {
                   <DownloadIcon className="size-4" />
                   {m.lists_page_export()}
                 </DropdownMenuItem>
+                {canPrintProxies && (
+                  <DropdownMenuItem
+                    disabled={entriesCount === 0}
+                    onClick={() => setPrintOpen(true)}
+                  >
+                    <PrinterIcon className="size-4" />
+                    {m.decks_dialog_print_title_proxies()}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
                   <Trash2Icon className="size-4" />
                   {m.lists_page_delete_list()}
@@ -341,6 +361,25 @@ export function ListPage({ listId }: ListPageProps) {
       {deleteDialog}
       {shareDialog}
       {exportDialog}
+      {printOpen && canPrintProxies && (
+        <Dialog open onOpenChange={setPrintOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{m.decks_dialog_print_title_proxies()}</DialogTitle>
+              <DialogDescription>{m.lists_page_print_proxies_description()}</DialogDescription>
+            </DialogHeader>
+            <ProxyPrintPanel
+              cards={data.entries.map((entry) =>
+                entry.kind === "card"
+                  ? { cardId: entry.cardId, preferredPrintingId: null, quantity: entry.quantity }
+                  : { printingId: entry.printingId, quantity: entry.quantity },
+              )}
+              source={{ name: data.list.name, id: listId, kind: "list" }}
+              onDone={() => setPrintOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
       {importDialog}
       {ruleDialog}
     </>

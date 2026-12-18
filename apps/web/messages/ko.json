@@ -2608,6 +2608,7 @@
   "lists_page_dynamic_rules": "동적 규칙",
   "lists_page_import": "가져오기…",
   "lists_page_export": "내보내기…",
+  "lists_page_print_proxies_description": "이 목록의 수량으로 인쇄용 프록시 PDF를 생성합니다.",
   "lists_page_delete_list": "목록 삭제",
   "lists_page_empty_no_rule_matches": "아직 이 목록의 규칙에 맞는 카드가 없습니다.",
   "lists_page_empty_rules_pitch": "동적 목록은 스스로 채워집니다. 규칙을 한 번 정해 두면 조건에 맞는 카드가 알아서 들어옵니다.",

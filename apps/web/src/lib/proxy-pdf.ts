@@ -3,13 +3,13 @@ import { joinCatalog } from "@openrift/shared/catalog-join";
 import { errataForLanguage } from "@openrift/shared/errata";
 import { imageUrl } from "@openrift/shared/image-url";
 import { preferredPrinting } from "@openrift/shared/printing-select";
+import { findPrintingArtFallback } from "@openrift/shared/standard";
 import type { CatalogResponse } from "@openrift/shared/types/api/catalog";
 import type { Card } from "@openrift/shared/types/catalog";
 import type { Rarity } from "@openrift/shared/types/enums";
 import { WellKnown } from "@openrift/shared/well-known";
 import type { jsPDF } from "jspdf";
 
-import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import { downloadFilename } from "@/lib/download";
 import { loadImage } from "@/lib/load-image";
 import { createPdfDocument } from "@/lib/pdf-document";
@@ -18,13 +18,22 @@ import { loadLogoDataUrl } from "@/lib/pdf-logo";
 export type ProxyPageSize = "a4" | "letter";
 export type ProxyRenderMode = "image" | "text";
 
+export type ProxyPrintEntry =
+  | { cardId: string; preferredPrintingId: string | null; quantity: number }
+  | { printingId: string; quantity: number };
+
+export interface ProxyPrintSource {
+  id?: string;
+  name: string;
+  kind: "deck" | "list";
+}
+
 interface ProxyOptions {
   pageSize: ProxyPageSize;
   renderMode: ProxyRenderMode;
   cutLines: boolean;
   watermark: boolean;
-  deckName?: string;
-  deckId?: string;
+  source?: ProxyPrintSource;
 }
 
 const CARD_WIDTH_MM = 63;
@@ -44,6 +53,7 @@ export interface ProxyCard {
   printingId: string | null;
   name: string;
   imageFullUrl: string | null;
+  fallbackImageFullUrl?: string;
   card: Card;
   rarity: Rarity;
   publicCode: string;
@@ -60,39 +70,56 @@ export function proxyRenderKey(proxyCard: ProxyCard): string {
     : `${proxyCard.printingId}:${proxyCard.cardId}`;
 }
 
-/** Picks the same printing the deck UI shows: an explicit `preferredPrintingId` wins, else the language preference. */
+/** Keep explicit editions. For card entries, prefer a pinned printing, then the viewer's language. */
 export function resolveProxyCards(
-  deckCards: DeckBuilderCard[],
+  entries: readonly ProxyPrintEntry[],
   catalog: CatalogResponse,
   languageOrder: readonly string[],
 ): ProxyCard[] {
   const { cardsById, printings } = joinCatalog(catalog);
   const printingsByCardId = Map.groupBy(printings, (printing) => printing.cardId);
 
+  const frontByPrintingId = new Map(
+    printings
+      .filter((printing) => printing.side === 1)
+      .map((printing) => [printing.printingId, printing]),
+  );
+
   const result: ProxyCard[] = [];
-  for (const deckCard of deckCards) {
-    const card = cardsById[deckCard.cardId];
+  for (const entry of entries) {
+    const exactPrinting =
+      "printingId" in entry ? frontByPrintingId.get(entry.printingId) : undefined;
+    const cardId = "cardId" in entry ? entry.cardId : exactPrinting?.cardId;
+    if (cardId === undefined) {
+      continue;
+    }
+    const card = cardsById[cardId];
     if (!card) {
       continue;
     }
-    const candidates = printingsByCardId.get(deckCard.cardId) ?? [];
+    const candidates = printingsByCardId.get(cardId) ?? [];
+    const pinnedId = "preferredPrintingId" in entry ? entry.preferredPrintingId : undefined;
     const printing =
-      candidates.find((side) => side.printingId === deckCard.preferredPrintingId) ??
+      exactPrinting ??
+      candidates.find((side) => side.printingId === pinnedId) ??
       preferredPrinting(candidates, languageOrder);
 
     const firstImageId = printing?.images[0]?.imageId ?? null;
     const imageFullUrl = firstImageId ? imageUrl(firstImageId, "full") : null;
+    const fallback = printing ? findPrintingArtFallback(printing, candidates) : null;
+    const fallbackImageFullUrl = fallback ? imageUrl(fallback.image.imageId, "full") : undefined;
     const flavorText = printing?.flavorText ?? null;
     const errata = errataForLanguage(card.errata, printing?.language ?? WellKnown.language.EN);
     const rulesText = printing?.printedRulesText ?? errata?.correctedRulesText ?? null;
     const effectText = printing?.printedEffectText ?? errata?.correctedEffectText ?? null;
 
-    for (let copy = 0; copy < deckCard.quantity; copy++) {
+    for (let copy = 0; copy < entry.quantity; copy++) {
       result.push({
-        cardId: deckCard.cardId,
+        cardId,
         printingId: printing?.printingId ?? null,
         name: legendDisplayName(card),
         imageFullUrl,
+        fallbackImageFullUrl,
         card,
         rarity: printing?.rarity ?? WellKnown.rarity.COMMON,
         publicCode: printing?.publicCode ?? "",
@@ -145,7 +172,7 @@ export async function prerenderImageCards(
   const uniqueCards = new Map<string, ProxyCard>();
   for (const proxyCard of proxyCards) {
     const key = proxyRenderKey(proxyCard);
-    if (!uniqueCards.has(key) && proxyCard.imageFullUrl) {
+    if (!uniqueCards.has(key) && (proxyCard.imageFullUrl || proxyCard.fallbackImageFullUrl)) {
       uniqueCards.set(key, proxyCard);
     }
   }
@@ -156,13 +183,17 @@ export async function prerenderImageCards(
 
   for (const [key, proxyCard] of uniqueCards) {
     onProgress?.(++completed, total);
-    if (!proxyCard.imageFullUrl) {
-      continue;
-    }
-    try {
-      rendered.set(key, await loadImageAsDataUrl(proxyCard.imageFullUrl));
-    } catch (error) {
-      console.error(`Failed to render card "${proxyCard.name}":`, error);
+    const urls = new Set([proxyCard.imageFullUrl, proxyCard.fallbackImageFullUrl]);
+    for (const url of urls) {
+      if (!url) {
+        continue;
+      }
+      try {
+        rendered.set(key, await loadImageAsDataUrl(url));
+        break;
+      } catch {
+        // Try the next available image before falling back to the card's text.
+      }
     }
   }
 
@@ -299,6 +330,6 @@ export async function assembleProxyPdf(
   }
 
   doc.save(
-    `${downloadFilename({ base: options.deckName ?? "", fallback: "deck", id: options.deckId })}-proxies.pdf`,
+    `${downloadFilename({ base: options.source?.name ?? "", fallback: options.source?.kind ?? "deck", id: options.source?.id })}-proxies.pdf`,
   );
 }

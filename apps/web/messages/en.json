@@ -2608,6 +2608,7 @@
   "lists_page_dynamic_rules": "Dynamic rules",
   "lists_page_import": "Import…",
   "lists_page_export": "Export…",
+  "lists_page_print_proxies_description": "Generate a printable proxy PDF using the quantities in this list.",
   "lists_page_delete_list": "Delete list",
   "lists_page_empty_no_rule_matches": "Nothing matches this list's rules yet.",
   "lists_page_empty_rules_pitch": "A dynamic list fills itself: set a rule once, and every card that matches joins on its own.",
