@@ -23,6 +23,8 @@ const copiesByPrinting: Record<string, string[]> = {
 };
 
 const proxyCopyIds = new Set<string>();
+// All cards leaves proxies out of the counts; a single collection counts them.
+let countsIncludeProxies = true;
 const reservedCopyIds = new Set<string>();
 const loanedCopyIds = new Set<string>();
 let liveAnnotations: CardTradeLiveAnnotation[] = [];
@@ -46,10 +48,11 @@ vi.mock("@/features/collections/hooks/use-owned-count", () => ({
     ),
   }),
   useTileOwnedCounts: (printingId: string, siblingIds: readonly string[] | undefined) => {
-    const ids = siblingIds ?? [printingId];
-    const total = copiesFor(ids).length;
+    const counted = (ids: readonly string[]) =>
+      copiesFor(ids).filter((id) => countsIncludeProxies || !proxyCopyIds.has(id)).length;
+    const total = counted(siblingIds ?? [printingId]);
     return {
-      count: (copiesByPrinting[printingId] ?? []).length,
+      count: counted([printingId]),
       total,
       totalCount: siblingIds !== undefined && siblingIds.length > 1 ? total : undefined,
       allTotal: total,
@@ -269,6 +272,46 @@ describe("CollectionGridCell copy dimming", () => {
     renderStripCell({ stacked: false, mode: "browse", itemId });
 
     expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", dimmed);
+  });
+
+  it("keeps a stack bright while it holds a real copy", () => {
+    renderStripCell({ stacked: true, mode: "browse" });
+
+    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "false");
+  });
+
+  it("dims a stack of only proxies though the collection counts them", () => {
+    proxyCopyIds.add("cx2");
+    renderStripCell({ stacked: true, mode: "browse" });
+
+    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "true");
+  });
+});
+
+describe("CollectionGridCell proxy-only printing in All cards", () => {
+  beforeEach(() => {
+    resetSelection();
+    countsIncludeProxies = false;
+    proxyCopyIds.add("cx1");
+    proxyCopyIds.add("cx2");
+  });
+  afterEach(() => {
+    countsIncludeProxies = true;
+    proxyCopyIds.clear();
+    resetSelection();
+  });
+
+  it("keeps the copy menu and the select checkbox on a stack", () => {
+    renderStripCell({ stacked: true, mode: "select" });
+
+    expect(screen.getByTestId("cell-menu").dataset.menuKind).toBe("CollectionCardContextMenu");
+    expect(screen.getByRole("checkbox")).toBeInTheDocument();
+  });
+
+  it("keeps the select checkbox on a single proxy copy", () => {
+    renderStripCell({ stacked: false, mode: "select", itemId: "cx1" });
+
+    expect(screen.getByRole("checkbox")).toBeInTheDocument();
   });
 });
 
