@@ -9,6 +9,12 @@ describe("resolveLinkHost", () => {
       kind: "video",
     });
     expect(resolveLinkHost("https://youtu.be/abc123")?.kind).toBe("video");
+    expect(resolveLinkHost("https://www.twitch.tv/videos/123456789")).toEqual({
+      label: "Twitch",
+      kind: "video",
+    });
+    expect(resolveLinkHost("https://clips.twitch.tv/SomeClipSlug")?.label).toBe("Twitch");
+    expect(resolveLinkHost("https://m.twitch.tv/videos/123456789")?.label).toBe("Twitch");
     expect(resolveLinkHost("https://riftmana.com/deck/1")?.label).toBe("RiftMana");
     expect(resolveLinkHost("https://topdeck.gg/event/1")?.label).toBe("TopDeck.gg");
     expect(resolveLinkHost("https://metafy.gg/@coach")?.label).toBe("Metafy");
@@ -33,6 +39,7 @@ describe("resolveLinkHost", () => {
     expect(resolveLinkHost("https://youtube.com.evil.test/watch")).toBeNull();
     expect(resolveLinkHost("https://www.youtube.com.evil.test/watch")).toBeNull();
     expect(resolveLinkHost("https://notyoutube.com/watch")).toBeNull();
+    expect(resolveLinkHost("https://twitch.tv.example.test/videos/123456789")).toBeNull();
   });
 
   it("rejects anything that isn't a well-formed https URL", () => {
