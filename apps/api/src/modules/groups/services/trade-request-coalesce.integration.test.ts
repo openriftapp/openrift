@@ -60,7 +60,7 @@ describe.skipIf(!ctx)("trade-request coalescing (integration)", () => {
       .execute();
   }
 
-  beforeAll(insertUsers);
+  beforeAll(() => insertUsers());
 
   beforeEach(async () => {
     await insertUsers(true);
