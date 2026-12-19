@@ -106,6 +106,7 @@ export function useCardScanner(
     loop,
     grabFrame,
     zoom: () => settingsRef.current.zoom,
+    paused: () => settingsRef.current.paused,
     rearm: engine.rearm,
     onMiss: catchUp.enqueue,
   });
@@ -252,7 +253,7 @@ export function useCardScanner(
 
     // The React Compiler bails out of the whole hook on a `finally` clause or
     // on conditionals/loops inside try/catch, so control flow stays outside.
-    const acquired = await acquireScannerStream(engine.slowDevice);
+    const acquired = await acquireScannerStream();
     const stream = acquired.stream;
     if (stream === null) {
       setError(cameraErrorMessage(acquired.failure, m.scan_camera_open_failed()));
