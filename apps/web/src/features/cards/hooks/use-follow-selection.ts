@@ -9,6 +9,7 @@ import { useDisplayStore } from "@/stores/display-store";
  */
 export function useFollowSelection(): (itemId?: string | null) => boolean {
   const isMobile = useIsMobile();
+  // oxlint-disable-next-line unicorn/no-useless-undefined -- React 19's useRef requires an initial value
   const previousRef = useRef<string | null | undefined>(undefined);
 
   return (itemId) => {

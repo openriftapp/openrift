@@ -26,7 +26,6 @@ export interface MvDailyPrintingPricesView {
 
 // Must stay exported — TypeScript names it in inferred Kysely query return
 // types (e.g. selectCopyWithCard in repositories/query-helpers.ts).
-// oxlint-disable-next-line jsdoc/check-tag-names -- @public is consumed by knip to suppress the unused-export warning
 /** @public */
 export interface MvCardAggregatesView {
   cardId: string;
@@ -77,7 +76,6 @@ export interface PrintingSidesOrderedView {
   hasFoilTwin: boolean;
 }
 
-// oxlint-disable-next-line jsdoc/check-tag-names -- @public is consumed by knip to suppress the unused-export warning
 /** @public */
 export interface MvPrintingFoilTwinsView {
   printingId: string;

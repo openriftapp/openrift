@@ -1,7 +1,5 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": [
-    "jsdoc",
     "import",
     "typescript",
     "oxc",
@@ -11,7 +9,7 @@
     "jsx-a11y",
     "promise"
   ],
-  "jsPlugins": ["./scripts/oxlint-plugin.ts", "@shadcn/lint"],
+  "jsPlugins": ["./scripts/oxlint-plugin.ts", "@shadcn/lint", "eslint-plugin-react-compiler"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -31,12 +29,6 @@
 
     // Correctness Overwrites
     "openrift/function-comment-jsdoc": "error",
-    "jsdoc/check-tag-names": [
-      "error",
-      {
-        "typed": true
-      }
-    ],
     "typescript/no-misused-spread": "off", // 12, ASCII string spreads and jsdom location stubs
     "typescript/no-redundant-type-constituents": "off", // 12, real smells but each fix is a design call
     "typescript/no-useless-default-assignment": "off", // 1, no autofix
@@ -53,7 +45,7 @@
     "typescript/no-unnecessary-boolean-literal-compare": "off", // 45, cosmetic
     "typescript/no-unnecessary-template-expression": "off", // autofix drops the parentheses and silently changes what a log line prints
     "typescript/no-unnecessary-type-arguments": "off", // 34, cosmetic
-    "typescript/no-unnecessary-type-assertion": "off", // disagrees with tsgo about which assertions are load-bearing; its autofix broke typecheck in ~20 places
+    "typescript/no-unnecessary-type-assertion": "off", // disagrees with tsc about which assertions are load-bearing; its autofix broke typecheck in ~20 places
     "typescript/no-unnecessary-type-conversion": "off", // 36, cosmetic
     "typescript/no-unnecessary-type-parameters": "off", // 6, same
     "typescript/no-unsafe-type-assertion": "off", // flags every deliberate downcast, not an `any` leak
@@ -84,8 +76,8 @@
     "import/no-mutable-exports": "off",
     "unicorn/no-null": "off",
     "unicorn/filename-case": "off", // TanStack Router uses $paramName.tsx for dynamic routes
-    "unicorn/number-literal-case": "off", // Conflicts with oxfmt
-    "unicorn/no-nested-ternary": "off", // Conflicts with oxfmt
+    "unicorn/number-literal-case": "off", // Conflicts with bun fmt
+    "unicorn/no-nested-ternary": "off", // Conflicts with bun fmt
     "unicorn/max-nested-calls": "off", // Fires on idiomatic Zod/oRPC schema builders (z.array(z.object({ ... }))) where nesting is the DSL
     "unicorn/text-encoding-identifier-case": ["warn", { "withDash": true }], // Prefer "utf-8" to match HTML spec
     "typescript/no-unnecessary-qualifier": "error",
@@ -103,10 +95,6 @@
     "max-classes-per-file": "off",
     "no-lonely-if": "off",
     "import/max-dependencies": "off",
-    "jsdoc/require-param-type": "off",
-    "jsdoc/require-returns-type": "off",
-    "jsdoc/require-param": "off",
-    "jsdoc/require-returns": "off", // The comment standard deletes boilerplate tags; see docs/contributing.md "Comments"
     "unicorn/no-object-as-default-parameter": "off",
     "oxc/branches-sharing-code": "off", // Intentional duplication is sometimes clearer than refactored shared tails
     "typescript/no-confusing-void-expression": "off", // 2.2k, and it contradicts the `() => void handler()` binding this repo standardized on
@@ -165,7 +153,6 @@
     "no-empty": "error",
     "no-regex-spaces": "error",
     "no-empty-function": "error",
-    "jsdoc/check-access": "warn",
     "typescript/no-dynamic-delete": "error",
     "typescript/no-explicit-any": "error",
     "typescript/no-empty-object-type": "error",
@@ -643,6 +630,19 @@
       "files": ["apps/web/src/components/ui/**", "apps/web/src/**/*.test.tsx"],
       "rules": {
         "shadcn/no-restyle": "off"
+      }
+    },
+    {
+      // Only apps/web builds with the React Compiler.
+      "files": ["apps/web/src/**"],
+      "rules": {
+        "react-compiler/react-compiler": "error"
+      }
+    },
+    {
+      "files": ["apps/web/src/components/ui/sidebar.tsx", "apps/web/src/lib/virtualizer-fresh.ts"],
+      "rules": {
+        "react-compiler/react-compiler": "off"
       }
     }
   ]

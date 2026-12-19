@@ -32,7 +32,7 @@ const SET_SLUG = "OGS"; // Proving Grounds, the smallest set (24 cards)
  */
 const EXTRA_CARD_SLUGS = ["fury-rune"];
 
-/** Underscore separators keep generated numeric literals oxlint-compliant. */
+/** Underscore separators keep generated numeric literals lint-compliant. */
 function formatNumericLiteral(n: number): string {
   if (n < 10_000) {
     return String(n);

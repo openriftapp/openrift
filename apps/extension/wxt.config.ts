@@ -6,7 +6,7 @@ import { openriftMatchPattern } from "./src/lib/openrift-url";
 
 export default defineConfig({
   srcDir: "src",
-  // oxlint needs explicit imports; auto-import hides each identifier's origin from it.
+  // Lint needs explicit imports; auto-import hides each identifier's origin from it.
   imports: false,
   manifest: ({ browser }) => ({
     name: "OpenRift Companion",

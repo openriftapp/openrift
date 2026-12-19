@@ -65,7 +65,7 @@ describe.skipIf(!ctx)("trade-status emails (integration)", () => {
       .execute();
   }
 
-  beforeAll(insertUsers);
+  beforeAll(() => insertUsers());
 
   beforeEach(async () => {
     await insertUsers(true);

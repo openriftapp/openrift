@@ -379,7 +379,8 @@ describe("filterCards", () => {
 
   it("keeps a card on two selected domains only when all its domains are selected", () => {
     const filters = emptyFilters({ domains: ["fury", "mind"] });
-    const names = printings.filter(cardFiltersPredicate(filters)).map((p) => p.card.name);
+    const matches = cardFiltersPredicate(filters);
+    const names = printings.filter((p) => matches(p)).map((p) => p.card.name);
 
     expect(names).toEqual(["Fire Dragon"]);
   });

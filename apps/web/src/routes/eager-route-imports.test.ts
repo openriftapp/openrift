@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-import ts from "typescript";
+import { parseSync } from "oxc-parser";
 import { describe, expect, it } from "vitest";
 
 const SRC = path.resolve(import.meta.dirname, "..");
@@ -36,20 +36,18 @@ function resolveSpecifier(from: string, specifier: string): string | undefined {
 }
 
 function staticImports(file: string): string[] {
-  const source = ts.createSourceFile(file, readFileSync(file, "utf-8"), ts.ScriptTarget.Latest);
   const specifiers: string[] = [];
-  for (const statement of source.statements) {
-    if (
-      ts.isImportDeclaration(statement) &&
-      statement.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword
-    ) {
-      specifiers.push((statement.moduleSpecifier as ts.StringLiteral).text);
+  for (const statement of parseSync(file, readFileSync(file, "utf-8")).program.body) {
+    if (statement.type === "ImportDeclaration") {
+      if (statement.importKind !== "type") {
+        specifiers.push(statement.source.value);
+      }
     } else if (
-      ts.isExportDeclaration(statement) &&
-      !statement.isTypeOnly &&
-      statement.moduleSpecifier !== undefined
+      (statement.type === "ExportAllDeclaration" || statement.type === "ExportNamedDeclaration") &&
+      statement.source !== null &&
+      statement.exportKind !== "type"
     ) {
-      specifiers.push((statement.moduleSpecifier as ts.StringLiteral).text);
+      specifiers.push(statement.source.value);
     }
   }
   return specifiers.flatMap((specifier) => resolveSpecifier(file, specifier) ?? []);

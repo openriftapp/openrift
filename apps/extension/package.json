@@ -9,7 +9,7 @@
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip && wxt zip -b firefox",
-    "typecheck": "wxt prepare && tsc --noEmit",
+    "typecheck": "wxt prepare && bun check",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --coverage.reporter=text --coverage.reporter=lcov",
     "test:watch": "vitest",
@@ -23,7 +23,7 @@
   "devDependencies": {
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.3.0",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "vite": "8.4.4",
     "vitest": "5.1.2",
     "web-ext": "10.10.0",

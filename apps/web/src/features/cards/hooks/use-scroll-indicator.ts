@@ -51,6 +51,7 @@ export function useScrollIndicator({
     dragging: false,
   });
 
+  // oxlint-disable-next-line unicorn/no-useless-undefined -- React 19's useRef requires an initial value
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isDraggingRef = useRef(false);
   const isHoveredRef = useRef(false);

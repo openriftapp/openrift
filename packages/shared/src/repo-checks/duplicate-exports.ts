@@ -1,62 +1,61 @@
-import ts from "typescript";
+import type { BindingPattern, BindingRestElement, ModuleExportName } from "oxc-parser";
+import { parseSync } from "oxc-parser";
 
-function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
-  return (
-    ts.canHaveModifiers(node) && (ts.getModifiers(node) ?? []).some((mod) => mod.kind === kind)
-  );
-}
-
-function bindingNames(name: ts.BindingName, into: Set<string>): void {
-  if (ts.isIdentifier(name)) {
-    into.add(name.text);
-    return;
-  }
-  for (const element of name.elements) {
-    if (!ts.isOmittedExpression(element)) {
-      bindingNames(element.name, into);
+function bindingNames(pattern: BindingPattern | BindingRestElement, into: Set<string>): void {
+  switch (pattern.type) {
+    case "Identifier": {
+      into.add(pattern.name);
+      break;
+    }
+    case "AssignmentPattern": {
+      bindingNames(pattern.left, into);
+      break;
+    }
+    case "RestElement": {
+      bindingNames(pattern.argument, into);
+      break;
+    }
+    case "ArrayPattern": {
+      for (const element of pattern.elements) {
+        if (element !== null) {
+          bindingNames(element, into);
+        }
+      }
+      break;
+    }
+    case "ObjectPattern": {
+      for (const property of pattern.properties) {
+        bindingNames(property.type === "RestElement" ? property : property.value, into);
+      }
+      break;
     }
   }
+}
+
+function exportedName(name: ModuleExportName): string {
+  return name.type === "Literal" ? name.value : name.name;
 }
 
 export function collectExportNames(fileName: string, source: string): Set<string> {
-  const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, false);
   const names = new Set<string>();
-  for (const statement of file.statements) {
-    if (ts.isExportDeclaration(statement)) {
-      if (
-        !statement.moduleSpecifier &&
-        statement.exportClause &&
-        ts.isNamedExports(statement.exportClause)
-      ) {
-        for (const element of statement.exportClause.elements) {
-          if (element.name.text !== "default") {
-            names.add(element.name.text);
-          }
+  for (const statement of parseSync(fileName, source).program.body) {
+    if (statement.type !== "ExportNamedDeclaration" || statement.source !== null) {
+      continue;
+    }
+    const { declaration } = statement;
+    if (declaration === null) {
+      for (const specifier of statement.specifiers) {
+        const name = exportedName(specifier.exported);
+        if (name !== "default") {
+          names.add(name);
         }
       }
-      continue;
-    }
-    if (
-      !hasModifier(statement, ts.SyntaxKind.ExportKeyword) ||
-      hasModifier(statement, ts.SyntaxKind.DefaultKeyword)
-    ) {
-      continue;
-    }
-    if (ts.isVariableStatement(statement)) {
-      for (const declaration of statement.declarationList.declarations) {
-        bindingNames(declaration.name, names);
+    } else if (declaration.type === "VariableDeclaration") {
+      for (const declarator of declaration.declarations) {
+        bindingNames(declarator.id, names);
       }
-    } else if (
-      (ts.isFunctionDeclaration(statement) ||
-        ts.isClassDeclaration(statement) ||
-        ts.isInterfaceDeclaration(statement) ||
-        ts.isTypeAliasDeclaration(statement) ||
-        ts.isEnumDeclaration(statement) ||
-        ts.isModuleDeclaration(statement)) &&
-      statement.name &&
-      ts.isIdentifier(statement.name)
-    ) {
-      names.add(statement.name.text);
+    } else if (declaration.id?.type === "Identifier") {
+      names.add(declaration.id.name);
     }
   }
   return names;

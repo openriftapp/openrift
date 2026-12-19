@@ -9,7 +9,7 @@ commit-msg:
 pre-commit:
   parallel: false
   commands:
-    oxlint-check:
+    lint-check:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx}"
       # apps/web/.paraglide-types is gitignored, so a checkout that has not compiled
       # yet has no message types and every `m.foo()` call lints as an `error` typed value.
@@ -20,11 +20,7 @@ pre-commit:
         if [ ! -f apps/web/.paraglide-types/runtime.js ] || git diff --cached --name-only | grep -qE '^apps/web/(messages/|project\.inlang/)'; then
           bun run --cwd apps/web paraglide:compile
         fi
-        bunx oxlint --type-aware --deny-warnings --report-unused-disable-directives '{staged_files}'
-    eslint-check:
-      glob: "*.{js,ts,jsx,tsx}"
-      root: "apps/web/"
-      run: bunx eslint --no-warn-ignored '{staged_files}'
+        bun lint --no-script --type-aware --deny-warnings --report-unused-disable-directives '{staged_files}'
     convention-guards:
       glob: "{apps,packages}/**/*.{ts,tsx,json,md,css}"
       run: bun scripts/test-affected.ts --guards {staged_files}
@@ -40,9 +36,9 @@ pre-commit:
       # which is where the overrides themselves live.
       glob: ["package.json", "**/package.json"]
       run: bun scripts/check-override-pins.ts
-    oxfmt-fix:
+    fmt-fix:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,md}"
-      run: bunx oxfmt '{staged_files}' && git update-index --again
+      run: bun fmt '{staged_files}' && git update-index --again
     docker-image-pinned:
       # Fail if a Dockerfile or docker-compose file pins to `:latest`, `:main`
       # (or any other floating tag we want to add). Pinned semver / digests

@@ -1,0 +1,31 @@
+{
+  // Run by `bun run lint:jsdoc` in CI only. bun lint has no jsdoc plugin, so
+  // eslint-plugin-jsdoc runs as a JS plugin under an alias: `jsdoc` is reserved.
+  "jsPlugins": [{ "name": "jsdoc-js", "specifier": "eslint-plugin-jsdoc" }],
+  "categories": { "correctness": "off" },
+  "rules": {
+    "jsdoc-js/check-access": "error",
+    "jsdoc-js/check-property-names": "error",
+    // knip reads `@public` to keep an export it would otherwise report as unused.
+    "jsdoc-js/check-tag-names": ["error", { "typed": true, "definedTags": ["public"] }],
+    "jsdoc-js/implements-on-classes": "error",
+    "jsdoc-js/no-bad-blocks": "error",
+    "jsdoc-js/no-blank-blocks": "error",
+    "jsdoc-js/no-defaults": "error",
+    "jsdoc-js/require-asterisk-prefix": "error",
+    "jsdoc-js/require-hyphen-before-param-description": "error",
+    "jsdoc-js/require-param-description": "error",
+    "jsdoc-js/require-param-name": "error",
+    "jsdoc-js/require-property": "error",
+    "jsdoc-js/require-property-description": "error",
+    "jsdoc-js/require-property-name": "error",
+    "jsdoc-js/require-property-type": "error",
+    "jsdoc-js/require-returns-description": "error",
+    "jsdoc-js/require-template-description": "error",
+    "jsdoc-js/require-throws-description": "error",
+    "jsdoc-js/require-throws-type": "error",
+    "jsdoc-js/require-yields": "error",
+    "jsdoc-js/require-yields-description": "error",
+    "jsdoc-js/require-yields-type": "error"
+  }
+}

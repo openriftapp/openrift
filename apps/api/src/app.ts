@@ -436,7 +436,7 @@ export function createApp(deps: AppDeps) {
     return new Response(null, {
       status: response.status,
       statusText: response.statusText,
-      headers: response.headers,
+      headers: [...response.headers],
     });
   });
 

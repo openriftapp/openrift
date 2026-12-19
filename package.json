@@ -21,11 +21,11 @@
     "dev:devtools": "DEV_HTTPS=1 VITE_DEVTOOLS=1 bun scripts/dev.ts",
     "dev:web": "turbo run dev --filter=web",
     "analyze": "bun run --cwd apps/web analyze",
-    "format": "oxfmt",
-    "lint": "bun run lint:oxlint && bun run lint:eslint && bun run lint:oxfmt",
-    "lint:oxlint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",
-    "lint:eslint": "bun run --cwd apps/web lint",
-    "lint:oxfmt": "oxfmt ./apps ./packages --check",
+    "format": "bun fmt",
+    "lint": "bun run lint:code && bun run lint:fmt",
+    "lint:code": "bun lint --no-script --type-aware --deny-warnings --report-unused-disable-directives",
+    "lint:fmt": "bun fmt --check ./apps ./packages",
+    "lint:jsdoc": "bun lint --no-script --config jsdoc.oxlintrc.json --deny-warnings apps packages",
     "lefthook": "lefthook",
     "db:migrate": "bun run --cwd packages/shared db:migrate",
     "db:schema": "bun --env-file=.env scripts/db-schema.ts",
@@ -61,14 +61,13 @@
     "@commitlint/types": "21.3.0",
     "@shadcn/lint": "0.2.5",
     "@tanstack/devtools-vite": "0.8.8",
+    "eslint-plugin-jsdoc": "65.8.7",
+    "eslint-plugin-react-compiler": "19.1.0-rc.2",
     "jscpd": "5.4.3",
     "knip": "6.56.2",
     "lcov-result-merger": "6.0.0",
     "lefthook": "2.3.3",
     "onnxruntime-node": "1.31.1",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
-    "oxlint-tsgolint": "7.0.2009",
     "sharp": "0.35.6",
     "syncpack": "15.5.0",
     "turbo": "2.11.17"
@@ -80,7 +79,7 @@
     "html2canvas": "npm:html2canvas-pro@2.6.7",
     "kysely": "0.29.10"
   },
-  "packageManager": "bun@1.4.3",
+  "packageManager": "bun@1.5.0",
   "//overrides": {
     "all": "Patch vulnerable transitive deps. Run `bun audit` after removing any to check if still needed. These notes sit outside `overrides` because bun records that block verbatim into bun.lock: bun >= 1.4 strips `//` keys when reading package.json but not when reading the lockfile, so a comment key inside `overrides` fails --frozen-lockfile in the Docker build.",
     "@tanstack/query-core": "Dedupe: query-db-collection and router-ssr-query peer-resolve an older query-core; TS treats identical-but-different-path type copies as distinct, collapsing createCollection generics to Record<string, unknown>.",
@@ -92,8 +91,6 @@
     "@swc/core",
     "@tailwindcss/oxide",
     "esbuild",
-    "msw",
-    "oxfmt",
-    "oxlint"
+    "msw"
   ]
 }
