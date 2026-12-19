@@ -84,8 +84,8 @@
     "import/no-mutable-exports": "off",
     "unicorn/no-null": "off",
     "unicorn/filename-case": "off", // TanStack Router uses $paramName.tsx for dynamic routes
-    "unicorn/number-literal-case": "off", // Conflicts with oxfmt
-    "unicorn/no-nested-ternary": "off", // Conflicts with oxfmt
+    "unicorn/number-literal-case": "off", // Conflicts with bun fmt
+    "unicorn/no-nested-ternary": "off", // Conflicts with bun fmt
     "unicorn/max-nested-calls": "off", // Fires on idiomatic Zod/oRPC schema builders (z.array(z.object({ ... }))) where nesting is the DSL
     "unicorn/text-encoding-identifier-case": ["warn", { "withDash": true }], // Prefer "utf-8" to match HTML spec
     "typescript/no-unnecessary-qualifier": "error",

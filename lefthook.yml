@@ -36,9 +36,9 @@ pre-commit:
       # which is where the overrides themselves live.
       glob: ["package.json", "**/package.json"]
       run: bun scripts/check-override-pins.ts
-    oxfmt-fix:
+    fmt-fix:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,md}"
-      run: bunx oxfmt '{staged_files}' && git update-index --again
+      run: bun fmt '{staged_files}' && git update-index --again
     docker-image-pinned:
       # Fail if a Dockerfile or docker-compose file pins to `:latest`, `:main`
       # (or any other floating tag we want to add). Pinned semver / digests
