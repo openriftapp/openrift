@@ -728,7 +728,7 @@ export const CardThumbnail = memo(function CardThumbnail({
             className={cn(
               "pointer-events-none absolute inset-0",
               fanReady && "pointer-events-auto cursor-pointer",
-              dimmed && "opacity-50",
+              dimmed && "brightness-50",
             )}
             onClick={(e) => {
               e.stopPropagation();
@@ -796,7 +796,7 @@ export const CardThumbnail = memo(function CardThumbnail({
         <ImageTarget
           className={cn(
             "bg-muted aspect-card relative block w-full overflow-hidden",
-            dimmed && "opacity-50",
+            dimmed && (otherPrintings.length > 0 ? "brightness-50" : "opacity-50"),
           )}
           style={{ borderRadius: CARD_BORDER_RADIUS }}
           ref={setFocusTarget}

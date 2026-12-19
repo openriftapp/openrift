@@ -361,6 +361,28 @@ describe("CardThumbnail siblings", () => {
     expect(rotating.parentElement).not.toHaveClass("pointer-events-auto");
   });
 
+  it("darkens dimmed fan layers without making them translucent", () => {
+    const front = makePrintingWithImage("RB1-001");
+    const sibling = makePrintingWithImage("RB1-001-foil");
+    const { container, getByRole } = render(
+      <CardThumbnail
+        printing={front}
+        onClick={() => {}}
+        showImages
+        dimmed
+        siblings={[front, sibling]}
+        display={{ ...baseDisplay, coarsePointer: false }}
+      />,
+    );
+
+    hoverTile(container);
+    const layer = container.querySelector('[style*="rotate: calc(var(--fan"]')?.parentElement;
+    expect(layer).toHaveClass("brightness-50");
+    expect(layer).not.toHaveClass("opacity-50");
+    expect(getByRole("button", { name: front.card.name })).toHaveClass("brightness-50");
+    expect(getByRole("button", { name: front.card.name })).not.toHaveClass("opacity-50");
+  });
+
   it("re-covers mounted sibling faces in black while the fan is closed", () => {
     const front = makePrintingWithImage("RB1-001");
     const sibling = makePrintingWithImage("RB1-001-foil");
