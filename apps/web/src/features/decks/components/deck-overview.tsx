@@ -96,7 +96,10 @@ import {
   statsFocusOpeningChance,
 } from "@/features/decks/lib/deck-stats-focus";
 import { zoneEmptyHint } from "@/features/decks/lib/deck-zone-labels";
-import { proxyCoverageByDeckEntry } from "@/features/decks/lib/proxy-print-scope";
+import {
+  proxyCoverageByDeckEntry,
+  rowOwnershipWithProxies,
+} from "@/features/decks/lib/proxy-print-scope";
 import { useDeckBuilderUiStore } from "@/features/decks/stores/deck-builder-ui-store";
 import { useDeckOverviewViewStore } from "@/features/decks/stores/deck-overview-view-store";
 import { useWorkbenchStore } from "@/features/decks/stores/workbench-store";
@@ -388,7 +391,8 @@ export function DeckOverview({
           : onHoverCard(null)
     : undefined;
 
-  const getOwnershipEntry = (card: DeckBuilderCard) => rowOwnership(ownershipData, card);
+  const getOwnershipEntry = (card: DeckBuilderCard) =>
+    rowOwnershipWithProxies(ownershipData, proxyCoverage, card);
   const overviewSortContext: DeckListSortContext = {
     getEntry: getOwnershipEntry,
     rarityOrder: enumOrders.rarities,
@@ -772,8 +776,7 @@ export function DeckOverview({
                 cards={cards}
                 format={deck.format}
                 violations={violations}
-                ownership={ownershipData}
-                proxyCoverage={proxyCoverage}
+                getEntry={getOwnershipEntry}
                 showOwnership={canPreferOwned && showBands}
                 showPrices={showListPrices}
                 showAllCopies={showAllCopies}

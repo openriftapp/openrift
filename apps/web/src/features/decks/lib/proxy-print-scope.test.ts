@@ -12,6 +12,7 @@ import {
   proxyCopyCount,
   proxyCoverageByDeckEntry,
   proxyPrintCards,
+  rowOwnershipWithProxies,
 } from "./proxy-print-scope";
 
 function ownershipFor(entries: [DeckBuilderCard, Partial<CardOwnership>][]) {
@@ -122,5 +123,27 @@ describe("countProxiesByCard", () => {
     expect(
       countProxiesByCard([{ printingId: "gone", groupId: null, isProxy: true }], printingsById),
     ).toEqual(new Map());
+  });
+});
+
+describe("rowOwnershipWithProxies", () => {
+  const main = stubDeckBuilderCard({ cardId: "jinx", quantity: 2 });
+  const side = stubDeckBuilderCard({ cardId: "jinx", quantity: 1, zone: "sideboard" as DeckZone });
+  const data = ownershipFor([
+    [main, { owned: 1, unowned: 1 }],
+    [side, { unowned: 1 }],
+  ]);
+  const coverage = new Map([[deckCardKey(main), 1]]);
+
+  it("adds the proxies covering the row to its entry", () => {
+    expect(rowOwnershipWithProxies(data, coverage, main)).toMatchObject({ owned: 1, proxies: 1 });
+  });
+
+  it("leaves a row no proxy covers unchanged", () => {
+    expect(rowOwnershipWithProxies(data, coverage, side)).toBe(rowOwnership(data, side));
+  });
+
+  it("returns nothing while ownership has not loaded", () => {
+    expect(rowOwnershipWithProxies(undefined, coverage, main)).toBeUndefined();
   });
 });

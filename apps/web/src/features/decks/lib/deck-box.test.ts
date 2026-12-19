@@ -128,7 +128,7 @@ describe("computeDeckBoxPlan", () => {
     const printing = stubPrinting({ cardId: "card-1" });
     const primary = stubCopy({ printingId: printing.printingId, collectionId: BINDER });
     const original = stubCopy({ printingId: printing.printingId, collectionId: SHOEBOX });
-    const proxy = stubCopy({ ...original, id: "proxy", isProxy: true });
+    const proxy = stubCopy({ ...original, id: "0-proxy", isProxy: true });
     const plan = computeDeckBoxPlan(
       inputFor({ printings: [printing], copies: [primary, original, proxy] }),
     );
@@ -137,6 +137,19 @@ describe("computeDeckBoxPlan", () => {
       [original.id, false],
       [proxy.id, true],
     ]);
+  });
+
+  it("takes a real copy before a proxy from an earlier collection", () => {
+    const printing = stubPrinting({ cardId: "card-1" });
+    const proxy = stubCopy({
+      printingId: printing.printingId,
+      collectionId: BINDER,
+      isProxy: true,
+    });
+    const original = stubCopy({ printingId: printing.printingId, collectionId: SHOEBOX });
+    const plan = computeDeckBoxPlan(inputFor({ printings: [printing], copies: [proxy, original] }));
+
+    expect(plan.slots[0]?.copy?.copyId).toBe(original.id);
   });
 
   it("lists slots in the deck's own card order, one per copy", () => {

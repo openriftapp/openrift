@@ -131,6 +131,10 @@ function candidateComparator(
     if (excluded !== 0) {
       return excluded;
     }
+    const proxy = Number(a.isProxy) - Number(b.isProxy);
+    if (proxy !== 0) {
+      return proxy;
+    }
     const pinned =
       Number(b.printingId === pinnedPrintingId) - Number(a.printingId === pinnedPrintingId);
     if (pinned !== 0) {

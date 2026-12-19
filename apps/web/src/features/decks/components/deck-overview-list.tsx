@@ -59,8 +59,7 @@ import type {
   DeckOverviewSort,
 } from "@/features/decks/lib/deck-overview-list-sort";
 import { sortDeckOverviewList } from "@/features/decks/lib/deck-overview-list-sort";
-import type { CardOwnership, DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
-import { rowOwnership } from "@/features/decks/lib/deck-ownership-types";
+import type { CardOwnership } from "@/features/decks/lib/deck-ownership-types";
 import type { StatsFocus } from "@/features/decks/lib/deck-stats-focus";
 import { cardMatchesStatsFocus } from "@/features/decks/lib/deck-stats-focus";
 import { zoneEmptyHint } from "@/features/decks/lib/deck-zone-labels";
@@ -140,8 +139,7 @@ interface DeckOverviewListProps {
   cards: DeckBuilderCard[];
   format: DeckFormat;
   violations: DeckViolation[];
-  ownership?: DeckOwnershipData;
-  proxyCoverage?: ReadonlyMap<string, number>;
+  getEntry: (card: DeckBuilderCard) => CardOwnership | undefined;
   showOwnership: boolean;
   showPrices: boolean;
   showAllCopies: boolean;
@@ -167,8 +165,7 @@ export function DeckOverviewList({
   cards,
   format,
   violations,
-  ownership,
-  proxyCoverage,
+  getEntry,
   showOwnership,
   showPrices,
   showAllCopies,
@@ -230,12 +227,6 @@ export function DeckOverviewList({
       hoverPrintingId:
         resolveHoverPrintingId?.(card.cardId, card.preferredPrintingId) ?? card.preferredPrintingId,
     };
-  };
-
-  const getEntry = (card: DeckBuilderCard) => {
-    const entry = rowOwnership(ownership, card);
-    const proxies = proxyCoverage?.get(deckCardKey(card));
-    return entry && proxies ? { ...entry, proxies } : entry;
   };
 
   const { data: borrowedLenders } = useBorrowedLenders();

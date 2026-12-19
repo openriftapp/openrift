@@ -3,7 +3,7 @@ import { isCountedZone } from "@openrift/shared/deck-zones";
 import type { CopyResponse } from "@openrift/shared/types/api/collection";
 
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
-import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
+import type { CardOwnership, DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
 import { rowOwnership } from "@/features/decks/lib/deck-ownership-types";
 
 export type ProxyPrintScope = "all" | "missing";
@@ -31,6 +31,16 @@ export function proxyCoverageByDeckEntry(
     }
   }
   return coverage;
+}
+
+export function rowOwnershipWithProxies(
+  data: Pick<DeckOwnershipData, "byDeckEntry"> | undefined,
+  proxyCoverage: ReadonlyMap<string, number>,
+  card: DeckBuilderCard,
+): CardOwnership | undefined {
+  const entry = rowOwnership(data, card);
+  const proxies = proxyCoverage.get(deckCardKey(card));
+  return entry && proxies ? { ...entry, proxies } : entry;
 }
 
 /**
