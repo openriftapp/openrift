@@ -3648,6 +3648,16 @@
   "decks_overview_pick_legend_hint": "Choisissez une Légende pour débloquer les Champions correspondants et remplir les Runes automatiquement.",
   "decks_overview_price_as_shown": "Tel qu'affiché",
   "decks_overview_prices_from": "Prix de {marketplace}",
+  "decks_overview_proxy_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} proxy",
+        "countPlural=*": "{count} proxies"
+      }
+    }
+  ],
   "decks_overview_ready_to_play": "Prêt à jouer",
   "decks_overview_sideboard": "Réserve",
   "decks_overview_sort_curve": "Ordre de courbe",

@@ -200,6 +200,9 @@ export function DeckBoxTab({
   };
 
   const complete = plan.neededTotal > 0 && plan.inBoxTotal === plan.neededTotal;
+  const proxiesInBox = plan.slots.filter(
+    (slot) => slot.state === "in-box" && slot.copy?.isProxy,
+  ).length;
   const anyMissing = plan.slots.some((slot) => slot.state === "missing");
 
   const slotRow = (card: DeckBuilderCard, slot: DeckBoxSlot) => {
@@ -306,6 +309,11 @@ export function DeckBoxTab({
             {homeCollectionName}
           </TextLink>
         </span>
+        {proxiesInBox > 0 && (
+          <span className="text-warning text-sm tabular-nums">
+            {m.decks_overview_proxy_count({ count: proxiesInBox })}
+          </span>
+        )}
         {complete && <Badge variant="success">{m.decks_overview_ready_to_play()}</Badge>}
       </div>
 
@@ -737,6 +745,7 @@ function SourcePicker({
           action: m.decks_overview_box_take_other({ card: legendDisplayName(card) }),
           prompt: m.decks_overview_box_take_prompt(),
         };
+  const showProxyStatus = slot.copy?.isProxy || slot.alternatives.some(({ copy }) => copy.isProxy);
   const byCollection = Map.groupBy(
     slot.alternatives,
     (alternative) => alternative.copy.collectionName,
@@ -790,7 +799,12 @@ function SourcePicker({
                   onSelect={() => pick(alternative.copy.copyId)}
                 >
                   <BoxCardThumb card={card} copy={alternative.copy} labels={labels} />
-                  <CopyDetails copy={alternative.copy} labels={labels} siblings={siblings} />
+                  <CopyDetails
+                    copy={alternative.copy}
+                    labels={labels}
+                    siblings={siblings}
+                    showProxyStatus={showProxyStatus}
+                  />
                   {alternative.count > 1 && (
                     <span className="text-muted-foreground ml-auto text-xs tabular-nums">
                       ×{alternative.count}
@@ -920,7 +934,7 @@ function BoxRow({
       <span className={cn("min-w-0 flex-1 truncate", muted && "text-muted-foreground")}>
         {legendDisplayName(card)}
       </span>
-      {copy && <CopyDetails copy={copy} labels={labels} siblings={siblings} />}
+      {copy && <CopyDetails copy={copy} labels={labels} siblings={siblings} muted={muted} />}
       {trailing}
     </div>
   );
@@ -930,10 +944,14 @@ function CopyDetails({
   copy,
   labels,
   siblings,
+  muted,
+  showProxyStatus = false,
 }: {
   copy: DeckBoxCopy;
   labels: BoxRowLabels;
   siblings: readonly VariantLabelPrinting[];
+  muted?: boolean;
+  showProxyStatus?: boolean;
 }) {
   const variant = printingVariantText(copy, siblings, labels);
   const parts: string[] = variant === "" ? [] : [variant];
@@ -942,7 +960,10 @@ function CopyDetails({
   } else if (copy.condition !== null) {
     parts.push(enumLabel(labels.conditions, copy.condition));
   }
-  if (parts.length === 0) {
+  if (showProxyStatus && !copy.isProxy) {
+    parts.push(m.collections_bulk_details_proxy_no());
+  }
+  if (parts.length === 0 && !copy.isProxy) {
     return null;
   }
   return (
@@ -958,6 +979,14 @@ function CopyDetails({
         }
       >
         {parts.join(" · ")}
+        {copy.isProxy && (
+          <>
+            {parts.length > 0 && " · "}
+            <span className={muted ? "text-locked" : "text-warning"}>
+              {m.collections_copies_marker_proxy()}
+            </span>
+          </>
+        )}
       </TooltipTrigger>
       <TooltipContent side="top" className="text-xs">
         {copy.grade === null

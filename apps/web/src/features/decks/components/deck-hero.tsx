@@ -6,6 +6,7 @@ import { Link } from "@tanstack/react-router";
 import {
   BoxIcon,
   CheckCircle2Icon,
+  CopyIcon,
   HandHeartIcon,
   LockIcon,
   LogInIcon,
@@ -46,6 +47,7 @@ interface DeckHeroProps {
   cover?: { thumbnail: string; position: number | null };
   domainDistribution: { domain: string; count: number }[];
   ownershipData?: DeckOwnershipData;
+  proxyCount?: number;
   hideValue?: boolean;
   marketplace: Marketplace;
   showSignIn?: boolean;
@@ -160,6 +162,7 @@ export function DeckHero({
   cover,
   domainDistribution,
   ownershipData,
+  proxyCount = 0,
   hideValue,
   marketplace,
   showSignIn,
@@ -417,6 +420,12 @@ export function DeckHero({
                         <span className="tabular-nums">
                           {m.decks_overview_hero_borrowed({ count: borrowedCount })}
                         </span>
+                      </span>
+                    )}
+                    {proxyCount > 0 && (
+                      <span className={cn(CHIP_CLASS, "text-warning tabular-nums")}>
+                        <CopyIcon className="size-3" />
+                        {m.decks_overview_proxy_count({ count: proxyCount })}
                       </span>
                     )}
                     {showSignIn && (

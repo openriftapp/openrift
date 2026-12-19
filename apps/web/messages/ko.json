@@ -3647,6 +3647,16 @@
   "decks_overview_pick_legend_hint": "전설을 고르면 어울리는 챔피언이 열리고 룬이 자동으로 채워집니다.",
   "decks_overview_price_as_shown": "표시된 대로",
   "decks_overview_prices_from": "{marketplace} 기준 가격",
+  "decks_overview_proxy_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "프록시 {count}장",
+        "countPlural=*": "프록시 {count}장"
+      }
+    }
+  ],
   "decks_overview_ready_to_play": "바로 플레이 가능",
   "decks_overview_sideboard": "보조 덱",
   "decks_overview_sort_curve": "커브 순",

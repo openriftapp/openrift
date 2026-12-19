@@ -124,6 +124,21 @@ describe("computeDeckBoxPlan", () => {
     expect(missingSlots(plan)).toBe(0);
   });
 
+  it("offers a real copy and a proxy of the same printing in the same collection", () => {
+    const printing = stubPrinting({ cardId: "card-1" });
+    const primary = stubCopy({ printingId: printing.printingId, collectionId: BINDER });
+    const original = stubCopy({ printingId: printing.printingId, collectionId: SHOEBOX });
+    const proxy = stubCopy({ ...original, id: "proxy", isProxy: true });
+    const plan = computeDeckBoxPlan(
+      inputFor({ printings: [printing], copies: [primary, original, proxy] }),
+    );
+
+    expect(plan.slots[0]?.alternatives.map(({ copy }) => [copy.copyId, copy.isProxy])).toEqual([
+      [original.id, false],
+      [proxy.id, true],
+    ]);
+  });
+
   it("lists slots in the deck's own card order, one per copy", () => {
     const first = stubPrinting({ cardId: "card-1", shortCode: "OGS-005" });
     const second = stubPrinting({ cardId: "card-2", shortCode: "OGS-001" });

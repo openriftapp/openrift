@@ -1,3 +1,4 @@
+import { deckCardKey } from "@openrift/shared/deck-cards";
 import { isCountedZone } from "@openrift/shared/deck-zones";
 import type { CopyResponse } from "@openrift/shared/types/api/collection";
 
@@ -6,6 +7,31 @@ import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-type
 import { rowOwnership } from "@/features/decks/lib/deck-ownership-types";
 
 export type ProxyPrintScope = "all" | "missing";
+
+/** Allocate personal proxies to missing copies once across the deck's zones. */
+export function proxyCoverageByDeckEntry(
+  cards: readonly DeckBuilderCard[],
+  proxiesByCard: ReadonlyMap<string, number> | undefined,
+  missingFor: (card: DeckBuilderCard) => number,
+): Map<string, number> {
+  const coverage = new Map<string, number>();
+  if (!proxiesByCard?.size) {
+    return coverage;
+  }
+  const proxiesLeft = new Map(proxiesByCard);
+  for (const card of cards) {
+    if (!isCountedZone(card.zone)) {
+      continue;
+    }
+    const available = proxiesLeft.get(card.cardId) ?? 0;
+    const covered = Math.min(missingFor(card), available);
+    if (covered > 0) {
+      coverage.set(deckCardKey(card), covered);
+      proxiesLeft.set(card.cardId, available - covered);
+    }
+  }
+  return coverage;
+}
 
 /**
  * The rows a proxy sheet prints. Missing rows keep their printing and print the unowned copies,
@@ -20,15 +46,13 @@ export function proxyPrintCards(
   if (scope === "all") {
     return cards;
   }
-  const proxiesLeft = new Map(proxiesByCard);
+  const missingFor = (card: DeckBuilderCard) => rowOwnership(ownership, card)?.unowned ?? 0;
+  const coverage = proxyCoverageByDeckEntry(cards, proxiesByCard, missingFor);
   return cards.flatMap((card) => {
     if (!isCountedZone(card.zone)) {
       return [];
     }
-    const unowned = rowOwnership(ownership, card)?.unowned ?? 0;
-    const covered = Math.min(unowned, proxiesLeft.get(card.cardId) ?? 0);
-    proxiesLeft.set(card.cardId, (proxiesLeft.get(card.cardId) ?? 0) - covered);
-    const quantity = unowned - covered;
+    const quantity = missingFor(card) - (coverage.get(deckCardKey(card)) ?? 0);
     return quantity > 0 ? [{ ...card, quantity }] : [];
   });
 }

@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangleIcon,
   CheckIcon,
+  CopyIcon,
   HandHeartIcon,
   LockIcon,
   PlusIcon,
@@ -140,6 +141,7 @@ interface DeckOverviewListProps {
   format: DeckFormat;
   violations: DeckViolation[];
   ownership?: DeckOwnershipData;
+  proxyCoverage?: ReadonlyMap<string, number>;
   showOwnership: boolean;
   showPrices: boolean;
   showAllCopies: boolean;
@@ -166,6 +168,7 @@ export function DeckOverviewList({
   format,
   violations,
   ownership,
+  proxyCoverage,
   showOwnership,
   showPrices,
   showAllCopies,
@@ -229,7 +232,11 @@ export function DeckOverviewList({
     };
   };
 
-  const getEntry = (card: DeckBuilderCard) => rowOwnership(ownership, card);
+  const getEntry = (card: DeckBuilderCard) => {
+    const entry = rowOwnership(ownership, card);
+    const proxies = proxyCoverage?.get(deckCardKey(card));
+    return entry && proxies ? { ...entry, proxies } : entry;
+  };
 
   const { data: borrowedLenders } = useBorrowedLenders();
   const reserved = reservedListCells(cards, getEntry, {
@@ -776,6 +783,7 @@ const COPY_STATUS_ICONS = {
   owned: CheckIcon,
   borrowed: HandHeartIcon,
   locked: LockIcon,
+  proxy: CopyIcon,
   missing: XIcon,
 } as const;
 
@@ -788,6 +796,7 @@ const COPY_STATUS_LABELS = {
   owned: () => m.decks_overview_own_owned(),
   borrowed: () => m.decks_overview_own_borrowed(),
   locked: () => m.decks_overview_own_locked(),
+  proxy: () => m.collections_copies_marker_proxy(),
   missing: () => m.decks_overview_own_missing(),
 } as const;
 
@@ -807,22 +816,25 @@ function OwnershipCell({
   lenders: readonly BorrowedLender[];
 }) {
   const status = copyIndex === undefined ? undefined : copyOwnershipStatus(entry, copyIndex);
-  const warn = status === undefined ? entry.unowned > 0 : status === "missing";
+  const proxies = entry.proxies ?? 0;
+  const proxyLabel =
+    status === undefined && proxies > 0 ? m.decks_overview_proxy_count({ count: proxies }) : "";
+  const statusLabel = status ? COPY_STATUS_LABELS[status]() : proxyLabel;
+  const whereCopies = m.decks_overview_own_where_copies({ card: cardName });
+  const warn =
+    status === undefined ? entry.unowned > proxies : status === "missing" || status === "proxy";
 
   return (
     <Popover>
       <PopoverTrigger
-        aria-label={
-          status
-            ? `${COPY_STATUS_LABELS[status]()}. ${m.decks_overview_own_where_copies({ card: cardName })}`
-            : m.decks_overview_own_where_copies({ card: cardName })
-        }
+        aria-label={statusLabel ? `${statusLabel}. ${whereCopies}` : whereCopies}
         onClick={(event) => event.stopPropagation()}
         className={cn(
           "focus-visible:ring-ring hover:bg-muted flex shrink-0 cursor-pointer items-center justify-end gap-1 rounded-sm px-1 tabular-nums focus-visible:ring-2 focus-visible:outline-none",
           warn ? "text-warning" : "text-muted-foreground",
         )}
       >
+        {proxyLabel && <span className="text-warning whitespace-nowrap">{proxyLabel}</span>}
         <span className="flex w-8 justify-end">
           {status ? <CopyStatusIcon status={status} /> : `${entry.owned}/${entry.needed}`}
         </span>

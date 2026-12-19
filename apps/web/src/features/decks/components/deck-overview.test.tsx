@@ -88,6 +88,9 @@ vi.mock("@/features/decks/components/format-config-card", () => ({
 vi.mock("@/features/decks/hooks/use-ownership-band-sources", () => ({
   useOwnershipBandSources: () => undefined,
 }));
+vi.mock("@/features/decks/hooks/use-proxy-copies-by-card", () => ({
+  useProxyCopiesByCard: () => undefined,
+}));
 vi.mock("@/features/decks/components/deck-test-bench", () => ({ DeckTestBench: () => null }));
 vi.mock("@/features/decks/components/deck-box-tab", () => ({ DeckBoxTab: () => null }));
 vi.mock("@/features/decks/components/deck-builder-intro-banner", () => ({
