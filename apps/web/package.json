@@ -14,8 +14,7 @@
     "start:lh": "COMPRESS=1 bun run build && bun run start",
     "routes:generate": "tsr generate",
     "paraglide:compile": "paraglide-js compile --project ./project.inlang --outdir ./.paraglide-types --output-structure locale-modules --no-emit-ts-declarations",
-    "typecheck": "bun run routes:generate && bun run paraglide:compile && tsgo -b",
-    "lint": "eslint . --max-warnings=0"
+    "typecheck": "bun run routes:generate && bun run paraglide:compile && tsgo -b"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -102,8 +101,6 @@
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
     "babel-plugin-react-compiler": "1.0.0",
-    "eslint": "10.17.0",
-    "eslint-plugin-react-compiler": "19.1.0-rc.2",
     "flag-icons": "7.9.0",
     "happy-dom": "21.0.4",
     "jsdom": "31.3.0",
@@ -111,7 +108,6 @@
     "seroval": "1.9.4",
     "sonda": "0.14.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
     "vite": "8.4.4",
     "vitest": "5.1.2"
   },

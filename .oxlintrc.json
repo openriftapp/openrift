@@ -11,7 +11,7 @@
     "jsx-a11y",
     "promise"
   ],
-  "jsPlugins": ["./scripts/oxlint-plugin.ts", "@shadcn/lint"],
+  "jsPlugins": ["./scripts/oxlint-plugin.ts", "@shadcn/lint", "eslint-plugin-react-compiler"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -643,6 +643,19 @@
       "files": ["apps/web/src/components/ui/**", "apps/web/src/**/*.test.tsx"],
       "rules": {
         "shadcn/no-restyle": "off"
+      }
+    },
+    {
+      // Only apps/web builds with the React Compiler.
+      "files": ["apps/web/src/**"],
+      "rules": {
+        "react-compiler/react-compiler": "error"
+      }
+    },
+    {
+      "files": ["apps/web/src/components/ui/sidebar.tsx", "apps/web/src/lib/virtualizer-fresh.ts"],
+      "rules": {
+        "react-compiler/react-compiler": "off"
       }
     }
   ]

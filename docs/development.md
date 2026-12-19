@@ -144,12 +144,12 @@ docker exec openrift-db-1 psql -U openrift -c "SELECT count(*) FROM cards;"
 ## Linting and Formatting
 
 ```bash
-bun lint          # Full lint: oxlint, then ESLint (React Compiler rules), then oxfmt
+bun lint          # Full lint: oxlint (including the React Compiler rule), then oxfmt
 bun lint:oxlint   # Run oxlint with --fix
 bun lint:oxfmt    # Run oxfmt on apps/ and packages/
 ```
 
-[Lefthook](https://github.com/evilmartians/lefthook) runs pre-commit hooks automatically: TypeScript type checking, oxlint, ESLint (React Compiler rules), and oxfmt. Commit messages are validated by [commitlint](https://commitlint.js.org/) to enforce [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:`, etc.).
+[Lefthook](https://github.com/evilmartians/lefthook) runs pre-commit hooks automatically: TypeScript type checking, oxlint (including the React Compiler rule), and oxfmt. Commit messages are validated by [commitlint](https://commitlint.js.org/) to enforce [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:`, etc.).
 
 ## Environment Variables
 

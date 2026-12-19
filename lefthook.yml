@@ -21,10 +21,6 @@ pre-commit:
           bun run --cwd apps/web paraglide:compile
         fi
         bunx oxlint --type-aware --deny-warnings --report-unused-disable-directives '{staged_files}'
-    eslint-check:
-      glob: "*.{js,ts,jsx,tsx}"
-      root: "apps/web/"
-      run: bunx eslint --no-warn-ignored '{staged_files}'
     convention-guards:
       glob: "{apps,packages}/**/*.{ts,tsx,json,md,css}"
       run: bun scripts/test-affected.ts --guards {staged_files}
