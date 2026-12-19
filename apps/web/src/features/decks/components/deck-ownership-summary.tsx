@@ -62,8 +62,8 @@ export function DeckOwnershipSummary({
     entry.borrowed,
     entry.locked,
   );
-  const incoming = Math.min(entry.incoming, ownership.missing);
   const band = withProxyCoverage(ownership, entry.proxies ?? 0);
+  const incoming = Math.min(entry.incoming, band.missing);
   const missing = band.missing - incoming;
   return (
     <div className="pb-2">

@@ -310,7 +310,7 @@ export function DeckBoxTab({
           </TextLink>
         </span>
         {proxiesInBox > 0 && (
-          <span className="text-warning text-sm tabular-nums">
+          <span className="text-muted-foreground text-sm tabular-nums">
             {m.decks_overview_proxy_count({ count: proxiesInBox })}
           </span>
         )}
@@ -745,7 +745,6 @@ function SourcePicker({
           action: m.decks_overview_box_take_other({ card: legendDisplayName(card) }),
           prompt: m.decks_overview_box_take_prompt(),
         };
-  const showProxyStatus = slot.copy?.isProxy || slot.alternatives.some(({ copy }) => copy.isProxy);
   const byCollection = Map.groupBy(
     slot.alternatives,
     (alternative) => alternative.copy.collectionName,
@@ -799,12 +798,7 @@ function SourcePicker({
                   onSelect={() => pick(alternative.copy.copyId)}
                 >
                   <BoxCardThumb card={card} copy={alternative.copy} labels={labels} />
-                  <CopyDetails
-                    copy={alternative.copy}
-                    labels={labels}
-                    siblings={siblings}
-                    showProxyStatus={showProxyStatus}
-                  />
+                  <CopyDetails copy={alternative.copy} labels={labels} siblings={siblings} />
                   {alternative.count > 1 && (
                     <span className="text-muted-foreground ml-auto text-xs tabular-nums">
                       ×{alternative.count}
@@ -945,13 +939,11 @@ function CopyDetails({
   labels,
   siblings,
   muted,
-  showProxyStatus = false,
 }: {
   copy: DeckBoxCopy;
   labels: BoxRowLabels;
   siblings: readonly VariantLabelPrinting[];
   muted?: boolean;
-  showProxyStatus?: boolean;
 }) {
   const variant = printingVariantText(copy, siblings, labels);
   const parts: string[] = variant === "" ? [] : [variant];
@@ -959,9 +951,6 @@ function CopyDetails({
     parts.push(m.decks_overview_box_graded({ grade: copy.grade }));
   } else if (copy.condition !== null) {
     parts.push(enumLabel(labels.conditions, copy.condition));
-  }
-  if (showProxyStatus && !copy.isProxy) {
-    parts.push(m.collections_bulk_details_proxy_no());
   }
   if (parts.length === 0 && !copy.isProxy) {
     return null;

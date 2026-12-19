@@ -59,7 +59,6 @@ export function addProxyCoverageToBands(
   bands: ReadonlyMap<string, OwnershipBandSegments>,
   proxiesByCard: ReadonlyMap<string, number> | undefined,
 ): ReadonlyMap<string, OwnershipBandSegments> {
-  // The grid allocates owned printings for its current display preferences.
   const coverage = proxyCoverageByDeckEntry(
     cards,
     proxiesByCard,
@@ -313,7 +312,7 @@ function realOwnershipBandTitle(quantity: number, segments: OwnershipBandSegment
   const { exact, other, borrowed, locked } = segments;
   const needed = Math.max(0, quantity);
   if (needed > 0 && exact + other + borrowed + locked === 0) {
-    return segments.missing > 0 ? m.decks_overview_missing_title({ count: segments.missing }) : "";
+    return "";
   }
   const lockedSuffix = locked === 0 ? "" : m.decks_overview_band_suffix_locked({ count: locked });
   const borrowedSuffix =

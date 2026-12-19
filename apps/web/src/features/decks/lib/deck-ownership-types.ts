@@ -23,7 +23,6 @@ export interface CardOwnership {
   owned: number;
   shortfall: number;
   unowned: number;
-  /** Number of missing copies covered by a proxy in the deck overview. */
   proxies?: number;
   locked: number;
   lockedLoaned: number;

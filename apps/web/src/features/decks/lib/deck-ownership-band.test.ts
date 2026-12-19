@@ -57,7 +57,7 @@ describe("addProxyCoverageToBands", () => {
     const proxyBand = display.get(deckCardKey(proxyOnly));
     const missingBand = ownershipBandSegments(2, 0, 0);
     expect(proxyBand).toEqual({ ...missingBand, proxy: 1, missing: 1 });
-    expect(ownershipBandTitle(2, proxyBand ?? missingBand)).toBe("Missing cards (1) · 1 proxy");
+    expect(ownershipBandTitle(2, proxyBand ?? missingBand)).toBe("1 proxy");
     expect(display.has(deckCardKey(missing))).toBe(false);
     expect(bands.has(deckCardKey(proxyOnly))).toBe(false);
   });

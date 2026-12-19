@@ -34,6 +34,9 @@ export function OwnershipBand({
       {band.locked > 0 && (
         <span className="bg-locked" style={{ flexGrow: band.locked, flexBasis: 0 }} />
       )}
+      {band.proxy !== undefined && band.proxy > 0 && (
+        <span className="bg-warning" style={{ flexGrow: band.proxy, flexBasis: 0 }} />
+      )}
       {band.missing > 0 && <span style={{ flexGrow: band.missing, flexBasis: 0 }} />}
     </span>
   );
