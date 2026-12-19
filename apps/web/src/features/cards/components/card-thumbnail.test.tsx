@@ -87,6 +87,64 @@ function queryFanCover(container: HTMLElement) {
   return container.querySelector(".pointer-events-none.absolute.inset-0.bg-black");
 }
 
+describe("CardThumbnail proportional dimming", () => {
+  it("dims the proxy share of the image while keeping the selection controls outside the image", () => {
+    const printing = makePrintingWithImage("mixed");
+    const { container, rerender } = render(
+      <CardThumbnail
+        printing={printing}
+        onClick={() => {}}
+        showImages
+        display={baseDisplay}
+        dimmedFraction={0.25}
+        imageOverlay={<span data-testid="selection-overlay" />}
+      />,
+    );
+    const target = container.querySelector<HTMLElement>(".aspect-card.relative.block");
+    expect(target?.style.maskImage).toBe("");
+    expect(target?.querySelector<HTMLElement>("span[class~='bg-black/50']")?.style.width).toBe(
+      "25%",
+    );
+    expect(target?.contains(container.querySelector('[data-testid="selection-overlay"]'))).toBe(
+      false,
+    );
+
+    rerender(
+      <CardThumbnail
+        printing={printing}
+        onClick={() => {}}
+        showImages
+        display={baseDisplay}
+        dimmedFraction={0}
+      />,
+    );
+    expect(target?.querySelector("span[class~='bg-black/50']")).toBeNull();
+  });
+
+  it("keeps fanned printings opaque behind their own dimming overlay", () => {
+    const front = makePrintingWithImage("mixed");
+    const sibling = makePrintingWithImage("mixed-foil");
+    const { container } = render(
+      <CardThumbnail
+        printing={front}
+        siblings={[front, sibling]}
+        onClick={() => {}}
+        showImages
+        display={baseDisplay}
+        dimmedFraction={0.5}
+      />,
+    );
+    hoverTile(container);
+    const siblingImage = container.querySelector('img[src*="mixed-foil-image"]');
+    const clipper = siblingImage?.closest<HTMLElement>(".aspect-card");
+    expect(clipper?.querySelector<HTMLElement>("span[class~='bg-black/50']")?.style.width).toBe(
+      "50%",
+    );
+    expect(container.querySelector("[style*='mask-image']")).toBeNull();
+    expect(container.querySelector(".opacity-50")).toBeNull();
+  });
+});
+
 describe("CardThumbnail siblings", () => {
   it("mounts sibling thumbnails on first hover, not on mount", () => {
     const front = makePrintingWithImage("RB1-001");

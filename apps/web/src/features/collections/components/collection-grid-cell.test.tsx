@@ -74,18 +74,20 @@ interface StripProbeProps {
 vi.mock("@/features/cards/components/card-cell", () => ({
   CardCell: ({
     dimmed,
+    dimmedFraction,
     imageOverlay,
     strip,
     wrap,
     contextMenu,
   }: {
     dimmed?: boolean;
+    dimmedFraction?: number;
     imageOverlay?: ReactNode;
     strip?: ReactElement<StripProbeProps>;
     wrap?: ReactNode;
     contextMenu?: ReactElement<{ addTargetName?: string }>;
   }) => (
-    <div data-testid="collection-cell" data-dimmed={dimmed}>
+    <div data-testid="collection-cell" data-dimmed={dimmed} data-dimmed-fraction={dimmedFraction}>
       {contextMenu ? (
         <div
           data-testid="cell-menu"
@@ -274,17 +276,33 @@ describe("CollectionGridCell copy dimming", () => {
     expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", dimmed);
   });
 
-  it("keeps a stack bright while it holds a real copy", () => {
+  it("dims half a stack holding one real copy and one proxy", () => {
     renderStripCell({ stacked: true, mode: "browse" });
 
     expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "false");
+    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed-fraction", "0.5");
+  });
+
+  it("uses every printing's copies when the tile represents a card", () => {
+    renderStripCell({
+      stacked: true,
+      mode: "browse",
+      dataView: "cards",
+      siblings: [printingX, printingY],
+    });
+
+    expect(screen.getByTestId("collection-cell")).toHaveAttribute(
+      "data-dimmed-fraction",
+      String(1 / 3),
+    );
   });
 
   it("dims a stack of only proxies though the collection counts them", () => {
     proxyCopyIds.add("cx2");
     renderStripCell({ stacked: true, mode: "browse" });
 
-    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "true");
+    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "false");
+    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed-fraction", "1");
   });
 });
 

@@ -28,6 +28,7 @@ export interface CardCellProps {
   imageBadge?: ReactNode;
 
   dimmed?: boolean;
+  dimmedFraction?: number;
   checked?: boolean;
   banDisplay?: "label" | "overlay" | "none";
 
@@ -59,6 +60,7 @@ export function CardCell({
   imageOverlay,
   imageBadge,
   dimmed,
+  dimmedFraction,
   checked,
   banDisplay,
   dragData,
@@ -87,6 +89,7 @@ export function CardCell({
       siblings={siblings}
       priceRange={priceRange}
       dimmed={dimmed}
+      dimmedFraction={dimmedFraction}
       checked={checked}
       banDisplay={banDisplay}
       belowLabel={belowLabel}
