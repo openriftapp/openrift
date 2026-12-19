@@ -26,7 +26,7 @@ const englishMessages = path.resolve(import.meta.dirname, "./src/test/paraglide-
 const allMessages = path.join(paraglideDir, "messages.js");
 
 // Every test file re-evaluates the 20 MB of generated messages, and half of
-// those bytes are JSDoc that only tsgo reads.
+// those bytes are JSDoc that only tsc reads.
 const stripParaglideJsdoc: Plugin = {
   name: "strip-paraglide-jsdoc",
   transform(code, id) {

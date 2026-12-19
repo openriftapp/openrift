@@ -10,7 +10,7 @@
     "dev": "bun --env-file=../../.env --watch src/index.ts",
     "dev:prod": "API_INTERNAL_URL=https://openrift.app SITE_URL=https://openrift.app bun --env-file=../../.env --watch src/index.ts",
     "start": "bun --env-file=../../.env src/index.ts",
-    "typecheck": "tsgo --noEmit -p tsconfig.test.json"
+    "typecheck": "tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
     "@openrift/shared": "workspace:*",
@@ -21,9 +21,8 @@
   },
   "devDependencies": {
     "@types/bun": "1.5.0",
-    "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "@vitest/coverage-v8": "5.1.2",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }

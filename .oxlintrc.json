@@ -53,7 +53,7 @@
     "typescript/no-unnecessary-boolean-literal-compare": "off", // 45, cosmetic
     "typescript/no-unnecessary-template-expression": "off", // autofix drops the parentheses and silently changes what a log line prints
     "typescript/no-unnecessary-type-arguments": "off", // 34, cosmetic
-    "typescript/no-unnecessary-type-assertion": "off", // disagrees with tsgo about which assertions are load-bearing; its autofix broke typecheck in ~20 places
+    "typescript/no-unnecessary-type-assertion": "off", // disagrees with tsc about which assertions are load-bearing; its autofix broke typecheck in ~20 places
     "typescript/no-unnecessary-type-conversion": "off", // 36, cosmetic
     "typescript/no-unnecessary-type-parameters": "off", // 6, same
     "typescript/no-unsafe-type-assertion": "off", // flags every deliberate downcast, not an `any` leak

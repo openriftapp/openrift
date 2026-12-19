@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import ts from "typescript";
+import type { Node } from "oxc-parser";
+import { parseSync, visitorKeys } from "oxc-parser";
 import { describe, expect, it } from "vitest";
 
 const SRC = import.meta.dirname;
@@ -105,84 +106,91 @@ function offendersExcept(
     });
 }
 
-function copyLiterals(file: string, returnsCopy = false): string[] {
+function parseSource(file: string): { source: string; program: Node } {
   const source = readFileSync(file, "utf-8");
-  const kind = file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind);
+  return { source, program: parseSync(file, source).program };
+}
+
+function walk(node: Node, enter: (node: Node, parent?: Node) => void, parent?: Node): void {
+  enter(node, parent);
+  for (const key of visitorKeys[node.type] ?? []) {
+    const value: unknown = (node as unknown as Record<string, unknown>)[key];
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (typeof child === "object" && child !== null && "type" in child) {
+        walk(child as Node, enter, node);
+      }
+    }
+  }
+}
+
+function stringText(node: Node): string | undefined {
+  if (node.type === "Literal" && typeof node.value === "string") {
+    return node.value;
+  }
+  if (node.type === "TemplateLiteral" && node.expressions.length === 0) {
+    return node.quasis[0]?.value.cooked ?? undefined;
+  }
+  return undefined;
+}
+
+function copyLiterals(file: string, returnsCopy = false): string[] {
+  const { source, program } = parseSource(file);
+  const text = (node: Node) => source.slice(node.start, node.end);
   const found: string[] = [];
-  const isProse = (text: string) =>
-    (text.replaceAll(/&#?\w+;/gu, "").match(/\b[a-z]{3,}\b/gu) ?? []).some(
+  const isProse = (value: string) =>
+    (value.replaceAll(/&#?\w+;/gu, "").match(/\b[a-z]{3,}\b/gu) ?? []).some(
       (word) => !KEY_CAPS.has(word),
     );
-  const hasWord = (text: string) =>
-    isProse(text) ||
-    (text.match(/\b[A-Z][a-z]{2,}\b/gu) ?? []).some((word) => !NON_WORDS.has(word));
-  const visit = (node: ts.Node) => {
-    if (ts.isJsxText(node) && hasWord(node.getText())) {
-      found.push(node.getText().trim());
+  const hasWord = (value: string) =>
+    isProse(value) ||
+    (value.match(/\b[A-Z][a-z]{2,}\b/gu) ?? []).some((word) => !NON_WORDS.has(word));
+  walk(program, (node, parent) => {
+    if (node.type === "JSXText" && hasWord(text(node))) {
+      found.push(text(node).trim());
     }
-    if (
-      ts.isJsxAttribute(node) &&
-      node.initializer !== undefined &&
-      ts.isStringLiteral(node.initializer)
-    ) {
-      const name = node.name.getText();
-      const value = node.initializer.text;
+    if (node.type === "JSXAttribute" && node.value?.type === "Literal") {
+      const name = text(node.name);
+      const { value } = node.value;
       const copy = COPY_ATTRIBUTES.has(name) && hasWord(value);
       const sample = SAMPLE_ATTRIBUTES.has(name) && isProse(value) && !SAMPLE_VALUE.test(value);
       if (copy || sample) {
-        found.push(`${name}=${node.initializer.getText()}`);
+        found.push(`${name}=${text(node.value)}`);
+      }
+    }
+    if (node.type === "ReturnStatement" && returnsCopy && node.argument !== null) {
+      const value = stringText(node.argument);
+      if (value !== undefined && /\s/u.test(value) && isProse(value)) {
+        found.push(`return ${text(node.argument)}`);
       }
     }
     if (
-      ts.isReturnStatement(node) &&
-      returnsCopy &&
-      node.expression !== undefined &&
-      (ts.isStringLiteral(node.expression) ||
-        ts.isNoSubstitutionTemplateLiteral(node.expression)) &&
-      /\s/u.test(node.expression.text) &&
-      isProse(node.expression.text)
+      node.type === "JSXExpressionContainer" &&
+      parent?.type === "JSXElement" &&
+      node.expression.type === "TemplateLiteral" &&
+      node.expression.expressions.length > 0
     ) {
-      found.push(`return ${node.expression.getText()}`);
-    }
-    if (
-      ts.isJsxExpression(node) &&
-      ts.isJsxElement(node.parent) &&
-      node.expression !== undefined &&
-      ts.isTemplateExpression(node.expression)
-    ) {
-      const text = [
-        node.expression.head.text,
-        ...node.expression.templateSpans.map((span) => span.literal.text),
-      ].join(" ");
-      if (/\s/u.test(text) && isProse(text)) {
-        found.push(node.getText());
+      const value = node.expression.quasis.map((quasi) => quasi.value.cooked ?? "").join(" ");
+      if (/\s/u.test(value) && isProse(value)) {
+        found.push(text(node));
       }
     }
-    if (
-      ts.isCallExpression(node) &&
-      returnsCopy &&
-      /\berrors\.push$/u.test(node.expression.getText()) &&
-      node.arguments[0] !== undefined &&
-      (ts.isStringLiteral(node.arguments[0]) ||
-        ts.isNoSubstitutionTemplateLiteral(node.arguments[0]) ||
-        ts.isTemplateExpression(node.arguments[0]))
-    ) {
-      found.push(`errors.push(${node.arguments[0].getText()})`);
+    if (node.type === "CallExpression") {
+      const [first] = node.arguments;
+      if (
+        first === undefined ||
+        (first.type !== "TemplateLiteral" && stringText(first) === undefined)
+      ) {
+        return;
+      }
+      const callee = text(node.callee);
+      if (returnsCopy && /\berrors\.push$/u.test(callee)) {
+        found.push(`errors.push(${text(first)})`);
+      }
+      if (/^toast(?:\.\w+)?$/u.test(callee)) {
+        found.push(text(first));
+      }
     }
-    if (
-      ts.isCallExpression(node) &&
-      /^toast(?:\.\w+)?$/u.test(node.expression.getText()) &&
-      node.arguments[0] !== undefined &&
-      (ts.isStringLiteral(node.arguments[0]) ||
-        ts.isTemplateExpression(node.arguments[0]) ||
-        ts.isNoSubstitutionTemplateLiteral(node.arguments[0]))
-    ) {
-      found.push(node.arguments[0].getText());
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sf);
+  });
   return found;
 }
 
@@ -567,17 +575,6 @@ describe("generic helpers", () => {
 });
 
 describe("mutations and jobs", () => {
-  const parse = (file: string) => {
-    const kind = file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-    return ts.createSourceFile(
-      file,
-      readFileSync(file, "utf-8"),
-      ts.ScriptTarget.Latest,
-      true,
-      kind,
-    );
-  };
-
   it(
     "names job kinds only through the shared job-run-kinds constants",
     async () => {
@@ -585,16 +582,12 @@ describe("mutations and jobs", () => {
       const kinds = new Set<string>([...Object.values(JOB_KIND), ...META_JOB_KINDS]);
       const literalKinds = (file: string) => {
         const found: string[] = [];
-        const visit = (node: ts.Node) => {
-          if (
-            (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
-            kinds.has(node.text)
-          ) {
-            found.push(`${relative(file)}: ${node.text}`);
+        walk(parseSource(file).program, (node) => {
+          const value = stringText(node);
+          if (value !== undefined && kinds.has(value)) {
+            found.push(`${relative(file)}: ${value}`);
           }
-          ts.forEachChild(node, visit);
-        };
-        visit(parse(file));
+        });
         return found;
       };
       expect(
@@ -628,29 +621,33 @@ describe("mutations and jobs", () => {
     "awaits mutations only through runReportedMutation",
     () => {
       const handwritten = (file: string) => {
+        const { source, program } = parseSource(file);
+        const text = (node: Node) => source.slice(node.start, node.end);
         const found: string[] = [];
-        const at = (node: ts.Node, what: string) => {
-          const { line } = node.getSourceFile().getLineAndCharacterOfPosition(node.getStart());
-          found.push(`${relative(file)}:${line + 1} ${what}`);
+        const at = (node: Node, what: string) => {
+          const line = source.slice(0, node.start).split("\n").length;
+          found.push(`${relative(file)}:${line} ${what}`);
         };
-        const visit = (node: ts.Node) => {
-          if (ts.isTryStatement(node) && node.tryBlock.getText().includes(".mutateAsync")) {
+        walk(program, (node) => {
+          if (node.type === "TryStatement" && text(node.block).includes(".mutateAsync")) {
             at(node, "try around mutateAsync");
           }
           if (
-            ts.isCallExpression(node) &&
-            ts.isPropertyAccessExpression(node.expression) &&
-            (node.expression.name.text === "catch" ||
-              (node.expression.name.text === "then" && node.arguments.length > 1)) &&
-            node.expression.expression.getText().includes(".mutateAsync(")
+            node.type === "CallExpression" &&
+            node.callee.type === "MemberExpression" &&
+            !node.callee.computed &&
+            node.callee.property.type === "Identifier"
           ) {
-            at(node, `.${node.expression.name.text}() on mutateAsync`);
+            const method = node.callee.property.name;
+            if (
+              (method === "catch" || (method === "then" && node.arguments.length > 1)) &&
+              text(node.callee.object).includes(".mutateAsync(")
+            ) {
+              at(node, `.${method}() on mutateAsync`);
+            }
           }
-          ts.forEachChild(node, visit);
-        };
-        const sf = parse(file);
-        visit(sf);
-        if (sf.text.includes("Reported by the global mutation")) {
+        });
+        if (source.includes("Reported by the global mutation")) {
           found.push(`${relative(file)} comment-only mutation catch`);
         }
         return found;
