@@ -47,7 +47,7 @@
     "@opentelemetry/context-async-hooks": "3.2.0",
     "@opentelemetry/core": "3.2.0",
     "@opentelemetry/sdk-trace": "3.2.0",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "@vitest/coverage-v8": "5.1.2",
     "typescript": "6.0.3",
