@@ -47,7 +47,7 @@ interface DeckHeroProps {
   cover?: { thumbnail: string; position: number | null };
   domainDistribution: { domain: string; count: number }[];
   ownershipData?: DeckOwnershipData;
-  proxyCount?: number;
+  proxyCounts?: { main: number; side: number };
   hideValue?: boolean;
   marketplace: Marketplace;
   showSignIn?: boolean;
@@ -62,6 +62,8 @@ interface DeckHeroProps {
   actions?: React.ReactNode;
   footer?: React.ReactNode;
 }
+
+const NO_PROXIES = { main: 0, side: 0 };
 
 const CHIP_CLASS =
   "inline-flex h-6 items-center gap-1 rounded-full border bg-background/60 px-2.5 text-xs backdrop-blur-sm";
@@ -162,7 +164,7 @@ export function DeckHero({
   cover,
   domainDistribution,
   ownershipData,
-  proxyCount = 0,
+  proxyCounts = NO_PROXIES,
   hideValue,
   marketplace,
   showSignIn,
@@ -211,6 +213,14 @@ export function DeckHero({
       : requiredZoneMissing > 0
         ? m.decks_overview_hero_missing({ count: requiredZoneMissing })
         : m.decks_overview_hero_missing_side({ count: sideboardMissing });
+  const proxyLabel =
+    proxyCounts.main > 0 && proxyCounts.side > 0
+      ? m.decks_overview_hero_proxies_split(proxyCounts)
+      : proxyCounts.main > 0
+        ? m.decks_overview_proxy_count({ count: proxyCounts.main })
+        : proxyCounts.side > 0
+          ? m.decks_overview_hero_proxies_side({ count: proxyCounts.side })
+          : "";
   const hasMissingValue =
     ownershipData?.missingValue !== undefined && ownershipData.missingValue > 0;
   const hasValueSplit =
@@ -422,10 +432,10 @@ export function DeckHero({
                         </span>
                       </span>
                     )}
-                    {proxyCount > 0 && (
+                    {proxyLabel && (
                       <span className={cn(CHIP_CLASS, "text-warning tabular-nums")}>
                         <CopyIcon className="size-3" />
-                        {m.decks_overview_proxy_count({ count: proxyCount })}
+                        {proxyLabel}
                       </span>
                     )}
                     {showSignIn && (

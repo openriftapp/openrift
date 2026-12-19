@@ -311,7 +311,7 @@ export function DeckBoxTab({
         </span>
         {proxiesInBox > 0 && (
           <span className="text-muted-foreground text-sm tabular-nums">
-            {m.decks_overview_proxy_count({ count: proxiesInBox })}
+            {m.decks_overview_box_proxies({ count: proxiesInBox })}
           </span>
         )}
         {complete && <Badge variant="success">{m.decks_overview_ready_to_play()}</Badge>}
@@ -971,7 +971,7 @@ function CopyDetails({
         {copy.isProxy && (
           <>
             {parts.length > 0 && " · "}
-            <span className={muted ? "text-locked" : "text-warning"}>
+            <span className={muted ? undefined : "text-warning"}>
               {m.collections_copies_marker_proxy()}
             </span>
           </>

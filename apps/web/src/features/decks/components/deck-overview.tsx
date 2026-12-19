@@ -97,6 +97,7 @@ import {
 } from "@/features/decks/lib/deck-stats-focus";
 import { zoneEmptyHint } from "@/features/decks/lib/deck-zone-labels";
 import {
+  proxyCountsByZone,
   proxyCoverageByDeckEntry,
   rowOwnershipWithProxies,
 } from "@/features/decks/lib/proxy-print-scope";
@@ -312,13 +313,15 @@ export function DeckOverview({
     enabled: hydrated && canPreferOwned,
     homeCollectionId: deck.collectionId,
   });
-  const proxiesByCard = useProxyCopiesByCard(hydrated && canPreferOwned);
+  const proxiesByCard = useProxyCopiesByCard(hydrated && canPreferOwned, {
+    homeCollectionId: deck.collectionId ?? null,
+  });
   const proxyCoverage = proxyCoverageByDeckEntry(
     cards,
     proxiesByCard,
     (card) => rowOwnership(ownershipData, card)?.unowned ?? 0,
   );
-  const proxyCount = [...proxyCoverage.values()].reduce((total, count) => total + count, 0);
+  const proxyCounts = proxyCountsByZone(cards, proxyCoverage);
   const bandsActive = showBands && canPreferOwned && displayMode !== "list";
   const ownedPrintingByCardId = ownershipData?.ownedPrintingByCardId;
   // Computed whenever sources are up, not just while bands show: the stats
@@ -582,7 +585,7 @@ export function DeckOverview({
           }
           domainDistribution={stats.domainDistribution}
           ownershipData={ownershipData}
-          proxyCount={proxyCount}
+          proxyCounts={proxyCounts}
           hideValue={hideDeckValue}
           marketplace={marketplace}
           showSignIn={showSignIn}

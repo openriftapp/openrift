@@ -3509,6 +3509,16 @@
   "decks_overview_box_not_in_deck": "不在此卡组中",
   "decks_overview_box_not_owned": "未拥有",
   "decks_overview_box_on_loan": "已外借",
+  "decks_overview_box_proxies": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "盒中 {count} 张代牌",
+        "countPlural=*": "盒中 {count} 张代牌"
+      }
+    }
+  ],
   "decks_overview_box_put_in": "把{card}放进盒子",
   "decks_overview_box_remove_new": "移除新添加的{card}",
   "decks_overview_box_reserved": "已为交换保留",
@@ -3559,6 +3569,17 @@
   "decks_overview_hero_missing_side": "备牌缺{count}张",
   "decks_overview_hero_missing_split": "缺{main}张，备牌缺{side}张",
   "decks_overview_hero_owned": "已拥有{owned}/{needed}",
+  "decks_overview_hero_proxies_side": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "备牌 {count} 张代牌",
+        "countPlural=*": "备牌 {count} 张代牌"
+      }
+    }
+  ],
+  "decks_overview_hero_proxies_split": "{main} 张代牌，备牌 {side} 张",
   "decks_overview_hero_sign_in": "登录后与你的收藏对照",
   "decks_overview_hero_to_complete": "补齐还需",
   "decks_overview_hero_value_breakdown": "显示价值明细",

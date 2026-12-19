@@ -1,5 +1,5 @@
 import { deckCardKey } from "@openrift/shared/deck-cards";
-import { isCountedZone } from "@openrift/shared/deck-zones";
+import { REQUIRED_ZONES, isCountedZone } from "@openrift/shared/deck-zones";
 import type { CopyResponse } from "@openrift/shared/types/api/collection";
 
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
@@ -31,6 +31,22 @@ export function proxyCoverageByDeckEntry(
     }
   }
   return coverage;
+}
+
+export function proxyCountsByZone(
+  cards: readonly DeckBuilderCard[],
+  proxyCoverage: ReadonlyMap<string, number>,
+): { main: number; side: number } {
+  const counts = { main: 0, side: 0 };
+  for (const card of cards) {
+    const covered = proxyCoverage.get(deckCardKey(card)) ?? 0;
+    if (REQUIRED_ZONES.includes(card.zone)) {
+      counts.main += covered;
+    } else {
+      counts.side += covered;
+    }
+  }
+  return counts;
 }
 
 export function rowOwnershipWithProxies(
@@ -67,15 +83,39 @@ export function proxyPrintCards(
   });
 }
 
+export interface ProxyAvailability {
+  availabilityById: ReadonlyMap<string, boolean>;
+  homeCollectionId: string | null;
+  countExcluded: boolean;
+}
+
+/** The rules that make a real copy available for deckbuilding, applied to a proxy. */
+export function proxyAvailableForDeck(
+  copy: Pick<CopyResponse, "collectionId" | "onLoan" | "reserved">,
+  availability: ProxyAvailability,
+): boolean {
+  if (copy.onLoan || copy.reserved) {
+    return false;
+  }
+  return (
+    availability.countExcluded ||
+    copy.collectionId === availability.homeCollectionId ||
+    (availability.availabilityById.get(copy.collectionId) ?? true)
+  );
+}
+
 /** Personal proxy copies only: a group collection's proxies are not the viewer's. */
-export function countProxiesByCard(
-  copies: readonly Pick<CopyResponse, "printingId" | "groupId" | "isProxy">[],
+export function countProxiesByCard<
+  Copy extends Pick<CopyResponse, "printingId" | "groupId" | "isProxy">,
+>(
+  copies: readonly Copy[],
   printingsById: Readonly<Record<string, { cardId: string } | undefined>>,
+  isAvailable: (copy: Copy) => boolean = () => true,
 ): Map<string, number> {
   const counts = new Map<string, number>();
   for (const copy of copies) {
     const cardId = printingsById[copy.printingId]?.cardId;
-    if (copy.isProxy && copy.groupId === null && cardId !== undefined) {
+    if (copy.isProxy && copy.groupId === null && cardId !== undefined && isAvailable(copy)) {
       counts.set(cardId, (counts.get(cardId) ?? 0) + 1);
     }
   }

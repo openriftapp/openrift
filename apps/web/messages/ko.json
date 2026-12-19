@@ -3509,6 +3509,16 @@
   "decks_overview_box_not_in_deck": "이 덱에 없음",
   "decks_overview_box_not_owned": "미보유",
   "decks_overview_box_on_loan": "대여 중",
+  "decks_overview_box_proxies": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "박스에 프록시 {count}장",
+        "countPlural=*": "박스에 프록시 {count}장"
+      }
+    }
+  ],
   "decks_overview_box_put_in": "{card}을(를) 박스에 넣기",
   "decks_overview_box_remove_new": "새로 추가한 {card} 삭제",
   "decks_overview_box_reserved": "교환에 예약됨",
@@ -3559,6 +3569,17 @@
   "decks_overview_hero_missing_side": "사이드 {count}장 부족",
   "decks_overview_hero_missing_split": "{main}장 + 사이드 {side}장 부족",
   "decks_overview_hero_owned": "{owned}/{needed} 보유",
+  "decks_overview_hero_proxies_side": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "사이드 프록시 {count}장",
+        "countPlural=*": "사이드 프록시 {count}장"
+      }
+    }
+  ],
+  "decks_overview_hero_proxies_split": "프록시 {main}장 + 사이드 {side}장",
   "decks_overview_hero_sign_in": "로그인하면 내 컬렉션과 비교할 수 있습니다",
   "decks_overview_hero_to_complete": "완성까지",
   "decks_overview_hero_value_breakdown": "가치 내역 보기",

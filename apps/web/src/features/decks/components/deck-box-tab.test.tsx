@@ -163,7 +163,7 @@ describe("DeckBoxTab", () => {
     renderTab(vi.fn(), 0, [card]);
 
     expect(screen.getAllByText("Proxy", { exact: true })).toHaveLength(2);
-    expect(screen.getByText("1 proxy", { exact: true })).toBeVisible();
+    expect(screen.getByText("1 proxy in the box", { exact: true })).toBeVisible();
   });
 
   it("opens the card detail when the row itself is clicked", () => {

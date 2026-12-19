@@ -9,7 +9,9 @@ import { stubCardOwnership, stubDeckBuilderCard } from "@/test/factories";
 
 import {
   countProxiesByCard,
+  proxyAvailableForDeck,
   proxyCopyCount,
+  proxyCountsByZone,
   proxyCoverageByDeckEntry,
   proxyPrintCards,
   rowOwnershipWithProxies,
@@ -119,6 +121,16 @@ describe("countProxiesByCard", () => {
     expect(countProxiesByCard(copies, printingsById)).toEqual(new Map([["c-1", 2]]));
   });
 
+  it("counts only the proxies the filter lets through", () => {
+    const copies = [
+      { printingId: "p-1", groupId: null, isProxy: true, id: "keep" },
+      { printingId: "p-2", groupId: null, isProxy: true, id: "skip" },
+    ];
+    expect(countProxiesByCard(copies, printingsById, (copy) => copy.id === "keep")).toEqual(
+      new Map([["c-1", 1]]),
+    );
+  });
+
   it("skips printings missing from the catalogue", () => {
     expect(
       countProxiesByCard([{ printingId: "gone", groupId: null, isProxy: true }], printingsById),
@@ -145,5 +157,55 @@ describe("rowOwnershipWithProxies", () => {
 
   it("returns nothing while ownership has not loaded", () => {
     expect(rowOwnershipWithProxies(undefined, coverage, main)).toBeUndefined();
+  });
+});
+
+describe("proxyAvailableForDeck", () => {
+  const availability = {
+    availabilityById: new Map([
+      ["binder", true],
+      ["other-box", false],
+      ["home", false],
+    ]),
+    homeCollectionId: "home",
+    countExcluded: false,
+  };
+  const proxy = (collectionId: string, extra: { onLoan?: boolean; reserved?: boolean } = {}) => ({
+    collectionId,
+    onLoan: false,
+    reserved: false,
+    ...extra,
+  });
+
+  it("counts a proxy in a collection open for deckbuilding or in the deck's own box", () => {
+    expect(proxyAvailableForDeck(proxy("binder"), availability)).toBe(true);
+    expect(proxyAvailableForDeck(proxy("home"), availability)).toBe(true);
+  });
+
+  it("skips a proxy in an excluded collection such as another deck's box", () => {
+    expect(proxyAvailableForDeck(proxy("other-box"), availability)).toBe(false);
+  });
+
+  it("counts excluded collections when the viewer counts them for real copies", () => {
+    expect(
+      proxyAvailableForDeck(proxy("other-box"), { ...availability, countExcluded: true }),
+    ).toBe(true);
+  });
+
+  it("skips a proxy on loan or reserved for a trade", () => {
+    expect(proxyAvailableForDeck(proxy("binder", { onLoan: true }), availability)).toBe(false);
+    expect(proxyAvailableForDeck(proxy("binder", { reserved: true }), availability)).toBe(false);
+  });
+});
+
+describe("proxyCountsByZone", () => {
+  it("splits covered copies into main deck and sideboard", () => {
+    const main = stubDeckBuilderCard({ cardId: "jinx", quantity: 3 });
+    const side = stubDeckBuilderCard({ cardId: "vi", zone: "sideboard" as DeckZone });
+    const coverage = new Map([
+      [deckCardKey(main), 2],
+      [deckCardKey(side), 1],
+    ]);
+    expect(proxyCountsByZone([main, side], coverage)).toEqual({ main: 2, side: 1 });
   });
 });
