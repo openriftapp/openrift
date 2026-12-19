@@ -346,7 +346,8 @@ describe("filter dimension coverage", () => {
     (_name, _dimension, param) => {
       const scope = scopeFromFilters(filtersFor({ [param]: PARAM_SAMPLES[param] }));
       expect(scope).not.toEqual({});
-      const scoped = FIXTURES.filter(statsScopePredicate(scope, CUSTOM_TAGS)).map(
+      const inScope = statsScopePredicate(scope, CUSTOM_TAGS);
+      const scoped = FIXTURES.filter((printing) => inScope(printing)).map(
         (printing) => printing.printingId,
       );
       expect(scoped).toEqual(matchedIds({ [param]: PARAM_SAMPLES[param] }));

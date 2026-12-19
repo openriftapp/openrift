@@ -1,7 +1,5 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": [
-    "jsdoc",
     "import",
     "typescript",
     "oxc",
@@ -31,12 +29,6 @@
 
     // Correctness Overwrites
     "openrift/function-comment-jsdoc": "error",
-    "jsdoc/check-tag-names": [
-      "error",
-      {
-        "typed": true
-      }
-    ],
     "typescript/no-misused-spread": "off", // 12, ASCII string spreads and jsdom location stubs
     "typescript/no-redundant-type-constituents": "off", // 12, real smells but each fix is a design call
     "typescript/no-useless-default-assignment": "off", // 1, no autofix
@@ -103,10 +95,6 @@
     "max-classes-per-file": "off",
     "no-lonely-if": "off",
     "import/max-dependencies": "off",
-    "jsdoc/require-param-type": "off",
-    "jsdoc/require-returns-type": "off",
-    "jsdoc/require-param": "off",
-    "jsdoc/require-returns": "off", // The comment standard deletes boilerplate tags; see docs/contributing.md "Comments"
     "unicorn/no-object-as-default-parameter": "off",
     "oxc/branches-sharing-code": "off", // Intentional duplication is sometimes clearer than refactored shared tails
     "typescript/no-confusing-void-expression": "off", // 2.2k, and it contradicts the `() => void handler()` binding this repo standardized on
@@ -165,7 +153,6 @@
     "no-empty": "error",
     "no-regex-spaces": "error",
     "no-empty-function": "error",
-    "jsdoc/check-access": "warn",
     "typescript/no-dynamic-delete": "error",
     "typescript/no-explicit-any": "error",
     "typescript/no-empty-object-type": "error",

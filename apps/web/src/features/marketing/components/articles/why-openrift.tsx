@@ -226,7 +226,7 @@ export default function WhyOpenRiftArticle() {
           <DefinitionDetail>
             <TechLink href="https://www.typescriptlang.org">TypeScript</TechLink>{" "}
             {m.help_why_openrift_tech_language_detail()}{" "}
-            <TechLink href="https://oxc.rs">oxlint</TechLink>
+            <TechLink href="https://bun.com/docs/lint">bun lint</TechLink>
           </DefinitionDetail>
           <DefinitionTerm>{m.help_why_openrift_tech_frontend()}</DefinitionTerm>
           <DefinitionDetail>

@@ -469,7 +469,8 @@ export function filterByScope(
   if (!scopeHasFilters(scope)) {
     return printings;
   }
-  return printings.filter(statsScopePredicate(scope, customTagAssignments));
+  const inScope = statsScopePredicate(scope, customTagAssignments);
+  return printings.filter((printing) => inScope(printing));
 }
 
 export function filterStacksByScope(

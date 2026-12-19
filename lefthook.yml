@@ -9,7 +9,7 @@ commit-msg:
 pre-commit:
   parallel: false
   commands:
-    oxlint-check:
+    lint-check:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx}"
       # apps/web/.paraglide-types is gitignored, so a checkout that has not compiled
       # yet has no message types and every `m.foo()` call lints as an `error` typed value.
@@ -20,7 +20,7 @@ pre-commit:
         if [ ! -f apps/web/.paraglide-types/runtime.js ] || git diff --cached --name-only | grep -qE '^apps/web/(messages/|project\.inlang/)'; then
           bun run --cwd apps/web paraglide:compile
         fi
-        bunx oxlint --type-aware --deny-warnings --report-unused-disable-directives '{staged_files}'
+        bun lint --no-script --type-aware --deny-warnings --report-unused-disable-directives '{staged_files}'
     convention-guards:
       glob: "{apps,packages}/**/*.{ts,tsx,json,md,css}"
       run: bun scripts/test-affected.ts --guards {staged_files}

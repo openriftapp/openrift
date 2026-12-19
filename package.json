@@ -22,9 +22,10 @@
     "dev:web": "turbo run dev --filter=web",
     "analyze": "bun run --cwd apps/web analyze",
     "format": "bun fmt",
-    "lint": "bun run lint:oxlint && bun run lint:fmt",
-    "lint:oxlint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",
+    "lint": "bun run lint:code && bun run lint:fmt",
+    "lint:code": "bun lint --no-script --type-aware --deny-warnings --report-unused-disable-directives",
     "lint:fmt": "bun fmt --check ./apps ./packages",
+    "lint:jsdoc": "bun lint --no-script --config jsdoc.oxlintrc.json --deny-warnings apps packages",
     "lefthook": "lefthook",
     "db:migrate": "bun run --cwd packages/shared db:migrate",
     "db:schema": "bun --env-file=.env scripts/db-schema.ts",
@@ -60,14 +61,13 @@
     "@commitlint/types": "21.3.0",
     "@shadcn/lint": "0.2.5",
     "@tanstack/devtools-vite": "0.8.8",
+    "eslint-plugin-jsdoc": "65.8.7",
     "eslint-plugin-react-compiler": "19.1.0-rc.2",
     "jscpd": "5.4.3",
     "knip": "6.56.2",
     "lcov-result-merger": "6.0.0",
     "lefthook": "2.3.3",
     "onnxruntime-node": "1.31.1",
-    "oxlint": "1.98.0",
-    "oxlint-tsgolint": "7.0.2009",
     "sharp": "0.35.6",
     "syncpack": "15.5.0",
     "turbo": "2.11.17"
@@ -91,7 +91,6 @@
     "@swc/core",
     "@tailwindcss/oxide",
     "esbuild",
-    "msw",
-    "oxlint"
+    "msw"
   ]
 }

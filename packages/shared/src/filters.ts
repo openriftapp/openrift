@@ -86,9 +86,8 @@ export function filterCards(
   options: CardSearchContext,
 ): Printing[] {
   const filters: CardFilters = { ...EMPTY_CARD_FILTERS, ...rawFilters };
-  return printings.filter(
-    cardFiltersPredicate(filters, cardMatchContext(printings, filters, options)),
-  );
+  const matches = cardFiltersPredicate(filters, cardMatchContext(printings, filters, options));
+  return printings.filter((printing) => matches(printing));
 }
 
 export function cardFiltersPredicate(
