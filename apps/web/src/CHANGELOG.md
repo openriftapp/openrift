@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19
+
+### Other
+
+- feat(Decks): **Proxy counts in decks** — see how many missing copies are covered by proxies and spot proxies when packing a deck box.
+
 ## 2026-12-18
 
 ### Highlights

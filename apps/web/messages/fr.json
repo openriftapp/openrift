@@ -3510,6 +3510,16 @@
   "decks_overview_box_not_in_deck": "Pas dans ce deck",
   "decks_overview_box_not_owned": "non possédée",
   "decks_overview_box_on_loan": "prêtée",
+  "decks_overview_box_proxies": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} proxy dans la boîte",
+        "countPlural=*": "{count} proxies dans la boîte"
+      }
+    }
+  ],
   "decks_overview_box_put_in": "Mettre {card} dans la boîte",
   "decks_overview_box_remove_new": "Retirer le nouvel exemplaire de {card}",
   "decks_overview_box_reserved": "réservée pour un échange",
@@ -3560,6 +3570,17 @@
   "decks_overview_hero_missing_side": "{count} manquantes en réserve",
   "decks_overview_hero_missing_split": "{main} + {side} manquantes en réserve",
   "decks_overview_hero_owned": "{owned}/{needed} possédées",
+  "decks_overview_hero_proxies_side": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} proxy en réserve",
+        "countPlural=*": "{count} proxies en réserve"
+      }
+    }
+  ],
+  "decks_overview_hero_proxies_split": "{main} + {side} proxies en réserve",
   "decks_overview_hero_sign_in": "Connectez-vous pour comparer avec votre collection",
   "decks_overview_hero_to_complete": "Pour compléter",
   "decks_overview_hero_value_breakdown": "Afficher le détail de la valeur",
@@ -3648,6 +3669,16 @@
   "decks_overview_pick_legend_hint": "Choisissez une Légende pour débloquer les Champions correspondants et remplir les Runes automatiquement.",
   "decks_overview_price_as_shown": "Tel qu'affiché",
   "decks_overview_prices_from": "Prix de {marketplace}",
+  "decks_overview_proxy_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} proxy",
+        "countPlural=*": "{count} proxies"
+      }
+    }
+  ],
   "decks_overview_ready_to_play": "Prêt à jouer",
   "decks_overview_sideboard": "Réserve",
   "decks_overview_sort_curve": "Ordre de courbe",

@@ -3509,6 +3509,16 @@
   "decks_overview_box_not_in_deck": "Nicht in diesem Deck",
   "decks_overview_box_not_owned": "nicht im Besitz",
   "decks_overview_box_on_loan": "verliehen",
+  "decks_overview_box_proxies": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Proxy in der Box",
+        "countPlural=*": "{count} Proxys in der Box"
+      }
+    }
+  ],
   "decks_overview_box_put_in": "{card} in die Box legen",
   "decks_overview_box_remove_new": "Neues Exemplar von {card} entfernen",
   "decks_overview_box_reserved": "für einen Tausch reserviert",
@@ -3559,6 +3569,17 @@
   "decks_overview_hero_missing_side": "{count} im Sideboard fehlen",
   "decks_overview_hero_missing_split": "{main} + {side} im Sideboard fehlen",
   "decks_overview_hero_owned": "{owned}/{needed} im Besitz",
+  "decks_overview_hero_proxies_side": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Proxy im Sideboard",
+        "countPlural=*": "{count} Proxys im Sideboard"
+      }
+    }
+  ],
+  "decks_overview_hero_proxies_split": "{main} + {side} Proxys im Sideboard",
   "decks_overview_hero_sign_in": "Melde dich an, um mit deiner Sammlung zu vergleichen",
   "decks_overview_hero_to_complete": "Zum Vervollständigen",
   "decks_overview_hero_value_breakdown": "Wertaufschlüsselung zeigen",
@@ -3647,6 +3668,16 @@
   "decks_overview_pick_legend_hint": "Wähle eine Legende, um passende Champions freizuschalten und Runen automatisch zu füllen.",
   "decks_overview_price_as_shown": "Wie gezeigt",
   "decks_overview_prices_from": "Preise von {marketplace}",
+  "decks_overview_proxy_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Proxy",
+        "countPlural=*": "{count} Proxys"
+      }
+    }
+  ],
   "decks_overview_ready_to_play": "Spielbereit",
   "decks_overview_sideboard": "Sideboard",
   "decks_overview_sort_curve": "Kurvenreihenfolge",

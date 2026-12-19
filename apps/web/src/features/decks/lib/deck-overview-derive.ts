@@ -99,10 +99,10 @@ export function zoneShowsAllCopies(
   return zone === WellKnown.deckZone.RUNES ? showAllCopies && showAllRuneCopies : showAllCopies;
 }
 
-export type CopyOwnershipStatus = "owned" | "borrowed" | "locked" | "missing";
+export type CopyOwnershipStatus = "owned" | "borrowed" | "locked" | "proxy" | "missing";
 
 export function copyOwnershipStatus(
-  entry: Pick<CardOwnership, "owned" | "borrowed" | "locked">,
+  entry: Pick<CardOwnership, "owned" | "borrowed" | "locked" | "proxies">,
   copyIndex: number,
 ): CopyOwnershipStatus {
   if (copyIndex < entry.owned) {
@@ -113,6 +113,9 @@ export function copyOwnershipStatus(
   }
   if (copyIndex < entry.owned + entry.borrowed + entry.locked) {
     return "locked";
+  }
+  if (copyIndex < entry.owned + entry.borrowed + entry.locked + (entry.proxies ?? 0)) {
+    return "proxy";
   }
   return "missing";
 }

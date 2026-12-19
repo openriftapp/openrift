@@ -34,4 +34,24 @@ describe("DeckOwnershipSummary", () => {
       "Missing×1",
     ]);
   });
+
+  it("caps incoming copies at the ones no proxy covers", () => {
+    render(
+      <DeckOwnershipSummary
+        entry={stubCardOwnership({
+          needed: 2,
+          owned: 0,
+          shortfall: 2,
+          unowned: 2,
+          incoming: 2,
+          proxies: 1,
+        })}
+        lenders={[]}
+      />,
+    );
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Proxy×1",
+      "On the way from a trade×1",
+    ]);
+  });
 });

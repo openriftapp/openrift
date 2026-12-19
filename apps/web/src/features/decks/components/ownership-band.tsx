@@ -34,6 +34,9 @@ export function OwnershipBand({
       {band.locked > 0 && (
         <span className="bg-locked" style={{ flexGrow: band.locked, flexBasis: 0 }} />
       )}
+      {band.proxy !== undefined && band.proxy > 0 && (
+        <span className="bg-warning" style={{ flexGrow: band.proxy, flexBasis: 0 }} />
+      )}
       {band.missing > 0 && <span style={{ flexGrow: band.missing, flexBasis: 0 }} />}
     </span>
   );
@@ -61,6 +64,11 @@ const LABELED_SEGMENTS = [
     label: () => m.decks_overview_own_locked(),
   },
   {
+    key: "proxy",
+    className: "bg-warning/20 text-warning",
+    label: () => m.collections_copies_marker_proxy(),
+  },
+  {
     key: "missing",
     className: "bg-muted text-muted-foreground",
     label: () => m.decks_overview_own_missing(),
@@ -84,18 +92,20 @@ export function LabeledOwnershipBand({
         className,
       )}
     >
-      {LABELED_SEGMENTS.map(
-        (segment) =>
-          band[segment.key] > 0 && (
+      {LABELED_SEGMENTS.map((segment) => {
+        const count = band[segment.key] ?? 0;
+        return (
+          count > 0 && (
             <span
               key={segment.key}
               className={cn("min-w-0 truncate px-1 text-center", segment.className)}
-              style={{ flexGrow: band[segment.key], flexBasis: 0 }}
+              style={{ flexGrow: count, flexBasis: 0 }}
             >
               {segment.label()}
             </span>
-          ),
-      )}
+          )
+        );
+      })}
     </span>
   );
 }

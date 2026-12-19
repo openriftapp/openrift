@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { OwnershipBandSources } from "@/features/decks/lib/deck-ownership-band";
 import {
+  addProxyCoverageToBands,
   buildOwnershipCopies,
   copyBandSegments,
   copyPrintingId,
@@ -37,6 +38,52 @@ function sourcesFor(
     },
   };
 }
+
+describe("addProxyCoverageToBands", () => {
+  it("adds a proxy-only band and keeps fully missing rows without a band", () => {
+    const mixed = stubDeckBuilderCard({ cardId: CARD, quantity: 2 });
+    const proxyOnly = stubDeckBuilderCard({ cardId: "proxy-only", quantity: 2 });
+    const missing = stubDeckBuilderCard({ cardId: "missing", quantity: 1 });
+    const cards = [mixed, proxyOnly, missing];
+    const bands = buildOwnershipBands(cards, sourcesFor({}, {}, { [CARD]: 1 }), undefined, false);
+    const proxiesByCard = new Map([
+      [mixed.cardId, 1],
+      [proxyOnly.cardId, 1],
+    ]);
+
+    const display = addProxyCoverageToBands(cards, bands, proxiesByCard);
+
+    expect(display.get(deckCardKey(mixed))).toMatchObject({ other: 1, proxy: 1, missing: 0 });
+    const proxyBand = display.get(deckCardKey(proxyOnly));
+    const missingBand = ownershipBandSegments(2, 0, 0);
+    expect(proxyBand).toEqual({ ...missingBand, proxy: 1, missing: 1 });
+    expect(ownershipBandTitle(2, proxyBand ?? missingBand)).toBe("1 proxy");
+    expect(display.has(deckCardKey(missing))).toBe(false);
+    expect(bands.has(deckCardKey(proxyOnly))).toBe(false);
+  });
+
+  it("uses the grid's displayed printing to place a proxy across two rows of the same card", () => {
+    const main = stubDeckBuilderCard({ cardId: CARD, preferredPrintingId: STANDARD });
+    const side = stubDeckBuilderCard({
+      cardId: CARD,
+      zone: "sideboard",
+      preferredPrintingId: FOIL,
+    });
+    const cards = [main, side];
+    const bands = buildOwnershipBands(
+      cards,
+      sourcesFor({ [FOIL]: 1 }, { [deckCardKey(main)]: STANDARD, [deckCardKey(side)]: FOIL }),
+      undefined,
+      false,
+    );
+
+    const display = addProxyCoverageToBands(cards, bands, new Map([[CARD, 1]]));
+
+    expect(display.get(deckCardKey(main))).toMatchObject({ proxy: 1, missing: 0 });
+    expect(display.get(deckCardKey(side))).toMatchObject({ exact: 1, missing: 0 });
+    expect(display.get(deckCardKey(side))?.proxy).toBeUndefined();
+  });
+});
 
 describe("ownershipBandSegments", () => {
   it("fills the band with the printing on screen first", () => {
