@@ -137,6 +137,7 @@ const sentryPlugins = sentryTanstackStart({
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
   release: { name: commitHash },
+  telemetry: false,
   sourcemaps: {
     injectDebugIds: Boolean(process.env.SENTRY_AUTH_TOKEN),
   },
