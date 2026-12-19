@@ -11,7 +11,7 @@
     "dev": "bun --env-file=../../.env --watch src/index.ts",
     "start": "bun --env-file=../../.env src/index.ts",
     "build:tsc": "tsc",
-    "typecheck": "tsc --noEmit -p tsconfig.test.json"
+    "typecheck": "bun check -p tsconfig.test.json"
   },
   "dependencies": {
     "@better-auth/api-key": "1.7.30",

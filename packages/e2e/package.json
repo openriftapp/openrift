@@ -7,7 +7,7 @@
     "test:e2e:ui": "set -a && source ../../.env 2>/dev/null && set +a && bunx playwright test --ui",
     "test:e2e:headed": "set -a && source ../../.env 2>/dev/null && set +a && bunx playwright test --headed",
     "test:e2e:debug": "set -a && source ../../.env 2>/dev/null && set +a && bunx playwright test --debug",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "devDependencies": {
     "@openrift/shared": "workspace:*",
