@@ -105,11 +105,29 @@ export const CollectionGridCell = memo(function CollectionGridCell({
 
   const { data: cardCopies } = useCopyRowsForPrintings(siblingIds, true, collectionId);
   const cardCopyIds = cardCopies?.map((copy) => copy.id);
-  const hasCopiesInScope = (cardCopies?.length ?? 0) > 0;
-  const proxyFraction =
-    stacked && cardCopies?.length
-      ? cardCopies.filter((copy) => copy.isProxy).length / cardCopies.length
-      : undefined;
+  const copyCount = cardCopies?.length ?? 0;
+  const hasCopiesInScope = copyCount > 0;
+  const proxyCount = stacked ? (cardCopies?.filter((copy) => copy.isProxy).length ?? 0) : 0;
+  const originalCount = copyCount - proxyCount;
+  const stackComposition =
+    proxyCount > 0 ? (
+      <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 px-1 text-[10px] leading-tight">
+        <span
+          aria-hidden
+          className="bg-muted-foreground/30 h-1 w-8 shrink-0 overflow-hidden rounded-full"
+        >
+          <span
+            className="block h-full rounded-full bg-[#6dc9c7]"
+            style={{ width: `${(originalCount / copyCount) * 100}%` }}
+          />
+        </span>
+        <span>
+          {m.collections_stack_originals({ count: originalCount })}
+          {" · "}
+          {m.collections_stack_proxies({ count: proxyCount })}
+        </span>
+      </div>
+    ) : undefined;
 
   const onLoanCopies = stacked ? (cardCopies?.filter((copy) => copy.onLoan) ?? []) : [];
   const onLoanCount = onLoanCopies.filter(
@@ -186,7 +204,7 @@ export const CollectionGridCell = memo(function CollectionGridCell({
 
   const singleCopy = stacked ? undefined : cardCopies?.find((copy) => copy.id === itemId);
   const annotatedCount = stacked
-    ? (cardCopies?.filter((copy) => copyHasMetadata(copy)).length ?? 0)
+    ? (cardCopies?.filter((copy) => copyHasMetadata({ ...copy, isProxy: false })).length ?? 0)
     : 0;
   const metadataChip =
     annotatedCount > 0 ? (
@@ -310,9 +328,9 @@ export const CollectionGridCell = memo(function CollectionGridCell({
       onSiblingClick={(p) => dispatchSiblingClick(p)}
       siblings={inCardsView ? siblings : undefined}
       priceRange={showLibrary ? priceRange : undefined}
-      dimmed={stacked ? proxyFraction === undefined : singleCopy?.isProxy}
-      dimmedFraction={proxyFraction}
+      dimmed={stacked ? originalCount === 0 : singleCopy?.isProxy}
       strip={strip}
+      belowLabel={stackComposition}
       imageOverlay={imageOverlay}
       contextMenu={
         hasCopiesInScope ? (

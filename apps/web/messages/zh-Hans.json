@@ -1653,6 +1653,8 @@
   ],
   "collections_copies_marker_altered": "改造卡",
   "collections_copies_marker_proxy": "代牌",
+  "collections_stack_originals": "{count} 张原版卡",
+  "collections_stack_proxies": "{count} 张代牌",
   "collections_copies_marker_note_public": "公开备注",
   "collections_copies_marker_note_private": "私密备注",
   "collections_copies_links": [

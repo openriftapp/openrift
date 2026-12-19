@@ -1653,6 +1653,8 @@
   ],
   "collections_copies_marker_altered": "변형됨",
   "collections_copies_marker_proxy": "프록시",
+  "collections_stack_originals": "원본 {count}장",
+  "collections_stack_proxies": "프록시 {count}장",
   "collections_copies_marker_note_public": "공개 메모",
   "collections_copies_marker_note_private": "비공개 메모",
   "collections_copies_links": [

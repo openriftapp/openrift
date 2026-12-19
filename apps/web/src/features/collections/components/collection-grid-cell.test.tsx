@@ -74,20 +74,20 @@ interface StripProbeProps {
 vi.mock("@/features/cards/components/card-cell", () => ({
   CardCell: ({
     dimmed,
-    dimmedFraction,
+    belowLabel,
     imageOverlay,
     strip,
     wrap,
     contextMenu,
   }: {
     dimmed?: boolean;
-    dimmedFraction?: number;
+    belowLabel?: ReactNode;
     imageOverlay?: ReactNode;
     strip?: ReactElement<StripProbeProps>;
     wrap?: ReactNode;
     contextMenu?: ReactElement<{ addTargetName?: string }>;
   }) => (
-    <div data-testid="collection-cell" data-dimmed={dimmed} data-dimmed-fraction={dimmedFraction}>
+    <div data-testid="collection-cell" data-dimmed={dimmed}>
       {contextMenu ? (
         <div
           data-testid="cell-menu"
@@ -97,6 +97,7 @@ vi.mock("@/features/cards/components/card-cell", () => ({
       ) : null}
       {wrap}
       {imageOverlay}
+      {belowLabel}
       {strip ? (
         <div
           data-testid="cell-strip"
@@ -276,11 +277,13 @@ describe("CollectionGridCell copy dimming", () => {
     expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", dimmed);
   });
 
-  it("dims half a stack holding one real copy and one proxy", () => {
+  it("shows a half-full originals bar without dimming a mixed stack", () => {
     renderStripCell({ stacked: true, mode: "browse" });
 
     expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "false");
-    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed-fraction", "0.5");
+    const label = screen.getByText("1 original · 1 proxy");
+    expect(label.previousElementSibling?.firstChild).toHaveStyle({ width: "50%" });
+    expect(screen.queryByRole("button", { name: /details/iu })).not.toBeInTheDocument();
   });
 
   it("uses every printing's copies when the tile represents a card", () => {
@@ -291,18 +294,26 @@ describe("CollectionGridCell copy dimming", () => {
       siblings: [printingX, printingY],
     });
 
-    expect(screen.getByTestId("collection-cell")).toHaveAttribute(
-      "data-dimmed-fraction",
-      String(1 / 3),
-    );
+    const label = screen.getByText("2 originals · 1 proxy");
+    const fill = label.previousElementSibling?.querySelector("span");
+    expect(Number(fill?.style.width.replace(/%$/u, ""))).toBeCloseTo(200 / 3);
   });
 
   it("dims a stack of only proxies though the collection counts them", () => {
     proxyCopyIds.add("cx2");
     renderStripCell({ stacked: true, mode: "browse" });
 
+    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "true");
+    const label = screen.getByText("0 originals · 2 proxies");
+    expect(label.previousElementSibling?.firstChild).toHaveStyle({ width: "0%" });
+  });
+
+  it("does not render a composition bar for a stack of originals", () => {
+    proxyCopyIds.clear();
+    renderStripCell({ stacked: true, mode: "browse" });
+
     expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "false");
-    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed-fraction", "1");
+    expect(screen.queryByText(/· .*prox(?:y|ies)/u)).not.toBeInTheDocument();
   });
 });
 

@@ -284,16 +284,6 @@ function doubleSidedHint(printing: Printing): string | undefined {
     : m.cards_thumb_double_sided_with({ name: pairedSideName(other) });
 }
 
-function DimmingOverlay({ fraction }: { fraction: number | undefined }) {
-  return fraction !== undefined && fraction > 0 ? (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 right-0 z-[1] bg-black/50"
-      style={{ width: `${Math.min(fraction, 1) * 100}%` }}
-    />
-  ) : null;
-}
-
 const INSET_CLASS =
   "bg-muted ring-background aspect-card absolute right-[5%] bottom-[4%] z-[11] flex w-[30%] items-center justify-center rounded-sm shadow-md ring-2";
 
@@ -301,14 +291,12 @@ function PairedSideInset({
   pairedSide,
   showFoil,
   dimmed,
-  dimmedFraction,
   rotated,
   onFlip,
 }: {
   pairedSide: PrintingPairedSide;
   showFoil: boolean;
   dimmed?: boolean;
-  dimmedFraction?: number;
   rotated?: boolean;
   onFlip?: () => void;
 }) {
@@ -337,7 +325,6 @@ function PairedSideInset({
         </span>
       )}
       {showFoil && <FoilOverlay active dim />}
-      <DimmingOverlay fraction={dimmedFraction} />
     </>
   );
   if (!onFlip) {
@@ -408,7 +395,6 @@ interface CardThumbnailProps {
   display: CardThumbnailDisplay;
   aboveCard?: ReactNode;
   dimmed?: boolean;
-  dimmedFraction?: number;
   dragData?: Record<string, unknown>;
   /** Required when dragData is set. */
   dragId?: string;
@@ -615,7 +601,6 @@ export const CardThumbnail = memo(function CardThumbnail({
   display,
   aboveCard,
   dimmed,
-  dimmedFraction,
   dragData,
   dragId,
   dragBlockedLabel,
@@ -802,7 +787,6 @@ export const CardThumbnail = memo(function CardThumbnail({
                   />
                 )}
                 {isFoilFinish(sibling.finish) && gridFoil && <FoilOverlay active dim />}
-                <DimmingOverlay fraction={dimmedFraction} />
               </div>
             </div>
           </div>
@@ -837,14 +821,12 @@ export const CardThumbnail = memo(function CardThumbnail({
             showFoil={isFoilCard && gridFoil}
             fallbackArt={fallbackArt}
           />
-          <DimmingOverlay fraction={dimmedFraction} />
         </ImageTarget>
         {insetSide && (
           <PairedSideInset
             pairedSide={insetSide}
             showFoil={insetSide.finish === WellKnown.finish.FOIL && gridFoil}
             dimmed={dimmed}
-            dimmedFraction={dimmedFraction}
             rotated={insetSide.isLandscape === true}
             onFlip={flipTarget ? toggleFlip : undefined}
           />

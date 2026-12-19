@@ -1653,6 +1653,26 @@
   ],
   "collections_copies_marker_altered": "Altered",
   "collections_copies_marker_proxy": "Proxy",
+  "collections_stack_originals": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} original",
+        "countPlural=*": "{count} originals"
+      }
+    }
+  ],
+  "collections_stack_proxies": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} proxy",
+        "countPlural=*": "{count} proxies"
+      }
+    }
+  ],
   "collections_copies_marker_note_public": "Public note",
   "collections_copies_marker_note_private": "Private note",
   "collections_copies_links": [
