@@ -5711,6 +5711,11 @@
       }
     }
   ],
+  "contribute_submissions_view": "Voir la contribution",
+  "contribute_submissions_details_error": "Cette contribution n’est plus disponible ou n’a pas pu être chargée.",
+  "contribute_submissions_photo": "Photo envoyée",
+  "contribute_submissions_yes": "Oui",
+  "contribute_submissions_no": "Non",
   "contribute_submissions_title": "Mes contributions",
   "contribute_submissions_cta": "Soumettre une carte",
   "contribute_submissions_description": "Toutes les cartes et corrections que vous avez envoyées.",

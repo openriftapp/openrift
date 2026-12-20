@@ -1,15 +1,21 @@
 import { cardSubmissionsContract } from "@openrift/shared/contracts/card-submissions";
+import { isSubmissionUploadUrl } from "@openrift/shared/contribute-schema";
 import { ERROR_CODES } from "@openrift/shared/error-codes";
 import { DAY_MS } from "@openrift/shared/format-date";
 import { implement } from "@orpc/server";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { z } from "zod";
 
+import { notFound } from "../../../errors.js";
 import { keysetPage } from "../../../lib/keyset-cursor.js";
+import { getUserId } from "../../../middleware/get-user-id.js";
+import { requireAuth } from "../../../middleware/require-auth.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
 import { orpcErrorResponse } from "../../../orpc/error-body.js";
 import type { Variables } from "../../../types.js";
+import { renderEditedImage } from "../../catalog/services/images/variants.js";
 import { toCardSubmissionStatus } from "../lib/card-submission-presenters.js";
 import { allowanceFreesAt, submitterLimits } from "../lib/submission-limits.js";
 import {
@@ -17,13 +23,34 @@ import {
   submissionStamp,
   ingestUserSubmission,
 } from "../services/ingest-user-submission.js";
-import { uploadSubmissionPhoto } from "../services/submission-uploads.js";
+import { readSubmissionUpload, uploadSubmissionPhoto } from "../services/submission-uploads.js";
 
 const MAX_BODY_BYTES = 256 * 1024;
 
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 const DEFAULT_LIST_LIMIT = 25;
+const PENDING_PHOTO_PATH = "/api/v1/card-submissions/:id/pending-photo/:sideId";
+const pendingPhotoParams = z.object({ id: z.uuid(), sideId: z.uuid() });
+
+function photoKind(imageUrl: string | null): "upload" | "link" | null {
+  if (imageUrl === null) {
+    return null;
+  }
+  if (isSubmissionUploadUrl(imageUrl)) {
+    return "upload";
+  }
+  return externalPhotoUrl(imageUrl) ? "link" : null;
+}
+
+function externalPhotoUrl(imageUrl: string): URL | null {
+  const url = URL.parse(imageUrl);
+  return url?.protocol === "https:" && !url.username && !url.password ? url : null;
+}
+
+function submittedSide<T extends { imageUrl: string | null }>({ imageUrl, ...side }: T) {
+  return { ...side, photo: photoKind(imageUrl) };
+}
 
 const os = implement(cardSubmissionsContract).$context<ApiContext>().use(requireAuthedUser);
 
@@ -124,6 +151,24 @@ export const cardSubmissionsRouter = {
     return { ok: true };
   }),
 
+  pendingDetail: os.pendingDetail.handler(async ({ input, context, errors }) => {
+    const detail = await context.repos.cardSubmissions.pendingDetailForUser(
+      context.userId,
+      input.id,
+    );
+    if (!detail) {
+      throw errors.NOT_FOUND();
+    }
+    return {
+      card: detail.card,
+      printings: detail.printings.map(({ imageUrl, otherSide, ...printing }) => ({
+        ...printing,
+        photo: photoKind(imageUrl),
+        otherSide: otherSide && submittedSide(otherSide),
+      })),
+    };
+  }),
+
   list: os.list.handler(async ({ input, context }) => {
     const limit = input.limit ?? DEFAULT_LIST_LIMIT;
     // The repo scopes by user id itself; the client never supplies one.
@@ -136,8 +181,50 @@ export const cardSubmissionsRouter = {
   }),
 };
 
+/** Keep the edited preview behind the same ownership and pending check as the details. */
+function mountPendingSubmissionPhoto(app: Hono<{ Variables: Variables }>): void {
+  app.get(PENDING_PHOTO_PATH, requireAuth, async (c) => {
+    const params = pendingPhotoParams.safeParse(c.req.param());
+    if (!params.success) {
+      throw notFound("Pending submission photo not found");
+    }
+    const { cardSubmissions, submissionUploads } = c.get("repos");
+    const userId = getUserId(c);
+    const detail = await cardSubmissions.pendingDetailForUser(userId, params.data.id);
+    const side = detail?.printings
+      .flatMap((printing) => (printing.otherSide ? [printing, printing.otherSide] : [printing]))
+      .find((printing) => printing.id === params.data.sideId);
+    if (!side?.imageUrl) {
+      throw notFound("Pending submission photo not found");
+    }
+    if (!isSubmissionUploadUrl(side.imageUrl)) {
+      const url = externalPhotoUrl(side.imageUrl);
+      if (!url) {
+        throw notFound("Pending submission photo not found");
+      }
+      c.header("Cache-Control", "private, no-store");
+      return c.redirect(url.href, 302);
+    }
+    const upload = await submissionUploads.getByUrl(side.imageUrl);
+    if (upload && upload.userId !== userId) {
+      throw notFound("Pending submission photo not found");
+    }
+    if (!upload || (upload.quad === null && upload.rotation === 0)) {
+      c.header("Cache-Control", "private, no-store");
+      return c.redirect(side.imageUrl, 302);
+    }
+    const io = c.get("io");
+    const { buffer } = await readSubmissionUpload(io, side.imageUrl);
+    const preview = await renderEditedImage(io, buffer, upload.quad, upload.rotation);
+    return new Response(new Uint8Array(preview), {
+      headers: { "Content-Type": "image/webp", "Cache-Control": "private, no-store" },
+    });
+  });
+}
+
 /** Hono matches a `use` path exactly, so the upload path needs its own body limit. */
 export function mountCardSubmissionsMiddleware(app: Hono<{ Variables: Variables }>): void {
+  mountPendingSubmissionPhoto(app);
   app.use(
     "/api/v1/card-submissions",
     bodyLimit({

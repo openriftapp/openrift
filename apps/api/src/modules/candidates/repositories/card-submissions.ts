@@ -6,6 +6,7 @@ import type {
 } from "@openrift/shared/contracts/card-submissions";
 import type { Expression, ExpressionBuilder, Kysely, Selectable, SqlBool } from "kysely";
 import { sql } from "kysely";
+import { jsonArrayFrom, jsonObjectFrom } from "kysely/helpers/postgres";
 
 import { primaryCardTypeSql } from "../../../db/helpers.js";
 import type { Database } from "../../../db/tables.js";
@@ -18,6 +19,47 @@ import {
   listOwnedByUser,
 } from "../../../repositories/query-helpers.js";
 import { notHiddenSource, notIgnoredCard, notIgnoredPrinting } from "./candidate-cards-shared.js";
+
+const submittedCardColumns = [
+  "candidateCards.name",
+  "candidateCards.types",
+  "candidateCards.superTypes",
+  "candidateCards.domains",
+  "candidateCards.energy",
+  "candidateCards.power",
+  "candidateCards.might",
+  "candidateCards.mightBonus",
+  "candidateCards.tags",
+] as const;
+
+const submittedPrintingFields = [
+  "id",
+  "shortCode",
+  "publicCode",
+  "setId",
+  "setName",
+  "rarity",
+  "finish",
+  "size",
+  "language",
+  "artVariant",
+  "printedName",
+  "printedYear",
+  "artist",
+  "isSigned",
+  "isOvernumbered",
+  "printedRulesText",
+  "printedEffectText",
+  "flavorText",
+  "markerSlugs",
+  "distributionChannelSlugs",
+  "imageUrl",
+] as const;
+
+const submittedPrintingColumns = submittedPrintingFields.map(
+  (field) => `candidatePrintings.${field}` as const,
+);
+const otherSideColumns = submittedPrintingFields.map((field) => `otherSide.${field}` as const);
 
 export type CardSubmissionRow = Selectable<CardSubmissionsTable>;
 
@@ -140,6 +182,60 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
       options: { cursor?: string | null; limit: number },
     ): Promise<CardSubmissionRow[]> {
       return listOwnedByUser<CardSubmissionRow>(db, "cardSubmissions", userId, options);
+    },
+
+    /** Read staging values and ownership in one snapshot, including the other side of a pair. */
+    pendingDetailForUser(userId: string, id: string) {
+      return db
+        .selectFrom("cardSubmissions")
+        .where("cardSubmissions.id", "=", id)
+        .where("cardSubmissions.userId", "=", userId)
+        .where("cardSubmissions.status", "=", "pending")
+        .innerJoin(
+          "candidateCards as submittedCard",
+          "submittedCard.id",
+          "cardSubmissions.candidateCardId",
+        )
+        .select((eb) => [
+          jsonObjectFrom(
+            eb
+              .selectFrom("candidateCards")
+              .select(submittedCardColumns)
+              .whereRef("candidateCards.id", "=", "submittedCard.id"),
+          )
+            .$notNull()
+            .as("card"),
+          jsonArrayFrom(
+            eb
+              .selectFrom("candidatePrintings")
+              .select(submittedPrintingColumns)
+              .whereRef("candidatePrintings.candidateCardId", "=", "submittedCard.id")
+              .orderBy("candidatePrintings.createdAt")
+              .orderBy("candidatePrintings.id")
+              .select((printing) =>
+                jsonObjectFrom(
+                  printing
+                    .selectFrom("candidatePrintings as otherSide")
+                    .innerJoin("candidateCards", "candidateCards.id", "otherSide.candidateCardId")
+                    .select(otherSideColumns)
+                    .whereRef("otherSide.pairId", "=", "candidatePrintings.pairId")
+                    .whereRef("otherSide.id", "!=", "candidatePrintings.id")
+                    .where("candidateCards.submittedByUserId", "=", userId)
+                    .select((side) =>
+                      jsonObjectFrom(
+                        side
+                          .selectFrom("candidateCards")
+                          .select(submittedCardColumns)
+                          .whereRef("candidateCards.id", "=", "otherSide.candidateCardId"),
+                      )
+                        .$notNull()
+                        .as("card"),
+                    ),
+                ).as("otherSide"),
+              ),
+          ).as("printings"),
+        ])
+        .executeTakeFirst();
     },
 
     async summaryForUser(userId: string): Promise<{ pending: number; accepted: number }> {

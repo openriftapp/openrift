@@ -5710,6 +5710,11 @@
       }
     }
   ],
+  "contribute_submissions_view": "查看提交内容",
+  "contribute_submissions_details_error": "此提交内容已不可用或无法加载。",
+  "contribute_submissions_photo": "已提交的照片",
+  "contribute_submissions_yes": "是",
+  "contribute_submissions_no": "否",
   "contribute_submissions_title": "我的提交",
   "contribute_submissions_cta": "提交卡牌",
   "contribute_submissions_description": "你提交过的每一张卡牌和每一处修正。",

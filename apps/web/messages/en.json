@@ -5716,6 +5716,11 @@
       }
     }
   ],
+  "contribute_submissions_view": "View submission",
+  "contribute_submissions_details_error": "This submission is no longer available or could not be loaded.",
+  "contribute_submissions_photo": "Submitted photo",
+  "contribute_submissions_yes": "Yes",
+  "contribute_submissions_no": "No",
   "contribute_submissions_title": "My submissions",
   "contribute_submissions_cta": "Submit a card",
   "contribute_submissions_description": "Every card and correction you've sent in.",

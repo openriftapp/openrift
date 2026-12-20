@@ -1,5 +1,7 @@
 import type { CardSubmissionStatusResponse } from "@openrift/shared/contracts/card-submissions";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -32,6 +34,13 @@ vi.mock("@/features/contribute/hooks/use-card-submissions", () => ({
   }),
 }));
 
+const fetchDetails = vi.hoisted(() => vi.fn());
+
+vi.mock("@/hooks/use-session", () => ({ useRequiredUserId: () => "user-1" }));
+vi.mock("@/features/contribute/lib/card-submissions-queries", () => ({
+  pendingSubmissionQueryOptions: () => ({ queryKey: ["pending"], queryFn: fetchDetails }),
+}));
+
 import { MySubmissionsPage } from "@/features/contribute/components/my-submissions-page";
 
 function submission(
@@ -59,6 +68,35 @@ describe("MySubmissionsPage", () => {
 
     expect(screen.getByText("Someone had already sent this one in.")).toBeInTheDocument();
     expect(screen.getByText("It went in last week.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "View submission" })).not.toBeInTheDocument();
+  });
+
+  it("loads the submitted values and photo when the contributor opens a pending entry", async () => {
+    const user = userEvent.setup();
+    const sideId = "0198f000-0000-7000-8000-00000000000b";
+    state.items = [
+      submission({ status: "pending", resolvedAt: null, note: "From my physical card" }),
+    ];
+    fetchDetails.mockResolvedValue({
+      card: { name: "Jinx, Loose Cannon", types: ["unit"], energy: 0 },
+      printings: [{ id: sideId, shortCode: "OGN-001", artist: "Proposed artist", photo: "upload" }],
+    });
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MySubmissionsPage />
+      </QueryClientProvider>,
+    );
+
+    expect(fetchDetails).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "View submission" }));
+    expect(await screen.findByText("Proposed artist")).toBeInTheDocument();
+    expect(screen.getByText("0")).toBeInTheDocument();
+    expect(screen.getByText("From my physical card")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Submitted photo" })).toHaveAttribute(
+      "src",
+      `/api/v1/card-submissions/s-1/pending-photo/${sideId}`,
+    );
   });
 
   it("shows a neutral line for a rejection that has no reason", () => {

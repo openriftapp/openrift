@@ -8,6 +8,7 @@ import { SubmissionStatusRow, SubmissionsPageFrame } from "@/components/submissi
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
+import { PendingSubmissionDetails } from "@/features/contribute/components/pending-submission-details";
 import { useCardSubmissions } from "@/features/contribute/hooks/use-card-submissions";
 import {
   submissionKindLabels,
@@ -54,6 +55,9 @@ function SubmissionRow({ submission }: { submission: CardSubmissionStatusRespons
       resolutionNote={submission.resolutionNote}
       hint={submissionStatusHints()[submission.status]}
       note={submission.note}
+      footer={
+        submission.status === "pending" ? <PendingSubmissionDetails id={submission.id} /> : null
+      }
     />
   );
 }
