@@ -284,6 +284,17 @@ function doubleSidedHint(printing: Printing): string | undefined {
     : m.cards_thumb_double_sided_with({ name: pairedSideName(other) });
 }
 
+/** Dims with a background wash: opacity would let stacked printing layers show through each other. */
+function DimOverlay() {
+  return (
+    <span
+      aria-hidden="true"
+      data-testid="dim-overlay"
+      className="bg-background/50 pointer-events-none absolute inset-0 z-[2] rounded-[inherit]"
+    />
+  );
+}
+
 const INSET_CLASS =
   "bg-muted ring-background aspect-card absolute right-[5%] bottom-[4%] z-[11] flex w-[30%] items-center justify-center rounded-sm shadow-md ring-2";
 
@@ -325,14 +336,12 @@ function PairedSideInset({
         </span>
       )}
       {showFoil && <FoilOverlay active dim />}
+      {dimmed && <DimOverlay />}
     </>
   );
   if (!onFlip) {
     return (
-      <div
-        aria-hidden="true"
-        className={cn(INSET_CLASS, "pointer-events-none overflow-hidden", dimmed && "opacity-50")}
-      >
+      <div aria-hidden="true" className={cn(INSET_CLASS, "pointer-events-none overflow-hidden")}>
         {content}
       </div>
     );
@@ -343,7 +352,6 @@ function PairedSideInset({
       className={cn(
         INSET_CLASS,
         "transition-transform before:absolute before:-inset-1 before:content-[''] hover:scale-105 pointer-coarse:before:-inset-3",
-        dimmed && "opacity-50",
       )}
       onClick={onFlip}
     >
@@ -728,7 +736,6 @@ export const CardThumbnail = memo(function CardThumbnail({
             className={cn(
               "pointer-events-none absolute inset-0",
               fanReady && "pointer-events-auto cursor-pointer",
-              dimmed && "opacity-50",
             )}
             onClick={(e) => {
               e.stopPropagation();
@@ -787,6 +794,7 @@ export const CardThumbnail = memo(function CardThumbnail({
                   />
                 )}
                 {isFoilFinish(sibling.finish) && gridFoil && <FoilOverlay active dim />}
+                {dimmed && <DimOverlay />}
               </div>
             </div>
           </div>
@@ -794,10 +802,7 @@ export const CardThumbnail = memo(function CardThumbnail({
       })}
       <ImageShell badge={imageBadge} selected={selected}>
         <ImageTarget
-          className={cn(
-            "bg-muted aspect-card relative block w-full overflow-hidden",
-            dimmed && "opacity-50",
-          )}
+          className="bg-muted aspect-card relative block w-full overflow-hidden"
           style={{ borderRadius: CARD_BORDER_RADIUS }}
           ref={setFocusTarget}
           href={href}
@@ -821,6 +826,7 @@ export const CardThumbnail = memo(function CardThumbnail({
             showFoil={isFoilCard && gridFoil}
             fallbackArt={fallbackArt}
           />
+          {dimmed && <DimOverlay />}
         </ImageTarget>
         {insetSide && (
           <PairedSideInset
@@ -957,7 +963,7 @@ export const CardThumbnail = memo(function CardThumbnail({
       ) : (
         <div className="relative">
           {imageSection}
-          {/* Sibling of the image (not inside it) so the unowned opacity-50 dim
+          {/* Sibling of the image (not inside it) so the unowned dim overlay
               on imageSection never greys the notice out. */}
           <SuggestImageNotice printing={printing} />
         </div>

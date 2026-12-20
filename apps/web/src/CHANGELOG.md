@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20
+
+### Other
+
+- fix(Cards): **Dimmed printing fan** — a card's other printings no longer show through each other when the card is dimmed.
+
 ## 2026-12-18
 
 ### Highlights
