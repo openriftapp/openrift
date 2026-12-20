@@ -3259,6 +3259,7 @@
   "decks_compare_open": "Ouvrir",
   "decks_compare_open_aria": "Ouvrir {name}",
   "decks_compare_save_pasted_aria": "Enregistrer la liste collée comme deck",
+  "decks_compare_swap": "Inverser les decks",
   "decks_compare_clear_aria": "Effacer le deck « {side} »",
   "decks_compare_pasted_list": "Liste collée",
   "decks_compare_shared": [

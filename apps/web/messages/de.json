@@ -3258,6 +3258,7 @@
   "decks_compare_open": "Öffnen",
   "decks_compare_open_aria": "{name} öffnen",
   "decks_compare_save_pasted_aria": "Die eingefügte Liste als Deck speichern",
+  "decks_compare_swap": "Decks tauschen",
   "decks_compare_clear_aria": "Deck „{side}“ zurücksetzen",
   "decks_compare_pasted_list": "Eingefügte Liste",
   "decks_compare_shared": [
