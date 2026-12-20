@@ -5,6 +5,7 @@
 ### Other
 
 - fix(Cards): **Dimmed printing fan** — a card's other printings no longer show through each other when the card is dimmed.
+- feat(Cards): **Edition fan hover** — hover over an edition in the fan to bring it to the front.
 
 ## 2026-12-18
 
