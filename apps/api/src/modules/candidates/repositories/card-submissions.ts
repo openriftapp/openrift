@@ -184,43 +184,47 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
       return listOwnedByUser<CardSubmissionRow>(db, "cardSubmissions", userId, options);
     },
 
-    /** Read staging values and ownership in one snapshot, including the other side of a pair. */
     pendingDetailForUser(userId: string, id: string) {
       return db
         .selectFrom("cardSubmissions")
+        .innerJoin("candidateCards", "candidateCards.id", "cardSubmissions.candidateCardId")
         .where("cardSubmissions.id", "=", id)
         .where("cardSubmissions.userId", "=", userId)
         .where("cardSubmissions.status", "=", "pending")
-        .innerJoin(
-          "candidateCards as submittedCard",
-          "submittedCard.id",
-          "cardSubmissions.candidateCardId",
-        )
-        .select((eb) => [
-          jsonObjectFrom(
-            eb
-              .selectFrom("candidateCards")
-              .select(submittedCardColumns)
-              .whereRef("candidateCards.id", "=", "submittedCard.id"),
-          )
-            .$notNull()
-            .as("card"),
+        .select(["cardSubmissions.proposedDiff", ...submittedCardColumns])
+        .select((eb) =>
           jsonArrayFrom(
             eb
               .selectFrom("candidatePrintings")
               .select(submittedPrintingColumns)
-              .whereRef("candidatePrintings.candidateCardId", "=", "submittedCard.id")
+              .whereRef("candidatePrintings.candidateCardId", "=", "candidateCards.id")
               .orderBy("candidatePrintings.createdAt")
               .orderBy("candidatePrintings.id")
-              .select((printing) =>
+              .select((printing) => [
+                jsonArrayFrom(
+                  printing
+                    .selectFrom("printingSidesOrdered as linked")
+                    .select([
+                      "linked.shortCode",
+                      "linked.finish",
+                      "linked.markerSlugs",
+                      "linked.language",
+                    ])
+                    .whereRef("linked.printingId", "=", "candidatePrintings.printingId")
+                    .orderBy("linked.position"),
+                ).as("linkedSides"),
                 jsonObjectFrom(
                   printing
                     .selectFrom("candidatePrintings as otherSide")
-                    .innerJoin("candidateCards", "candidateCards.id", "otherSide.candidateCardId")
+                    .innerJoin(
+                      "candidateCards as otherCard",
+                      "otherCard.id",
+                      "otherSide.candidateCardId",
+                    )
                     .select(otherSideColumns)
                     .whereRef("otherSide.pairId", "=", "candidatePrintings.pairId")
                     .whereRef("otherSide.id", "!=", "candidatePrintings.id")
-                    .where("candidateCards.submittedByUserId", "=", userId)
+                    .where("otherCard.submittedByUserId", "=", userId)
                     .select((side) =>
                       jsonObjectFrom(
                         side
@@ -232,10 +236,37 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
                         .as("card"),
                     ),
                 ).as("otherSide"),
-              ),
+              ]),
           ).as("printings"),
-        ])
+        )
         .executeTakeFirst();
+    },
+
+    async pendingSidePhotoUrl(userId: string, id: string, sideId: string): Promise<string | null> {
+      const row = await db
+        .selectFrom("cardSubmissions")
+        .innerJoin(
+          "candidatePrintings as own",
+          "own.candidateCardId",
+          "cardSubmissions.candidateCardId",
+        )
+        .innerJoin("candidatePrintings as side", (join) =>
+          join.on((eb) =>
+            eb.or([
+              eb("side.id", "=", eb.ref("own.id")),
+              eb("side.pairId", "=", eb.ref("own.pairId")),
+            ]),
+          ),
+        )
+        .innerJoin("candidateCards as sideCard", "sideCard.id", "side.candidateCardId")
+        .where("cardSubmissions.id", "=", id)
+        .where("cardSubmissions.userId", "=", userId)
+        .where("cardSubmissions.status", "=", "pending")
+        .where("side.id", "=", sideId)
+        .where("sideCard.submittedByUserId", "=", userId)
+        .select("side.imageUrl")
+        .executeTakeFirst();
+      return row?.imageUrl ?? null;
     },
 
     async summaryForUser(userId: string): Promise<{ pending: number; accepted: number }> {

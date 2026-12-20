@@ -4,7 +4,7 @@
 
 ### Other
 
-- feat(Contributions): **Review your pending submissions** — open a card contribution from My submissions to check the details and photos you sent.
+- feat(Contributions): **Review your pending submissions** — open a pending submission from My submissions to check the details and photos you sent. Corrections list only the fields you changed.
 - fix(Cards): **Dimmed printing fan** — a card's other printings no longer show through each other when the card is dimmed.
 
 ## 2026-12-18

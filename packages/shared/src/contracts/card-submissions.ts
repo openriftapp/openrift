@@ -140,14 +140,27 @@ const submittedPrintingSchema = z.object({
   photo: z.enum(["upload", "link"]).nullable(),
 });
 
+const pendingSubmissionCardFieldSchema = submittedCardSchema.keyof();
+
+const pendingSubmissionPrintingFieldSchema = submittedPrintingSchema
+  .omit({ id: true, publicCode: true, setId: true, setName: true })
+  .keyof();
+
 const pendingCardSubmissionResponseSchema = z.object({
-  card: submittedCardSchema,
+  card: submittedCardSchema.extend({
+    changed: z.array(pendingSubmissionCardFieldSchema).nullable(),
+  }),
   printings: z.array(
     submittedPrintingSchema.extend({
+      changed: z.array(pendingSubmissionPrintingFieldSchema).nullable(),
       otherSide: submittedPrintingSchema.extend({ card: submittedCardSchema }).nullable(),
     }),
   ),
 });
+
+export function pendingSubmissionPhotoUrl(id: string, sideId: string): string {
+  return `/api/v1/card-submissions/${encodeURIComponent(id)}/pending-photo/${encodeURIComponent(sideId)}`;
+}
 
 export const cardSubmissionImageUploadResponseSchema = z.object({
   url: z.string(),
@@ -252,11 +265,9 @@ export type CardSubmissionKind = z.infer<typeof cardSubmissionKindSchema>;
 export type CardSubmissionStatus = z.infer<typeof cardSubmissionStatusSchema>;
 export type CardSubmissionReason = z.infer<typeof cardSubmissionReasonSchema>;
 export type CardSubmissionStatusResponse = z.infer<typeof cardSubmissionStatusResponseSchema>;
-export function pendingSubmissionPhotoUrl(id: string, sideId: string): string {
-  return `/api/v1/card-submissions/${encodeURIComponent(id)}/pending-photo/${encodeURIComponent(sideId)}`;
-}
-
 export type PendingCardSubmissionResponse = z.infer<typeof pendingCardSubmissionResponseSchema>;
+export type PendingSubmissionCardField = z.infer<typeof pendingSubmissionCardFieldSchema>;
+export type PendingSubmissionPrintingField = z.infer<typeof pendingSubmissionPrintingFieldSchema>;
 export type CardSubmissionListResponse = z.infer<typeof cardSubmissionListResponseSchema>;
 export type MissingImagePrinting = z.infer<typeof missingImagePrintingSchema>;
 export type MissingImagesResponse = z.infer<typeof missingImagesResponseSchema>;
