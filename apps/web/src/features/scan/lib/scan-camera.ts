@@ -12,7 +12,7 @@ interface CameraAcquisition {
  * Retries once without the frame rate cap: the cap is a hard max, so a camera
  * whose only mode runs above it would otherwise refuse to open at all.
  */
-export async function acquireScannerStream(capFrameRate: boolean): Promise<CameraAcquisition> {
+export async function acquireScannerStream(capFrameRate = true): Promise<CameraAcquisition> {
   let stream: MediaStream | null = null;
   let failure: unknown = null;
   try {

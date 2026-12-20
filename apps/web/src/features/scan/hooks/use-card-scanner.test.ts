@@ -428,6 +428,7 @@ async function mountReadyScanner(options: MountOptions = {}) {
   await waitFor(() => {
     expect(mounted.hook.result.current.engine.engineReady).toBe(true);
   });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   return mounted;
 }
 
@@ -437,8 +438,11 @@ async function mountReadyScanner(options: MountOptions = {}) {
  */
 async function runFrames(count: number): Promise<void> {
   for (let frame = 0; frame < count; frame++) {
-    advance(200);
+    advance(300);
     await act(async () => {
+      if (vi.isFakeTimers()) {
+        await vi.advanceTimersByTimeAsync(300);
+      }
       pumpAnimationFrames();
       await flushAsync();
       await flushAsync();
@@ -455,6 +459,9 @@ const CAMERA_TICK_MS = 100;
 async function pumpCameraFrame(): Promise<void> {
   advance(CAMERA_TICK_MS);
   await act(async () => {
+    if (vi.isFakeTimers()) {
+      await vi.advanceTimersByTimeAsync(CAMERA_TICK_MS);
+    }
     pumpAnimationFrames();
     await flushAsync();
     await flushAsync();
@@ -540,6 +547,7 @@ describe("useCardScanner", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     rafQueue = [];
@@ -606,12 +614,13 @@ describe("useCardScanner", () => {
       });
 
       expect(getUserMedia).toHaveBeenCalledTimes(1);
-      // A fast device gets no frame rate cap.
+      // Camera capture is capped at 30fps on all devices to limit thermal load.
       expect(getUserMedia.mock.calls[0]![0]).toEqual({
         video: {
           facingMode: { ideal: "environment" },
           width: { ideal: 1920 },
           height: { ideal: 1080 },
+          frameRate: { max: 30 },
         },
       });
       expect(video.play).toHaveBeenCalledTimes(1);
@@ -756,9 +765,11 @@ describe("useCardScanner", () => {
       act(() => {
         startPromise = hook.result.current.start();
       });
-      await waitFor(() => {
-        expect(getUserMedia).toHaveBeenCalled();
+      await act(async () => {
+        await flushAsync();
+        await flushAsync();
       });
+      expect(getUserMedia).toHaveBeenCalled();
       act(() => {
         hook.result.current.stop();
       });
@@ -783,9 +794,11 @@ describe("useCardScanner", () => {
       act(() => {
         startPromise = hook.result.current.start();
       });
-      await waitFor(() => {
-        expect(getUserMedia).toHaveBeenCalled();
+      await act(async () => {
+        await flushAsync();
+        await flushAsync();
       });
+      expect(getUserMedia).toHaveBeenCalled();
       hook.unmount();
       opened.resolve(fake.stream);
       await act(async () => {
@@ -827,9 +840,11 @@ describe("useCardScanner", () => {
 
       bankUrl = "https://assets.invalid/bank-v2.bin";
       hook.rerender({ settings });
-      await waitFor(() => {
-        expect(livePlans).toHaveLength(2);
+      await act(async () => {
+        await flushAsync();
+        await flushAsync();
       });
+      expect(livePlans).toHaveLength(2);
       const framesBefore = liveFrames.length;
       await runFrames(2);
 
@@ -1101,8 +1116,11 @@ describe("useCardScanner", () => {
     async function holdNextFrame(): Promise<ReturnType<typeof deferred<void>>> {
       const held = deferred<void>();
       frameGate = held.promise;
-      advance(200);
+      advance(300);
       await act(async () => {
+        if (vi.isFakeTimers()) {
+          await vi.advanceTimersByTimeAsync(300);
+        }
         pumpAnimationFrames();
         await flushAsync();
       });
@@ -1257,7 +1275,7 @@ describe("useCardScanner", () => {
 
       await landUnrecognisedCard();
       cardWithCloseRival();
-      await pumpCameraFrame();
+      await pumpCameraFrames(3);
 
       expect(onLock).not.toHaveBeenCalled();
       expect(hook.result.current.unidentified).toHaveLength(1);
@@ -1286,7 +1304,7 @@ describe("useCardScanner", () => {
 
       await landUnrecognisedCard();
       cardPresent();
-      await pumpCameraFrame();
+      await pumpCameraFrames(3);
 
       expect(onLock).toHaveBeenCalledTimes(1);
       const lock = onLock.mock.calls[0]![0];
@@ -1309,7 +1327,7 @@ describe("useCardScanner", () => {
 
       await landUnrecognisedCard();
       cardAtAcceptFloor();
-      await pumpCameraFrame();
+      await pumpCameraFrames(3);
 
       expect(onLock).not.toHaveBeenCalled();
       expect(hook.result.current.unidentified).toHaveLength(1);

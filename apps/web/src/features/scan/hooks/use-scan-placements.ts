@@ -11,12 +11,15 @@ import { snapshotGuide } from "@/features/scan/lib/scan-flight";
 import { grabWatchFrame } from "@/features/scan/lib/scan-frame-grab";
 import type { ScanLoop } from "@/features/scan/lib/scan-loop";
 
+const WATCH_MIN_INTERVAL_MS = 60;
+
 export interface ScanPlacementsOptions {
   videoRef: RefObject<HTMLVideoElement | null>;
   runGenerationRef: RefObject<number>;
   loop: () => ScanLoop<PendingFrame>;
   grabFrame: (video: HTMLVideoElement) => RgbaImage | null;
   zoom: () => number;
+  paused: () => boolean;
   rearm: () => void;
   onMiss: (pending: PendingFrame, now: number) => void;
 }
@@ -29,6 +32,7 @@ export function useScanPlacements(options: ScanPlacementsOptions): ScanPlacement
   const { videoRef, runGenerationRef, loop } = options;
   const placementRef = useRef<PlacementDetector | null>(null);
   const watchCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const lastWatchAtRef = useRef(Number.NEGATIVE_INFINITY);
 
   function watchPlacement(video: HTMLVideoElement, now: number): void {
     const detector = placementRef.current;
@@ -60,6 +64,7 @@ export function useScanPlacements(options: ScanPlacementsOptions): ScanPlacement
 
   function begin(generation: number): void {
     placementRef.current = createPlacementDetector();
+    lastWatchAtRef.current = Number.NEGATIVE_INFINITY;
     const video = videoRef.current;
     if (!video) {
       return;
@@ -73,7 +78,10 @@ export function useScanPlacements(options: ScanPlacementsOptions): ScanPlacement
       if (generation !== runGenerationRef.current) {
         return;
       }
-      watchPlacement(watched, frameTime);
+      if (!options.paused() && frameTime - lastWatchAtRef.current >= WATCH_MIN_INTERVAL_MS) {
+        lastWatchAtRef.current = frameTime;
+        watchPlacement(watched, frameTime);
+      }
       if (watched.requestVideoFrameCallback) {
         watched.requestVideoFrameCallback(watch);
       } else {
