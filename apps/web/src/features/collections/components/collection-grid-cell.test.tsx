@@ -74,12 +74,14 @@ interface StripProbeProps {
 vi.mock("@/features/cards/components/card-cell", () => ({
   CardCell: ({
     dimmed,
+    belowLabel,
     imageOverlay,
     strip,
     wrap,
     contextMenu,
   }: {
     dimmed?: boolean;
+    belowLabel?: ReactNode;
     imageOverlay?: ReactNode;
     strip?: ReactElement<StripProbeProps>;
     wrap?: ReactNode;
@@ -95,6 +97,7 @@ vi.mock("@/features/cards/components/card-cell", () => ({
       ) : null}
       {wrap}
       {imageOverlay}
+      {belowLabel}
       {strip ? (
         <div
           data-testid="cell-strip"
@@ -274,10 +277,26 @@ describe("CollectionGridCell copy dimming", () => {
     expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", dimmed);
   });
 
-  it("keeps a stack bright while it holds a real copy", () => {
+  it("shows a half-full originals bar without dimming a mixed stack", () => {
     renderStripCell({ stacked: true, mode: "browse" });
 
     expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "false");
+    const label = screen.getByText("1 original · 1 proxy");
+    expect(label.previousElementSibling?.firstChild).toHaveStyle({ width: "50%" });
+    expect(screen.queryByRole("button", { name: /details/iu })).not.toBeInTheDocument();
+  });
+
+  it("uses every printing's copies when the tile represents a card", () => {
+    renderStripCell({
+      stacked: true,
+      mode: "browse",
+      dataView: "cards",
+      siblings: [printingX, printingY],
+    });
+
+    const label = screen.getByText("2 originals · 1 proxy");
+    const fill = label.previousElementSibling?.querySelector("span");
+    expect(Number(fill?.style.width.replace(/%$/u, ""))).toBeCloseTo(200 / 3);
   });
 
   it("dims a stack of only proxies though the collection counts them", () => {
@@ -285,6 +304,16 @@ describe("CollectionGridCell copy dimming", () => {
     renderStripCell({ stacked: true, mode: "browse" });
 
     expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "true");
+    const label = screen.getByText("0 originals · 2 proxies");
+    expect(label.previousElementSibling?.firstChild).toHaveStyle({ width: "0%" });
+  });
+
+  it("does not render a composition bar for a stack of originals", () => {
+    proxyCopyIds.clear();
+    renderStripCell({ stacked: true, mode: "browse" });
+
+    expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "false");
+    expect(screen.queryByText(/· .*prox(?:y|ies)/u)).not.toBeInTheDocument();
   });
 });
 

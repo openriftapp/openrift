@@ -98,7 +98,7 @@ function CopyMetadataPills({
       )}
       {copyMarkers(copy).map(({ key, icon: Icon, label, count }) => (
         <MetadataPillButton key={key} itemId={copy.id} title={label}>
-          <Icon className="size-3" aria-hidden />
+          {key === "proxy" ? label : <Icon className="size-3" aria-hidden />}
           {count}
         </MetadataPillButton>
       ))}

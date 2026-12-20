@@ -1653,6 +1653,26 @@
   ],
   "collections_copies_marker_altered": "改造卡",
   "collections_copies_marker_proxy": "代牌",
+  "collections_stack_originals": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} 張原版卡",
+        "countPlural=*": "{count} 張原版卡"
+      }
+    }
+  ],
+  "collections_stack_proxies": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} 張代牌",
+        "countPlural=*": "{count} 張代牌"
+      }
+    }
+  ],
   "collections_copies_marker_note_public": "公開備註",
   "collections_copies_marker_note_private": "私人備註",
   "collections_copies_links": [
