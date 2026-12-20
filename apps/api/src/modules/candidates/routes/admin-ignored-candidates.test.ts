@@ -208,6 +208,7 @@ describe("POST /api/admin/v1/ignored-candidates/cards", () => {
     expect(mockCardSubmissions.resolve).toHaveBeenCalledWith(
       "sub-1",
       expect.objectContaining({ status: "rejected", resolvedByUserId: USER_ID }),
+      "jinx--20260813-1200--u1",
     );
   });
 

@@ -169,6 +169,13 @@ async function loadPendingSubmission(
   return submission;
 }
 
+async function lockPendingReview(repos: Repos, candidateCardId: string): Promise<void> {
+  const submission = await repos.cardSubmissions.lockByCandidateCardId(candidateCardId);
+  if (submission?.status !== "pending") {
+    throw conflict("Submission changed before review. Reload it to continue.");
+  }
+}
+
 async function partitionNewPrintings(
   repos: Repos,
   cardId: string | null,
@@ -347,6 +354,7 @@ export async function acceptSubmission(
   const imageIds: string[] = [];
 
   const { applied, status } = await withPrintingIdentityConflicts(transact)(async (trx) => {
+    await lockPendingReview(trx, candidateCardId);
     const inner: Transact = (fn) => fn(trx);
     let count = 0;
 
@@ -517,6 +525,7 @@ export async function rejectSubmission(
   const submission = await loadPendingSubmission(repos, candidateCardId);
 
   await transact(async (trx) => {
+    await lockPendingReview(trx, candidateCardId);
     await trx.cardSubmissions.setResolutionMessage(submission.id, {
       reason,
       note,
@@ -560,6 +569,7 @@ export async function moveSubmission(
   }
 
   await transact(async (trx) => {
+    await lockPendingReview(trx, candidateCardId);
     await trx.candidateCards.removePrintingLinkOverridesForCandidateCard(candidateCardId);
     const pairedCards = await trx.ingest.pairedCards(candidateCardId);
     const sameCardPairs = pairedCards.filter((paired) => paired.normName === candidate.normName);

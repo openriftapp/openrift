@@ -5,7 +5,7 @@ import type {
   MissingImagePrinting,
 } from "@openrift/shared/contracts/card-submissions";
 import type { Expression, ExpressionBuilder, Kysely, Selectable, SqlBool } from "kysely";
-import { sql } from "kysely";
+import { expressionBuilder, sql } from "kysely";
 import { jsonArrayFrom, jsonObjectFrom } from "kysely/helpers/postgres";
 
 import { primaryCardTypeSql } from "../../../db/helpers.js";
@@ -16,7 +16,7 @@ import { liveCardForNorm } from "../../../repositories/candidate-card-sql.js";
 import {
   hasActiveFaceImage,
   joinPublicFaceImage,
-  listOwnedByUser,
+  keysetCursorPredicate,
 } from "../../../repositories/query-helpers.js";
 import { notHiddenSource, notIgnoredCard, notIgnoredPrinting } from "./candidate-cards-shared.js";
 
@@ -34,6 +34,8 @@ const submittedCardColumns = [
 
 const submittedPrintingFields = [
   "id",
+  "faceId",
+  "printingId",
   "shortCode",
   "publicCode",
   "setId",
@@ -146,6 +148,28 @@ export interface LiveSnapshot {
   printingsById: Map<string, LivePrintingSnapshot[]>;
 }
 
+/** An admin decision on any side closes the contributor's edit window. */
+function untouchedSubmission() {
+  const eb = expressionBuilder<Database, never>();
+  return sql<boolean>`(
+    cs.accepted_card_id is null and cs.resolved_by_user_id is null
+    and submitted_card.checked_at is null and submitted_card.dismissed_values = '{}'::jsonb
+    and ${notIgnoredCard("submitted_card")}
+    and not exists (
+      select 1 from candidate_printings as side
+      join candidate_cards as owner_card on owner_card.id = side.candidate_card_id
+      where (side.candidate_card_id = submitted_card.id or side.pair_id in (
+        select own_side.pair_id from candidate_printings as own_side
+        where own_side.candidate_card_id = submitted_card.id
+      ))
+      and (side.checked_at is not null or side.dismissed_values <> '{}'::jsonb
+        or owner_card.checked_at is not null or owner_card.dismissed_values <> '{}'::jsonb
+        or ${eb.not(notIgnoredCard("owner_card"))}
+        or ${eb.not(notIgnoredPrinting("side", "owner_card"))})
+    )
+  )`;
+}
+
 /**
  * The durable outcome record for in-app card submissions. Separate from
  * `candidate_cards` because staging is disposable and a contributor's history
@@ -181,22 +205,38 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
       userId: string,
       options: { cursor?: string | null; limit: number },
     ): Promise<CardSubmissionRow[]> {
-      return listOwnedByUser<CardSubmissionRow>(db, "cardSubmissions", userId, options);
+      return db
+        .selectFrom("cardSubmissions")
+        .selectAll()
+        .where("userId", "=", userId)
+        .where("withdrawnAt", "is", null)
+        .orderBy("createdAt", "desc")
+        .orderBy("id", "desc")
+        .limit(options.limit + 1)
+        .$if(Boolean(options.cursor), (query) =>
+          query.where(
+            keysetCursorPredicate(options.cursor ?? "", {
+              timeColumn: "createdAt",
+              idColumn: "id",
+              idDirection: "desc",
+            }),
+          ),
+        )
+        .execute();
     },
 
     /** Read staging values and ownership in one snapshot, including the other side of a pair. */
     pendingDetailForUser(userId: string, id: string) {
       return db
-        .selectFrom("cardSubmissions")
-        .where("cardSubmissions.id", "=", id)
-        .where("cardSubmissions.userId", "=", userId)
-        .where("cardSubmissions.status", "=", "pending")
-        .innerJoin(
-          "candidateCards as submittedCard",
-          "submittedCard.id",
-          "cardSubmissions.candidateCardId",
-        )
+        .selectFrom("cardSubmissions as cs")
+        .where("cs.id", "=", id)
+        .where("cs.userId", "=", userId)
+        .where("cs.status", "=", "pending")
+        .where("cs.withdrawnAt", "is", null)
+        .innerJoin("candidateCards as submittedCard", "submittedCard.id", "cs.candidateCardId")
         .select((eb) => [
+          "cs.editRevision as revision",
+          untouchedSubmission().as("editable"),
           jsonObjectFrom(
             eb
               .selectFrom("candidateCards")
@@ -238,11 +278,80 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         .executeTakeFirst();
     },
 
+    /** Hold the ledger row for the full contribution change or admin review. */
+    lockByCandidateCardId(candidateCardId: string) {
+      return db
+        .selectFrom("cardSubmissions")
+        .selectAll()
+        .where("candidateCardId", "=", candidateCardId)
+        .forUpdate()
+        .executeTakeFirst();
+    },
+
+    lockForUser(userId: string, id: string) {
+      return db
+        .selectFrom("cardSubmissions")
+        .selectAll()
+        .where("id", "=", id)
+        .where("userId", "=", userId)
+        .where("withdrawnAt", "is", null)
+        .forUpdate()
+        .executeTakeFirst();
+    },
+
+    /** Lock the exact staging rows that can be reviewed, including paired sides. */
+    async lockSubmissionStaging(candidateCardId: string): Promise<string[]> {
+      const printings = await db
+        .selectFrom("candidatePrintings")
+        .select("candidateCardId")
+        .where((eb) => ofSubmission(eb, candidateCardId))
+        .orderBy("id")
+        .forUpdate()
+        .execute();
+      const ids = [...new Set([candidateCardId, ...printings.map((row) => row.candidateCardId)])];
+      await db
+        .selectFrom("candidateCards")
+        .select("id")
+        .where("id", "in", ids)
+        .orderBy("id")
+        .forUpdate()
+        .execute();
+      return ids;
+    },
+
+    async replaceStaging(
+      id: string,
+      values: {
+        candidateCardId: string;
+        kind: CardSubmissionKind;
+        cardName: string;
+        cardSlug: string | null;
+        note: string | null;
+        proposedDiff: string[];
+        externalId: string;
+      },
+    ): Promise<void> {
+      await db
+        .updateTable("cardSubmissions")
+        .set((eb) => ({ ...values, editRevision: eb("editRevision", "+", 1) }))
+        .where("id", "=", id)
+        .executeTakeFirstOrThrow();
+    },
+
+    async withdraw(id: string, now: Date): Promise<void> {
+      await db
+        .updateTable("cardSubmissions")
+        .set({ withdrawnAt: now, candidateCardId: null, note: null, proposedDiff: [] })
+        .where("id", "=", id)
+        .executeTakeFirstOrThrow();
+    },
+
     async summaryForUser(userId: string): Promise<{ pending: number; accepted: number }> {
       const rows = await db
         .selectFrom("cardSubmissions")
         .select((eb) => ["status", eb.fn.countAll<string>().as("count")])
         .where("userId", "=", userId)
+        .where("withdrawnAt", "is", null)
         .where("status", "in", ["pending", "accepted"])
         .groupBy("status")
         .execute();
@@ -266,6 +375,7 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         .selectAll()
         .where("provider", "=", provider)
         .where("externalId", "=", externalId)
+        .where("withdrawnAt", "is", null)
         .executeTakeFirst();
       return row ?? null;
     },
@@ -370,6 +480,7 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         resolvedByUserId?: string | null;
         acceptedCardId?: string | null;
       },
+      expectedExternalId?: string,
     ): Promise<void> {
       await db
         .updateTable("cardSubmissions")
@@ -380,6 +491,10 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
           acceptedCardId: values.acceptedCardId ?? null,
         })
         .where("id", "=", id)
+        .where("withdrawnAt", "is", null)
+        .$if(expectedExternalId !== undefined, (query) =>
+          query.where("externalId", "=", expectedExternalId ?? ""),
+        )
         .execute();
     },
 
@@ -414,12 +529,17 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         resolvedByUserId: string;
         acceptedCardId: string | null;
       },
+      candidateCardId?: string,
     ): Promise<boolean> {
       const rows = await db
         .updateTable("cardSubmissions")
         .set(values)
         .where("id", "=", id)
         .where("status", "=", "pending")
+        .where("withdrawnAt", "is", null)
+        .$if(candidateCardId !== undefined, (query) =>
+          query.where("candidateCardId", "=", candidateCardId ?? ""),
+        )
         .returning("id")
         .execute();
       return rows.length > 0;

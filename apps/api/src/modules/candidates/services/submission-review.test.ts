@@ -34,6 +34,7 @@ function createRepos(overrides: Record<string, unknown> = {}) {
   const repos = {
     cardSubmissions: {
       getByCandidateCardId: vi.fn().mockResolvedValue(pendingSubmission),
+      lockByCandidateCardId: vi.fn().mockResolvedValue(pendingSubmission),
       liveCardByNormName: vi.fn().mockResolvedValue({ id: "card-1", slug: "jinx" }),
       getByExternalId: vi.fn().mockResolvedValue(pendingSubmission),
       resolve: vi.fn(),
@@ -729,12 +730,16 @@ describe("acceptSubmission", () => {
     });
 
     expect(result).toMatchObject({ status: "accepted", applied: 1 });
-    expect(repos.cardSubmissions.resolvePending).toHaveBeenCalledWith("sub-1", {
-      status: "accepted",
-      resolvedAt: NOW,
-      resolvedByUserId: ADMIN_ID,
-      acceptedCardId: "card-1",
-    });
+    expect(repos.cardSubmissions.resolvePending).toHaveBeenCalledWith(
+      "sub-1",
+      {
+        status: "accepted",
+        resolvedAt: NOW,
+        resolvedByUserId: ADMIN_ID,
+        acceptedCardId: "card-1",
+      },
+      "cc-1",
+    );
   });
 
   it("settles as accepted without a pick when the admin marks it applied", async () => {

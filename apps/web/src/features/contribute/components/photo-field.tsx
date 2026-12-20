@@ -30,14 +30,23 @@ interface PhotoFieldProps {
   onChange: (draft: PhotoDraft) => void;
   linkError?: string;
   current?: ReactNode;
+  existingSubmission?: boolean;
 }
 
-export function PhotoField({ draft, onChange, linkError, current }: PhotoFieldProps) {
+export function PhotoField({
+  draft,
+  onChange,
+  linkError,
+  current,
+  existingSubmission = false,
+}: PhotoFieldProps) {
   const linkId = useId();
   const [overBudget, setOverBudget] = useState(false);
   const upload = useUploadSubmissionImage();
   const { data: summary } = useCardSubmissionSummary();
-  const capped = summary !== undefined && (photosUsedUp(summary) || submissionsUsedUp(summary));
+  const capped =
+    summary !== undefined &&
+    (photosUsedUp(summary) || (!existingSubmission && submissionsUsedUp(summary)));
   const { upload: uploaded, corners, rotation } = draft;
 
   async function handleFiles(files: File[]) {
@@ -130,7 +139,9 @@ export function PhotoField({ draft, onChange, linkError, current }: PhotoFieldPr
           </div>
         </div>
       )}
-      {summary !== undefined && <PhotoLimitNotice summary={summary} />}
+      {summary !== undefined && (
+        <PhotoLimitNotice summary={summary} includeSubmissionLimit={!existingSubmission} />
+      )}
       <Dropzone
         accept="image/*"
         disabled={upload.isPending || capped}

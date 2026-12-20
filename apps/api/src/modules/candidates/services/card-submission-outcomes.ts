@@ -97,12 +97,19 @@ export async function resolveCheckedSubmissions(
       imageAttached,
     );
 
-    await repos.cardSubmissions.resolve(submission.id, {
-      status,
-      resolvedAt: now,
-      resolvedByUserId: adminUserId,
-      acceptedCardId: status === "accepted" ? (liveCard?.id ?? null) : null,
-    });
+    const resolved = await repos.cardSubmissions.resolvePending(
+      submission.id,
+      {
+        status,
+        resolvedAt: now,
+        resolvedByUserId: adminUserId,
+        acceptedCardId: status === "accepted" ? (liveCard?.id ?? null) : null,
+      },
+      candidateCardId,
+    );
+    if (!resolved) {
+      continue;
+    }
     if (status === "accepted") {
       acceptedIds.push(submission.id);
     } else {
@@ -122,11 +129,15 @@ export async function rejectIgnoredSubmission(
   if (!submission || submission.status === "rejected") {
     return;
   }
-  await repos.cardSubmissions.resolve(submission.id, {
-    status: "rejected",
-    resolvedAt: args.now,
-    resolvedByUserId: args.adminUserId,
-  });
+  await repos.cardSubmissions.resolve(
+    submission.id,
+    {
+      status: "rejected",
+      resolvedAt: args.now,
+      resolvedByUserId: args.adminUserId,
+    },
+    args.externalId,
+  );
   if (submission.candidateCardId) {
     await discardSubmissionUploads(args.io, repos, submission.candidateCardId);
   }
@@ -185,12 +196,16 @@ export async function settleWhenDecided(
     return { submissionId: submission.id, status: "pending" };
   }
   const status = submission.acceptedCardId === null ? "not_applied" : "accepted";
-  const settled = await repos.cardSubmissions.resolvePending(submission.id, {
-    status,
-    resolvedAt: now,
-    resolvedByUserId: adminUserId,
-    acceptedCardId: submission.acceptedCardId,
-  });
+  const settled = await repos.cardSubmissions.resolvePending(
+    submission.id,
+    {
+      status,
+      resolvedAt: now,
+      resolvedByUserId: adminUserId,
+      acceptedCardId: submission.acceptedCardId,
+    },
+    candidateCardId,
+  );
   if (!settled) {
     return null;
   }

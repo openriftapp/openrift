@@ -114,6 +114,8 @@ export interface CardSubmissionsTable {
   cardSlug: string | null;
   note: string | null;
   proposedDiff: ColumnType<string[], string[] | undefined, string[]>;
+  editRevision: Generated<number>;
+  withdrawnAt: ColumnType<Date | null, Date | null | undefined, Date | null>;
   status: ColumnType<CardSubmissionStatus, CardSubmissionStatus | undefined, CardSubmissionStatus>;
   resolutionReason: CardSubmissionReason | null;
   resolutionNote: string | null;
