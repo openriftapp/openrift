@@ -151,12 +151,12 @@ describe("CardThumbnail siblings", () => {
         display={baseDisplay}
       />,
     );
-    const layer = container.querySelector(".origin-bottom")?.parentElement;
-    if (!layer) {
-      throw new Error("sibling layer not found");
-    }
+    const artwork = container.querySelector(".origin-bottom") as HTMLElement;
+    hoverTile(container);
+    fireEvent(artwork, transitionEnd("rotate"));
+    const trigger = container.querySelector('[data-slot="fan-trigger"]') as HTMLElement;
 
-    fireEvent.click(layer);
+    fireEvent.click(trigger);
 
     expect(onSiblingClick).toHaveBeenCalledWith(sibling);
   });
@@ -325,19 +325,23 @@ describe("CardThumbnail siblings", () => {
       />,
     );
     const rotating = container.querySelector(".origin-bottom") as HTMLElement;
-    const layer = rotating.parentElement as HTMLElement;
+    const trigger = () => container.querySelector('[data-slot="fan-trigger"]');
 
     hoverTile(container);
-    expect(layer).not.toHaveClass("pointer-events-auto");
+    expect(trigger()).toBeNull();
 
     fireEvent(rotating, transitionEnd("opacity"));
-    expect(layer).not.toHaveClass("pointer-events-auto");
+    expect(trigger()).toBeNull();
 
     fireEvent(rotating, transitionEnd("rotate"));
-    expect(layer).toHaveClass("pointer-events-auto");
+    expect(trigger()).toHaveClass("pointer-events-auto");
+    expect(trigger()?.nextElementSibling).toBe(rotating);
+    expect(trigger()).not.toHaveClass("peer-hover:z-30");
+    expect(rotating).toHaveClass("peer-hover:z-30");
+    expect(rotating.parentElement).toHaveClass("pointer-events-none");
 
     fireEvent.mouseOut(container.querySelector("[data-printing-id]") as HTMLElement);
-    expect(layer).not.toHaveClass("pointer-events-auto");
+    expect(trigger()).toBeNull();
   });
 
   it("keeps fanned siblings inert when the closing transition ends", () => {
@@ -358,7 +362,7 @@ describe("CardThumbnail siblings", () => {
     fireEvent.mouseOut(container.querySelector("[data-printing-id]") as HTMLElement);
     fireEvent(rotating, transitionEnd("rotate"));
 
-    expect(rotating.parentElement).not.toHaveClass("pointer-events-auto");
+    expect(container.querySelector('[data-slot="fan-trigger"]')).toBeNull();
   });
 
   it("dims each layer of a fanned stack with its own overlay", () => {
