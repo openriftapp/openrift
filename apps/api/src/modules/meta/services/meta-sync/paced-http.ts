@@ -3,6 +3,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { toError } from "@openrift/shared/strings";
 
 import type { Fetch } from "../../../../io.js";
+import { retryAfterMs } from "../../../../lib/http.js";
 import {
   httpFailureMessage,
   isHtmlChallenge,
@@ -92,19 +93,6 @@ export async function settled(promise: Promise<unknown>): Promise<void> {
   } catch {
     // Reported to whoever made that call.
   }
-}
-
-function retryAfterMs(headers: Headers): number | null {
-  const raw = headers.get("retry-after");
-  if (raw === null) {
-    return null;
-  }
-  const seconds = Number(raw);
-  if (Number.isFinite(seconds) && seconds > 0) {
-    return seconds * 1000;
-  }
-  const at = Date.parse(raw);
-  return Number.isNaN(at) ? null : Math.max(0, at - Date.now());
 }
 
 function isSourceError(error: unknown): boolean {
