@@ -7,6 +7,7 @@ import { WellKnown } from "@openrift/shared/well-known";
 import { createCollection, localOnlyCollectionOptions } from "@tanstack/react-db";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -86,11 +87,13 @@ vi.mock("@/features/decks/hooks/use-decks-collections", () => ({
   useDecksCollection: () => decksCollection,
 }));
 
+const navigate = vi.fn();
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, params }: { children: ReactNode; params?: { cardSlug?: string } }) => (
     <a href={params?.cardSlug ? `/cards/${params.cardSlug}` : "/decks"}>{children}</a>
   ),
-  useNavigate: () => vi.fn(),
+  useNavigate: () => navigate,
 }));
 
 vi.mock("@/components/layout/page-top-bar", () => ({
@@ -172,6 +175,32 @@ describe("DeckComparePage", () => {
     expect(screen.getAllByText("Yasuo")).toHaveLength(2);
     expect(screen.getByText("Ahri")).toBeInTheDocument();
     expect(screen.queryByText("Braum")).toBeNull();
+  });
+
+  it("swaps the selected decks and reverses the comparison", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const comparison = (fromId: string, toId?: string) => (
+      <QueryClientProvider client={client}>
+        <DeckComparePage fromId={fromId} toId={toId} />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(comparison("deck-a"));
+    const swap = screen.getByRole("button", { name: "Swap decks" });
+    expect(swap).toBeDisabled();
+
+    rerender(comparison("deck-a", "deck-b"));
+    expect(await screen.findByRole("button", { name: "From: Rift Rush" })).toBeInTheDocument();
+    await userEvent.click(swap);
+    expect(navigate).toHaveBeenLastCalledWith({
+      to: "/decks/compare",
+      search: { from: "deck-b", to: "deck-a" },
+      replace: false,
+    });
+
+    rerender(comparison("deck-b", "deck-a"));
+    expect(await screen.findByRole("button", { name: "From: Rift Guard" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "To: Rift Rush" })).toBeInTheDocument();
+    expect(screen.getByText("Ahri").closest("a")?.firstElementChild).toHaveTextContent("1×Ahri");
   });
 
   it("links each row to its card page", async () => {

@@ -3259,6 +3259,7 @@
   "decks_compare_open": "Open",
   "decks_compare_open_aria": "Open {name}",
   "decks_compare_save_pasted_aria": "Save the pasted list as a deck",
+  "decks_compare_swap": "Swap decks",
   "decks_compare_clear_aria": "Clear the {side} deck",
   "decks_compare_pasted_list": "Pasted list",
   "decks_compare_shared": [

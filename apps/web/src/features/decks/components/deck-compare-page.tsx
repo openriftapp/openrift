@@ -4,7 +4,7 @@ import { WellKnown } from "@openrift/shared/well-known";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowRightIcon,
+  ArrowRightLeftIcon,
   CheckIcon,
   ChevronDownIcon,
   ClipboardPasteIcon,
@@ -69,6 +69,8 @@ function DeckPicker({
   identityById,
   onPick,
   onPaste,
+  onSwap,
+  swapDisabled,
   onClear,
 }: {
   label: string;
@@ -80,6 +82,8 @@ function DeckPicker({
   identityById: ReadonlyMap<string, DeckIdentity>;
   onPick: (deckId: string) => void;
   onPaste: () => void;
+  onSwap?: () => void;
+  swapDisabled?: boolean;
   onClear: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -202,6 +206,19 @@ function DeckPicker({
           >
             {m.common_save()}
           </Link>
+        )}
+        {onSwap && (
+          <Button
+            variant="outline"
+            size="icon"
+            className="self-center"
+            aria-label={m.decks_compare_swap()}
+            title={m.decks_compare_swap()}
+            disabled={swapDisabled}
+            onClick={onSwap}
+          >
+            <ArrowRightLeftIcon aria-hidden />
+          </Button>
         )}
         {(side !== null || pastedText !== null) && (
           <Button
@@ -427,6 +444,16 @@ export function DeckComparePage({ fromId, toId }: { fromId?: string; toId?: stri
     });
   };
 
+  const handleSwap = () => {
+    setPastedFrom(pastedTo);
+    setPastedTo(pastedFrom);
+    void navigate({
+      to: "/decks/compare",
+      search: { from: toParam ?? undefined, to: fromParam ?? undefined },
+      replace: pastedFrom !== null || pastedTo !== null,
+    });
+  };
+
   const handleClear = (side: SideKey) => {
     if (side === "from") {
       setPastedFrom(null);
@@ -505,7 +532,7 @@ export function DeckComparePage({ fromId, toId }: { fromId?: string; toId?: stri
 
       <div ref={containerRef} className="relative">
         <div className={cn(PAGE_WIDTH.capped, PAGE_PADDING_NO_TOP, "flex flex-col gap-6 pt-3")}>
-          <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-2">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-2">
             <DeckPicker
               label={m.decks_compare_from()}
               side={fromSide}
@@ -516,11 +543,10 @@ export function DeckComparePage({ fromId, toId }: { fromId?: string; toId?: stri
               identityById={identityById}
               onPick={(picked) => handlePick("from", picked)}
               onPaste={() => setPasteFor("from")}
+              onSwap={handleSwap}
+              swapDisabled={!bothChosen}
               onClear={() => handleClear("from")}
             />
-            <span className="hidden items-center justify-center self-stretch pt-6 sm:flex">
-              <ArrowRightIcon aria-hidden className="text-muted-foreground size-3 shrink-0" />
-            </span>
             <DeckPicker
               label={m.decks_compare_to()}
               side={toSide}
