@@ -18,6 +18,7 @@ import {
   ingestUserSubmission,
 } from "../services/ingest-user-submission.js";
 import { uploadSubmissionPhoto } from "../services/submission-uploads.js";
+import { withdrawPendingSubmission } from "../services/withdraw-pending-submission.js";
 
 const MAX_BODY_BYTES = 256 * 1024;
 
@@ -121,6 +122,22 @@ export const cardSubmissionsRouter = {
       target: result.target,
     });
 
+    return { ok: true };
+  }),
+
+  withdrawPending: os.withdrawPending.handler(async ({ input, context, errors }) => {
+    const result = await withdrawPendingSubmission(
+      context.transact,
+      context.userId,
+      input.id,
+      new Date(),
+    );
+    if (result.status === "missing") {
+      throw errors.NOT_FOUND();
+    }
+    if (result.status === "unavailable") {
+      throw errors.CONFLICT();
+    }
     return { ok: true };
   }),
 

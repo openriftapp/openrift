@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ZGoFXWU0UIdW30oRp40ZvkqzThHSvLIREt8FGbhgymuJYuRt9BIs9mXZY0efyQb
+\restrict qjg9qMag0ZgRmzzZKE81GBayVMwjyTAzSAcSeF7fAFUMdTnk8QDoiashgfZce06
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -1584,6 +1584,7 @@ CREATE TABLE public.card_submissions (
     accepted_card_id uuid,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    withdrawn_at timestamp with time zone,
     CONSTRAINT chk_card_submissions_card_name_not_empty CHECK ((card_name <> ''::text)),
     CONSTRAINT chk_card_submissions_card_slug_not_empty CHECK ((card_slug <> ''::text)),
     CONSTRAINT chk_card_submissions_external_id_not_empty CHECK ((external_id <> ''::text)),
@@ -11878,5 +11879,5 @@ ALTER TABLE ONLY public.uvsgames_format_mappings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ZGoFXWU0UIdW30oRp40ZvkqzThHSvLIREt8FGbhgymuJYuRt9BIs9mXZY0efyQb
+\unrestrict qjg9qMag0ZgRmzzZKE81GBayVMwjyTAzSAcSeF7fAFUMdTnk8QDoiashgfZce06
 

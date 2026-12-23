@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { ConfirmActionButton } from "@/components/confirm-action-dialog";
 import { Button } from "@/components/ui/button";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { ExternalAnchor } from "@/components/ui/external-anchor";
@@ -15,6 +16,7 @@ import { TextLink } from "@/components/ui/text-link";
 import { CardText } from "@/features/cards/components/card-text";
 import { buildChannelTree, leafChannels } from "@/features/cards/lib/distribution-channel-tree";
 import { cardLanguageName } from "@/features/cards/lib/set-hero-copy";
+import { useWithdrawPendingSubmission } from "@/features/contribute/hooks/use-card-submission";
 import { pendingSubmissionQueryOptions } from "@/features/contribute/lib/card-submissions-queries";
 import {
   useChannelRegistry,
@@ -283,7 +285,28 @@ function SubmissionContent({ id }: { id: string }) {
           ))}
         </div>
       ) : null}
+      {data.withdrawable ? (
+        <WithdrawSubmission id={id} />
+      ) : (
+        <p className="text-muted-foreground">{m.contribute_submissions_review_started()}</p>
+      )}
     </div>
+  );
+}
+
+function WithdrawSubmission({ id }: { id: string }) {
+  const withdraw = useWithdrawPendingSubmission();
+
+  return (
+    <ConfirmActionButton
+      title={m.contribute_submissions_delete_title()}
+      description={m.contribute_submissions_delete_body()}
+      confirmLabel={m.common_delete()}
+      onConfirm={() => withdraw.mutateAsync(id)}
+      trigger={<Button size="sm" variant="outline" className="self-start" />}
+    >
+      {m.common_delete()}
+    </ConfirmActionButton>
   );
 }
 

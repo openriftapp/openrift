@@ -133,6 +133,7 @@ describe("presentPendingDetail", () => {
   it("tells uploads from links, drops other photo URLs and keeps the stored URL out", () => {
     const detail = presentPendingDetail({
       ...CARD,
+      withdrawable: true,
       printings: [
         side({ imageUrl: "/media/submissions/0198f000-0000-7000-8000-00000000000a.jpg" }),
         side({ imageUrl: "https://example.test/card.png" }),
@@ -142,5 +143,6 @@ describe("presentPendingDetail", () => {
 
     expect(detail.printings.map((printing) => printing.photo)).toEqual(["upload", "link", null]);
     expect(detail.printings[0]).not.toHaveProperty("imageUrl");
+    expect(detail.card).not.toHaveProperty("withdrawable");
   });
 });

@@ -1,5 +1,6 @@
 import { cardSubmissionsContract } from "@openrift/shared/contracts/card-submissions";
 import type { CardSubmissionInput } from "@openrift/shared/contracts/card-submissions";
+import { useQueryClient } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
 import { cardSubmissionsKeys } from "@/features/contribute/lib/contribute-query-keys";
@@ -22,5 +23,27 @@ export function useSubmitCard() {
     },
     invalidates: [cardSubmissionsKeys.root],
     meta: { inlineError: true },
+  });
+}
+
+const withdrawPendingSubmissionFn = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .middleware([withCookies])
+  .handler(async ({ context, data }) => {
+    await apiOrpcClient(cardSubmissionsContract, context.cookie).withdrawPending(data);
+  });
+
+export function useWithdrawPendingSubmission() {
+  const queryClient = useQueryClient();
+  return useMutationWithInvalidation({
+    mutationFn: async (id: string) => {
+      await withdrawPendingSubmissionFn({ data: { id } });
+    },
+    invalidates: [cardSubmissionsKeys.root],
+    onSettled: async (_data, error) => {
+      if (error) {
+        await queryClient.invalidateQueries({ queryKey: cardSubmissionsKeys.root });
+      }
+    },
   });
 }

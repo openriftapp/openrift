@@ -4,7 +4,7 @@ import type {
 } from "@openrift/shared/contracts/card-submissions";
 import { labelMapOf } from "@openrift/shared/enum-label";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -39,6 +39,11 @@ vi.mock("@/features/contribute/hooks/use-card-submissions", () => ({
 }));
 
 const fetchDetails = vi.hoisted(() => vi.fn());
+const withdraw = vi.hoisted(() => ({ mutateAsync: vi.fn() }));
+
+vi.mock("@/features/contribute/hooks/use-card-submission", () => ({
+  useWithdrawPendingSubmission: () => withdraw,
+}));
 
 vi.mock("@/hooks/use-session", () => ({ useRequiredUserId: () => "user-1" }));
 vi.mock("@/features/contribute/lib/card-submissions-queries", () => ({
@@ -146,6 +151,7 @@ describe("MySubmissionsPage", () => {
       submission({ status: "pending", resolvedAt: null, note: "From my physical card" }),
     ];
     const details: PendingCardSubmissionResponse = {
+      withdrawable: false,
       card: { ...EMPTY_CARD, types: ["unit"], domains: ["fury"], energy: 0 },
       printings: [
         {
@@ -177,6 +183,37 @@ describe("MySubmissionsPage", () => {
       `/api/v1/card-submissions/s-1/pending-photo/${sideId}`,
     );
     vi.restoreAllMocks();
+  });
+
+  it("deletes a pending entry after the contributor confirms", async () => {
+    const user = userEvent.setup();
+    state.items = [submission({ status: "pending", resolvedAt: null })];
+    fetchDetails.mockResolvedValue({ withdrawable: true, card: EMPTY_CARD, printings: [] });
+    withdraw.mutateAsync.mockResolvedValue(undefined);
+
+    renderPage();
+
+    await user.click(screen.getByRole("button", { name: "View submission" }));
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    expect(withdraw.mutateAsync).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete this contribution?" });
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+    expect(withdraw.mutateAsync).toHaveBeenCalledWith("s-1");
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  });
+
+  it("offers no delete once review has started", async () => {
+    const user = userEvent.setup();
+    state.items = [submission({ status: "pending", resolvedAt: null })];
+    fetchDetails.mockResolvedValue({ withdrawable: false, card: EMPTY_CARD, printings: [] });
+
+    renderPage();
+
+    await user.click(screen.getByRole("button", { name: "View submission" }));
+    expect(
+      await screen.findByText("Review has started. You can still view what you submitted."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 
   it("shows a neutral line for a rejection that has no reason", () => {

@@ -34,6 +34,7 @@ function createRepos(overrides: Record<string, unknown> = {}) {
   const repos = {
     cardSubmissions: {
       getByCandidateCardId: vi.fn().mockResolvedValue(pendingSubmission),
+      lockByCandidateCardId: vi.fn().mockResolvedValue(pendingSubmission),
       liveCardByNormName: vi.fn().mockResolvedValue({ id: "card-1", slug: "jinx" }),
       getByExternalId: vi.fn().mockResolvedValue(pendingSubmission),
       resolve: vi.fn(),
@@ -1049,10 +1050,11 @@ describe("moveSubmission", () => {
       name: "Ekko",
       normName: "ekko",
     });
-    expect(repos.cardSubmissions.setCard).toHaveBeenCalledWith("sub-1", {
-      name: "Ekko",
-      slug: "ekko",
-    });
+    expect(repos.cardSubmissions.setCard).toHaveBeenCalledWith(
+      "sub-1",
+      { name: "Ekko", slug: "ekko" },
+      ADMIN_ID,
+    );
     expect(repos.candidateCards.removePrintingLinkOverridesForCandidateCard).toHaveBeenCalledWith(
       "cc-1",
     );
@@ -1170,6 +1172,26 @@ describe("rejectSubmission", () => {
         note: null,
       }),
     ).rejects.toMatchObject({ status: 409 });
+  });
+
+  it("conflicts without writing when the contributor withdrew it before the lock", async () => {
+    const repos = createRepos({
+      cardSubmissions: {
+        getByCandidateCardId: vi.fn().mockResolvedValue(pendingSubmission),
+        lockByCandidateCardId: vi.fn().mockResolvedValue(undefined),
+        setResolutionMessage: vi.fn(),
+      },
+    });
+
+    await expect(
+      rejectSubmission(transactOn(repos), repos, io, {
+        ...baseArgs,
+        reason: "duplicate",
+        note: null,
+      }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(repos.cardSubmissions.setResolutionMessage).not.toHaveBeenCalled();
+    expect(repos.ignoredCandidates.ignoreCards).not.toHaveBeenCalled();
   });
 
   it("forbids an out-of-scope provider", async () => {

@@ -141,6 +141,7 @@ const submittedPrintingSchema = z.object({
 });
 
 const pendingCardSubmissionResponseSchema = z.object({
+  withdrawable: z.boolean(),
   card: submittedCardSchema,
   printings: z.array(
     submittedPrintingSchema.extend({
@@ -229,6 +230,14 @@ export const cardSubmissionsContract = {
       BAD_REQUEST: { message: "Submission failed validation" },
     })
     .input(cardSubmissionSchema)
+    .output(cardSubmissionResponseSchema),
+  withdrawPending: authedRoute
+    .route({ method: "DELETE", path: "/api/v1/card-submissions/{id}", tags: ["Card Submissions"] })
+    .errors({
+      NOT_FOUND: { message: "Pending card submission not found" },
+      CONFLICT: { message: "Review has started, so this contribution can no longer be deleted." },
+    })
+    .input(z.object({ id: z.uuid() }))
     .output(cardSubmissionResponseSchema),
   pendingDetail: authedRoute
     .route({

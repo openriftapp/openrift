@@ -63,14 +63,17 @@ type Side = Omit<PendingCardSubmissionResponse["printings"][number], "otherSide"
 };
 
 interface PendingDetailRow extends Card {
+  withdrawable: boolean;
   printings: (Side & { otherSide: (Side & { card: Card }) | null })[];
 }
 
 export function presentPendingDetail({
   printings,
+  withdrawable,
   ...card
 }: PendingDetailRow): PendingCardSubmissionResponse {
   return {
+    withdrawable,
     card,
     printings: printings.map(({ otherSide, ...printing }) => ({
       ...withPhotoKind(printing),
