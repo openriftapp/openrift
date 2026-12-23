@@ -104,6 +104,55 @@ export const cardSubmissionListResponseSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
+const submittedCardSchema = z.object({
+  name: z.string(),
+  types: z.array(z.string()),
+  superTypes: z.array(z.string()),
+  domains: z.array(z.string()),
+  energy: z.number().nullable(),
+  power: z.number().nullable(),
+  might: z.number().nullable(),
+  mightBonus: z.number().nullable(),
+  tags: z.array(z.string()),
+});
+
+const submittedPrintingSchema = z.object({
+  id: z.uuid(),
+  shortCode: z.string(),
+  publicCode: z.string().nullable(),
+  setId: z.string().nullable(),
+  setName: z.string().nullable(),
+  rarity: z.string().nullable(),
+  finish: z.string().nullable(),
+  size: z.string().nullable(),
+  language: z.string().nullable(),
+  artVariant: z.string().nullable(),
+  printedName: z.string().nullable(),
+  printedYear: z.number().nullable(),
+  artist: z.string().nullable(),
+  isSigned: z.boolean().nullable(),
+  isOvernumbered: z.boolean().nullable(),
+  printedRulesText: z.string().nullable(),
+  printedEffectText: z.string().nullable(),
+  flavorText: z.string().nullable(),
+  markerSlugs: z.array(z.string()),
+  distributionChannelSlugs: z.array(z.string()),
+  photo: z.enum(["upload", "link"]).nullable(),
+});
+
+const pendingCardSubmissionResponseSchema = z.object({
+  card: submittedCardSchema,
+  printings: z.array(
+    submittedPrintingSchema.extend({
+      otherSide: submittedPrintingSchema.extend({ card: submittedCardSchema }).nullable(),
+    }),
+  ),
+});
+
+export function pendingSubmissionPhotoUrl(id: string, sideId: string): string {
+  return `/api/v1/card-submissions/${encodeURIComponent(id)}/pending-photo/${encodeURIComponent(sideId)}`;
+}
+
 export const cardSubmissionImageUploadResponseSchema = z.object({
   url: z.string(),
   width: z.number().int().positive(),
@@ -181,6 +230,15 @@ export const cardSubmissionsContract = {
     })
     .input(cardSubmissionSchema)
     .output(cardSubmissionResponseSchema),
+  pendingDetail: authedRoute
+    .route({
+      method: "GET",
+      path: "/api/v1/card-submissions/{id}/pending",
+      tags: ["Card Submissions"],
+    })
+    .errors({ NOT_FOUND: { message: "Pending card submission not found" } })
+    .input(z.object({ id: z.uuid() }))
+    .output(pendingCardSubmissionResponseSchema),
   list: authedRoute
     .route({ method: "GET", path: "/api/v1/card-submissions", tags: ["Card Submissions"] })
     .input(cardSubmissionsQuerySchema)
@@ -198,6 +256,7 @@ export type CardSubmissionKind = z.infer<typeof cardSubmissionKindSchema>;
 export type CardSubmissionStatus = z.infer<typeof cardSubmissionStatusSchema>;
 export type CardSubmissionReason = z.infer<typeof cardSubmissionReasonSchema>;
 export type CardSubmissionStatusResponse = z.infer<typeof cardSubmissionStatusResponseSchema>;
+export type PendingCardSubmissionResponse = z.infer<typeof pendingCardSubmissionResponseSchema>;
 export type CardSubmissionListResponse = z.infer<typeof cardSubmissionListResponseSchema>;
 export type MissingImagePrinting = z.infer<typeof missingImagePrintingSchema>;
 export type MissingImagesResponse = z.infer<typeof missingImagesResponseSchema>;

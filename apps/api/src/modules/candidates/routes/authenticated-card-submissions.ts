@@ -10,7 +10,7 @@ import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
 import { orpcErrorResponse } from "../../../orpc/error-body.js";
 import type { Variables } from "../../../types.js";
-import { toCardSubmissionStatus } from "../lib/card-submission-presenters.js";
+import { presentPendingDetail, toCardSubmissionStatus } from "../lib/card-submission-presenters.js";
 import { allowanceFreesAt, submitterLimits } from "../lib/submission-limits.js";
 import {
   buildUserSubmissionCard,
@@ -122,6 +122,17 @@ export const cardSubmissionsRouter = {
     });
 
     return { ok: true };
+  }),
+
+  pendingDetail: os.pendingDetail.handler(async ({ input, context, errors }) => {
+    const detail = await context.repos.cardSubmissions.pendingDetailForUser(
+      context.userId,
+      input.id,
+    );
+    if (!detail) {
+      throw errors.NOT_FOUND();
+    }
+    return presentPendingDetail(detail);
   }),
 
   list: os.list.handler(async ({ input, context }) => {

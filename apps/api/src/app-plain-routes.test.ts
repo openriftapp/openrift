@@ -33,6 +33,10 @@ const REVIEWED_PLAIN_ROUTES = new Map<string, string>([
   ["GET /api/v1/oembed", "oEmbed JSON linking only to this site's share image route"],
   ["GET /api/v1/chat/card", "chat text with links to this site"],
   ["GET /api/v1/calendar-feeds/:file{[A-Za-z0-9_-]+[.]ics}", "iCalendar with links to this site"],
+  [
+    "GET /api/v1/card-submissions/:id/pending-photo/:sideId",
+    "authenticated contributor photo preview or redirect for their own pending submission",
+  ],
   ["POST /api/v1/sentry-tunnel", "error report relay"],
   ["POST /api/v1/unsubscribe/one-click", "empty response"],
 ]);

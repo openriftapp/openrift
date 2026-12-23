@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { CardSubmissionRow } from "../repositories/card-submissions.js";
-import { toAdminCardSubmission, toCardSubmissionStatus } from "./card-submission-presenters.js";
+import {
+  presentPendingDetail,
+  toAdminCardSubmission,
+  toCardSubmissionStatus,
+} from "./card-submission-presenters.js";
 
 const ROW = {
   id: "sub-1",
@@ -82,5 +86,61 @@ describe("toAdminCardSubmission", () => {
 
   it("keeps resolvedAt null while the submission is pending", () => {
     expect(toAdminCardSubmission({ ...ROW, resolvedAt: null }).resolvedAt).toBeNull();
+  });
+});
+
+const CARD = {
+  name: "Jinx, Loose Cannon",
+  types: ["unit"],
+  superTypes: [],
+  domains: ["fury"],
+  energy: 3,
+  power: null,
+  might: 4,
+  mightBonus: null,
+  tags: [],
+};
+
+function side(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "0198f000-0000-7000-8000-00000000000a",
+    shortCode: "OGN-001",
+    publicCode: null,
+    setId: null,
+    setName: null,
+    rarity: "epic",
+    finish: "normal",
+    size: null,
+    language: null,
+    artVariant: null,
+    printedName: null,
+    printedYear: null,
+    artist: "Fixed artist",
+    isSigned: null,
+    isOvernumbered: null,
+    printedRulesText: null,
+    printedEffectText: null,
+    flavorText: null,
+    markerSlugs: [],
+    distributionChannelSlugs: [],
+    imageUrl: null,
+    otherSide: null,
+    ...overrides,
+  };
+}
+
+describe("presentPendingDetail", () => {
+  it("tells uploads from links, drops other photo URLs and keeps the stored URL out", () => {
+    const detail = presentPendingDetail({
+      ...CARD,
+      printings: [
+        side({ imageUrl: "/media/submissions/0198f000-0000-7000-8000-00000000000a.jpg" }),
+        side({ imageUrl: "https://example.test/card.png" }),
+        side({ imageUrl: "http://example.test/card.png" }),
+      ],
+    });
+
+    expect(detail.printings.map((printing) => printing.photo)).toEqual(["upload", "link", null]);
+    expect(detail.printings[0]).not.toHaveProperty("imageUrl");
   });
 });

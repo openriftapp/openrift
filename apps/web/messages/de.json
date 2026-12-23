@@ -5710,6 +5710,13 @@
       }
     }
   ],
+  "contribute_submissions_view": "Beitrag ansehen",
+  "contribute_submissions_details_error": "Dieser Beitrag ist nicht mehr verfügbar oder konnte nicht geladen werden.",
+  "contribute_submissions_photo": "Eingereichtes Foto",
+  "contribute_submissions_open_photo": "Eingereichtes Foto öffnen",
+  "contribute_submissions_photo_unavailable": "Das Foto konnte nicht geladen werden.",
+  "common_yes": "Ja",
+  "common_no": "Nein",
   "contribute_submissions_title": "Meine Beiträge",
   "contribute_submissions_cta": "Karte einreichen",
   "contribute_submissions_description": "Alle Karten und Korrekturen, die du eingeschickt hast.",
