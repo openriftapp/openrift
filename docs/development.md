@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- [Bun](https://bun.sh/) 1.3+
+- [Bun](https://bun.sh/) 1.5+
 - [Docker](https://www.docker.com/) (for PostgreSQL)
 
 ## Getting Started
@@ -27,14 +27,14 @@ bun db:sync
 bun dev
 ```
 
-The frontend is available at `https://localhost:5173` (TanStack Start dev server with SSR). The certificate is self-signed, so the browser warns once. The API runs at `http://localhost:3000`. Server functions call the API directly at `localhost:3000`. Only `/api/auth/*` is proxied through the dev server (needed for OAuth redirects and cookie setting).
+The frontend is available at `https://localhost:5173` (TanStack Start dev server with SSR). The certificate is self-signed, so the browser warns once. The API runs at `http://localhost:3000`. Server functions call the API directly at `localhost:3000`. Browser requests to `/api/auth`, `/api/admin`, `/api/v1` and the other API paths are proxied through Vite.
 
 ## Running Individual Apps
 
 ```bash
 bun dev:web    # Vite dev server only (apps/web)
 bun dev:api    # Hono API server only (apps/api)
-bun dev        # All apps + shared type checking in parallel
+bun dev        # API + web dev servers in parallel
 bun dev:http   # Same as `bun dev`, but plain http (no self-signed cert)
 bun dev:devtools  # Same as `bun dev`, plus the TanStack devtools and react-scan
 ```
@@ -151,7 +151,7 @@ bun lint:fmt      # Check formatting in apps/ and packages/ with bun fmt
 bun format        # Format the repo with bun fmt
 ```
 
-[Lefthook](https://github.com/evilmartians/lefthook) runs pre-commit hooks automatically: TypeScript type checking, `bun lint` (including the React Compiler rule), and `bun fmt`. Commit messages are validated by [commitlint](https://commitlint.js.org/) to enforce [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:`, etc.).
+[Lefthook](https://github.com/evilmartians/lefthook) runs pre-commit hooks automatically: `bun lint` (including the React Compiler rule), the source-tree guard tests and `bun fmt`. Typechecking runs on pre-push. Commit messages are validated by [commitlint](https://commitlint.js.org/) to enforce [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:`, etc.).
 
 ## Environment Variables
 

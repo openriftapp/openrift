@@ -2,7 +2,7 @@
 
 ## Overview
 
-All workspaces use **Vitest** as the test runner. `apps/web` runs DOM-bound tests in `jsdom` and the rest in node (see the config list below); `apps/api` and `packages/shared` run in node. Always invoke tests via `bun run test` (which goes through Turbo) — never `bun test`, which runs Bun's built-in runner and bypasses each package's vitest config.
+All workspaces use **Vitest** as the test runner. `apps/web` runs DOM-bound tests in `happy-dom` and the rest in node (see the config list below); `apps/api` and `packages/shared` run in node. Always invoke tests via `bun run test` (which goes through Turbo) — never `bun test`, which runs Bun's built-in runner and bypasses each package's vitest config.
 
 ## Running Tests
 
@@ -90,7 +90,7 @@ Each workspace has its own `vitest.config.ts`:
 
 - `packages/shared/vitest.config.ts` — node environment, no aliases.
 - `apps/api/vitest.config.ts` — node environment, loads `DATABASE_URL` from the root `.env` so integration tests can find it.
-- `apps/web/vitest.config.ts` — three projects: component and hook tests (`*.test.tsx`, `use-*.test.ts`, anything under `hooks/`) run in `happy-dom`, the two files that assert translated output run in `i18n`, every other `.test.ts` runs in node. A lib test that needs the DOM opts in with `// @vitest-environment jsdom` as its first line, and a dom test that depends on jsdom's CSS, image or ARIA fidelity opts out of happy-dom the same way. Creating a DOM is most of a small test's cost, so keep pure logic in node. `@/` → `src/` alias.
+- `apps/web/vitest.config.ts` — three projects: component and hook tests (`*.test.tsx`, `use-*.test.ts`, anything under `hooks/`) run in `happy-dom`, the files listed in `localeTests` (they assert translated output) run in `i18n`, every other `.test.ts` runs in node. A lib test that needs the DOM opts in with `// @vitest-environment jsdom` as its first line, and a dom test that depends on jsdom's CSS, image or ARIA fidelity opts out of happy-dom the same way. Creating a DOM is most of a small test's cost, so keep pure logic in node. `@/` → `src/` alias.
 - Every project except `i18n` resolves `@/paraglide/messages.js` to `src/test/paraglide-en.js`, which re-exports the English module and skips the locale dispatcher and the other five locales. It halves the web suite. A test that asserts a non-English string therefore belongs in the `i18n` project's `include` list, where the real messages module is restored.
 - The app's Vite config compiles messages as `virtual-modules`, which has no per-locale files on disk. Vitest therefore compiles its own `locale-modules` copy into `apps/web/.paraglide-test/` and aliases `@/paraglide` there. Typecheck, lint and knip read a third copy, which `paraglide:compile` writes into `apps/web/.paraglide-types/` and the tsconfig `paths` point at. The Vite config aliases `@/paraglide` back to the plugin's `src/paraglide`.
 
@@ -194,7 +194,7 @@ bunx playwright test --debug      # step-through debugger
 ### What happens when you run E2E tests
 
 1. **Global setup** creates a temporary database (`openrift_test_e2e_<timestamp>`), runs all migrations, and loads seed data from `apps/api/src/test/fixtures/seed.sql`
-2. The API server starts on port **3100** and the web dev server on port **5174** (dedicated ports to avoid colliding with your dev servers on 3000/5173)
+2. The API server starts on port **4310** and the web server on port **4311** (dedicated ports to avoid colliding with your dev servers on 3000/5173)
 3. An **auth setup** project signs up two test users (`e2e-user@test.com` and `e2e-admin@test.com`), bypasses email verification via direct DB update, and saves authenticated browser sessions to `.auth/` files
 4. Test specs run in Chromium using the pre-authenticated sessions
 5. **Global teardown** kills both servers and drops the temporary database
@@ -231,8 +231,8 @@ import { expect, test } from "@playwright/test";
 
 | Service | E2E port | Dev port | Why separate                     |
 | ------- | -------- | -------- | -------------------------------- |
-| API     | 3100     | 3000     | Run E2E while dev servers are up |
-| Web     | 5174     | 5173     | Same                             |
+| API     | 4310     | 3000     | Run E2E while dev servers are up |
+| Web     | 4311     | 5173     | Same                             |
 
 ### Debugging failures
 

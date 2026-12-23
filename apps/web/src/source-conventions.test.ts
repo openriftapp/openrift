@@ -3,7 +3,7 @@ import path from "node:path";
 
 import type { Node } from "oxc-parser";
 import { parseSync, visitorKeys } from "oxc-parser";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const SRC = import.meta.dirname;
 const SHARED_SRC = path.resolve(SRC, "../../../packages/shared/src");
@@ -21,8 +21,8 @@ function sourceFiles(root: string): string[] {
 }
 
 const WEB_FILES = sourceFiles(SRC);
-// Milliseconds. These tests scan the whole source tree and exceed the 5 s default under full-suite load.
-const SCAN_TIMEOUT_MS = 20_000;
+// Every test here scans the whole source tree, which exceeds the 5 s default under full-suite load.
+vi.setConfig({ testTimeout: 60_000 });
 const ALL_FILES = [...WEB_FILES, ...sourceFiles(SHARED_SRC)];
 
 function relative(file: string): string {
@@ -195,31 +195,23 @@ function copyLiterals(file: string, returnsCopy = false): string[] {
 }
 
 describe("source conventions", () => {
-  it(
-    "renders player-facing copy through messages",
-    () => {
-      const literals = WEB_FILES.filter(
-        (file) =>
-          file.endsWith(".tsx") ||
-          file.includes("/hooks/") ||
-          /\/features\/[^/]+\/lib\//u.test(file),
-      )
-        .filter((file) => {
-          const rel = path.relative(SRC, file);
-          return (
-            !ADMIN_COPY_DIRS.some((dir) => rel.startsWith(dir)) && !NON_COPY_FILES.includes(rel)
-          );
-        })
-        .flatMap((file) =>
-          copyLiterals(file, file.includes("/lib/")).map(
-            (text) => `${path.relative(SRC, file)}: ${text}`,
-          ),
-        );
+  it("renders player-facing copy through messages", () => {
+    const literals = WEB_FILES.filter(
+      (file) =>
+        file.endsWith(".tsx") || file.includes("/hooks/") || /\/features\/[^/]+\/lib\//u.test(file),
+    )
+      .filter((file) => {
+        const rel = path.relative(SRC, file);
+        return !ADMIN_COPY_DIRS.some((dir) => rel.startsWith(dir)) && !NON_COPY_FILES.includes(rel);
+      })
+      .flatMap((file) =>
+        copyLiterals(file, file.includes("/lib/")).map(
+          (text) => `${path.relative(SRC, file)}: ${text}`,
+        ),
+      );
 
-      expect(literals).toEqual([]);
-    },
-    SCAN_TIMEOUT_MS,
-  );
+    expect(literals).toEqual([]);
+  });
 
   it("takes day and hour lengths from the shared date module", () => {
     expect(
@@ -575,29 +567,25 @@ describe("generic helpers", () => {
 });
 
 describe("mutations and jobs", () => {
-  it(
-    "names job kinds only through the shared job-run-kinds constants",
-    async () => {
-      const { JOB_KIND, META_JOB_KINDS } = await import("@openrift/shared/job-run-kinds");
-      const kinds = new Set<string>([...Object.values(JOB_KIND), ...META_JOB_KINDS]);
-      const literalKinds = (file: string) => {
-        const found: string[] = [];
-        walk(parseSource(file).program, (node) => {
-          const value = stringText(node);
-          if (value !== undefined && kinds.has(value)) {
-            found.push(`${relative(file)}: ${value}`);
-          }
-        });
-        return found;
-      };
-      expect(
-        ALL_FILES.filter((file) => !file.endsWith("job-run-kinds.ts")).flatMap((file) =>
-          literalKinds(file),
-        ),
-      ).toEqual([]);
-    },
-    SCAN_TIMEOUT_MS,
-  );
+  it("names job kinds only through the shared job-run-kinds constants", async () => {
+    const { JOB_KIND, META_JOB_KINDS } = await import("@openrift/shared/job-run-kinds");
+    const kinds = new Set<string>([...Object.values(JOB_KIND), ...META_JOB_KINDS]);
+    const literalKinds = (file: string) => {
+      const found: string[] = [];
+      walk(parseSource(file).program, (node) => {
+        const value = stringText(node);
+        if (value !== undefined && kinds.has(value)) {
+          found.push(`${relative(file)}: ${value}`);
+        }
+      });
+      return found;
+    };
+    expect(
+      ALL_FILES.filter((file) => !file.endsWith("job-run-kinds.ts")).flatMap((file) =>
+        literalKinds(file),
+      ),
+    ).toEqual([]);
+  });
 
   it("shows admin table save errors inline only", () => {
     const missing = WEB_FILES.flatMap((file) => {
@@ -617,49 +605,45 @@ describe("mutations and jobs", () => {
     expect(missing).toEqual([]);
   });
 
-  it(
-    "awaits mutations only through runReportedMutation",
-    () => {
-      const handwritten = (file: string) => {
-        const { source, program } = parseSource(file);
-        const text = (node: Node) => source.slice(node.start, node.end);
-        const found: string[] = [];
-        const at = (node: Node, what: string) => {
-          const line = source.slice(0, node.start).split("\n").length;
-          found.push(`${relative(file)}:${line} ${what}`);
-        };
-        walk(program, (node) => {
-          if (node.type === "TryStatement" && text(node.block).includes(".mutateAsync")) {
-            at(node, "try around mutateAsync");
-          }
-          if (
-            node.type === "CallExpression" &&
-            node.callee.type === "MemberExpression" &&
-            !node.callee.computed &&
-            node.callee.property.type === "Identifier"
-          ) {
-            const method = node.callee.property.name;
-            if (
-              (method === "catch" || (method === "then" && node.arguments.length > 1)) &&
-              text(node.callee.object).includes(".mutateAsync(")
-            ) {
-              at(node, `.${method}() on mutateAsync`);
-            }
-          }
-        });
-        if (source.includes("Reported by the global mutation")) {
-          found.push(`${relative(file)} comment-only mutation catch`);
-        }
-        return found;
+  it("awaits mutations only through runReportedMutation", () => {
+    const handwritten = (file: string) => {
+      const { source, program } = parseSource(file);
+      const text = (node: Node) => source.slice(node.start, node.end);
+      const found: string[] = [];
+      const at = (node: Node, what: string) => {
+        const line = source.slice(0, node.start).split("\n").length;
+        found.push(`${relative(file)}:${line} ${what}`);
       };
-      expect(
-        WEB_FILES.filter((file) => !file.endsWith("run-reported-mutation.ts")).flatMap((file) =>
-          handwritten(file),
-        ),
-      ).toEqual([]);
-    },
-    SCAN_TIMEOUT_MS,
-  );
+      walk(program, (node) => {
+        if (node.type === "TryStatement" && text(node.block).includes(".mutateAsync")) {
+          at(node, "try around mutateAsync");
+        }
+        if (
+          node.type === "CallExpression" &&
+          node.callee.type === "MemberExpression" &&
+          !node.callee.computed &&
+          node.callee.property.type === "Identifier"
+        ) {
+          const method = node.callee.property.name;
+          if (
+            (method === "catch" || (method === "then" && node.arguments.length > 1)) &&
+            text(node.callee.object).includes(".mutateAsync(")
+          ) {
+            at(node, `.${method}() on mutateAsync`);
+          }
+        }
+      });
+      if (source.includes("Reported by the global mutation")) {
+        found.push(`${relative(file)} comment-only mutation catch`);
+      }
+      return found;
+    };
+    expect(
+      WEB_FILES.filter((file) => !file.endsWith("run-reported-mutation.ts")).flatMap((file) =>
+        handwritten(file),
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe("admin display", () => {

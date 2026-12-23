@@ -31,7 +31,7 @@ Both fields in a pair must be set to enable the provider. If either is missing, 
 
 #### SMTP (Email Verification)
 
-Email sending is disabled when `SMTP_HOST` is unset.
+With `SMTP_HOST` unset, emails are logged to the console in development. Outside development the API refuses to start.
 
 | Variable      | Default | Description                                             |
 | ------------- | ------- | ------------------------------------------------------- |
@@ -61,11 +61,10 @@ Scheduling for these jobs lives in the `/admin/jobs` page (see [Scheduled Jobs](
 
 Each webhook is independent — leave any unset to disable that notification stream. These are environment variables only; they are **not** configurable as site settings.
 
-| Variable                           | Description                                                                                       |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `DISCORD_WEBHOOK_NEW_PRINTINGS`    | Webhook URL for the new-printings channel. Receives notifications when new printings are created. |
-| `DISCORD_WEBHOOK_PRINTING_CHANGES` | Webhook URL for the data-updates channel. Receives notifications when printing data changes.      |
-| `DISCORD_WEBHOOK_CHANGELOG`        | Webhook URL for the changelog post job.                                                           |
+| Variable                        | Description                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `DISCORD_WEBHOOK_NEW_PRINTINGS` | Webhook URL for the new-printings channel. Receives notifications when new printings are created. |
+| `DISCORD_WEBHOOK_CHANGELOG`     | Webhook URL for the changelog post job.                                                           |
 
 ### Web (Vite)
 
@@ -81,22 +80,22 @@ Resolved per container at startup, **not** baked into the Docker image. The same
 | ---------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SITE_URL` | `http://localhost:5173` | Public origin for this deployment. Used for og:image, canonical links, sitemap, share URLs, PDF branding. Set to `https://openrift.app` in prod, `https://preview.openrift.app` in preview. |
 
-`VITE_BUILD_HASH` is injected automatically at build time (exposed as `__COMMIT_HASH__` in code).
+The short git commit hash is read at build time and exposed as `__COMMIT_HASH__` in code.
 
 ### Docker Compose / Infrastructure
 
-| Variable            | Default                     | Description                                                                    |
-| ------------------- | --------------------------- | ------------------------------------------------------------------------------ |
-| `POSTGRES_DB`       | `openrift`                  | Database name                                                                  |
-| `POSTGRES_USER`     | `openrift`                  | Database user                                                                  |
-| `POSTGRES_PASSWORD` |                             | Database password                                                              |
-| `DB_PORT`           | `5432`                      | Host-side PostgreSQL port                                                      |
-| `API_PORT`          | `3001`                      | Host-side API port                                                             |
-| `WEB_PORT`          | `8080`                      | Host-side web port                                                             |
-| `UID`               | `1000`                      | Container user ID for bind-mount ownership                                     |
-| `GID`               | `1000`                      | Container group ID for bind-mount ownership                                    |
-| `IMAGE_TAG`         | `latest`                    | GHCR image tag (`latest`, `preview`, or `v1.2.3`)                              |
-| `DEPLOY_LOCKFILE`   | `/tmp/openrift-deploy.lock` | Path to deploy lock file. Override to run multiple instances on the same host. |
+| Variable            | Default                     | Description                                                                                            |
+| ------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `POSTGRES_DB`       | `openrift`                  | Database name                                                                                          |
+| `POSTGRES_USER`     | `openrift`                  | Database user                                                                                          |
+| `POSTGRES_PASSWORD` |                             | Database password                                                                                      |
+| `DB_PORT`           | `5432`                      | Host-side PostgreSQL port                                                                              |
+| `API_PORT`          | `3001`                      | Host-side API port                                                                                     |
+| `WEB_PORT`          | `8080`                      | Host-side web port                                                                                     |
+| `UID`               | `1000`                      | Container user ID for bind-mount ownership                                                             |
+| `GID`               | `1000`                      | Container group ID for bind-mount ownership                                                            |
+| `IMAGE_TAG`         | `latest`                    | GHCR image tag (`latest`, `preview`, or `v1.2.3`)                                                      |
+| `DEPLOY_LOCKFILE`   | `/tmp/openrift-deploy.lock` | Path to the deploy lock file. Set it in the shell that runs `deploy.sh`; a value in `.env` is ignored. |
 
 #### Database Backups (S3/R2)
 
@@ -156,6 +155,6 @@ Custom events go through `trackEvent` in `apps/web/src/lib/analytics.ts`. Events
 
 `from` is the page the visitor returns to after signing up. `cta` is the last `signup-cta` source in the tab. `first_path` and `first_source` are the landing page and its UTM source or referrer host, stored in localStorage on the first visit. Social signups are detected through Better Auth's `newUserCallbackURL`, which appends `?signup=<provider>`; the `Analytics` component fires the event and strips the parameter. A code sign-in on `/login` creates the account on first use; it counts as a signup when the returned `createdAt` is under 10 minutes old.
 
-**Discord notifications:** Webhook URLs are configured via environment variables (`DISCORD_WEBHOOK_*`, see above), **not** site settings. When configured, a cron job flushes pending printing events to Discord every 15 minutes. New printings are posted to the new-printings channel; field changes (with before/after values) are posted to the changes channel. Events are consolidated per printing within each flush window to reduce noise.
+**Discord notifications:** Webhook URLs are configured via environment variables (`DISCORD_WEBHOOK_*`, see above), **not** site settings. When configured, a cron job flushes pending printing events to Discord every 15 minutes. New printings are posted to the new-printings channel. Events are consolidated per printing within each flush window to reduce noise.
 
 To add a new site setting that code actually reads, use `useSiteSettingValue("your-key")` on the frontend or query the `site_settings` table on the API side. Also add the key to the `KNOWN_SETTINGS` array in `apps/web/src/features/admin/components/site-settings-page.tsx` so it appears in the admin UI.

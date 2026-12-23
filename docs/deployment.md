@@ -217,7 +217,7 @@ docker compose exec -T db pg_restore -U openrift -d openrift --clean --if-exists
 
 ## Logs
 
-All services write to stdout/stderr and Docker captures the output. There is no dedicated logging library — the API uses `console.log()`, the web container uses nginx's default access/error logs, and PostgreSQL writes its own logs.
+All services write to stdout/stderr and Docker captures the output. The API logs JSON through pino, the web container logs from the Bun SSR server, the proxy writes nginx access and error logs, and PostgreSQL writes its own logs.
 
 ### Viewing logs
 
@@ -251,19 +251,7 @@ Docker stores container logs under `/var/lib/docker/containers/<id>/<id>-json.lo
 
 ### Log rotation
 
-**Docker container logs** use Docker's default `json-file` driver, which does **not** rotate by default. On a long-running VPS, logs can grow unbounded. To enable rotation, add this to `/etc/docker/daemon.json` and restart Docker (`systemctl restart docker`):
-
-```json
-{
-  "log-driver": "json-file",
-  "log-opts": {
-    "max-size": "20m",
-    "max-file": "5"
-  }
-}
-```
-
-This caps each container's log at 5 × 20 MB (100 MB total per container). Existing containers need to be recreated (`docker compose up -d --force-recreate`) to pick up the new settings.
+**Docker container logs** are rotated by the `logging` options in `docker-compose.yml`: 10 files of 10 MB per service.
 
 **Host nginx logs** (`/var/log/nginx/`) are rotated daily by the system's logrotate. `/etc/logrotate.d/nginx` on the VPS is set to `rotate 7` (Ubuntu's default is 14) to save disk.
 
@@ -273,7 +261,7 @@ This caps each container's log at 5 × 20 MB (100 MB total per container). Exist
 
 - `200 { "status": "ok" }` — healthy
 - `503 { "status": "db_unreachable" }` — can't connect to PostgreSQL
-- `503 { "status": "db_empty" }` — connected but no data
+- `200 { "status": "db_empty" }` — connected but no data
 - `503 { "status": "db_not_migrated" }` — migrations haven't run
 
 **Web SSR** (`/health`) returns `200 ok` (plain text). This is handled in `server.ts` before the router, so it doesn't render React.
@@ -300,7 +288,7 @@ curl -X POST -H "Cookie: ..." https://openrift.app/api/admin/v1/job-schedules/ca
 
 **Logs:** Cron output goes to the `api` container's stdout, visible via `docker compose logs api`.
 
-The script is idempotent: re-running with the same source data updates existing snapshots (ON CONFLICT on `product_id + recorded_at`) rather than creating duplicates.
+The script is idempotent: re-running with the same source data updates existing snapshots (ON CONFLICT on `marketplace_product_id + recorded_at`) rather than creating duplicates.
 
 ## First-Time VPS Setup
 
@@ -582,7 +570,7 @@ nginx -t && systemctl reload nginx
 
 6. Add a DNS record in Cloudflare: `monitoring.openrift.app` (A record, proxied, same IP as main site).
 
-7. Open `https://monitoring.openrift.app`, log in with the basic auth credentials, then with the Grafana admin password. Three dashboards are pre-provisioned: Host Metrics, Container Metrics, and PostgreSQL.
+7. Open `https://monitoring.openrift.app`, log in with the basic auth credentials, then with the Grafana admin password. Seven dashboards are pre-provisioned: Home, API Metrics, API Consumers, Database, Infrastructure, Logs and Telemetry pipeline.
 
 8. Set up email alerting: go to Alerting > Contact points, add an email contact point with your alert recipient address. Then create alert rules under Alerting > Alert rules (or import them). Send a test notification to verify SMTP works.
 
@@ -604,13 +592,13 @@ docker compose restart
 # Stop (preserves data)
 docker compose down
 
-# Stop and delete all data (dashboards, metrics history)
+# Stop and remove named volumes. Metrics history and Grafana data stay in ./data/
 docker compose down -v
 ```
 
 ### Storage
 
-Prometheus retains metrics for 90 days by default (configurable via `PROMETHEUS_RETENTION` in `.env`). Estimated disk usage:
+Prometheus retains metrics for 30 days or up to 2 GB by default (`PROMETHEUS_RETENTION` and `PROMETHEUS_RETENTION_SIZE` in `.env`). Estimated disk usage:
 
 | Retention | Storage   |
 | --------- | --------- |
