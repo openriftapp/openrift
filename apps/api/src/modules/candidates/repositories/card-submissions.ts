@@ -191,7 +191,7 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         .where("cardSubmissions.id", "=", id)
         .where("cardSubmissions.userId", "=", userId)
         .where("cardSubmissions.status", "=", "pending")
-        .select(["cardSubmissions.proposedDiff", ...submittedCardColumns])
+        .select(submittedCardColumns)
         .select((eb) =>
           jsonArrayFrom(
             eb
@@ -201,18 +201,6 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
               .orderBy("candidatePrintings.createdAt")
               .orderBy("candidatePrintings.id")
               .select((printing) => [
-                jsonArrayFrom(
-                  printing
-                    .selectFrom("printingSidesOrdered as linked")
-                    .select([
-                      "linked.shortCode",
-                      "linked.finish",
-                      "linked.markerSlugs",
-                      "linked.language",
-                    ])
-                    .whereRef("linked.printingId", "=", "candidatePrintings.printingId")
-                    .orderBy("linked.position"),
-                ).as("linkedSides"),
                 jsonObjectFrom(
                   printing
                     .selectFrom("candidatePrintings as otherSide")

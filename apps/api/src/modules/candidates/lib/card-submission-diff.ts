@@ -46,36 +46,6 @@ function linkedSide(
   return sides.find((side) => side.shortCode.toUpperCase() === shortCode) ?? sides[0];
 }
 
-interface LinkedSideIdentity {
-  shortCode: string;
-  finish: string;
-  markerSlugs: string[];
-  language: string | null;
-}
-
-/** The key `computeProposedDiff` files a printing's paths under; `linkedSides` in catalog position order. */
-export function proposedPrintingKey(
-  printing: Pick<ProposedPrinting, "shortCode" | "finish" | "rarity" | "markerSlugs" | "language">,
-  linkedSides: LinkedSideIdentity[],
-): string | null {
-  const shortCode = printing.shortCode.toUpperCase();
-  const linked =
-    linkedSides.find((side) => side.shortCode.toUpperCase() === shortCode) ?? linkedSides.at(0);
-  if (linked) {
-    return buildPrintingLinkKey(linked);
-  }
-  const finish = resolveFinish(printing.finish, printing.rarity);
-  if (!finish) {
-    return null;
-  }
-  return buildPrintingLinkKey({
-    shortCode: printing.shortCode,
-    finish,
-    markerSlugs: printing.markerSlugs ?? [],
-    language: printing.language ?? null,
-  });
-}
-
 /**
  * Compare one submission against the live catalog, returning the field paths
  * that differ (e.g. `card.energy`, `printing.OGN-042.artist`).

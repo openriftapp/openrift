@@ -139,13 +139,14 @@ describe("MySubmissionsPage", () => {
   });
 
   it("loads the submitted values and photo when the contributor opens a pending entry", async () => {
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(false);
     const user = userEvent.setup();
     const sideId = "0198f000-0000-7000-8000-00000000000b";
     state.items = [
       submission({ status: "pending", resolvedAt: null, note: "From my physical card" }),
     ];
     const details: PendingCardSubmissionResponse = {
-      card: { ...EMPTY_CARD, types: ["unit"], domains: ["fury"], energy: 0, changed: null },
+      card: { ...EMPTY_CARD, types: ["unit"], domains: ["fury"], energy: 0 },
       printings: [
         {
           ...EMPTY_PRINTING,
@@ -155,7 +156,6 @@ describe("MySubmissionsPage", () => {
           finish: "foil",
           language: "EN",
           photo: "upload",
-          changed: null,
         },
       ],
     };
@@ -176,42 +176,7 @@ describe("MySubmissionsPage", () => {
       "src",
       `/api/v1/card-submissions/s-1/pending-photo/${sideId}`,
     );
-  });
-
-  it("shows only the fields a correction changed, next to the printing's code", async () => {
-    const user = userEvent.setup();
-    state.items = [submission({ status: "pending", resolvedAt: null })];
-    const details: PendingCardSubmissionResponse = {
-      card: { ...EMPTY_CARD, energy: 3, might: 4, changed: ["might"] },
-      printings: [
-        {
-          ...EMPTY_PRINTING,
-          id: "0198f000-0000-7000-8000-00000000000c",
-          artist: "Fixed artist",
-          flavorText: "Unchanged flavor",
-          photo: "upload",
-          changed: ["artist"],
-        },
-        {
-          ...EMPTY_PRINTING,
-          id: "0198f000-0000-7000-8000-00000000000d",
-          shortCode: "OGN-002",
-          artist: "Untouched printing",
-          changed: [],
-        },
-      ],
-    };
-    fetchDetails.mockResolvedValue(details);
-    renderPage();
-
-    await user.click(screen.getByRole("button", { name: "View submission" }));
-    expect(await screen.findByText("Fixed artist")).toBeInTheDocument();
-    expect(screen.getByText("4")).toBeInTheDocument();
-    expect(screen.getByText("OGN-001")).toBeInTheDocument();
-    expect(screen.queryByText("3")).not.toBeInTheDocument();
-    expect(screen.queryByText("Unchanged flavor")).not.toBeInTheDocument();
-    expect(screen.queryByText("Untouched printing")).not.toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: "Submitted photo" })).not.toBeInTheDocument();
+    vi.restoreAllMocks();
   });
 
   it("shows a neutral line for a rejection that has no reason", () => {

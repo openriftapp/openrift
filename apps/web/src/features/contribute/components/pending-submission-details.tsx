@@ -1,8 +1,4 @@
-import type {
-  PendingCardSubmissionResponse,
-  PendingSubmissionCardField,
-  PendingSubmissionPrintingField,
-} from "@openrift/shared/contracts/card-submissions";
+import type { PendingCardSubmissionResponse } from "@openrift/shared/contracts/card-submissions";
 import { pendingSubmissionPhotoUrl } from "@openrift/shared/contracts/card-submissions";
 import type { LabelMap } from "@openrift/shared/enum-label";
 import { enumLabel, labelMap } from "@openrift/shared/enum-label";
@@ -13,10 +9,12 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { ExternalAnchor } from "@/components/ui/external-anchor";
+import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TextLink } from "@/components/ui/text-link";
 import { CardText } from "@/features/cards/components/card-text";
 import { buildChannelTree, leafChannels } from "@/features/cards/lib/distribution-channel-tree";
+import { cardLanguageName } from "@/features/cards/lib/set-hero-copy";
 import { pendingSubmissionQueryOptions } from "@/features/contribute/lib/card-submissions-queries";
 import {
   useChannelRegistry,
@@ -26,10 +24,11 @@ import {
 } from "@/hooks/use-enums";
 import { useRequiredUserId } from "@/hooks/use-session";
 import type { EnumLabels } from "@/lib/enum-labels";
+import { formatList } from "@/lib/format-list";
 import { m } from "@/paraglide/messages.js";
 
-type Card = Omit<PendingCardSubmissionResponse["card"], "changed">;
-type Side = Omit<PendingCardSubmissionResponse["printings"][number], "changed" | "otherSide">;
+type Card = PendingCardSubmissionResponse["card"];
+type Side = Omit<PendingCardSubmissionResponse["printings"][number], "otherSide">;
 
 interface Labels extends EnumLabels {
   languages: LabelMap;
@@ -41,7 +40,6 @@ interface Field {
   field: string;
   label: string;
   value: ReactNode;
-  always?: boolean;
 }
 
 function useLabels(): Labels {
@@ -62,7 +60,7 @@ function plain(value: string | number | null): ReactNode {
 }
 
 function slugs(values: string[], labels: LabelMap): ReactNode {
-  return values.length === 0 ? null : values.map((slug) => enumLabel(labels, slug)).join(", ");
+  return values.length === 0 ? null : formatList(values.map((slug) => enumLabel(labels, slug)));
 }
 
 function enumValue(value: string | null, labels: LabelMap): ReactNode {
@@ -73,18 +71,15 @@ function yesNo(value: boolean | null): ReactNode {
   if (value === null) {
     return null;
   }
-  return value ? m.contribute_submissions_yes() : m.contribute_submissions_no();
+  return value ? m.common_yes() : m.common_no();
 }
 
 function cardText(value: string | null): ReactNode {
   return value ? <CardText text={value} interactive={false} /> : null;
 }
 
-function FieldList({ fields, changed }: { fields: Field[]; changed: readonly string[] | null }) {
-  const shown = fields.filter(
-    ({ field, value, always }) =>
-      value !== null && (always || changed === null || changed.includes(field)),
-  );
+function FieldList({ fields }: { fields: Field[] }) {
+  const shown = fields.filter(({ value }) => value !== null);
   if (shown.length === 0) {
     return null;
   }
@@ -101,18 +96,9 @@ function FieldList({ fields, changed }: { fields: Field[]; changed: readonly str
   );
 }
 
-function CardFields({
-  card,
-  changed,
-  labels,
-}: {
-  card: Card;
-  changed: PendingSubmissionCardField[] | null;
-  labels: Labels;
-}) {
+function CardFields({ card, labels }: { card: Card; labels: Labels }) {
   return (
     <FieldList
-      changed={changed}
       fields={[
         { field: "name", label: m.contribute_field_card_name(), value: plain(card.name) },
         {
@@ -138,7 +124,7 @@ function CardFields({
           label: m.contribute_field_might_bonus(),
           value: plain(card.mightBonus),
         },
-        { field: "tags", label: m.contribute_field_tags(), value: plain(card.tags.join(", ")) },
+        { field: "tags", label: m.contribute_field_tags(), value: plain(formatList(card.tags)) },
       ]}
     />
   );
@@ -146,39 +132,34 @@ function CardFields({
 
 function PrintingFields({
   side,
-  changed,
   submissionId,
   labels,
 }: {
   side: Side;
-  changed: PendingSubmissionPrintingField[] | null;
   submissionId: string;
   labels: Labels;
 }) {
   const photoUrl = pendingSubmissionPhotoUrl(submissionId, side.id);
-  const showPhoto = changed === null || changed.includes("photo");
 
   return (
     <div className="flex flex-col gap-3">
       <FieldList
-        changed={changed}
         fields={[
           {
             field: "shortCode",
             label: m.contribute_field_code(),
             value: side.publicCode ?? side.shortCode,
-            always: true,
           },
           {
             field: "setName",
             label: m.contribute_field_set(),
             value: side.setName ?? side.setId,
-            always: true,
           },
           {
             field: "language",
             label: m.contribute_field_language(),
-            value: enumValue(side.language, labels.languages),
+            value:
+              side.language === null ? null : cardLanguageName(side.language, labels.languages),
           },
           {
             field: "rarity",
@@ -244,17 +225,20 @@ function PrintingFields({
           },
         ]}
       />
-      {showPhoto && side.photo === "upload" ? (
-        <img
+      {side.photo === "upload" ? (
+        <ImgWithFallback
           src={photoUrl}
           alt={m.contribute_submissions_photo()}
           className="max-h-64 max-w-full self-start rounded-md object-contain"
           loading="lazy"
+          fallback={
+            <p className="text-muted-foreground">{m.contribute_submissions_photo_unavailable()}</p>
+          }
         />
       ) : null}
-      {showPhoto && side.photo === "link" ? (
+      {side.photo === "link" ? (
         <TextLink render={<ExternalAnchor href={photoUrl} />}>
-          {m.contribute_field_image_url()}
+          {m.contribute_submissions_open_photo()}
         </TextLink>
       ) : null}
     </div>
@@ -279,28 +263,20 @@ function SubmissionContent({ id }: { id: string }) {
     );
   }
 
-  const printings = data.printings.filter(
-    (printing) => printing.changed === null || printing.changed.length > 0,
-  );
   return (
     <div className="flex flex-col gap-4">
-      <CardFields card={data.card} changed={data.card.changed} labels={labels} />
-      {printings.length > 0 ? (
+      <CardFields card={data.card} labels={labels} />
+      {data.printings.length > 0 ? (
         <div className="flex flex-col gap-3">
-          <h3 className="font-medium">{m.contribute_printings_title()}</h3>
-          {printings.map(({ changed, otherSide, ...printing }) => (
+          <h3 className="text-sm font-medium">{m.contribute_printings_title()}</h3>
+          {data.printings.map(({ otherSide, ...printing }) => (
             <div key={printing.id} className="flex flex-col gap-3 rounded-md border p-3">
-              <PrintingFields side={printing} changed={changed} submissionId={id} labels={labels} />
+              <PrintingFields side={printing} submissionId={id} labels={labels} />
               {otherSide ? (
                 <div className="flex flex-col gap-3 border-t pt-3">
                   <h4 className="text-sm font-medium">{m.contribute_wizard_step_other_side()}</h4>
-                  <CardFields card={otherSide.card} changed={null} labels={labels} />
-                  <PrintingFields
-                    side={otherSide}
-                    changed={null}
-                    submissionId={id}
-                    labels={labels}
-                  />
+                  <CardFields card={otherSide.card} labels={labels} />
+                  <PrintingFields side={otherSide} submissionId={id} labels={labels} />
                 </div>
               ) : null}
             </div>

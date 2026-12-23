@@ -140,19 +140,10 @@ const submittedPrintingSchema = z.object({
   photo: z.enum(["upload", "link"]).nullable(),
 });
 
-const pendingSubmissionCardFieldSchema = submittedCardSchema.keyof();
-
-const pendingSubmissionPrintingFieldSchema = submittedPrintingSchema
-  .omit({ id: true, publicCode: true, setId: true, setName: true })
-  .keyof();
-
 const pendingCardSubmissionResponseSchema = z.object({
-  card: submittedCardSchema.extend({
-    changed: z.array(pendingSubmissionCardFieldSchema).nullable(),
-  }),
+  card: submittedCardSchema,
   printings: z.array(
     submittedPrintingSchema.extend({
-      changed: z.array(pendingSubmissionPrintingFieldSchema).nullable(),
       otherSide: submittedPrintingSchema.extend({ card: submittedCardSchema }).nullable(),
     }),
   ),
@@ -266,8 +257,6 @@ export type CardSubmissionStatus = z.infer<typeof cardSubmissionStatusSchema>;
 export type CardSubmissionReason = z.infer<typeof cardSubmissionReasonSchema>;
 export type CardSubmissionStatusResponse = z.infer<typeof cardSubmissionStatusResponseSchema>;
 export type PendingCardSubmissionResponse = z.infer<typeof pendingCardSubmissionResponseSchema>;
-export type PendingSubmissionCardField = z.infer<typeof pendingSubmissionCardFieldSchema>;
-export type PendingSubmissionPrintingField = z.infer<typeof pendingSubmissionPrintingFieldSchema>;
 export type CardSubmissionListResponse = z.infer<typeof cardSubmissionListResponseSchema>;
 export type MissingImagePrinting = z.infer<typeof missingImagePrintingSchema>;
 export type MissingImagesResponse = z.infer<typeof missingImagesResponseSchema>;
