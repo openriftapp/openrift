@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23
+
+### Other
+
+- fix(Cards): **Complete tag filter groups** — every card tag is now sorted under Region, Champion or Trait, and the API calls those groups `region`, `champion` and `trait`.
+
 ## 2026-12-20
 
 ### Other

@@ -71,7 +71,7 @@ export const initResponseSchema = z.object({
     examples: [[{ slug: "region", label: "Region", sortOrder: 0 }]],
   }),
   tagCategoryMap: z.record(z.string(), z.string()).meta({
-    examples: [{ Ionia: "region", Poro: "species" }],
+    examples: [{ Ionia: "region", Poro: "trait" }],
   }),
   circuits: z
     .array(
