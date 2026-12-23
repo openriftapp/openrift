@@ -97,19 +97,12 @@ export async function resolveCheckedSubmissions(
       imageAttached,
     );
 
-    const resolved = await repos.cardSubmissions.resolvePending(
-      submission.id,
-      {
-        status,
-        resolvedAt: now,
-        resolvedByUserId: adminUserId,
-        acceptedCardId: status === "accepted" ? (liveCard?.id ?? null) : null,
-      },
-      candidateCardId,
-    );
-    if (!resolved) {
-      continue;
-    }
+    await repos.cardSubmissions.resolve(submission.id, {
+      status,
+      resolvedAt: now,
+      resolvedByUserId: adminUserId,
+      acceptedCardId: status === "accepted" ? (liveCard?.id ?? null) : null,
+    });
     if (status === "accepted") {
       acceptedIds.push(submission.id);
     } else {
@@ -129,15 +122,11 @@ export async function rejectIgnoredSubmission(
   if (!submission || submission.status === "rejected") {
     return;
   }
-  await repos.cardSubmissions.resolve(
-    submission.id,
-    {
-      status: "rejected",
-      resolvedAt: args.now,
-      resolvedByUserId: args.adminUserId,
-    },
-    args.externalId,
-  );
+  await repos.cardSubmissions.resolve(submission.id, {
+    status: "rejected",
+    resolvedAt: args.now,
+    resolvedByUserId: args.adminUserId,
+  });
   if (submission.candidateCardId) {
     await discardSubmissionUploads(args.io, repos, submission.candidateCardId);
   }
@@ -196,16 +185,12 @@ export async function settleWhenDecided(
     return { submissionId: submission.id, status: "pending" };
   }
   const status = submission.acceptedCardId === null ? "not_applied" : "accepted";
-  const settled = await repos.cardSubmissions.resolvePending(
-    submission.id,
-    {
-      status,
-      resolvedAt: now,
-      resolvedByUserId: adminUserId,
-      acceptedCardId: submission.acceptedCardId,
-    },
-    candidateCardId,
-  );
+  const settled = await repos.cardSubmissions.resolvePending(submission.id, {
+    status,
+    resolvedAt: now,
+    resolvedByUserId: adminUserId,
+    acceptedCardId: submission.acceptedCardId,
+  });
   if (!settled) {
     return null;
   }

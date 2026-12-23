@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 
 function stubRepos(options: StubOptions = {}) {
-  const resolve = vi.fn().mockResolvedValue(true);
+  const resolve = vi.fn();
   const reopen = vi.fn();
   const candidateCardId = "cc-1";
   const repos = {
@@ -57,7 +57,6 @@ function stubRepos(options: StubOptions = {}) {
         cardSlug: options.liveCard?.slug ?? null,
       })),
       resolve,
-      resolvePending: resolve,
       reopen,
       candidatePrintingImageUrls: vi.fn(async () => options.candidateImageUrls ?? []),
       candidateImageUrlsInUse: vi.fn(async () => new Set(options.otherCandidateUrls)),
@@ -133,16 +132,12 @@ describe("resolveCheckedSubmissions", () => {
         io: mockIo,
       }),
     ).toEqual(["sub-1"]);
-    expect(resolve).toHaveBeenCalledWith(
-      "sub-1",
-      {
-        status: "accepted",
-        resolvedAt: NOW,
-        resolvedByUserId: ADMIN_ID,
-        acceptedCardId: "card-1",
-      },
-      "cc-1",
-    );
+    expect(resolve).toHaveBeenCalledWith("sub-1", {
+      status: "accepted",
+      resolvedAt: NOW,
+      resolvedByUserId: ADMIN_ID,
+      acceptedCardId: "card-1",
+    });
   });
 
   it("marks a submission that proposed nothing as already_correct", async () => {
@@ -157,7 +152,6 @@ describe("resolveCheckedSubmissions", () => {
     expect(resolve).toHaveBeenCalledWith(
       "sub-1",
       expect.objectContaining({ status: "already_correct", acceptedCardId: null }),
-      "cc-1",
     );
   });
 
@@ -178,7 +172,6 @@ describe("resolveCheckedSubmissions", () => {
     expect(resolve).toHaveBeenCalledWith(
       "sub-1",
       expect.objectContaining({ status: "not_applied" }),
-      "cc-1",
     );
   });
 
@@ -265,16 +258,12 @@ describe("resolveCheckedSubmissions", () => {
       io: mockIo,
     });
 
-    expect(resolve).toHaveBeenCalledWith(
-      "sub-1",
-      {
-        status: "accepted",
-        resolvedAt: NOW,
-        resolvedByUserId: ADMIN_ID,
-        acceptedCardId: "card-1",
-      },
-      "cc-1",
-    );
+    expect(resolve).toHaveBeenCalledWith("sub-1", {
+      status: "accepted",
+      resolvedAt: NOW,
+      resolvedByUserId: ADMIN_ID,
+      acceptedCardId: "card-1",
+    });
     expect(mockUnlink).not.toHaveBeenCalled();
   });
 
@@ -293,11 +282,7 @@ describe("resolveCheckedSubmissions", () => {
       io: mockIo,
     });
 
-    expect(resolve).toHaveBeenCalledWith(
-      "sub-1",
-      expect.objectContaining({ status: "accepted" }),
-      "cc-1",
-    );
+    expect(resolve).toHaveBeenCalledWith("sub-1", expect.objectContaining({ status: "accepted" }));
   });
 
   it("leaves a pasted image URL that was not attached at already_correct", async () => {
@@ -317,7 +302,6 @@ describe("resolveCheckedSubmissions", () => {
     expect(resolve).toHaveBeenCalledWith(
       "sub-1",
       expect.objectContaining({ status: "already_correct" }),
-      "cc-1",
     );
   });
 
@@ -339,7 +323,6 @@ describe("resolveCheckedSubmissions", () => {
     expect(resolve).toHaveBeenCalledWith(
       "sub-1",
       expect.objectContaining({ status: "already_correct" }),
-      "cc-1",
     );
     expect(mockUnlink).toHaveBeenCalledTimes(1);
   });
@@ -376,15 +359,11 @@ describe("rejectIgnoredSubmission", () => {
       now: NOW,
       io: mockIo,
     });
-    expect(resolve).toHaveBeenCalledWith(
-      "sub-1",
-      {
-        status: "rejected",
-        resolvedAt: NOW,
-        resolvedByUserId: ADMIN_ID,
-      },
-      "jinx--20260813-1200--u1",
-    );
+    expect(resolve).toHaveBeenCalledWith("sub-1", {
+      status: "rejected",
+      resolvedAt: NOW,
+      resolvedByUserId: ADMIN_ID,
+    });
   });
 
   it("deletes the uploads of the rejected submission", async () => {
@@ -597,16 +576,12 @@ describe("settleWhenDecided", () => {
     });
     expect(repos.candidateCards.checkCandidateCard).toHaveBeenCalledWith("cc-1");
     expect(repos.candidateCards.checkCandidatePrintingsForCard).toHaveBeenCalledWith("cc-1");
-    expect(repos.cardSubmissions.resolvePending).toHaveBeenCalledWith(
-      "sub-1",
-      {
-        status: "accepted",
-        resolvedAt: NOW,
-        resolvedByUserId: ADMIN_ID,
-        acceptedCardId: "card-1",
-      },
-      "cc-1",
-    );
+    expect(repos.cardSubmissions.resolvePending).toHaveBeenCalledWith("sub-1", {
+      status: "accepted",
+      resolvedAt: NOW,
+      resolvedByUserId: ADMIN_ID,
+      acceptedCardId: "card-1",
+    });
   });
 
   it("settles as not_applied when every field was dismissed", async () => {
@@ -619,7 +594,6 @@ describe("settleWhenDecided", () => {
     expect(repos.cardSubmissions.resolvePending).toHaveBeenCalledWith(
       "sub-1",
       expect.objectContaining({ status: "not_applied", acceptedCardId: null }),
-      "cc-1",
     );
     expect(repos.cardSubmissions.candidatePrintingImageUrls).toHaveBeenCalledWith("cc-1");
   });

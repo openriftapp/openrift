@@ -24,3 +24,20 @@ export function useSubmitCard() {
     meta: { inlineError: true },
   });
 }
+
+const withdrawPendingSubmissionFn = createServerFn({ method: "POST" })
+  .validator((input: { id: string }) => input)
+  .middleware([withCookies])
+  .handler(async ({ context, data }) => {
+    await apiOrpcClient(cardSubmissionsContract, context.cookie).withdrawPending(data);
+  });
+
+export function useWithdrawPendingSubmission() {
+  return useMutationWithInvalidation({
+    mutationFn: async (id: string) => {
+      await withdrawPendingSubmissionFn({ data: { id } });
+    },
+    invalidates: [cardSubmissionsKeys.root],
+    meta: { inlineError: true },
+  });
+}

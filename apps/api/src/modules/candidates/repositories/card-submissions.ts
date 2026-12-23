@@ -34,8 +34,6 @@ const submittedCardColumns = [
 
 const submittedPrintingFields = [
   "id",
-  "faceId",
-  "printingId",
   "shortCode",
   "publicCode",
   "setId",
@@ -148,7 +146,7 @@ export interface LiveSnapshot {
   printingsById: Map<string, LivePrintingSnapshot[]>;
 }
 
-/** An admin decision on any side closes the contributor's edit window. */
+/** An admin decision on any side ends the contributor's chance to withdraw. */
 function untouchedSubmission() {
   const eb = expressionBuilder<Database, never>();
   return sql<boolean>`(
@@ -235,8 +233,7 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         .where("cs.withdrawnAt", "is", null)
         .innerJoin("candidateCards as submittedCard", "submittedCard.id", "cs.candidateCardId")
         .select((eb) => [
-          "cs.editRevision as revision",
-          untouchedSubmission().as("editable"),
+          untouchedSubmission().as("withdrawable"),
           jsonObjectFrom(
             eb
               .selectFrom("candidateCards")
@@ -278,7 +275,7 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         .executeTakeFirst();
     },
 
-    /** Hold the ledger row for the full contribution change or admin review. */
+    /** Hold the ledger row for the whole withdrawal or admin review. */
     lockByCandidateCardId(candidateCardId: string) {
       return db
         .selectFrom("cardSubmissions")
@@ -317,25 +314,6 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         .forUpdate()
         .execute();
       return ids;
-    },
-
-    async replaceStaging(
-      id: string,
-      values: {
-        candidateCardId: string;
-        kind: CardSubmissionKind;
-        cardName: string;
-        cardSlug: string | null;
-        note: string | null;
-        proposedDiff: string[];
-        externalId: string;
-      },
-    ): Promise<void> {
-      await db
-        .updateTable("cardSubmissions")
-        .set((eb) => ({ ...values, editRevision: eb("editRevision", "+", 1) }))
-        .where("id", "=", id)
-        .executeTakeFirstOrThrow();
     },
 
     async withdraw(id: string, now: Date): Promise<void> {
@@ -480,7 +458,6 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         resolvedByUserId?: string | null;
         acceptedCardId?: string | null;
       },
-      expectedExternalId?: string,
     ): Promise<void> {
       await db
         .updateTable("cardSubmissions")
@@ -492,9 +469,6 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         })
         .where("id", "=", id)
         .where("withdrawnAt", "is", null)
-        .$if(expectedExternalId !== undefined, (query) =>
-          query.where("externalId", "=", expectedExternalId ?? ""),
-        )
         .execute();
     },
 
@@ -529,7 +503,6 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         resolvedByUserId: string;
         acceptedCardId: string | null;
       },
-      candidateCardId?: string,
     ): Promise<boolean> {
       const rows = await db
         .updateTable("cardSubmissions")
@@ -537,9 +510,6 @@ export function cardSubmissionsRepo(db: Kysely<Database>) {
         .where("id", "=", id)
         .where("status", "=", "pending")
         .where("withdrawnAt", "is", null)
-        .$if(candidateCardId !== undefined, (query) =>
-          query.where("candidateCardId", "=", candidateCardId ?? ""),
-        )
         .returning("id")
         .execute();
       return rows.length > 0;

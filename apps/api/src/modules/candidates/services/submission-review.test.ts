@@ -730,16 +730,12 @@ describe("acceptSubmission", () => {
     });
 
     expect(result).toMatchObject({ status: "accepted", applied: 1 });
-    expect(repos.cardSubmissions.resolvePending).toHaveBeenCalledWith(
-      "sub-1",
-      {
-        status: "accepted",
-        resolvedAt: NOW,
-        resolvedByUserId: ADMIN_ID,
-        acceptedCardId: "card-1",
-      },
-      "cc-1",
-    );
+    expect(repos.cardSubmissions.resolvePending).toHaveBeenCalledWith("sub-1", {
+      status: "accepted",
+      resolvedAt: NOW,
+      resolvedByUserId: ADMIN_ID,
+      acceptedCardId: "card-1",
+    });
   });
 
   it("settles as accepted without a pick when the admin marks it applied", async () => {

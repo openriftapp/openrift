@@ -23,11 +23,8 @@ import {
   submissionStamp,
   ingestUserSubmission,
 } from "../services/ingest-user-submission.js";
-import {
-  updatePendingSubmission,
-  withdrawPendingSubmission,
-} from "../services/pending-submission-changes.js";
 import { readSubmissionUpload, uploadSubmissionPhoto } from "../services/submission-uploads.js";
+import { withdrawPendingSubmission } from "../services/withdraw-pending-submission.js";
 
 const MAX_BODY_BYTES = 256 * 1024;
 
@@ -52,10 +49,8 @@ function externalPhotoUrl(imageUrl: string): URL | null {
   return url?.protocol === "https:" && !url.username && !url.password ? url : null;
 }
 
-function submittedSide<
-  T extends { imageUrl: string | null; faceId: string | null; printingId: string | null },
->({ imageUrl, faceId, printingId: _printingId, ...side }: T) {
-  return { ...side, photo: photoKind(imageUrl), linkedFace: faceId !== null };
+function submittedSide<T extends { imageUrl: string | null }>({ imageUrl, ...side }: T) {
+  return { ...side, photo: photoKind(imageUrl) };
 }
 
 const os = implement(cardSubmissionsContract).$context<ApiContext>().use(requireAuthedUser);
@@ -157,33 +152,11 @@ export const cardSubmissionsRouter = {
     return { ok: true };
   }),
 
-  updatePending: os.updatePending.handler(async ({ input, context, errors }) => {
-    const result = await updatePendingSubmission(
-      context.transact,
-      context.userId,
-      input,
-      new Date(),
-    );
-    if (result.status === "missing") {
-      throw errors.NOT_FOUND();
-    }
-    if (result.status === "unavailable") {
-      throw errors.CONFLICT();
-    }
-    if (result.status === "invalid") {
-      throw errors.BAD_REQUEST({ message: result.errors.join("; ") });
-    }
-    if (result.status === "rate_limited") {
-      throw errors.CONFLICT();
-    }
-    return { ok: true };
-  }),
-
   withdrawPending: os.withdrawPending.handler(async ({ input, context, errors }) => {
     const result = await withdrawPendingSubmission(
       context.transact,
       context.userId,
-      input,
+      input.id,
       new Date(),
     );
     if (result.status === "missing") {
@@ -204,11 +177,11 @@ export const cardSubmissionsRouter = {
       throw errors.NOT_FOUND();
     }
     return {
+      withdrawable: detail.withdrawable,
       card: detail.card,
-      revision: detail.revision,
-      editable: detail.editable,
-      printings: detail.printings.map(({ otherSide, ...printing }) => ({
-        ...submittedSide(printing),
+      printings: detail.printings.map(({ imageUrl, otherSide, ...printing }) => ({
+        ...printing,
+        photo: photoKind(imageUrl),
         otherSide: otherSide && submittedSide(otherSide),
       })),
     };
@@ -270,15 +243,15 @@ function mountPendingSubmissionPhoto(app: Hono<{ Variables: Variables }>): void 
 /** Hono matches a `use` path exactly, so the upload path needs its own body limit. */
 export function mountCardSubmissionsMiddleware(app: Hono<{ Variables: Variables }>): void {
   mountPendingSubmissionPhoto(app);
-  const limitSubmissionBody = bodyLimit({
-    maxSize: MAX_BODY_BYTES,
-    // Reject before the oRPC catch-all with the same error envelope.
-    onError: (c) =>
-      orpcErrorResponse(c, ERROR_CODES.PAYLOAD_TOO_LARGE, "Submission exceeds 256 KB"),
-  });
-  app.use("/api/v1/card-submissions", limitSubmissionBody);
-  app.use("/api/v1/card-submissions/:id", (c, next) =>
-    c.req.method === "PATCH" ? limitSubmissionBody(c, next) : next(),
+  app.use(
+    "/api/v1/card-submissions",
+    bodyLimit({
+      maxSize: MAX_BODY_BYTES,
+      // Rejects before the oRPC catch-all runs, so the body is built here rather
+      // than thrown as an AppError, keeping the 413 envelope shape consistent.
+      onError: (c) =>
+        orpcErrorResponse(c, ERROR_CODES.PAYLOAD_TOO_LARGE, "Submission exceeds 256 KB"),
+    }),
   );
   app.use(
     "/api/v1/card-submissions/images",

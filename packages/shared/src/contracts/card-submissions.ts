@@ -138,50 +138,16 @@ const submittedPrintingSchema = z.object({
   markerSlugs: z.array(z.string()),
   distributionChannelSlugs: z.array(z.string()),
   photo: z.enum(["upload", "link"]).nullable(),
-  linkedFace: z.boolean(),
 });
 
 const pendingCardSubmissionResponseSchema = z.object({
-  revision: z.number().int().nonnegative(),
-  editable: z.boolean(),
+  withdrawable: z.boolean(),
   card: submittedCardSchema,
   printings: z.array(
     submittedPrintingSchema.extend({
       otherSide: submittedPrintingSchema.extend({ card: submittedCardSchema }).nullable(),
     }),
   ),
-});
-
-const pendingSubmissionRevisionSchema = z.object({
-  id: z.uuid(),
-  revision: z.number().int().nonnegative(),
-});
-
-const submittedPrintingPatchSchema = contributionPrintingSchema
-  .omit({ external_id: true, image_url: true })
-  .partial();
-
-export const pendingSubmissionUpdateSchema = pendingSubmissionRevisionSchema.extend({
-  note: z.string().trim().min(1).max(2000).nullable(),
-  card: cardSubmissionCardSchema.partial().extend({ types: z.array(z.string().min(1)).optional() }),
-  sides: z
-    .array(
-      z.object({
-        id: z.uuid(),
-        card: cardSubmissionCardSchema
-          .partial()
-          .extend({ types: z.array(z.string().min(1)).optional() })
-          .optional(),
-        printing: submittedPrintingPatchSchema.optional(),
-        photo: z
-          .object({
-            url: submissionSideFieldsSchema.shape.image_url.unwrap().unwrap(),
-            edit: submissionImageEditSchema.optional(),
-          })
-          .optional(),
-      }),
-    )
-    .max(100),
 });
 
 export const cardSubmissionImageUploadResponseSchema = z.object({
@@ -261,15 +227,10 @@ export const cardSubmissionsContract = {
     })
     .input(cardSubmissionSchema)
     .output(cardSubmissionResponseSchema),
-  updatePending: authedRoute
-    .route({ method: "PATCH", path: "/api/v1/card-submissions/{id}", tags: ["Card Submissions"] })
-    .errors({ NOT_FOUND: {}, CONFLICT: {}, BAD_REQUEST: {} })
-    .input(pendingSubmissionUpdateSchema)
-    .output(cardSubmissionResponseSchema),
   withdrawPending: authedRoute
     .route({ method: "DELETE", path: "/api/v1/card-submissions/{id}", tags: ["Card Submissions"] })
     .errors({ NOT_FOUND: {}, CONFLICT: {} })
-    .input(pendingSubmissionRevisionSchema)
+    .input(z.object({ id: z.uuid() }))
     .output(cardSubmissionResponseSchema),
   pendingDetail: authedRoute
     .route({
@@ -301,8 +262,6 @@ export function pendingSubmissionPhotoUrl(id: string, sideId: string): string {
   return `/api/v1/card-submissions/${encodeURIComponent(id)}/pending-photo/${encodeURIComponent(sideId)}`;
 }
 
-export type PendingSubmissionRevision = z.infer<typeof pendingSubmissionRevisionSchema>;
-export type PendingSubmissionUpdate = z.infer<typeof pendingSubmissionUpdateSchema>;
 export type PendingCardSubmissionResponse = z.infer<typeof pendingCardSubmissionResponseSchema>;
 export type CardSubmissionListResponse = z.infer<typeof cardSubmissionListResponseSchema>;
 export type MissingImagePrinting = z.infer<typeof missingImagePrintingSchema>;

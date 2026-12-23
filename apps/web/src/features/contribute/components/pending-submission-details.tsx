@@ -1,9 +1,6 @@
-import type { PendingSubmissionUpdate } from "@openrift/shared/contracts/card-submissions";
-import {
-  cardSubmissionsContract,
-  pendingSubmissionPhotoUrl,
-} from "@openrift/shared/contracts/card-submissions";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { PendingCardSubmissionResponse } from "@openrift/shared/contracts/card-submissions";
+import { pendingSubmissionPhotoUrl } from "@openrift/shared/contracts/card-submissions";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -23,35 +20,27 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { FieldError } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/text-link";
-import { EditPendingSubmission } from "@/features/contribute/components/edit-pending-submission";
+import { useWithdrawPendingSubmission } from "@/features/contribute/hooks/use-card-submission";
 import { pendingSubmissionQueryOptions } from "@/features/contribute/lib/card-submissions-queries";
-import { cardSubmissionsKeys } from "@/features/contribute/lib/contribute-query-keys";
-import type {
-  SubmissionField,
-  SubmittedSide,
-} from "@/features/contribute/lib/pending-submission-fields";
-import {
-  submittedCardFields,
-  submittedPrintingFields,
-} from "@/features/contribute/lib/pending-submission-fields";
 import { useRequiredUserId } from "@/hooks/use-session";
-import { errorText } from "@/lib/error-text";
-import { browserApiOrpcClient } from "@/lib/server-fns/orpc-client";
 import { m } from "@/paraglide/messages.js";
 
-function FieldList({ fields }: { fields: SubmissionField[] }) {
-  const filled = fields.filter((field) => {
-    const value = field[2];
-    return value !== null && value !== "" && (!Array.isArray(value) || value.length > 0);
-  });
+type Card = PendingCardSubmissionResponse["card"];
+type Printing = PendingCardSubmissionResponse["printings"][number];
+type FieldValue = string | number | boolean | string[] | null;
+
+function FieldList({ fields }: { fields: [string, FieldValue][] }) {
+  const filled = fields.filter(
+    ([, value]) => value !== null && value !== "" && (!Array.isArray(value) || value.length > 0),
+  );
   if (filled.length === 0) {
     return null;
   }
 
   return (
     <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-      {filled.map(([key, label, value]) => (
-        <div key={key} className="min-w-0">
+      {filled.map(([label, value]) => (
+        <div key={label} className="min-w-0">
           <dt className="text-muted-foreground text-xs">{label}</dt>
           <dd className="text-sm break-words whitespace-pre-wrap">
             {Array.isArray(value) ? value.join(", ") : formatValue(value)}
@@ -62,19 +51,63 @@ function FieldList({ fields }: { fields: SubmissionField[] }) {
   );
 }
 
-function formatValue(value: Exclude<SubmissionField[2], string[]>) {
+function formatValue(value: Exclude<FieldValue, string[]>) {
   if (typeof value === "boolean") {
     return value ? m.contribute_submissions_yes() : m.contribute_submissions_no();
   }
   return value;
 }
 
-function PrintingFields({ side, submissionId }: { side: SubmittedSide; submissionId: string }) {
+function CardFields({ card }: { card: Card }) {
+  return (
+    <FieldList
+      fields={[
+        [m.contribute_field_card_name(), card.name],
+        [m.contribute_field_types(), card.types],
+        [m.contribute_field_supertypes(), card.superTypes],
+        [m.contribute_field_domains(), card.domains],
+        [m.contribute_field_energy(), card.energy],
+        [m.contribute_field_power(), card.power],
+        [m.contribute_field_might(), card.might],
+        [m.contribute_field_might_bonus(), card.mightBonus],
+        [m.contribute_field_tags(), card.tags],
+      ]}
+    />
+  );
+}
+
+function PrintingFields({
+  side,
+  submissionId,
+}: {
+  side: Omit<Printing, "otherSide">;
+  submissionId: string;
+}) {
   const photoUrl = pendingSubmissionPhotoUrl(submissionId, side.id);
 
   return (
     <div className="flex flex-col gap-3">
-      <FieldList fields={submittedPrintingFields(side)} />
+      <FieldList
+        fields={[
+          [m.contribute_field_code(), side.publicCode ?? side.shortCode],
+          [m.contribute_field_set(), side.setName ?? side.setId],
+          [m.contribute_field_language(), side.language],
+          [m.contribute_field_rarity(), side.rarity],
+          [m.contribute_field_finish(), side.finish],
+          [m.contribute_field_size(), side.size],
+          [m.contribute_field_art_variant(), side.artVariant],
+          [m.contribute_field_artist(), side.artist],
+          [m.contribute_field_printed_name(), side.printedName],
+          [m.contribute_field_year(), side.printedYear],
+          [m.contribute_field_signed(), side.isSigned],
+          [m.contribute_field_overnumbered(), side.isOvernumbered],
+          [m.contribute_field_rules_text(), side.printedRulesText],
+          [m.contribute_field_effect_text(), side.printedEffectText],
+          [m.contribute_field_flavor_text(), side.flavorText],
+          [m.contribute_field_markers(), side.markerSlugs],
+          [m.contribute_field_channels(), side.distributionChannelSlugs],
+        ]}
+      />
       {side.photo === "upload" ? (
         <img
           src={photoUrl}
@@ -92,34 +125,9 @@ function PrintingFields({ side, submissionId }: { side: SubmittedSide; submissio
   );
 }
 
-function SubmissionContent({ id, note }: { id: string; note: string | null }) {
+function SubmissionContent({ id }: { id: string }) {
   const userId = useRequiredUserId();
   const { data, isPending, isError, refetch } = useQuery(pendingSubmissionQueryOptions(userId, id));
-  const queryClient = useQueryClient();
-  const [editing, setEditing] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [status, setStatus] = useState<string>();
-  const mutation = useMutation({
-    mutationFn: (change: { update: PendingSubmissionUpdate } | { revision: number }) => {
-      const client = browserApiOrpcClient(cardSubmissionsContract);
-      return "update" in change
-        ? client.updatePending(change.update)
-        : client.withdrawPending({ id, revision: change.revision });
-    },
-    meta: { inlineError: true },
-    onSuccess: async (_result, change) => {
-      setEditing(false);
-      setConfirming(false);
-      if ("update" in change) {
-        setStatus(m.contribute_submissions_saved());
-      }
-      await queryClient.invalidateQueries({ queryKey: cardSubmissionsKeys.all(userId) });
-    },
-  });
-  const failure = mutation.isError ? (
-    <FieldError>{errorText(mutation.error, m.contribute_submissions_edit_failed())}</FieldError>
-  ) : null;
-
   if (isPending) {
     return <p role="status">{m.common_loading()}</p>;
   }
@@ -134,33 +142,9 @@ function SubmissionContent({ id, note }: { id: string; note: string | null }) {
     );
   }
 
-  if (editing && data.editable) {
-    return (
-      <div className="flex flex-col gap-3">
-        <EditPendingSubmission
-          id={id}
-          note={note}
-          data={data}
-          busy={mutation.isPending}
-          onCancel={() => {
-            mutation.reset();
-            setEditing(false);
-          }}
-          onSave={(update) => mutation.mutate({ update })}
-        />
-        {failure}
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col gap-4">
-      {status ? (
-        <p role="status" className="text-sm">
-          {status}
-        </p>
-      ) : null}
-      <FieldList fields={submittedCardFields(data.card)} />
+      <CardFields card={data.card} />
       {data.printings.length > 0 ? (
         <div className="flex flex-col gap-3">
           <h3 className="font-medium">{m.contribute_printings_title()}</h3>
@@ -170,7 +154,7 @@ function SubmissionContent({ id, note }: { id: string; note: string | null }) {
               {printing.otherSide ? (
                 <div className="flex flex-col gap-3 border-t pt-3">
                   <h4 className="text-sm font-medium">{m.contribute_wizard_step_other_side()}</h4>
-                  <FieldList fields={submittedCardFields(printing.otherSide.card)} />
+                  <CardFields card={printing.otherSide.card} />
                   <PrintingFields side={printing.otherSide} submissionId={id} />
                 </div>
               ) : null}
@@ -178,57 +162,54 @@ function SubmissionContent({ id, note }: { id: string; note: string | null }) {
           ))}
         </div>
       ) : null}
-      {data.editable ? (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={mutation.isPending}
-            onClick={() => {
-              mutation.reset();
-              setStatus(undefined);
-              setEditing(true);
-            }}
-          >
-            {m.common_edit()}
-          </Button>
-          <AlertDialog open={confirming} onOpenChange={setConfirming}>
-            <AlertDialogTrigger
-              render={<Button size="sm" variant="outline" disabled={mutation.isPending} />}
-            >
-              {m.common_delete()}
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{m.contribute_submissions_delete_title()}</AlertDialogTitle>
-                <AlertDialogDescription>
-                  {m.contribute_submissions_delete_body()}
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              {failure}
-              <AlertDialogFooter>
-                <AlertDialogCancel disabled={mutation.isPending}>
-                  {m.common_cancel()}
-                </AlertDialogCancel>
-                <AlertDialogAction
-                  variant="destructive"
-                  disabled={mutation.isPending}
-                  onClick={() => mutation.mutate({ revision: data.revision })}
-                >
-                  {m.common_delete()}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
+      {data.withdrawable ? (
+        <WithdrawSubmission id={id} />
       ) : (
-        <p className="text-muted-foreground text-sm">{m.contribute_submissions_review_started()}</p>
+        <p className="text-muted-foreground">{m.contribute_submissions_review_started()}</p>
       )}
     </div>
   );
 }
 
-export function PendingSubmissionDetails({ id, note }: { id: string; note: string | null }) {
+function WithdrawSubmission({ id }: { id: string }) {
+  const [open, setOpen] = useState(false);
+  const withdraw = useWithdrawPendingSubmission();
+
+  return (
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        withdraw.reset();
+        setOpen(next);
+      }}
+    >
+      <AlertDialogTrigger render={<Button size="sm" variant="outline" className="self-start" />}>
+        {m.common_delete()}
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{m.contribute_submissions_delete_title()}</AlertDialogTitle>
+          <AlertDialogDescription>{m.contribute_submissions_delete_body()}</AlertDialogDescription>
+        </AlertDialogHeader>
+        {withdraw.isError ? (
+          <FieldError>{m.contribute_submissions_delete_failed()}</FieldError>
+        ) : null}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={withdraw.isPending}>{m.common_cancel()}</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={withdraw.isPending}
+            onClick={() => withdraw.mutate(id, { onSuccess: () => setOpen(false) })}
+          >
+            {m.common_delete()}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+export function PendingSubmissionDetails({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -238,7 +219,7 @@ export function PendingSubmissionDetails({ id, note }: { id: string; note: strin
         <ChevronDownIcon className="group-aria-expanded:rotate-180" />
       </CollapsibleTrigger>
       <CollapsibleContent className="pt-3">
-        {open ? <SubmissionContent id={id} note={note} /> : null}
+        {open ? <SubmissionContent id={id} /> : null}
       </CollapsibleContent>
     </Collapsible>
   );

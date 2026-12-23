@@ -465,8 +465,6 @@ interface IngestUserSubmissionArgs {
   card: UserSubmissionCard;
   /** "Now", passed in so the 24h window and any test are deterministic. */
   now: Date;
-  /** Existing ledger row, locked by the contributor edit transaction. */
-  replace?: { id: string; stagingIds: string[] };
 }
 
 /**
@@ -490,13 +488,11 @@ export function ingestUserSubmission(
     //
     // Counted on the submission ledger, not candidate_cards: the ledger is
     // append-only, so purging staging can't reset the daily allowance.
-    if (!args.replace) {
-      await repo.lockCardAndMetaSubmissions(userId);
-      const { count: recent } = await submissions.recentWindowByUser(userId, since);
-      const { count: limit } = await submitterLimits(trxRepos, userId);
-      if (recent >= limit) {
-        return { status: "rate_limited", limit };
-      }
+    await repo.lockCardAndMetaSubmissions(userId);
+    const { count: recent } = await submissions.recentWindowByUser(userId, since);
+    const { count: limit } = await submitterLimits(trxRepos, userId);
+    if (recent >= limit) {
+      return { status: "rate_limited", limit };
     }
 
     // Same link index and same gate as the batch ingest, so a submission links
@@ -638,7 +634,9 @@ export function ingestUserSubmission(
       snapshot,
     );
     const kind = inferSubmissionKind(card, cardLinked);
-    const values = {
+    await submissions.insert({
+      userId,
+      provider: USER_SUBMISSION_PROVIDER,
       externalId: card.external_id,
       candidateCardId,
       kind,
@@ -646,13 +644,7 @@ export function ingestUserSubmission(
       cardSlug,
       note: submissionNote,
       proposedDiff,
-    };
-    if (args.replace) {
-      await submissions.replaceStaging(args.replace.id, values);
-      await repo.deleteCandidateCards(args.replace.stagingIds);
-    } else {
-      await submissions.insert({ userId, provider: USER_SUBMISSION_PROVIDER, ...values });
-    }
+    });
 
     return {
       status: "ok",

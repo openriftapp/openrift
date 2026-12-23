@@ -56,9 +56,7 @@ function SubmissionRow({ submission }: { submission: CardSubmissionStatusRespons
       hint={submissionStatusHints()[submission.status]}
       note={submission.note}
       footer={
-        submission.status === "pending" ? (
-          <PendingSubmissionDetails id={submission.id} note={submission.note} />
-        ) : null
+        submission.status === "pending" ? <PendingSubmissionDetails id={submission.id} /> : null
       }
     />
   );

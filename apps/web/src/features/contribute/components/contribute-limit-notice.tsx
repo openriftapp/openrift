@@ -35,14 +35,8 @@ export function SubmissionLimitNotice() {
 }
 
 /** Hidden while the submission cap is used up: that notice already blocks the form. */
-export function PhotoLimitNotice({
-  summary,
-  includeSubmissionLimit = true,
-}: {
-  summary: CardSubmissionSummaryResponse;
-  includeSubmissionLimit?: boolean;
-}) {
-  if ((includeSubmissionLimit && submissionsUsedUp(summary)) || !photosUsedUp(summary)) {
+export function PhotoLimitNotice({ summary }: { summary: CardSubmissionSummaryResponse }) {
+  if (submissionsUsedUp(summary) || !photosUsedUp(summary)) {
     return null;
   }
   return (

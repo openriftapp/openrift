@@ -4,8 +4,7 @@
 
 ### Other
 
-- feat(Contributions): **Edit or delete a contribution before review** — correct what you sent or take it out of the review queue from My submissions.
-- feat(Contributions): **Review your pending submissions** — open a card contribution from My submissions to check the details and photos you sent.
+- feat(Contributions): **Review or delete your pending submissions** — open a card contribution from My submissions to check the details and photos you sent, or delete it before review starts.
 - fix(Cards): **Dimmed printing fan** — a card's other printings no longer show through each other when the card is dimmed.
 
 ## 2026-12-18
