@@ -579,7 +579,11 @@ export async function moveSubmission(
         normName: card.normName,
       });
     }
-    await trx.cardSubmissions.setCard(submission.id, { name: card.name, slug: card.slug });
+    await trx.cardSubmissions.setCard(
+      submission.id,
+      { name: card.name, slug: card.slug },
+      adminUserId,
+    );
   });
 
   await recordAdminEvent(repos, adminUserId, {

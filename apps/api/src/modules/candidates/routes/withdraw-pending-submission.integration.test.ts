@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createTestContext, seedTestUser } from "../../../test/integration-context.js";
+import { cardSubmissionsRepo } from "../repositories/card-submissions.js";
 
 const ownerId = crypto.randomUUID();
 const otherId = crypto.randomUUID();
@@ -99,6 +100,28 @@ describe.skipIf(!owner || !other)("withdrawing a pending submission", () => {
       .set({ checkedAt: new Date() })
       .where("candidateCardId", "=", row.candidateCardId!)
       .execute();
+
+    const path = `${base}/${row.id}`;
+    const detail = await request(author, "GET", `${path}/pending`);
+    expect(await detail.json()).toMatchObject({ withdrawable: false });
+    const refused = await request(author, "DELETE", path);
+    expect(refused.status).toBe(409);
+  });
+
+  it("refuses once an admin has moved the submission to another card", async () => {
+    const created = await request(author, "POST", base, {
+      slug: "moved-fixture",
+      card: { name: "Moved fixture", types: ["unit"] },
+      printings: [{ sides: [{ public_code: "DEMO-604/999", language: "EN", finish: "normal" }] }],
+    });
+    expect(created.status).toBe(200);
+    const row = await db
+      .selectFrom("cardSubmissions")
+      .selectAll()
+      .where("userId", "=", ownerId)
+      .where("cardName", "=", "Moved fixture")
+      .executeTakeFirstOrThrow();
+    await cardSubmissionsRepo(db).setCard(row.id, { name: "Ekko", slug: "ekko" }, otherId);
 
     const path = `${base}/${row.id}`;
     const detail = await request(author, "GET", `${path}/pending`);

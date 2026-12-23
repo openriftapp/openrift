@@ -1050,10 +1050,11 @@ describe("moveSubmission", () => {
       name: "Ekko",
       normName: "ekko",
     });
-    expect(repos.cardSubmissions.setCard).toHaveBeenCalledWith("sub-1", {
-      name: "Ekko",
-      slug: "ekko",
-    });
+    expect(repos.cardSubmissions.setCard).toHaveBeenCalledWith(
+      "sub-1",
+      { name: "Ekko", slug: "ekko" },
+      ADMIN_ID,
+    );
     expect(repos.candidateCards.removePrintingLinkOverridesForCandidateCard).toHaveBeenCalledWith(
       "cc-1",
     );
