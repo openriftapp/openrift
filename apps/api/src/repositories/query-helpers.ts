@@ -106,7 +106,7 @@ export async function listOwnedByUser<TRow>(
   return rows as TRow[];
 }
 
-/** A row stamped at or below this transaction id is committed or gone. */
+/** A row stamped below this transaction id is committed or gone. */
 const safeXidExpression = sql<string>`pg_snapshot_xmin(pg_current_snapshot())::text`;
 
 export async function currentSafeXid(db: Kysely<Database>): Promise<string> {

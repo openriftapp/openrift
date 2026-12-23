@@ -150,6 +150,10 @@ const pendingCardSubmissionResponseSchema = z.object({
   ),
 });
 
+export function pendingSubmissionPhotoUrl(id: string, sideId: string): string {
+  return `/api/v1/card-submissions/${encodeURIComponent(id)}/pending-photo/${encodeURIComponent(sideId)}`;
+}
+
 export const cardSubmissionImageUploadResponseSchema = z.object({
   url: z.string(),
   width: z.number().int().positive(),
@@ -229,7 +233,10 @@ export const cardSubmissionsContract = {
     .output(cardSubmissionResponseSchema),
   withdrawPending: authedRoute
     .route({ method: "DELETE", path: "/api/v1/card-submissions/{id}", tags: ["Card Submissions"] })
-    .errors({ NOT_FOUND: {}, CONFLICT: {} })
+    .errors({
+      NOT_FOUND: { message: "Pending card submission not found" },
+      CONFLICT: { message: "Review has started, so this contribution can no longer be deleted." },
+    })
     .input(z.object({ id: z.uuid() }))
     .output(cardSubmissionResponseSchema),
   pendingDetail: authedRoute
@@ -258,10 +265,6 @@ export type CardSubmissionKind = z.infer<typeof cardSubmissionKindSchema>;
 export type CardSubmissionStatus = z.infer<typeof cardSubmissionStatusSchema>;
 export type CardSubmissionReason = z.infer<typeof cardSubmissionReasonSchema>;
 export type CardSubmissionStatusResponse = z.infer<typeof cardSubmissionStatusResponseSchema>;
-export function pendingSubmissionPhotoUrl(id: string, sideId: string): string {
-  return `/api/v1/card-submissions/${encodeURIComponent(id)}/pending-photo/${encodeURIComponent(sideId)}`;
-}
-
 export type PendingCardSubmissionResponse = z.infer<typeof pendingCardSubmissionResponseSchema>;
 export type CardSubmissionListResponse = z.infer<typeof cardSubmissionListResponseSchema>;
 export type MissingImagePrinting = z.infer<typeof missingImagePrintingSchema>;

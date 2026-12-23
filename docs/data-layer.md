@@ -78,7 +78,7 @@ On a marketplace that prices finishes separately, a listing that sells in both f
 
 ## Catalog Refresh
 
-Card data is ingested via JSON upload through the admin API (`POST /api/admin/candidates/upload`). External scripts produce JSON files conforming to `candidateUploadSchema`, which are uploaded through the admin UI or API directly. See `docs/adr/008-supplemental-card-import.md` for design rationale.
+Card data is ingested via JSON upload through the admin API (`POST /api/admin/v1/cards/upload`). External scripts produce JSON files conforming to `uploadCandidatesSchema`, which are uploaded through the admin UI or API directly. See `docs/adr/008-supplemental-card-import.md` for design rationale.
 
 - JSON payload contains a `provider` label and an array of `candidates`, each with card metadata and printings
 - Validated against `uploadCandidatesSchema` (defined in the shared contract `packages/shared/src/contracts/admin/card-mutations.ts`)

@@ -4,7 +4,7 @@
 
 ### Other
 
-- feat(Contributions): **Review or delete your pending submissions** — open a card contribution from My submissions to check the details and photos you sent, or delete it before review starts.
+- feat(Contribute): **Pending submission details** — check what you sent on My submissions, or delete it before review starts.
 - fix(Cards): **Dimmed printing fan** — a card's other printings no longer show through each other when the card is dimmed.
 
 ## 2026-12-18

@@ -27,7 +27,7 @@ vi.mock("@/lib/server-fns/upload", () => ({
   postMultipart: () => Promise.reject(new Error("Not an image")),
 }));
 
-const { useSubmitCard, useWithdrawPendingSubmission } = await import("./use-card-submission");
+const { useSubmitCard } = await import("./use-card-submission");
 const { useUploadSubmissionImage } = await import("./use-upload-submission-image");
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -52,16 +52,6 @@ describe("contribute mutations show their error inline only", () => {
     await act(() => result.current.mutateAsync(new File([], "a.png")).catch(() => null));
 
     await waitFor(() => expect(result.current.error?.message).toBe("Not an image"));
-    expect(toastError).not.toHaveBeenCalled();
-  });
-
-  it("does not toast a failed withdrawal", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const { result } = renderHook(() => useWithdrawPendingSubmission(), { wrapper });
-
-    await act(() => result.current.mutateAsync("sub-1").catch(() => null));
-
-    await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(toastError).not.toHaveBeenCalled();
   });
 });

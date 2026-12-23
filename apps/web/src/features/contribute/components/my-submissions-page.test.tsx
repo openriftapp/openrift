@@ -1,6 +1,10 @@
-import type { CardSubmissionStatusResponse } from "@openrift/shared/contracts/card-submissions";
+import type {
+  CardSubmissionStatusResponse,
+  PendingCardSubmissionResponse,
+} from "@openrift/shared/contracts/card-submissions";
+import { labelMapOf } from "@openrift/shared/enum-label";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -35,16 +39,79 @@ vi.mock("@/features/contribute/hooks/use-card-submissions", () => ({
 }));
 
 const fetchDetails = vi.hoisted(() => vi.fn());
-const withdraw = vi.hoisted(() => ({ mutate: vi.fn(), isError: false }));
+const withdraw = vi.hoisted(() => ({ mutateAsync: vi.fn() }));
 
 vi.mock("@/features/contribute/hooks/use-card-submission", () => ({
-  useWithdrawPendingSubmission: () => ({ ...withdraw, isPending: false, reset: vi.fn() }),
+  useWithdrawPendingSubmission: () => withdraw,
 }));
 
 vi.mock("@/hooks/use-session", () => ({ useRequiredUserId: () => "user-1" }));
 vi.mock("@/features/contribute/lib/card-submissions-queries", () => ({
   pendingSubmissionQueryOptions: () => ({ queryKey: ["pending"], queryFn: fetchDetails }),
 }));
+vi.mock("@/hooks/use-enums", () => ({
+  useEnumOrders: () => ({
+    labels: {
+      cardTypes: labelMapOf({ unit: "Unit" }),
+      superTypes: labelMapOf({}),
+      domains: labelMapOf({ fury: "Fury" }),
+      rarities: labelMapOf({ epic: "Epic" }),
+      finishes: labelMapOf({ foil: "Foil" }),
+      cardSizes: labelMapOf({}),
+      artVariants: labelMapOf({}),
+    },
+  }),
+  useLanguageLabels: () => labelMapOf({ EN: "English" }),
+  useMarkerList: () => [],
+  useChannelRegistry: () => [],
+}));
+vi.mock("@/features/cards/components/card-text", () => ({
+  CardText: ({ text }: { text: string }) => <span>{text}</span>,
+}));
+
+const EMPTY_CARD = {
+  name: "Jinx, Loose Cannon",
+  types: [],
+  superTypes: [],
+  domains: [],
+  energy: null,
+  power: null,
+  might: null,
+  mightBonus: null,
+  tags: [],
+};
+
+const EMPTY_PRINTING = {
+  shortCode: "OGN-001",
+  publicCode: null,
+  setId: null,
+  setName: null,
+  rarity: null,
+  finish: null,
+  size: null,
+  language: null,
+  artVariant: null,
+  printedName: null,
+  printedYear: null,
+  artist: null,
+  isSigned: null,
+  isOvernumbered: null,
+  printedRulesText: null,
+  printedEffectText: null,
+  flavorText: null,
+  markerSlugs: [],
+  distributionChannelSlugs: [],
+  photo: null,
+  otherSide: null,
+};
+
+function renderPage() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MySubmissionsPage />
+    </QueryClientProvider>,
+  );
+}
 
 import { MySubmissionsPage } from "@/features/contribute/components/my-submissions-page";
 
@@ -77,63 +144,70 @@ describe("MySubmissionsPage", () => {
   });
 
   it("loads the submitted values and photo when the contributor opens a pending entry", async () => {
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(false);
     const user = userEvent.setup();
     const sideId = "0198f000-0000-7000-8000-00000000000b";
     state.items = [
       submission({ status: "pending", resolvedAt: null, note: "From my physical card" }),
     ];
-    fetchDetails.mockResolvedValue({
-      card: { name: "Jinx, Loose Cannon", types: ["unit"], energy: 0 },
-      printings: [{ id: sideId, shortCode: "OGN-001", artist: "Proposed artist", photo: "upload" }],
-    });
-
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <MySubmissionsPage />
-      </QueryClientProvider>,
-    );
+    const details: PendingCardSubmissionResponse = {
+      withdrawable: false,
+      card: { ...EMPTY_CARD, types: ["unit"], domains: ["fury"], energy: 0 },
+      printings: [
+        {
+          ...EMPTY_PRINTING,
+          id: sideId,
+          artist: "Proposed artist",
+          rarity: "epic",
+          finish: "foil",
+          language: "EN",
+          photo: "upload",
+        },
+      ],
+    };
+    fetchDetails.mockResolvedValue(details);
+    renderPage();
 
     expect(fetchDetails).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "View submission" }));
     expect(await screen.findByText("Proposed artist")).toBeInTheDocument();
     expect(screen.getByText("0")).toBeInTheDocument();
+    expect(screen.getByText("Unit")).toBeInTheDocument();
+    expect(screen.getByText("Fury")).toBeInTheDocument();
+    expect(screen.getByText("Epic")).toBeInTheDocument();
+    expect(screen.getByText("Foil")).toBeInTheDocument();
+    expect(screen.getByText("English")).toBeInTheDocument();
     expect(screen.getByText("From my physical card")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Submitted photo" })).toHaveAttribute(
       "src",
       `/api/v1/card-submissions/s-1/pending-photo/${sideId}`,
     );
+    vi.restoreAllMocks();
   });
 
   it("deletes a pending entry after the contributor confirms", async () => {
     const user = userEvent.setup();
     state.items = [submission({ status: "pending", resolvedAt: null })];
-    fetchDetails.mockResolvedValue({ withdrawable: true, card: { name: "Jinx" }, printings: [] });
-    withdraw.isError = false;
+    fetchDetails.mockResolvedValue({ withdrawable: true, card: EMPTY_CARD, printings: [] });
+    withdraw.mutateAsync.mockResolvedValue(undefined);
 
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <MySubmissionsPage />
-      </QueryClientProvider>,
-    );
+    renderPage();
 
     await user.click(screen.getByRole("button", { name: "View submission" }));
     await user.click(await screen.findByRole("button", { name: "Delete" }));
-    expect(withdraw.mutate).not.toHaveBeenCalled();
+    expect(withdraw.mutateAsync).not.toHaveBeenCalled();
     const dialog = await screen.findByRole("alertdialog", { name: "Delete this contribution?" });
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
-    expect(withdraw.mutate).toHaveBeenCalledWith("s-1", expect.anything());
+    expect(withdraw.mutateAsync).toHaveBeenCalledWith("s-1");
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
   });
 
   it("offers no delete once review has started", async () => {
     const user = userEvent.setup();
     state.items = [submission({ status: "pending", resolvedAt: null })];
-    fetchDetails.mockResolvedValue({ withdrawable: false, card: { name: "Jinx" }, printings: [] });
+    fetchDetails.mockResolvedValue({ withdrawable: false, card: EMPTY_CARD, printings: [] });
 
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <MySubmissionsPage />
-      </QueryClientProvider>,
-    );
+    renderPage();
 
     await user.click(screen.getByRole("button", { name: "View submission" }));
     expect(

@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { drainInputOtpTimers } from "@/test/input-otp";
+
 const shellRenders = { card: 0, social: 0 };
 const navigate = vi.fn();
 
@@ -99,6 +101,8 @@ function activeEmailInput() {
 const sendVerificationOtp = vi.mocked(authClient.emailOtp.sendVerificationOtp);
 const signInEmail = vi.mocked(signIn.email);
 const signInEmailOtp = vi.mocked(authClient.signIn.emailOtp);
+
+drainInputOtpTimers();
 
 describe("LoginForm", () => {
   beforeEach(() => {

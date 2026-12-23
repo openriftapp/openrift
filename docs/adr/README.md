@@ -32,6 +32,7 @@ The MADR documentation is available at <https://adr.github.io/madr/> while gener
 - **[ADR-011](011-compression-at-nginx-only.md)**: Handle HTTP compression in nginx only
 - **[ADR-013](013-friend-groups.md)**: Friend Groups for Trading Discovery
 - **[ADR-014](014-meta-archive.md)**: Meta Archive (rewritten 2026-08-14; the 2026-06 tournament-decks proposal re-homed after ADR-033 took the tournaments name)
+- **[ADR-015](015-preconstructed-product-catalog.md)**: Preconstructed Product Catalog
 - **[ADR-016](016-caching-layers.md)**: Caching layers
 - **[ADR-017](017-trade-preferences.md)**: Trade Preferences on Shared Lists
 - **[ADR-018](018-user-share-bundle.md)**: User Share Bundle for Wish + Trade Lists
@@ -47,6 +48,7 @@ The MADR documentation is available at <https://adr.github.io/madr/> while gener
 - **[ADR-028](028-user-profile-riot-id.md)**: Free-Text Riot ID on the User Profile
 - **[ADR-029](029-deck-plans.md)**: Deck Plans (Strategy, Mulligan, Battlefields, Sideboard)
 - **[ADR-030](030-trade-email-notifications.md)**: Transactional Email Notifications for Trades
+- **[ADR-031](031-deck-share-images.md)**: Server-Rendered Share Images for Decks
 - **[ADR-032](032-admin-authorization-model.md)**: Admin Authorization stays Prefix-Gated until a Cross-Cutting Role appears
 - **[ADR-033](033-unified-tournaments.md)**: Unified Tournaments: Hosts, Participants, and Capability Modules (supersedes ADR-022's single-owner/free-text-player stance and re-parents ADR-025/026/027 deck check)
 - **[ADR-034](034-dynamic-list-rules.md)**: Dynamic List Rules (supersedes ADR-005's dynamic-rules stance for wish and trade lists)
@@ -54,6 +56,7 @@ The MADR documentation is available at <https://adr.github.io/madr/> while gener
 - **[ADR-036](036-in-app-user-submissions.md)**: In-App User Card Submissions via the Candidate Pipeline (extends ADR-008 with a `usersubmission` provider)
 - **[ADR-037](037-multi-type-cards.md)**: Multi-Type Card Data Model
 - **[ADR-038](038-per-copy-metadata.md)**: Per-Copy Metadata (Condition, Grading, Notes, Links)
+- **[ADR-039](039-card-lending.md)**: Card Lending Ledger
 - **[ADR-040](040-per-section-admin-grants.md)**: Per-Section Admin Grants (extends ADR-032's binary admin role with section-scoped grants)
 - **[ADR-041](041-swiss-pairing-and-regions.md)**: Swiss 1v1 Pairing and Player Regions (amends ADR-033's pods-only pairing scope)
 - **[ADR-042](042-deck-variants.md)**: Deck Variants and Checkpoints
@@ -62,6 +65,8 @@ The MADR documentation is available at <https://adr.github.io/madr/> while gener
 - **[ADR-046](046-layered-module-layout.md)**: Layered Module Layout with Lint-Enforced Import Direction
 - **[ADR-047](047-printing-desk.md)**: Printing Desk for Trusted Contributors
 - **[ADR-049](049-group-stage-with-fixed-top-cut.md)**: Group Stage with Fixed Top Cut
+- **[ADR-050](050-catalog-admin-review-surface.md)**: Catalog Admin Review Surface
+- **[ADR-051](051-client-stores-for-private-pages.md)**: Client Stores for Private Deck and Collection Pages
 - **[ADR-052](052-tournament-lists-to-meta-archive.md)**: Tournament Decklists into the Meta Archive via UVS Games
 - **[ADR-054](054-scryfall-style-search-syntax.md)**: Scryfall-Style Card Search Syntax
 - **[ADR-055](055-referral-attribution.md)**: Referral Attribution and Invite Badges
@@ -71,12 +76,9 @@ The MADR documentation is available at <https://adr.github.io/madr/> while gener
 ### Rejected
 
 - **[ADR-012](012-switch-to-bun-image-processing.md)**: Switch to Bun image processing
-- **[ADR-051](051-client-stores-for-private-pages.md)**: Client Stores for Private Deck and Collection Pages (sync engine dropped 2026-11-06)
 
 ### Proposed
 
-- **[ADR-015](015-preconstructed-product-catalog.md)**: Preconstructed Product Catalog
-- **[ADR-039](039-card-lending.md)**: Card Lending Ledger
 - **[ADR-045](045-borrowed-cards-in-deck-boxes.md)**: Borrowed Cards in Deck Boxes (undecided; placement rows vs. flagged copies)
 - **[ADR-048](048-cardmarket-stock-sync.md)**: Cardmarket Stock Sync through the Browser Extension
 - **[ADR-053](053-catalog-workspace.md)**: Catalog Workspace for Cards, Printings and Faces

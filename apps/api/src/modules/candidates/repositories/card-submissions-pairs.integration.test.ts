@@ -29,14 +29,14 @@ describe.skipIf(!ctx)("paired sides of a submission (integration)", () => {
   let ownPrintingId = "";
   let pairedPrintingId = "";
 
-  async function card(name: string): Promise<string> {
+  async function card(name: string, submittedByUserId: string | null = userId): Promise<string> {
     const id = await ingest.insertCandidateCard({
       provider: USER_SUBMISSION_PROVIDER,
       externalId: `pairs-${crypto.randomUUID()}`,
       name,
       normName: name.toLowerCase(),
       domains: [],
-      submittedByUserId: userId,
+      submittedByUserId,
     });
     candidateCardIds.push(id);
     return id;
@@ -132,6 +132,41 @@ describe.skipIf(!ctx)("paired sides of a submission (integration)", () => {
     expect(resolvedDetail.status).toBe(404);
     const resolvedPhoto = await owner.app.request(photoPath);
     expect(resolvedPhoto.status).toBe(404);
+  });
+
+  it("leaves out a paired side someone else submitted", async () => {
+    const strangerPairId = crypto.randomUUID();
+    const ownCard = await card("Gold");
+    await printing(
+      ownCard,
+      `https://example.test/pending/${crypto.randomUUID()}.png`,
+      strangerPairId,
+    );
+    const strangerSideId = await printing(
+      await card("Glory", null),
+      `https://example.test/pending/${crypto.randomUUID()}.png`,
+      strangerPairId,
+    );
+    const id = await submissions.insert({
+      userId,
+      provider: USER_SUBMISSION_PROVIDER,
+      externalId: `pairs-${crypto.randomUUID()}`,
+      candidateCardId: ownCard,
+      kind: "new_card",
+      cardName: "Gold",
+      cardSlug: null,
+      note: null,
+      proposedDiff: [],
+    });
+    submissionIds.push(id);
+    const owner = createTestContext(userId)!;
+
+    const response = await owner.app.request(`/api/v1/card-submissions/${id}/pending`);
+    expect(await response.json()).toMatchObject({ printings: [{ otherSide: null }] });
+    const photo = await owner.app.request(
+      `/api/v1/card-submissions/${id}/pending-photo/${strangerSideId}`,
+    );
+    expect(photo.status).toBe(404);
   });
 
   it("collects the photos of both sides of a submission's pairs", async () => {
