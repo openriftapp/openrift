@@ -29,7 +29,7 @@
     "@sentry/bun": "11.28.0",
     "better-auth": "1.7.30",
     "croner": "11.1.0",
-    "hono": "4.13.23",
+    "hono": "5.0.4",
     "hono-rate-limiter": "0.5.4",
     "kysely": "0.29.10",
     "kysely-postgres-js": "5.1.0",
