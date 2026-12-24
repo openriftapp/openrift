@@ -12,7 +12,7 @@
   "devDependencies": {
     "@openrift/shared": "workspace:*",
     "@piltoverarchive/riftbound-deck-codes": "1.6.0",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "postgres": "4.3.0",
     "typescript": "7.1.2"
