@@ -13,6 +13,7 @@ import type {
   PlayriftboundDeckSubmission,
   PlayriftboundDetailFacts,
   PlayriftboundEventProjection,
+  PlayriftboundOrganizerContact,
   PlayriftboundOrganizerProjection,
 } from "../lib/playriftbound-catalog.js";
 import { dueBefore } from "./meta-shared.js";
@@ -226,6 +227,40 @@ export function playriftboundEventsRepo(db: Kysely<Database>) {
           )
           .execute();
       }
+    },
+
+    /** Never-read organizers first, then the longest overdue. */
+    async organizersDueForContact(now: Date, limit: number): Promise<string[]> {
+      const rows = await db
+        .selectFrom("playriftboundOrganizers")
+        .select("id")
+        .where((eb) => eb.or([eb("contactDueAt", "is", null), eb("contactDueAt", "<=", now)]))
+        .orderBy("contactDueAt", (ob) => ob.asc().nullsFirst())
+        .orderBy("id", "asc")
+        .limit(limit)
+        .execute();
+      return rows.map((row) => row.id);
+    },
+
+    async setOrganizerContact(
+      id: string,
+      contact: PlayriftboundOrganizerContact,
+      dueAt: Date,
+    ): Promise<void> {
+      await db
+        .updateTable("playriftboundOrganizers")
+        .set({ ...contact, contactDueAt: dueAt })
+        .where("id", "=", id)
+        .execute();
+    },
+
+    /** Keeps the stored contact. */
+    async deferOrganizerContact(id: string, dueAt: Date): Promise<void> {
+      await db
+        .updateTable("playriftboundOrganizers")
+        .set({ contactDueAt: dueAt })
+        .where("id", "=", id)
+        .execute();
     },
 
     /** Where the stores we know of are; the crawl searches around each of them. */

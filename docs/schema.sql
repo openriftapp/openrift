@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict qjg9qMag0ZgRmzzZKE81GBayVMwjyTAzSAcSeF7fAFUMdTnk8QDoiashgfZce06
+\restrict C1nYU3KAk0giv33AGABtLs3aBGJHgVr6xlxFYXHA1DRawIHEedJcCk0bcAuP5M8
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -3977,6 +3977,11 @@ CREATE TABLE public.playriftbound_organizers (
     longitude double precision,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    google_place_id text,
+    website text,
+    email text,
+    phone text,
+    contact_due_at timestamp with time zone,
     CONSTRAINT chk_playriftbound_organizers_id CHECK ((id <> ''::text)),
     CONSTRAINT chk_playriftbound_organizers_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
     CONSTRAINT chk_playriftbound_organizers_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
@@ -5033,6 +5038,17 @@ CREATE TABLE public.uvsgames_stores (
     name text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    address text,
+    city text,
+    state text,
+    country text,
+    latitude double precision,
+    longitude double precision,
+    website text,
+    email text,
+    CONSTRAINT chk_uvsgames_stores_country CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text))),
+    CONSTRAINT chk_uvsgames_stores_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
+    CONSTRAINT chk_uvsgames_stores_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
     CONSTRAINT chk_uvsgames_stores_name CHECK (((length(name) >= 1) AND (length(name) <= 200)))
 );
 
@@ -11879,5 +11895,5 @@ ALTER TABLE ONLY public.uvsgames_format_mappings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict qjg9qMag0ZgRmzzZKE81GBayVMwjyTAzSAcSeF7fAFUMdTnk8QDoiashgfZce06
+\unrestrict C1nYU3KAk0giv33AGABtLs3aBGJHgVr6xlxFYXHA1DRawIHEedJcCk0bcAuP5M8
 

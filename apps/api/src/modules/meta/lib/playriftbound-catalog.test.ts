@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  SEARCH_RADIUS_METERS,
   cellOf,
   cellsBetween,
   isTeamFormat,
-  playriftboundDisplayStatus,
   phasesToStore,
+  playriftboundDisplayStatus,
   playriftboundFormat,
   projectDeckSubmission,
+  projectOrganizerContact,
   projectSearchResult,
   projectTournamentDetail,
   projectTournamentListing,
-  SEARCH_RADIUS_METERS,
 } from "./playriftbound-catalog.js";
 
 const ORGANIZER = {
@@ -699,5 +700,41 @@ describe("source vocabulary", () => {
     expect(isTeamFormat("ONE_V_ONE")).toBe(false);
     expect(isTeamFormat("TWO_V_TWO")).toBe(true);
     expect(isTeamFormat(null)).toBe(false);
+  });
+});
+
+describe("projectOrganizerContact", () => {
+  it("reads the contact block and joins the dialing code", () => {
+    expect(
+      projectOrganizerContact(
+        {
+          id: "org-1",
+          email: "info@bandle.example",
+          phone: { countryDialingCode: "49", number: "511 1234" },
+          physicalAddress: { googlePlaceId: "place-1" },
+          website: "https://bandle.example/",
+        },
+        "org-1",
+      ),
+    ).toEqual({
+      googlePlaceId: "place-1",
+      website: "https://bandle.example/",
+      email: "info@bandle.example",
+      phone: "+49 511 1234",
+    });
+  });
+
+  it("keeps a number that already carries its code or has none", () => {
+    const phoneOf = (phone: unknown) =>
+      projectOrganizerContact({ id: "org-1", phone }, "org-1")?.phone;
+    expect(phoneOf({ countryDialingCode: "+49", number: "+49 511 1" })).toBe("+49 511 1");
+    expect(phoneOf({ countryDialingCode: "+49", number: "511 1" })).toBe("+49 511 1");
+    expect(phoneOf({ countryDialingCode: null, number: "511 1" })).toBe("511 1");
+  });
+
+  it("is null for an empty answer or another organizer's record", () => {
+    expect(projectOrganizerContact(null, "org-1")).toBeNull();
+    expect(projectOrganizerContact({ email: "info@bandle.example" }, "org-1")).toBeNull();
+    expect(projectOrganizerContact({ id: "org-2" }, "org-1")).toBeNull();
   });
 });

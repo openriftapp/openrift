@@ -4,7 +4,7 @@ import type { Kysely, RawBuilder, Selectable, SqlBool } from "kysely";
 import { sql } from "kysely";
 
 import type { Database } from "../../../db/tables.js";
-import type { UvsgamesEventsTable } from "../../../db/tables/meta-sources.js";
+import type { UvsgamesEventsTable, UvsgamesStoresTable } from "../../../db/tables/meta-sources.js";
 import { keyBatches, rowBatches } from "../../../lib/bind-batches.js";
 import { containsPattern } from "../../../lib/like-pattern.js";
 import { META_PLAYER_NAME_MAX, MIRROR_NAME_MAX } from "../../../lib/meta-name-limits.js";
@@ -47,6 +47,11 @@ import { uvsgamesRulePasses } from "./uvsgames-rule.js";
 
 type UvsgamesEventRow = Selectable<UvsgamesEventsTable>;
 
+export type UvsgamesStoreDetailsInput = Omit<
+  Selectable<UvsgamesStoresTable>,
+  "id" | "name" | "createdAt" | "updatedAt"
+>;
+
 /** The projection one listing row upserts, minus the crawl bookkeeping. */
 export interface UvsgamesUpsertInput {
   externalId: string;
@@ -63,6 +68,7 @@ export interface UvsgamesUpsertInput {
   location: string | null;
   timezone: string | null;
   eventConfigurationTemplate: string | null;
+  storeDetails?: UvsgamesStoreDetailsInput | null;
   contentHash: string;
 }
 
@@ -288,31 +294,63 @@ export function uvsgamesEventsRepo(db: Kysely<Database>) {
   }
 
   /**
-   * Store rows must exist before the events that reference them. A repeated
-   * name updates the store in place, so renames propagate.
+   * Store rows must exist before the events that reference them. The per-event
+   * endpoint omits some store fields, so an absent one keeps the stored value.
    */
   async function upsertStores(
-    rows: readonly Pick<UvsgamesUpsertInput, "storeId" | "storeName">[],
+    rows: readonly Pick<UvsgamesUpsertInput, "storeId" | "storeName" | "storeDetails">[],
   ): Promise<void> {
-    const stores = [
-      ...new Map(
-        rows
-          .filter((row) => row.storeId !== null && row.storeName !== null)
-          .map((row) => [row.storeId, { id: row.storeId, name: row.storeName }] as const),
-      ).values(),
-    ] as { id: number; name: string }[];
-    stores.sort((a, b) => compareKeys(a.id, b.id));
-    for (const batch of rowBatches(
-      stores.map((store) => ({ id: store.id, name: store.name.slice(0, MIRROR_NAME_MAX) })),
-    )) {
+    const byId = new Map<number, UvsgamesStoreDetailsInput & { id: number; name: string }>();
+    for (const { storeId, storeName, storeDetails } of rows) {
+      if (storeId !== null && storeName !== null) {
+        const earlier = byId.get(storeId);
+        byId.set(storeId, {
+          id: storeId,
+          name: storeName.slice(0, MIRROR_NAME_MAX),
+          address: storeDetails?.address ?? earlier?.address ?? null,
+          city: storeDetails?.city ?? earlier?.city ?? null,
+          state: storeDetails?.state ?? earlier?.state ?? null,
+          country: storeDetails?.country ?? earlier?.country ?? null,
+          latitude: storeDetails?.latitude ?? earlier?.latitude ?? null,
+          longitude: storeDetails?.longitude ?? earlier?.longitude ?? null,
+          website: storeDetails?.website ?? earlier?.website ?? null,
+          email: storeDetails?.email ?? earlier?.email ?? null,
+        });
+      }
+    }
+    const stores = [...byId.values()].toSorted((a, b) => compareKeys(a.id, b.id));
+    for (const batch of rowBatches(stores)) {
       await db
         .insertInto("uvsgamesStores")
         .values(batch)
         .onConflict((oc) =>
           oc
             .column("id")
-            .doUpdateSet((eb) => ({ name: eb.ref("excluded.name") }))
-            .where(sql<SqlBool>`uvsgames_stores.name is distinct from excluded.name`),
+            .doUpdateSet({
+              name: sql`excluded.name`,
+              address: sql`coalesce(excluded.address, uvsgames_stores.address)`,
+              city: sql`coalesce(excluded.city, uvsgames_stores.city)`,
+              state: sql`coalesce(excluded.state, uvsgames_stores.state)`,
+              country: sql`coalesce(excluded.country, uvsgames_stores.country)`,
+              latitude: sql`coalesce(excluded.latitude, uvsgames_stores.latitude)`,
+              longitude: sql`coalesce(excluded.longitude, uvsgames_stores.longitude)`,
+              website: sql`coalesce(excluded.website, uvsgames_stores.website)`,
+              email: sql`coalesce(excluded.email, uvsgames_stores.email)`,
+            })
+            .where(
+              sql<SqlBool>`(uvsgames_stores.name, uvsgames_stores.address, uvsgames_stores.city,
+                  uvsgames_stores.state, uvsgames_stores.country, uvsgames_stores.latitude,
+                  uvsgames_stores.longitude, uvsgames_stores.website, uvsgames_stores.email)
+                is distinct from (excluded.name,
+                  coalesce(excluded.address, uvsgames_stores.address),
+                  coalesce(excluded.city, uvsgames_stores.city),
+                  coalesce(excluded.state, uvsgames_stores.state),
+                  coalesce(excluded.country, uvsgames_stores.country),
+                  coalesce(excluded.latitude, uvsgames_stores.latitude),
+                  coalesce(excluded.longitude, uvsgames_stores.longitude),
+                  coalesce(excluded.website, uvsgames_stores.website),
+                  coalesce(excluded.email, uvsgames_stores.email))`,
+            ),
         )
         .execute();
     }
@@ -344,7 +382,12 @@ export function uvsgamesEventsRepo(db: Kysely<Database>) {
     ): Promise<MirrorUpsertResult<string>> {
       await upsertStores(rows);
       return await upsertMirrorRows(
-        rows.map((row) => ({ ...row, lastSeenAt: seenAt, missingSince: null, missingProbe: null })),
+        rows.map(({ storeDetails: _storeDetails, ...row }) => ({
+          ...row,
+          lastSeenAt: seenAt,
+          missingSince: null,
+          missingProbe: null,
+        })),
         {
           keyOf: (row) => row.externalId,
           write: async (batch) => {

@@ -2,7 +2,17 @@ import { META_NOTABLE_EVENT_NAMES } from "@openrift/shared/contracts/admin/meta-
 import { formatDay } from "@openrift/shared/format-date";
 
 import { stableKey } from "../../../lib/hash.js";
-import { count, instant, record, sourceId, text } from "../../../lib/json-coerce.js";
+import {
+  count,
+  email,
+  instant,
+  latitude,
+  longitude,
+  record,
+  sourceId,
+  text,
+  webUrl,
+} from "../../../lib/json-coerce.js";
 import { META_NAME_MAX } from "../../../lib/meta-name-limits.js";
 import { normalizeFormatKey } from "../../../lib/meta-providers.js";
 
@@ -41,10 +51,21 @@ export function mapSourceFormat(
   return mappings.get(normalizeFormatKey(eventFormat)) ?? null;
 }
 
+export interface UvsgamesStoreDetails {
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  /** ISO 3166-1 alpha-2 */
+  country: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  website: string | null;
+  email: string | null;
+}
+
 /**
- * The columns `uvsgames_events` keeps, minus the crawl bookkeeping the repo
- * owns. {@link contentHash} covers exactly these fields, so an unchanged listing
- * row costs one `last_seen_at` write.
+ * {@link contentHash} covers the event columns alone, never `storeDetails`, so
+ * a store edit does not mark its events as changed.
  */
 export interface UvsgamesCatalogProjection {
   externalId: string;
@@ -61,6 +82,7 @@ export interface UvsgamesCatalogProjection {
   location: string | null;
   timezone: string | null;
   eventConfigurationTemplate: string | null;
+  storeDetails: UvsgamesStoreDetails | null;
   contentHash: string;
 }
 
@@ -76,7 +98,29 @@ function store(row: Record<string, unknown>): { id: number | null; name: string 
   };
 }
 
-export function catalogContentHash(fields: Omit<UvsgamesProbedProjection, "contentHash">): string {
+const COUNTRY_CODE = /^[A-Z]{2}$/u;
+
+function storeDetails(value: unknown): UvsgamesStoreDetails | null {
+  const row = record(value);
+  if (row === null) {
+    return null;
+  }
+  const country = text(row.country);
+  return {
+    address: text(row.full_address),
+    city: text(row.city),
+    state: text(row.state),
+    country: country !== null && COUNTRY_CODE.test(country) ? country : null,
+    latitude: latitude(row.latitude),
+    longitude: longitude(row.longitude),
+    website: webUrl(row.website),
+    email: email(row.email),
+  };
+}
+
+export function catalogContentHash(
+  fields: Omit<UvsgamesProbedProjection, "contentHash" | "storeDetails">,
+): string {
   const parts = [
     fields.name,
     fields.startAt?.toISOString() ?? "",
@@ -150,7 +194,11 @@ export function projectProbedRow(raw: unknown): UvsgamesProbedProjection | null 
     timezone: text(row.timezone),
     eventConfigurationTemplate: text(row.event_configuration_template),
   };
-  return { ...fields, contentHash: catalogContentHash(fields) };
+  return {
+    ...fields,
+    storeDetails: storeDetails(row.store),
+    contentHash: catalogContentHash(fields),
+  };
 }
 
 /** One entry of the source's published template vocabulary. */
