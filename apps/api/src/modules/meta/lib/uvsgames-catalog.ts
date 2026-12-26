@@ -51,7 +51,7 @@ export function mapSourceFormat(
   return mappings.get(normalizeFormatKey(eventFormat)) ?? null;
 }
 
-export interface UvsgamesStoreDetails {
+interface UvsgamesStoreDetails {
   address: string | null;
   city: string | null;
   state: string | null;
