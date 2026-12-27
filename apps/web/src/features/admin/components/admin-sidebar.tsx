@@ -40,6 +40,7 @@ import {
   TagsIcon,
   TrophyIcon,
   UsersIcon,
+  StoreIcon,
 } from "lucide-react";
 import { useState } from "react";
 import type { ReactElement } from "react";
@@ -137,6 +138,7 @@ const operationsPages = [
 const peoplePages = [
   { to: "/admin/users" as const, icon: UsersIcon, title: "Users" },
   { to: "/admin/organizations" as const, icon: CrownIcon, title: "Organizations" },
+  { to: "/admin/store-claims" as const, icon: StoreIcon, title: "Store Claims" },
   { to: "/admin/group-banners" as const, icon: ImageIcon, title: "Group Banners" },
   { to: "/admin/api-keys" as const, icon: KeyRoundIcon, title: "API Keys" },
 ];

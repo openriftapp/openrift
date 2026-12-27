@@ -1,7 +1,9 @@
 import { formatDay } from "@openrift/shared/format-date";
 import type {
   StorePastEvent,
+  StoreProfile,
   StoreResponse,
+  StoreSearchResult,
   StoreUpcomingEvent,
 } from "@openrift/shared/types/api/store";
 
@@ -10,8 +12,10 @@ import type {
   StoreListedEventRow,
   StorePageRow,
   StorePastEventRow,
+  StoreSearchRow,
 } from "../repositories/store-pages.js";
-import { localStart } from "./store-clock.js";
+import type { StoreGroupRow, StoreProfileRow } from "../repositories/store-profiles.js";
+import { localStart, storeTimeZone } from "./store-clock.js";
 
 /** Listed in whole units; every other currency is listed in hundredths. */
 const WHOLE_CURRENCIES: ReadonlySet<string> = new Set(["CLP", "COP", "ISK", "KRW", "PYG", "VND"]);
@@ -42,6 +46,42 @@ export function toStore(row: StorePageRow): StoreResponse {
     city: row.city,
     country: row.country,
     website: row.website,
+  };
+}
+
+export function toStoreProfile(
+  row: StoreProfileRow | undefined,
+  groups: readonly StoreGroupRow[],
+): StoreProfile {
+  return {
+    description: row?.description ?? null,
+    logoUrl: row?.logoUrl ?? null,
+    openingHours: row?.openingHours ?? null,
+    hoursNote: row?.hoursNote ?? null,
+    links: row?.links ?? [],
+    groups: groups
+      .filter((group) => group.isConfirmed)
+      .map(({ id, name, memberCount }) => ({ id, name, memberCount })),
+  };
+}
+
+export function toSearchResult(row: StoreSearchRow): StoreSearchResult {
+  const { latitude, longitude, distanceKm } = row;
+  const isPlaced = latitude !== null && longitude !== null && !row.isAddressHidden;
+  return {
+    slug: row.slug,
+    name: row.name,
+    address: row.address,
+    country: row.country,
+    position: isPlaced ? { latitude, longitude } : null,
+    distanceKm: distanceKm === null ? null : Math.round(distanceKm * 10) / 10,
+    nextEvent:
+      row.eventName === null || row.eventStartAt === null
+        ? null
+        : {
+            name: row.eventName,
+            startsAtLocal: localStart(row.eventStartAt, storeTimeZone(latitude, longitude)),
+          },
   };
 }
 

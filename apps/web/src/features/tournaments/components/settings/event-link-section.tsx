@@ -2,12 +2,12 @@ import { ExternalLinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { SettingsSection } from "@/components/layout/settings-section";
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
 import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { TextLink } from "@/components/ui/text-link";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { useUpdateTournament } from "@/features/tournaments/hooks/use-tournament-mutations";
 import { useServerSeededState } from "@/hooks/use-server-seeded-state";
 import { runReportedMutation } from "@/lib/run-reported-mutation";

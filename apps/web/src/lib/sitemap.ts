@@ -30,6 +30,7 @@ const STATIC_PATHS = [
   "/meta/events",
   "/meta/decks",
   "/meta/legends",
+  "/stores",
   "/help",
   "/changelog",
   "/developers",

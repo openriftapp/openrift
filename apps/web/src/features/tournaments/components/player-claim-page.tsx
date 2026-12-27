@@ -2,10 +2,10 @@ import { formatDayTimeLocal } from "@openrift/shared/format-date";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Building2Icon, CalendarIcon, UsersIcon } from "lucide-react";
 
+import { SaveError } from "@/components/save-error";
 import { SignedOutAuthButtons } from "@/components/signed-out-cta";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MetaItem } from "@/components/ui/meta-item";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   TokenLandingCard,
   TokenLandingPage,

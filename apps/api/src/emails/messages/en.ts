@@ -199,4 +199,24 @@ export const en: EmailMessages = {
   rejectedNoteIntro: "Note from the review:",
   rejectedResubmit: "If you can fix what's described above, you're welcome to send it again.",
   resubmitButton: "Send it again",
+
+  storeConfirmSubject: (storeName) => `Who manages ${storeName} on OpenRift?`,
+  storeConfirmHeading: "Please confirm",
+  storeConfirmLead: (claimantHtml, storeHtml) =>
+    `${claimantHtml} asked to manage the page of ${storeHtml} on OpenRift, a website for the trading card game Riftbound. They wrote:`,
+  storeConfirmAsk:
+    "Does this person work for your store? Please answer on the page behind the button. If you don't answer, nothing changes.",
+  storeConfirmButton: "Answer",
+  storeConfirmFooter:
+    "You're receiving this because someone asked to manage your store's page on OpenRift.",
+  storeApprovedSubject: (storeName) => `You now manage ${storeName}`,
+  storeApprovedHeading: "Your store is confirmed",
+  storeApprovedLead: (storeHtml) =>
+    `You can now edit the page of ${storeHtml}: logo, description, opening hours, links and player groups.`,
+  storeApprovedButton: "Edit the page",
+  storeRejectedSubject: (storeName) => `Your claim for ${storeName}`,
+  storeRejectedHeading: "Claim not confirmed",
+  storeRejectedLead: (storeHtml) => `We could not confirm your claim for ${storeHtml}.`,
+  storeRejectedButton: "View your claims",
+  storeClaimFooter: "You're receiving this because you claimed a store on OpenRift.",
 };

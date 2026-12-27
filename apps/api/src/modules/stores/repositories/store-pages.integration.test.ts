@@ -150,6 +150,42 @@ describe.skipIf(!ctx)("storePagesRepo (integration)", () => {
     }
   });
 
+  it("finds the closest stores first, those with events ahead before the rest", async () => {
+    const place = { latitude: -48.876, longitude: -123.393 };
+    await db.updateTable("stores").set(place).where("id", "=", storeId).execute();
+    const quiet = await db
+      .insertInto("stores")
+      .values([
+        { slug: `stp-${crypto.randomUUID()}`, name: "STP Quiet", ...place },
+        {
+          slug: `stp-${crypto.randomUUID()}`,
+          name: "STP Private",
+          ...place,
+          isAddressHidden: true,
+        },
+      ])
+      .returning("id")
+      .execute();
+    try {
+      const near = await repo.nearby(place.latitude + 0.1, place.longitude);
+      expect(near.map((store) => store.name)).toEqual(["STP Hexgate", "STP Quiet"]);
+      expect(near[0]).toMatchObject({ eventName: "STP Nexus Night" });
+      expect(near[0]?.distanceKm).toBeCloseTo(11.1, 0);
+      expect(await repo.nearby(place.latitude + 5, place.longitude)).toEqual([]);
+      const found = await repo.search("STP Hexgate");
+      expect(found[0]).toMatchObject({ slug, eventName: "STP Nexus Night", distanceKm: null });
+    } finally {
+      await db
+        .deleteFrom("stores")
+        .where(
+          "id",
+          "in",
+          quiet.map((store) => store.id),
+        )
+        .execute();
+    }
+  });
+
   it("hides a page or an address, and says when there is no such store", async () => {
     expect(await repo.updateVisibility(slug, { isAddressHidden: true })).toBe(true);
     expect(await repo.getBySlug(slug)).toMatchObject({ isHidden: false, isAddressHidden: true });

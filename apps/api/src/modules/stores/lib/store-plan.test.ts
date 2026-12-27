@@ -24,8 +24,13 @@ function record(sourceId: string, overrides: Partial<StoreRecord> = {}): StoreRe
 const OLD_STORE = "01900000-0000-7000-8000-000000000001";
 const NEW_STORE = "01a00000-0000-7000-8000-000000000001";
 
-function storeRow(id: string, slug: string, records: StoreRecord[]): StoreRow {
-  return { id, slug, ...storeFacts(records) };
+function storeRow(
+  id: string,
+  slug: string,
+  records: StoreRecord[],
+  orgId: string | null = null,
+): StoreRow {
+  return { id, slug, orgId, ...storeFacts(records) };
 }
 
 describe("groupRecords", () => {
@@ -160,6 +165,33 @@ describe("planStores", () => {
       assigns: [{ storeId: OLD_STORE, records: [added] }],
       merges: [],
       updates: [],
+    });
+  });
+
+  it("merges into the store that has an owner, and never merges two of those", async () => {
+    const a = record("a", { storeId: OLD_STORE });
+    const b = record("b", { source: "uvsgames", storeId: NEW_STORE });
+    const owned = storeRow(NEW_STORE, "bandle", [b], "org-1");
+    const plan = await planStores(
+      [[a, b]],
+      [storeRow(OLD_STORE, "bandle-cards", [a]), owned],
+      [],
+      noYield,
+    );
+    expect(plan.merges).toEqual([{ intoId: NEW_STORE, mergedIds: [OLD_STORE] }]);
+
+    const added = record("c", { source: "uvsgames" });
+    const both = await planStores(
+      [[a, { ...b, name: "Bandle Renamed" }, added]],
+      [storeRow(OLD_STORE, "bandle-cards", [a], "org-2"), owned],
+      [],
+      noYield,
+    );
+    expect(both).toMatchObject({
+      merges: [],
+      assigns: [],
+      creates: [{ records: [added] }],
+      updates: [{ id: NEW_STORE, facts: { name: "Bandle Renamed" } }],
     });
   });
 

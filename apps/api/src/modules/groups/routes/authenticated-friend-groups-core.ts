@@ -26,6 +26,7 @@ import {
   toShare,
 } from "../lib/friend-group-presenters.js";
 import { hasRole, loadGroupBySlug, loadGroupForMember, requireRole } from "../lib/group-access.js";
+import { requestToJoinGroup } from "../services/join-request.js";
 
 async function rejectTakenSlug<T>(write: () => Promise<T>): Promise<T> {
   try {
@@ -81,31 +82,9 @@ export const friendGroupsCoreRouter = {
   }),
 
   join: os.join.handler(async ({ input, context }): Promise<void> => {
-    const viewerId = context.userId;
-    const { friendGroups } = context.repos;
-
-    const group = await friendGroups.getByCode(input.code);
+    const group = await context.repos.friendGroups.getByCode(input.code);
     assertFound(group, "No group matches that code");
-
-    const existingMembership = await friendGroups.getMembership(group.id, viewerId);
-    if (existingMembership) {
-      throw conflict("You are already a member of that group");
-    }
-
-    const created = await friendGroups.createInvite(group.id, viewerId, "request");
-
-    // Only a genuinely new row notifies: a repeat request on an existing invite
-    // is a no-op insert, and mailing on it would let one person re-alert the
-    // admins at will. Best-effort (the service swallows its own errors) so a
-    // mail failure can never fail a request the visitor already made.
-    if (created) {
-      void context.services.notifyAdminsOfGroupJoinRequest(context.repos, {
-        groupId: group.id,
-        groupSlug: group.slug,
-        groupName: group.name,
-        requesterUserId: viewerId,
-      });
-    }
+    await requestToJoinGroup(context, group);
   }),
 
   get: os.get.handler(async ({ input, context }): Promise<FriendGroupDetailResponse> => {

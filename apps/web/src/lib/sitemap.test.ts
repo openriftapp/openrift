@@ -241,6 +241,7 @@ describe("sitemap entry set", () => {
       "https://example.test/meta/events",
       "https://example.test/meta/decks",
       "https://example.test/meta/legends",
+      "https://example.test/stores",
       "https://example.test/help",
       "https://example.test/changelog",
       "https://example.test/developers",

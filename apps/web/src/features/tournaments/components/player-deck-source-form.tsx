@@ -3,6 +3,7 @@ import type { DeckCheckSubmissionResultResponse } from "@openrift/shared/types/a
 import { TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -11,7 +12,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { DeckCodeSiteLink } from "@/features/decks/components/deck-code-site-link";
 import { useDecks } from "@/features/decks/hooks/use-decks";
 import { DeckViolationList } from "@/features/tournaments/components/deck-violation-list";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import type { SharingConsent } from "@/features/tournaments/components/sharing-consent-fields";
 import { SharingConsentFields } from "@/features/tournaments/components/sharing-consent-fields";
 import { parseDeckPaste } from "@/features/tournaments/lib/deck-check-manual-entry";

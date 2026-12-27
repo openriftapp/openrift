@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { StoreListedEventRow, StorePageRow } from "../repositories/store-pages.js";
-import { toStore, toUpcomingEvent } from "./store-presenters.js";
+import type {
+  StoreListedEventRow,
+  StorePageRow,
+  StoreSearchRow,
+} from "../repositories/store-pages.js";
+import { toSearchResult, toStore, toUpcomingEvent } from "./store-presenters.js";
 
 const STORE: StorePageRow = {
   id: "01a00000-0000-7000-8000-000000000001",
@@ -13,6 +17,7 @@ const STORE: StorePageRow = {
   latitude: 52.37,
   longitude: 9.73,
   website: "https://bandle.example/",
+  orgId: null,
   isHidden: false,
   isAddressHidden: false,
   createdAt: new Date("2026-12-27T00:00:00Z"),
@@ -49,6 +54,37 @@ describe("toStore", () => {
       address: null,
       city: "Hannover",
     });
+  });
+});
+
+describe("toSearchResult", () => {
+  const row: StoreSearchRow = {
+    slug: "bandle-cards",
+    name: "Bandle Cards",
+    country: "DE",
+    address: "1 Yordle Lane, Hannover",
+    latitude: 52.37,
+    longitude: 9.73,
+    isAddressHidden: false,
+    distanceKm: 3.4567,
+    eventName: "Nexus Night",
+    eventStartAt: new Date("2026-12-28T17:30:00Z"),
+  };
+
+  it("places the store and gives its next event on its own clock", () => {
+    expect(toSearchResult(row)).toEqual({
+      slug: "bandle-cards",
+      name: "Bandle Cards",
+      country: "DE",
+      address: "1 Yordle Lane, Hannover",
+      position: { latitude: 52.37, longitude: 9.73 },
+      distanceKm: 3.5,
+      nextEvent: { name: "Nexus Night", startsAtLocal: "2026-12-28T18:30" },
+    });
+  });
+
+  it("gives no position for a store that keeps its address back", () => {
+    expect(toSearchResult({ ...row, isAddressHidden: true }).position).toBeNull();
   });
 });
 

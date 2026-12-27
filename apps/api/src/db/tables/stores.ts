@@ -1,4 +1,5 @@
-import type { Generated } from "kysely";
+import type { StoreOpeningHours } from "@openrift/shared/contracts/stores";
+import type { ColumnType, Generated } from "kysely";
 
 import type { CreatedAt, UpdatedAt } from "./columns.js";
 
@@ -13,6 +14,7 @@ export interface StoresTable {
   latitude: number | null;
   longitude: number | null;
   website: string | null;
+  orgId: string | null;
   isHidden: Generated<boolean>;
   isAddressHidden: Generated<boolean>;
   createdAt: CreatedAt;
@@ -29,4 +31,47 @@ export interface StoreSlugRedirectsTable {
 export interface MetaEventStoresView {
   metaEventId: string;
   storeId: string;
+}
+
+export interface StoreProfilesTable {
+  storeId: string;
+  description: string | null;
+  website: string | null;
+  logoUrl: string | null;
+  openingHours: StoreOpeningHours | null;
+  hoursNote: string | null;
+  links: ColumnType<string[], string[] | undefined, string[]>;
+  createdAt: CreatedAt;
+  updatedAt: UpdatedAt;
+}
+
+/** A group on a store's page. It shows once the group's owner agreed too. */
+export interface StoreGroupsTable {
+  storeId: string;
+  groupId: string;
+  isConfirmed: Generated<boolean>;
+  createdAt: CreatedAt;
+}
+
+export interface StoreClaimsTable {
+  id: Generated<string>;
+  userId: string;
+  storeId: string | null;
+  proposedName: string | null;
+  proposedAddress: string | null;
+  /** ISO 3166-1 alpha-2 */
+  proposedCountry: string | null;
+  proposedWebsite: string | null;
+  message: string;
+  status: Generated<"pending" | "approved" | "rejected">;
+  confirmationToken: string | null;
+  confirmationEmail: string | null;
+  confirmationSentAt: Date | null;
+  storeAnswer: "confirmed" | "denied" | null;
+  answeredAt: Date | null;
+  rejectNote: string | null;
+  resolvedAt: Date | null;
+  resolvedByUserId: string | null;
+  createdAt: CreatedAt;
+  updatedAt: UpdatedAt;
 }

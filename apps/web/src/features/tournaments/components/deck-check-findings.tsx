@@ -8,6 +8,7 @@ import { RefreshCwIcon, WandSparklesIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { SaveError } from "@/components/save-error";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -24,7 +25,6 @@ import { DialogForm } from "@/components/ui/dialog-form";
 import { Label } from "@/components/ui/label";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { DeckViolationList } from "@/features/tournaments/components/deck-violation-list";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   useApplyTournamentDeckCheckZoneFixes,
   useReResolveTournamentDeckCheck,

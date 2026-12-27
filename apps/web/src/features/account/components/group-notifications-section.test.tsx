@@ -23,6 +23,7 @@ beforeEach(() => {
       tradeRequestCadence: "5min",
       cardSubmissions: false,
       metaSubmissions: false,
+      storeClaims: false,
       groupJoinRequests: true,
       groupApprovals: true,
       submissionAccepted: true,

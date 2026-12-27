@@ -2,8 +2,8 @@ import type { TournamentDetailResponse } from "@openrift/shared/types/api/tourna
 import { toast } from "sonner";
 
 import { SettingsSection } from "@/components/layout/settings-section";
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   parsePointsInput,
   PointsFields,

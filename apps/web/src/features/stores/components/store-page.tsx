@@ -7,19 +7,25 @@ import type {
 } from "@openrift/shared/types/api/store";
 import { useInfiniteQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { GlobeIcon, MapPinIcon } from "lucide-react";
+import { CheckIcon, GlobeIcon, MapPinIcon, PencilIcon } from "lucide-react";
 import { useState } from "react";
 
 import { PageHero } from "@/components/layout/page-hero";
 import { ShowMoreButton } from "@/components/show-more-button";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { DateLeaf } from "@/components/ui/date-leaf";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { ExternalAnchor } from "@/components/ui/external-anchor";
+import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { MetaItem } from "@/components/ui/meta-item";
 import { RowList, RowListItem, RowListLink } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import { StoreCalendarButton } from "@/features/stores/components/store-calendar-dialog";
+import { StoreClaimBox } from "@/features/stores/components/store-claim-box";
+import { StoreProfileAside } from "@/features/stores/components/store-profile-aside";
+import { useMyStores } from "@/features/stores/hooks/use-store-management";
 import { mapSearchUrl, startDay, upcomingEventFacts } from "@/features/stores/lib/store-format";
 import {
   storePastEventsQueryOptions,
@@ -33,16 +39,66 @@ const UPCOMING_PREVIEW = 6;
 
 export function StorePage({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(storeQueryOptions(slug));
-  const { store, upcoming, past } = data;
+  const { store, profile, upcoming, past } = data;
+  const { data: mine } = useMyStores();
+  const isManager = mine?.stores.some((own) => own.slug === slug) ?? false;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <PageHero title={store.name} compactTitle>
+      <PageHero
+        title={store.name}
+        compactTitle
+        eyebrow={
+          profile === null ? undefined : (
+            <span className="flex flex-col items-start gap-3">
+              {profile.logoUrl !== null && (
+                <ImgWithFallback
+                  fallback={null}
+                  src={profile.logoUrl}
+                  alt=""
+                  className="max-h-24 max-w-48 rounded-md object-contain"
+                />
+              )}
+              <Badge variant="success">
+                <CheckIcon />
+                {m.stores_managed_badge()}
+              </Badge>
+            </span>
+          )
+        }
+      >
         <StoreContact store={store} />
+        {typeof profile?.description === "string" && (
+          <p className="max-w-2xl whitespace-pre-line">{profile.description}</p>
+        )}
+        {isManager && (
+          <Link
+            to="/stores/$slug/edit"
+            params={{ slug }}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <PencilIcon />
+            {m.stores_edit_page()}
+          </Link>
+        )}
       </PageHero>
-      <div className={cn(PAGE_WIDTH.capped, "px-safe flex flex-col gap-8 pt-3 pb-10")}>
-        <UpcomingEvents store={store} events={upcoming} />
-        {past.total > 0 && <PastEvents slug={slug} firstPage={past} />}
+      <div
+        className={cn(
+          PAGE_WIDTH.capped,
+          "px-safe grid gap-x-14 gap-y-8 pt-3 pb-10 lg:grid-cols-[minmax(0,1fr)_17.5rem]",
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-8">
+          <UpcomingEvents store={store} events={upcoming} />
+          {past.total > 0 && <PastEvents slug={slug} firstPage={past} />}
+        </div>
+        <aside className="flex min-w-0 flex-col gap-8">
+          {profile === null ? (
+            <StoreClaimBox slug={slug} name={store.name} />
+          ) : (
+            <StoreProfileAside slug={slug} profile={profile} />
+          )}
+        </aside>
       </div>
     </div>
   );

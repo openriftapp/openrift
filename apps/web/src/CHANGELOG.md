@@ -4,6 +4,8 @@
 
 ### Highlights
 
+- feat(App): **Stores run their own page** — claim your store's page and add a logo, a description, opening hours, links and player groups, or add a store that no event platform lists. Every claim is confirmed with the store first.
+- feat(App): **Stores near you** — the new Stores page finds the closest stores with their next event and shows them on a map, or searches by name and town.
 - feat(App): **A page for every store** — see a store's address, upcoming Riftbound events and past results on one page, and add its events to your calendar without an account. Archived events link to the store that ran them.
 - feat(Groups): **One entry per store** — a group follows a store once and sees its events from UVS Games and PlayRiftbound together.
 - feat(Groups): **Store events months ahead** — a subscribed store calendar shows every PlayRiftbound event a store has listed, where it used to stop after two weeks.

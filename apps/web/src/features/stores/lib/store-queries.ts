@@ -1,5 +1,6 @@
-import { storesContract, STORE_PAST_EVENTS_PAGE_SIZE } from "@openrift/shared/contracts/stores";
+import { storesContract } from "@openrift/shared/contracts/stores";
 import { MINUTE_MS } from "@openrift/shared/format-date";
+import { STORE_PAST_EVENTS_PAGE_SIZE } from "@openrift/shared/store-page-size";
 import type {
   StoreDetailResponse,
   StorePastEventsResponse,

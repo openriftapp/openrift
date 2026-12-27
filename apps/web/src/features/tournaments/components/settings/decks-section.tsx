@@ -3,11 +3,11 @@ import type { TournamentDetailResponse } from "@openrift/shared/types/api/tourna
 import { Link } from "@tanstack/react-router";
 
 import { SettingsSection } from "@/components/layout/settings-section";
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
 import { Code } from "@/components/ui/code";
 import { Field, FieldDescription, FieldTitle } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/text-link";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   AllowDeckEditsField,
   DeckCircuitField,

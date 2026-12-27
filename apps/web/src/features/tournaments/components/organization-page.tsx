@@ -9,6 +9,7 @@ import {
   PageTopBarSticky,
   PageTopBarTitle,
 } from "@/components/layout/page-top-bar";
+import { SaveError } from "@/components/save-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardList } from "@/components/ui/card-list";
@@ -27,7 +28,6 @@ import { Input } from "@/components/ui/input";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { OrgDeckCheckKeysSection } from "@/features/tournaments/components/deck-check-keys-section";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   useAddOrganizationMember,
   useOrganization,

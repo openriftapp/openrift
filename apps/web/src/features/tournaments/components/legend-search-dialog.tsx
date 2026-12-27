@@ -2,6 +2,7 @@ import type { Card } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
 import { Suspense, useState } from "react";
 
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,7 +17,6 @@ import { Input } from "@/components/ui/input";
 import { CardSearchDropdown } from "@/features/cards/components/card-search-dropdown";
 import { cardSearchLeading } from "@/features/cards/components/printing-option-content";
 import { useCatalogCardSearch } from "@/features/cards/hooks/use-catalog-card-search";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { m } from "@/paraglide/messages.js";
 
 export interface LegendTarget {

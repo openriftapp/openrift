@@ -116,6 +116,7 @@ export type EmailNotificationChannel =
   | "tradeStatus"
   | "cardSubmissions"
   | "metaSubmissions"
+  | "storeClaims"
   | "groupJoinRequests"
   | "groupApprovals"
   | "submissionAccepted";
@@ -130,6 +131,7 @@ export const EMAIL_NOTIFICATION_CHANNEL_LABELS: Record<EmailNotificationChannel,
   tradeStatus: "trade status updates",
   cardSubmissions: "card submission alerts",
   metaSubmissions: "meta deck submission alerts",
+  storeClaims: "store claim alerts",
   groupJoinRequests: "group join requests",
   groupApprovals: "group welcome emails",
   submissionAccepted: "emails about your reviewed submissions",
@@ -161,6 +163,11 @@ export function isMetaSubmissionEmailEnabled(
   prefs: EmailNotificationPreference | undefined,
 ): boolean {
   return prefs?.metaSubmissions === true;
+}
+
+/** Opt-in like {@link isCardSubmissionEmailEnabled}, for the same reason. */
+export function isStoreClaimEmailEnabled(prefs: EmailNotificationPreference | undefined): boolean {
+  return prefs?.storeClaims === true;
 }
 
 /** Default-on, unlike {@link isCardSubmissionEmailEnabled}: creating the group made you the addressee of the request. */

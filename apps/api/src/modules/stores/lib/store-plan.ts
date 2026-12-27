@@ -122,6 +122,26 @@ function sameFacts(a: StoreFacts, b: StoreFacts): boolean {
   return (Object.keys(b) as (keyof StoreFacts)[]).every((key) => a[key] === b[key]);
 }
 
+/** Two stores with an owner each stay apart, and nothing new joins either of them by itself. */
+function splitOwned(
+  group: readonly StoreRecord[],
+  isOwned: (storeId: string) => boolean,
+): StoreRecord[][] {
+  const byStore = Map.groupBy(group, (record) => record.storeId);
+  const owned = [...byStore.keys()].filter((id) => id !== null && isOwned(id));
+  if (owned.length < 2) {
+    return [[...group]];
+  }
+  const { true: placed = [], false: added = [] } = Object.groupBy(
+    [...byStore],
+    ([storeId]) => `${storeId !== null}` as const,
+  );
+  return [
+    ...placed.map(([, records]) => records),
+    ...added.flatMap(([, records]) => records.map((record) => [record])),
+  ];
+}
+
 export async function planStores(
   groups: readonly StoreRecord[][],
   stores: readonly StoreRow[],
@@ -131,25 +151,26 @@ export async function planStores(
   const storeById = new Map(stores.map((store) => [store.id, store]));
   const taken = new Set([...stores.map((store) => store.slug), ...redirectedSlugs]);
   const plan: StorePlan = { creates: [], assigns: [], merges: [], updates: [] };
-  for (const records of groups) {
+  const isOwned = (id: string) => typeof storeById.get(id)?.orgId === "string";
+  for (const records of groups.flatMap((group) => splitOwned(group, isOwned))) {
     await yieldNow();
     const facts = storeFacts(records);
-    // The ids are uuidv7, so the smallest belongs to the oldest store.
+    // The ids are uuidv7, so the smallest belongs to the oldest store. One with an owner stays.
     const [storeId, ...mergedIds] = [
       ...new Set(records.map((record) => record.storeId).filter((id) => id !== null)),
-    ].toSorted();
+    ].toSorted((a, b) => Number(isOwned(b)) - Number(isOwned(a)) || (a < b ? -1 : 1));
     if (storeId === undefined) {
       const slug = storeSlug(facts, taken);
       taken.add(slug);
       plan.creates.push({ store: { ...facts, slug }, records });
       continue;
     }
-    if (mergedIds.length > 0) {
-      plan.merges.push({ intoId: storeId, mergedIds });
-    }
     const unassigned = records.filter((record) => record.storeId === null);
     if (unassigned.length > 0) {
       plan.assigns.push({ storeId, records: unassigned });
+    }
+    if (mergedIds.length > 0) {
+      plan.merges.push({ intoId: storeId, mergedIds });
     }
     const current = storeById.get(storeId);
     if (current !== undefined && !sameFacts(current, facts)) {

@@ -3,8 +3,13 @@ import { sql } from "kysely";
 
 import type { Database } from "../../../db/tables.js";
 import type { StoresTable } from "../../../db/tables/stores.js";
+import { containsPattern } from "../../../lib/like-pattern.js";
 import { inTransaction } from "../../../repositories/query-helpers.js";
-import { ALSO_ON_PLAYRIFTBOUND } from "../../../repositories/store-events.js";
+import {
+  ALSO_ON_PLAYRIFTBOUND,
+  HIDES_ADDRESS,
+  PUBLIC_LOCATION,
+} from "../../../repositories/store-events.js";
 
 export type StorePageRow = Selectable<StoresTable>;
 
@@ -22,6 +27,19 @@ export interface StoreListedEventRow {
   capacity: number | null;
 }
 
+export interface StoreSearchRow {
+  slug: string;
+  name: string;
+  country: string | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  isAddressHidden: boolean;
+  distanceKm: number | null;
+  eventName: string | null;
+  eventStartAt: Date | null;
+}
+
 export interface StorePastEventRow {
   slug: string;
   name: string;
@@ -30,8 +48,39 @@ export interface StorePastEventRow {
   playerCount: number | null;
 }
 
+const NEXT_EVENTS = sql`(
+  select distinct on (store_id) store_id, name, start_at
+    from (
+      select o.store_id, e.name, e.start_at
+        from playriftbound_events e join playriftbound_organizers o on o.id = e.organizer_id
+       where e.start_at >= now() and e.missing_since is null and e.is_listed
+      union all
+      select us.store_id, e.name, e.start_at
+        from uvsgames_events e join uvsgames_stores us on us.id = e.store_id
+       where e.start_at >= now() and e.missing_since is null and e.display_status <> 'canceled'
+    ) ahead
+   where store_id is not null
+   order by store_id, start_at, name
+)`;
+
+const SEARCH_COLUMNS = sql`s.slug, s.name, s.country, ${PUBLIC_LOCATION} as address, s.latitude,
+  s.longitude, s.is_address_hidden, n.name as event_name, n.start_at as event_start_at`;
+
 export function storePagesRepo(db: Kysely<Database>) {
   return {
+    getById(id: string): Promise<StorePageRow | undefined> {
+      return db.selectFrom("stores").selectAll().where("id", "=", id).executeTakeFirst();
+    },
+
+    async isOnPlatform(id: string): Promise<boolean> {
+      const { rows } = await sql<{ found: boolean }>`
+        select exists (select 1 from playriftbound_organizers where store_id = ${id}::uuid)
+            or exists (select 1 from uvsgames_stores where store_id = ${id}::uuid)
+            or exists (select 1 from playloltcg_shops where store_id = ${id}::uuid) as found
+      `.execute(db);
+      return rows[0]?.found === true;
+    },
+
     /** By its slug, or by one it had before it was merged. */
     getBySlug(slug: string): Promise<StorePageRow | undefined> {
       return db
@@ -51,6 +100,46 @@ export function storePagesRepo(db: Kysely<Database>) {
           ]),
         )
         .executeTakeFirst();
+    },
+
+    /** By name, address or town; a hidden address is not searched. */
+    async search(term: string): Promise<StoreSearchRow[]> {
+      const pattern = containsPattern(term);
+      const { rows } = await sql<StoreSearchRow>`
+        select ${SEARCH_COLUMNS}, null::float8 as distance_km
+          from stores s left join ${NEXT_EVENTS} n on n.store_id = s.id
+         where not s.is_hidden
+           and (s.name ilike ${pattern} or s.city ilike ${pattern}
+                or (not s.is_address_hidden and s.address ilike ${pattern}))
+         order by similarity(s.name, ${term}) > 0.6 desc, n.start_at is null,
+                  similarity(s.name, ${term}) desc, s.id
+         limit 20
+      `.execute(db);
+      return rows;
+    },
+
+    /** The closest stores with an event ahead, then the closest without one. */
+    async nearby(latitude: number, longitude: number): Promise<StoreSearchRow[]> {
+      const { rows } = await sql<StoreSearchRow>`
+        with near as (
+          select ${SEARCH_COLUMNS}, n.store_id is null as is_quiet,
+                 2 * 6371 * asin(least(1, sqrt(
+                   sin(radians(s.latitude - ${latitude}::float8) / 2) ^ 2
+                   + cos(radians(${latitude}::float8)) * cos(radians(s.latitude))
+                     * sin(radians(s.longitude - ${longitude}::float8) / 2) ^ 2
+                 ))) as distance_km
+            from stores s left join ${NEXT_EVENTS} n on n.store_id = s.id
+           where not ${HIDES_ADDRESS} and s.latitude is not null and s.longitude is not null
+        ), ranked as (
+          select *, row_number() over (partition by is_quiet order by distance_km) as place
+            from near
+           where distance_km <= case when is_quiet then 25 else 150 end
+        )
+        select * from ranked
+         where place <= case when is_quiet then 10 else 20 end
+         order by is_quiet, distance_km
+      `.execute(db);
+      return rows;
     },
 
     /** From `pastDays` back, without end; an event on both platforms comes once. */

@@ -12,6 +12,7 @@ import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { SettingsRow } from "@/components/layout/settings-row";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { MintedKeyDialog } from "@/components/minted-key-dialog";
+import { SaveError } from "@/components/save-error";
 import { TextFieldDialog } from "@/components/text-field-dialog";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
@@ -28,7 +29,6 @@ import {
 } from "@/features/account/hooks/use-api-keys";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin";
 import { DeckCheckKeyRow } from "@/features/tournaments/components/deck-check-keys-section";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   useMintMyDeckCheckKey,
   useMyDeckCheckKeys,

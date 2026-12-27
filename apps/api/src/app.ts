@@ -47,6 +47,10 @@ import { mountScanReportsMiddleware } from "./modules/scan/routes/authenticated-
 import { mountBoardStatesRateLimit } from "./modules/stage/routes/authenticated-board-states-rate-limit.js";
 import { tierListImageRoute } from "./modules/stage/routes/authenticated-tier-list-image.js";
 import { publicStoreCalendarRoute } from "./modules/stores/routes/public-store-calendar.js";
+import {
+  mountStoreClaimsMiddleware,
+  mountStoreLogoMiddleware,
+} from "./modules/stores/routes/store-management.js";
 import { mountAdminSentryTest } from "./modules/system/routes/admin-sentry-test.js";
 import { healthRoute } from "./modules/system/routes/public-health.js";
 import { publicOembedRoute } from "./modules/system/routes/public-oembed.js";
@@ -392,6 +396,8 @@ export function createApp(deps: AppDeps) {
   mountDeckCheckIngestMiddleware(app);
   mountCardSubmissionsMiddleware(app);
   mountFriendGroupBannerMiddleware(app);
+  mountStoreClaimsMiddleware(app);
+  mountStoreLogoMiddleware(app);
   mountScanReportsMiddleware(app);
   mountBoardStatesRateLimit(app);
   mountMetaSubmissionsMiddleware(app);

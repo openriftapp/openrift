@@ -27,6 +27,7 @@ const EXACT_PATHS = new Set([
   "/products",
   "/help",
   "/meta",
+  "/stores",
   "/changelog",
   "/roadmap",
   "/features",

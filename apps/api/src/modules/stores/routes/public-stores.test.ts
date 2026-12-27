@@ -16,7 +16,8 @@ const STORE = {
   country: "DE",
   latitude: 52.37,
   longitude: 9.73,
-  website: null,
+  website: null as string | null,
+  orgId: null as string | null,
   isHidden: false,
   isAddressHidden: false,
 };
@@ -36,15 +37,19 @@ const EVENT = {
 
 const storePages = { getBySlug: vi.fn(), listedEvents: vi.fn(), pastEvents: vi.fn() };
 
+const storeProfiles = { get: vi.fn(), listGroups: vi.fn() };
+
 const app = new Hono<{ Variables: Variables }>();
 app.use("*", async (c, next) => {
-  c.set("repos", { storePages } as never);
+  c.set("repos", { storePages, storeProfiles } as never);
   await next();
 });
 app.route("/api/v1", publicStoreCalendarRoute);
 registerRouterForTest(app as never, storesRouter);
 
 beforeEach(() => {
+  storeProfiles.get.mockReset();
+  storeProfiles.listGroups.mockReset();
   storePages.getBySlug.mockReset().mockResolvedValue(STORE);
   storePages.listedEvents.mockReset().mockResolvedValue([EVENT]);
   storePages.pastEvents.mockReset().mockResolvedValue({ rows: [], total: 0 });
@@ -61,6 +66,42 @@ describe("GET /api/v1/stores/{slug}", () => {
     });
     expect(storePages.listedEvents).toHaveBeenCalledWith(STORE.id, 0);
     expect(storePages.pastEvents).toHaveBeenCalledWith(STORE.id, { limit: 10, offset: 0 });
+  });
+
+  it("adds what the store entered, and only the groups whose owner agreed", async () => {
+    storePages.getBySlug.mockResolvedValue({
+      ...STORE,
+      orgId: "org-1",
+      website: "https://old.example/",
+    });
+    storeProfiles.get.mockResolvedValue({
+      description: "Nexus Night every Monday",
+      website: "https://bandle.example/",
+      logoUrl: null,
+      openingHours: null,
+      hoursNote: null,
+      links: ["https://discord.gg/bandle"],
+    });
+    const group = { memberCount: 4, isConfirmed: true };
+    storeProfiles.listGroups.mockResolvedValue([
+      { ...group, id: "g-1", name: "Hexgate Playgroup" },
+      { ...group, id: "g-2", name: "Secret Club", isConfirmed: false },
+    ]);
+    const res = await app.request("/api/v1/stores/bandle-cards");
+    expect(await readJson(res)).toMatchObject({
+      store: { website: "https://bandle.example/" },
+      profile: {
+        description: "Nexus Night every Monday",
+        links: ["https://discord.gg/bandle"],
+        groups: [{ id: "g-1", name: "Hexgate Playgroup", memberCount: 4 }],
+      },
+    });
+  });
+
+  it("shows no profile once nobody manages the store any more", async () => {
+    const res = await app.request("/api/v1/stores/bandle-cards");
+    expect(await readJson(res)).toMatchObject({ profile: null });
+    expect(storeProfiles.get).not.toHaveBeenCalled();
   });
 
   it("has no page for an unknown or hidden store", async () => {

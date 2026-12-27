@@ -8,12 +8,12 @@ import { ApiKeyListItem } from "@/components/api-key-list-item";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { MintedKeyDialog } from "@/components/minted-key-dialog";
+import { SaveError } from "@/components/save-error";
 import { TextFieldDialog } from "@/components/text-field-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { RowList } from "@/components/ui/row-list";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   useMintOrgDeckCheckKey,
   useOrgDeckCheckKeys,

@@ -117,6 +117,7 @@ export * from "./sets.js";
 export * from "./site-settings.js";
 export * from "./sitemap.js";
 export * from "./stage-presets.js";
+export * from "./store-management.js";
 export * from "./stores.js";
 export * from "./tier-lists.js";
 export * from "./tournament-archive-lists.js";

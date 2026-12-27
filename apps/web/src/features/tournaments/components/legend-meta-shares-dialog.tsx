@@ -4,6 +4,7 @@ import type {
 } from "@openrift/shared/types/api/pod-tournament";
 import { Suspense, useState } from "react";
 
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,7 +19,6 @@ import { DialogForm } from "@/components/ui/dialog-form";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useCards } from "@/features/cards/hooks/use-cards";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { useSetLegendMetaShares } from "@/features/tournaments/hooks/use-tournament-run";
 import { parseMetaShare } from "@/features/tournaments/lib/group-cut-display";
 import { legendNameFor } from "@/features/tournaments/lib/player-run";

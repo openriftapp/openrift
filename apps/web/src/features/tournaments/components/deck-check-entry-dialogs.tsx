@@ -8,6 +8,7 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
 import { useState } from "react";
 
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,7 +28,6 @@ import { PrintingThumbnail } from "@/features/cards/components/printing-option-c
 import { useCardSearch } from "@/features/cards/hooks/use-card-search";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import { useCardSearchIndex } from "@/features/cards/hooks/use-search-index";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import type { SharingConsent } from "@/features/tournaments/components/sharing-consent-fields";
 import { SharingConsentFields } from "@/features/tournaments/components/sharing-consent-fields";
 import {

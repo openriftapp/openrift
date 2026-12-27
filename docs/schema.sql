@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 5TPo5fJGvaH1aRnTqdHF6HNS1BD06xnMVQGt492yVf4zxCdOZJ6FMJCgMtecad4
+\restrict HMapsfc2zH0QYE7US4RHn04m48IT7OTPEbDeMBmlcKQVbxGi2k98QKGYoBRD4DH
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -4462,6 +4462,72 @@ CREATE TABLE public.stage_presets (
 
 
 --
+-- Name: store_claims; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.store_claims (
+    id uuid DEFAULT uuidv7() NOT NULL,
+    user_id text NOT NULL,
+    store_id uuid,
+    proposed_name text,
+    proposed_address text,
+    proposed_country text,
+    proposed_website text,
+    message text NOT NULL,
+    status text DEFAULT 'pending'::text NOT NULL,
+    confirmation_token text,
+    confirmation_email text,
+    confirmation_sent_at timestamp with time zone,
+    store_answer text,
+    answered_at timestamp with time zone,
+    reject_note text,
+    resolved_at timestamp with time zone,
+    resolved_by_user_id text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT chk_store_claims_message CHECK ((length(message) <= 1000)),
+    CONSTRAINT chk_store_claims_proposed_name CHECK (((proposed_name IS NULL) OR ((length(proposed_name) >= 1) AND (length(proposed_name) <= 200)))),
+    CONSTRAINT chk_store_claims_status CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text]))),
+    CONSTRAINT chk_store_claims_store_answer CHECK (((store_answer IS NULL) OR (store_answer = ANY (ARRAY['confirmed'::text, 'denied'::text])))),
+    CONSTRAINT chk_store_claims_target CHECK (((store_id IS NOT NULL) OR (proposed_name IS NOT NULL)))
+);
+
+
+--
+-- Name: store_groups; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.store_groups (
+    store_id uuid NOT NULL,
+    group_id uuid NOT NULL,
+    is_confirmed boolean DEFAULT false NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: store_profiles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.store_profiles (
+    store_id uuid NOT NULL,
+    description text,
+    website text,
+    logo_url text,
+    opening_hours jsonb,
+    hours_note text,
+    links jsonb DEFAULT '[]'::jsonb NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT chk_store_profiles_description CHECK (((description IS NULL) OR (length(description) <= 1000))),
+    CONSTRAINT chk_store_profiles_hours_note CHECK (((hours_note IS NULL) OR (length(hours_note) <= 200))),
+    CONSTRAINT chk_store_profiles_links_shape CHECK ((jsonb_typeof(links) = 'array'::text)),
+    CONSTRAINT chk_store_profiles_logo_url CHECK (((logo_url IS NULL) OR (logo_url ~ '^/media/store-logos/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]webp$'::text))),
+    CONSTRAINT chk_store_profiles_opening_hours_shape CHECK (((opening_hours IS NULL) OR (jsonb_typeof(opening_hours) = 'array'::text)))
+);
+
+
+--
 -- Name: store_slug_redirects; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4490,6 +4556,7 @@ CREATE TABLE public.stores (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     is_hidden boolean DEFAULT false NOT NULL,
     is_address_hidden boolean DEFAULT false NOT NULL,
+    org_id uuid,
     CONSTRAINT chk_stores_country CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text))),
     CONSTRAINT chk_stores_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
     CONSTRAINT chk_stores_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
@@ -6320,6 +6387,30 @@ ALTER TABLE ONLY public.stage_presets
 
 
 --
+-- Name: store_claims pk_store_claims; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_claims
+    ADD CONSTRAINT pk_store_claims PRIMARY KEY (id);
+
+
+--
+-- Name: store_groups pk_store_groups; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_groups
+    ADD CONSTRAINT pk_store_groups PRIMARY KEY (store_id, group_id);
+
+
+--
+-- Name: store_profiles pk_store_profiles; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_profiles
+    ADD CONSTRAINT pk_store_profiles PRIMARY KEY (store_id);
+
+
+--
 -- Name: store_slug_redirects pk_store_slug_redirects; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6989,6 +7080,14 @@ ALTER TABLE ONLY public.scan_reports
 
 ALTER TABLE ONLY public.sets
     ADD CONSTRAINT uq_sets_slug UNIQUE (slug);
+
+
+--
+-- Name: store_claims uq_store_claims_confirmation_token; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_claims
+    ADD CONSTRAINT uq_store_claims_confirmation_token UNIQUE (confirmation_token);
 
 
 --
@@ -8065,10 +8164,52 @@ CREATE INDEX idx_sessions_user_id ON public.sessions USING btree (user_id);
 
 
 --
+-- Name: idx_store_claims_resolved_by; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_store_claims_resolved_by ON public.store_claims USING btree (resolved_by_user_id);
+
+
+--
+-- Name: idx_store_claims_store; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_store_claims_store ON public.store_claims USING btree (store_id);
+
+
+--
+-- Name: idx_store_claims_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_store_claims_user ON public.store_claims USING btree (user_id);
+
+
+--
+-- Name: idx_store_groups_group; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_store_groups_group ON public.store_groups USING btree (group_id);
+
+
+--
 -- Name: idx_store_slug_redirects_store; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_store_slug_redirects_store ON public.store_slug_redirects USING btree (store_id);
+
+
+--
+-- Name: idx_stores_name_trgm; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_stores_name_trgm ON public.stores USING gin (name public.gin_trgm_ops);
+
+
+--
+-- Name: idx_stores_org; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_stores_org ON public.stores USING btree (org_id) WHERE (org_id IS NOT NULL);
 
 
 --
@@ -9658,6 +9799,20 @@ CREATE TRIGGER trg_set_updated_at BEFORE UPDATE ON public.site_settings FOR EACH
 --
 
 CREATE TRIGGER trg_set_updated_at BEFORE UPDATE ON public.stage_presets FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: store_claims trg_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_set_updated_at BEFORE UPDATE ON public.store_claims FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: store_profiles trg_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_set_updated_at BEFORE UPDATE ON public.store_profiles FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
@@ -11651,11 +11806,67 @@ ALTER TABLE ONLY public.stage_presets
 
 
 --
+-- Name: store_claims fk_store_claims_resolved_by_user_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_claims
+    ADD CONSTRAINT fk_store_claims_resolved_by_user_id FOREIGN KEY (resolved_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: store_claims fk_store_claims_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_claims
+    ADD CONSTRAINT fk_store_claims_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_claims fk_store_claims_user_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_claims
+    ADD CONSTRAINT fk_store_claims_user_id FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_groups fk_store_groups_group_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_groups
+    ADD CONSTRAINT fk_store_groups_group_id FOREIGN KEY (group_id) REFERENCES public.friend_groups(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_groups fk_store_groups_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_groups
+    ADD CONSTRAINT fk_store_groups_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_profiles fk_store_profiles_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_profiles
+    ADD CONSTRAINT fk_store_profiles_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
 -- Name: store_slug_redirects fk_store_slug_redirects_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.store_slug_redirects
     ADD CONSTRAINT fk_store_slug_redirects_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
+-- Name: stores fk_stores_org_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stores
+    ADD CONSTRAINT fk_stores_org_id FOREIGN KEY (org_id) REFERENCES public.organizations(id) ON DELETE SET NULL;
 
 
 --
@@ -12022,5 +12233,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 5TPo5fJGvaH1aRnTqdHF6HNS1BD06xnMVQGt492yVf4zxCdOZJ6FMJCgMtecad4
+\unrestrict HMapsfc2zH0QYE7US4RHn04m48IT7OTPEbDeMBmlcKQVbxGi2k98QKGYoBRD4DH
 

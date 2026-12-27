@@ -27,8 +27,8 @@ import { createScanRepos, createScanServices } from "./modules/scan/wiring.js";
 import type { ScanRepos, ScanServices } from "./modules/scan/wiring.js";
 import { createStageRepos } from "./modules/stage/wiring.js";
 import type { StageRepos } from "./modules/stage/wiring.js";
-import { createStoresRepos } from "./modules/stores/wiring.js";
-import type { StoresRepos } from "./modules/stores/wiring.js";
+import { createStoresRepos, createStoresServices } from "./modules/stores/wiring.js";
+import type { StoresRepos, StoresServices } from "./modules/stores/wiring.js";
 import { createSystemRepos } from "./modules/system/wiring.js";
 import type { SystemRepos } from "./modules/system/wiring.js";
 import { createTournamentsRepos } from "./modules/tournaments/wiring.js";
@@ -51,7 +51,11 @@ export type Repos = CandidatesRepos &
   TournamentsRepos &
   UsersRepos;
 
-export type Services = CandidatesServices & GroupsServices & MetaServices & ScanServices;
+export type Services = CandidatesServices &
+  GroupsServices &
+  MetaServices &
+  ScanServices &
+  StoresServices;
 
 type Intersection<Modules extends readonly object[]> = Modules extends readonly [
   infer Head,
@@ -134,6 +138,7 @@ export function createServices(emailDeps?: EmailDeps): Services {
     ...createGroupsServices(emailDeps),
     ...createMetaServices(emailDeps),
     ...createScanServices(),
+    ...createStoresServices(emailDeps),
   };
 }
 

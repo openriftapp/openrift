@@ -19,6 +19,7 @@ function detail(overrides: Partial<StoreDetailResponse["store"]> = {}, past = 3)
       website: null,
       ...overrides,
     },
+    profile: null,
     upcoming: [],
     past: { items: [], total: past },
   } satisfies StoreDetailResponse;

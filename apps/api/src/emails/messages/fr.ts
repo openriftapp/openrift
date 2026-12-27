@@ -206,4 +206,25 @@ export const fr: EmailMessages = {
   rejectedResubmit:
     "Si vous pouvez corriger ce qui est décrit ci-dessus, n’hésitez pas à l’envoyer de nouveau.",
   resubmitButton: "Envoyer de nouveau",
+
+  storeConfirmSubject: (storeName) => `Qui gère ${storeName} sur OpenRift ?`,
+  storeConfirmHeading: "Merci de confirmer",
+  storeConfirmLead: (claimantHtml, storeHtml) =>
+    `${claimantHtml} souhaite gérer la page de ${storeHtml} sur OpenRift, un site consacré au jeu de cartes à collectionner Riftbound. Voici son message :`,
+  storeConfirmAsk:
+    "Cette personne travaille-t-elle pour votre boutique ? Répondez sur la page accessible par le bouton. Sans réponse, rien ne change.",
+  storeConfirmButton: "Répondre",
+  storeConfirmFooter:
+    "Vous recevez cet e-mail car une personne a demandé à gérer la page de votre boutique sur OpenRift.",
+  storeApprovedSubject: (storeName) => `Vous gérez maintenant ${storeName}`,
+  storeApprovedHeading: "Votre boutique est confirmée",
+  storeApprovedLead: (storeHtml) =>
+    `Vous pouvez maintenant modifier la page de ${storeHtml} : logo, description, horaires, liens et groupes de joueurs.`,
+  storeApprovedButton: "Modifier la page",
+  storeRejectedSubject: (storeName) => `Votre demande pour ${storeName}`,
+  storeRejectedHeading: "Demande non confirmée",
+  storeRejectedLead: (storeHtml) =>
+    `Nous n'avons pas pu confirmer votre demande pour ${storeHtml}.`,
+  storeRejectedButton: "Voir vos demandes",
+  storeClaimFooter: "Vous recevez cet e-mail car vous avez revendiqué une boutique sur OpenRift.",
 };

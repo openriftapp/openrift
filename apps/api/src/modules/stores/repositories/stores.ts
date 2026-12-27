@@ -29,7 +29,7 @@ export type StoreFacts = Pick<
   "name" | "address" | "city" | "country" | "latitude" | "longitude" | "website"
 >;
 
-export type StoreRow = StoreFacts & Pick<Selectable<StoresTable>, "id" | "slug">;
+export type StoreRow = StoreFacts & Pick<Selectable<StoresTable>, "id" | "slug" | "orgId">;
 
 export type NewStore = StoreFacts & Pick<Insertable<StoresTable>, "slug">;
 
@@ -119,7 +119,7 @@ export function storesRepo(db: Kysely<Database>) {
     listStores(): Promise<StoreRow[]> {
       return db
         .selectFrom("stores")
-        .select(["id", "slug", ...FACT_COLUMNS])
+        .select(["id", "slug", "orgId", ...FACT_COLUMNS])
         .execute();
     },
 
@@ -171,7 +171,7 @@ export function storesRepo(db: Kysely<Database>) {
       }
     },
 
-    /** Moves every record, follower and slug of the merged stores to `intoId`, then deletes them. What one of them hides stays hidden. */
+    /** Moves every record, follower, claim and slug of the merged stores to `intoId`, then deletes them. What one of them hides stays hidden. */
     async mergeStores(intoId: string, mergedIds: readonly string[]): Promise<void> {
       // Holds back a group following a merged store now, whose row the delete would drop.
       await sql`
@@ -183,6 +183,7 @@ export function storesRepo(db: Kysely<Database>) {
         "uvsgamesStores",
         "playloltcgShops",
         "storeSlugRedirects",
+        "storeClaims",
       ] as const) {
         await db.updateTable(table).set({ storeId: intoId }).where(inMerged).execute();
       }

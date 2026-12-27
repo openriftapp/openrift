@@ -34,6 +34,18 @@ export function AdminNotificationsSection() {
           onCheckedChange={(checked: boolean) => setChannel("metaSubmissions", checked)}
         />
       </SettingsRow>
+      <SettingsRow
+        label="New store claims"
+        htmlFor="pref-email-store-claims"
+        description="Get an email each time someone claims a store page or asks to add a store, with a link to the open claims."
+      >
+        <Switch
+          id="pref-email-store-claims"
+          checked={gates.storeClaims}
+          disabled={disabled}
+          onCheckedChange={(checked: boolean) => setChannel("storeClaims", checked)}
+        />
+      </SettingsRow>
     </SettingsSection>
   );
 }
