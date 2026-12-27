@@ -17,6 +17,7 @@ A list shared with a group is visible by name to every member. A group admin can
 
 - Members must know what a store sees of their lists.
 - Store groups are small, and most wished cards are wanted by a single player.
+- Online stores should be able to use a group too. Their customers do not know each other and may not want to be visible to each other.
 - Riot's developer policy bans publishing or retaining aggregate play statistics. Counts of the lists in one store's group are local demand data.
 - A store acting on many cards at once must not reserve members' copies without their agreement.
 
@@ -30,7 +31,14 @@ A list shared with a group is visible by name to every member. A group admin can
 
 We implement option 1.
 
-**Player data.** Every wishlist and tradelist shared with a verified store group counts. The share dialog in such a group carries a notice that the store sees the counts, can open the list of members who offer a card, and can send them a request. Members who share lists with a group before it is verified are told before the view opens there. Unsharing a list or leaving the group removes it from the counts.
+**Player data.** Every wishlist and tradelist shared with a verified store group counts. The share dialog in such a group carries a notice that the store sees the counts, can open the list of members who offer a card, and can send them requests and offers. It also says who can open the shared list: all members, or store staff only. Members who share lists with a group before it is verified are told before the view opens there. Unsharing a list or leaving the group removes it from the counts.
+
+**Member visibility.** A verified group has one setting for whether members see each other.
+
+- On, for a local store: the group works like any other group.
+- Off, for an online store: members see the store and its staff, and nothing of other members. That covers the member list, shared lists and collections, the activity feed, matches, trades and loans. A list shared with the group is visible to staff only, and matches and trades exist only between a member and the store. Admins of such a group must be staff.
+
+The setting is chosen at verification, before the store invites customers. It cannot change from off to on once a customer has shared a list, because that list was shared for the store alone.
 
 **Minimum size.** There is none. The view works from the first shared list. A threshold of two players per card would hide most of the wanted cards in a group of this size.
 
@@ -42,22 +50,28 @@ We implement option 1.
 
 **Calculation.** The view uses the same rule expansion as the group matches, because lists filled by rules (ADR-034) store no entries.
 
-**Verification.** Linking a shop grants nothing by itself. The group owner claims a linked store, and an OpenRift admin approves the claim by hand after confirming it with the store. Verification ties one group to one store. It pauses when the group changes owner, until the new owner is confirmed. This matters because deleting the owner's account passes the group to the longest-standing admin, or to the longest-standing member if there is no admin.
+**Verification.** Linking a shop grants nothing by itself. The group owner claims a store, and an OpenRift admin approves the claim by hand after confirming it with the store. Shop links come from the event feeds, so a store that runs no events has none. It claims the group with its website, and confirms from an email address on that domain or one named in the site's imprint. Verification ties one group to one store. It pauses when the group changes owner, until the new owner is confirmed. This matters because deleting the owner's account passes the group to the longest-standing admin, or to the longest-standing member if there is no admin. While verification is paused, a group with member visibility off shows shared lists to nobody but their owners.
 
-**Staff.** Staff is a marker on the group membership, independent of the owner, admin and member roles. In a verified group the owner is always staff and can mark other members. Only staff see the demand view, the export and the buylist actions. Members see a "Store staff" label next to the name. The admin role stays limited to running the group. A player who helps as admin gets no store data, and an employee needs no power over members.
+**Staff.** Staff is a marker on the group membership, independent of the owner, admin and member roles. In a verified group the owner is always staff and can mark other members. Only staff see the demand view, the export and the actions on cards. Members see a "Store staff" label next to the name. The admin role stays limited to running the group. A player who helps as admin gets no store data, and an employee needs no power over members.
 
 **Acting on an offered card.** The view itself shows no player names. Each offered card has two actions:
 
 - "We buy this" puts the card on the store's wishlist, which is shared with the group. Members who offer the card see the match and can make an offer.
 - "See who offers it" lists the members who offer the card and links to their shared tradelists, where staff can send a trade request (ADR-019).
 
-**Requests from staff.** They always wait for the member's confirmation, whatever the member's automatic acceptance setting. That setting is on by default, and an accepted request reserves the copy. The exception also covers staff who trade privately in the group.
+**Acting on a wanted card.** "We have this" asks for the printing and the number of copies and puts them on the store's tradelist, which is shared with the group. Members who wish for the card see on their wishlist that the store has it, with a link to the store's product page where one exists. The link must point to the store's confirmed website. Tradelists hold only copies from a collection, so the action also adds the copies to a store collection.
+
+There is no "See who wants it". "We have this" reaches every member who wishes for the card and takes offers, so staff do not need the names to make an offer. Staff can still open shared wishlists by name.
+
+**Notifications.** The match on the wishlist is passive and stays as long as the list is shared. A digest of wishlist cards available at the store is opt-in per store. The daily match digest leaves store matches out unless the member has opted in for that store.
+
+**Opting out of offers.** Each membership in a store group has the switch "No offers from this store". It hides the store's matches on the member's wishlist, stops the digest, and refuses trade offers from staff for cards the member wants. The member stays in the group, and their lists stay shared and counted. Purchase requests for cards on the member's tradelist are not affected, because the member offers those cards.
+
+**Requests and offers from staff.** They always wait for the member's confirmation, whatever the member's automatic acceptance settings. Those settings are on by default, and an accepted trade reserves the copy. The exception also covers staff who trade privately in the group.
 
 **Staff lists.** They are left out of both counts. Otherwise the store's buylist would appear as player demand and its own cards as player supply.
 
 **Export.** Each of the two lists can be downloaded as a general CSV without names: card name, set code, number, finish, language, players, copies. Each printing has its own row, and "any version" wishes have a row marked as such.
-
-**Online shops.** They can open a store group like any other store.
 
 Option 2 gives clearer consent, but it adds a second sharing setting and leaves fewer lists to count in groups that are already small. Option 3 would count lists of users who never shared them with a store, and a site-wide "most wanted" ranking comes close to the banned statistics.
 
@@ -66,15 +80,19 @@ Option 2 gives clearer consent, but it adds a second sharing setting and leaves 
 - Good, because the view has data as soon as members share lists.
 - Good, because sharing, rule expansion, matching and trade requests are reused.
 - Good, because no demand history is retained.
+- Good, because an online store can use a group without showing its customers to each other.
 - Bad, because the view is not anonymous. With one sharer the counts are that person's list, and names are one click away. No text about the view may promise anonymity.
-- Bad, because a member cannot share a list with the group and keep it out of the store's counts.
+- Bad, because a member cannot share a list with the group and keep it out of the store's counts. They can only turn off the store's offers.
+- Bad, because member visibility affects every group page, match and notification that shows another member.
+- Bad, because "We have this" goes stale when the store sells the card elsewhere and does not take it off the tradelist.
 - Bad, because there is no trend, and a later one can only start when saving begins.
 - Bad, because every new store and every change of owner needs manual approval.
-- Neutral, because an online shop gets little from the view until its customers join a group.
+- Neutral, because an online store gets little from the view until its customers join a group.
 
 ## More Information
 
-Two points are open:
+These points are open:
 
-- **Buylist owner.** `lists` has one owning user, and a trade request needs a matching wish of the person who sends it. The design has to settle whether each staff member keeps their own buylist or the store gets a shared one, and what happens to it when the employee leaves.
+- **Owner of the store's lists.** `lists` has one owning user, and a trade request needs a matching wish of the person who sends it. The same applies to the store's tradelist and the copies on it. The design has to settle whether each staff member keeps their own lists or the store gets shared ones, and what happens to them when the employee leaves.
+- **Product page links.** No table holds a store's product URLs. The store could enter a link per card or supply a feed.
 - **Notice to existing sharers.** The channel (email, in-app message or both) and the wording are not settled.
