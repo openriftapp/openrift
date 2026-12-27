@@ -83,3 +83,4 @@ The MADR documentation is available at <https://adr.github.io/madr/> while gener
 - **[ADR-048](048-cardmarket-stock-sync.md)**: Cardmarket Stock Sync through the Browser Extension
 - **[ADR-053](053-catalog-workspace.md)**: Catalog Workspace for Cards, Printings and Faces
 - **[ADR-058](058-self-describing-deck-codes.md)**: Self-Describing Deck Codes
+- **[ADR-059](059-store-demand-view.md)**: Demand View for Store Groups
