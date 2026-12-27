@@ -11,7 +11,7 @@ Players share wishlists and tradelists with their groups (ADR-013), and some gro
 
 A demand view adds the lists of a store's group up into two: "Wanted", the cards its players look for, and "Offered", the cards they would give up.
 
-A list shared with a group is visible by name to every member. A group admin can link any shop to the group, and no store owns a group. Which player data goes into the view, who may see it, and how does a store act on it?
+A list shared with a group is visible by name to every member. A group admin can link any store to the group, and that link says nothing about who runs the group. Which player data goes into the view, who may see it, and how does a store act on it?
 
 ## Decision Drivers
 
@@ -50,16 +50,16 @@ The setting is chosen at verification, before the store invites customers. It ca
 
 **Calculation.** The view uses the same rule expansion as the group matches, because lists filled by rules (ADR-034) store no entries.
 
-**Verification.** Linking a shop grants nothing by itself. The group owner claims a store, and an OpenRift admin approves the claim by hand after confirming it with the store. Shop links come from the event feeds, so a store that runs no events has none. It claims the group with its website, and confirms from an email address on that domain or one named in the site's imprint. Verification ties one group to one store. It pauses when the group changes owner, until the new owner is confirmed. This matters because deleting the owner's account passes the group to the longest-standing admin, or to the longest-standing member if there is no admin. While verification is paused, a group with member visibility off shows shared lists to nobody but their owners.
+**Verification.** Linking a store to a group grants nothing by itself. A store is claimed once, through its organization, and an OpenRift admin approves that claim (ADR-060). An owner or manager of the organization then marks a group as the store's group. No further approval is needed, but the group's owner has to be an owner or manager of the organization too. A store that is on no event platform is created with its claim. Verification ties one group to one store. It pauses when the group's owner no longer belongs to the organization in one of those roles, until a new owner does. This matters because deleting the owner's account passes the group to the longest-standing admin, or to the longest-standing member if there is no admin. While verification is paused, a group with member visibility off shows shared lists to nobody but their owners.
 
-**Staff.** Staff is a marker on the group membership, independent of the owner, admin and member roles. In a verified group the owner is always staff and can mark other members. Only staff see the demand view, the export and the actions on cards. Members see a "Store staff" label next to the name. The admin role stays limited to running the group. A player who helps as admin gets no store data, and an employee needs no power over members.
+**Staff.** The organization's owners and managers are the store's staff in the group, once they are members of it. There is no separate marker on the group membership. The organization's judges are not staff, because they often help at tournaments without working for the store. Only staff see the demand view, the export and the actions on cards. Members see a "Store staff" label next to the name. The group's admin role stays limited to running the group. A player who helps as admin gets no store data, and an employee needs no power over the group's members.
 
 **Acting on an offered card.** The view itself shows no player names. Each offered card has two actions:
 
 - "We buy this" puts the card on the store's wishlist, which is shared with the group. Members who offer the card see the match and can make an offer.
 - "See who offers it" lists the members who offer the card and links to their shared tradelists, where staff can send a trade request (ADR-019).
 
-**Acting on a wanted card.** "We have this" asks for the printing and the number of copies and puts them on the store's tradelist, which is shared with the group. Members who wish for the card see on their wishlist that the store has it, with a link to the store's product page where one exists. The link must point to the store's confirmed website. Tradelists hold only copies from a collection, so the action also adds the copies to a store collection.
+**Acting on a wanted card.** "We have this" asks for the printing and the number of copies and puts them on the store's tradelist, which is shared with the group. Members who wish for the card see on their wishlist that the store has it, with a link to the store's product page where one exists. The link must point to the website confirmed with the store's claim. Tradelists hold only copies from a collection, so the action also adds the copies to a store collection.
 
 There is no "See who wants it". "We have this" reaches every member who wishes for the card and takes offers, so staff do not need the names to make an offer. Staff can still open shared wishlists by name.
 
@@ -86,13 +86,14 @@ Option 2 gives clearer consent, but it adds a second sharing setting and leaves 
 - Bad, because member visibility affects every group page, match and notification that shows another member.
 - Bad, because "We have this" goes stale when the store sells the card elsewhere and does not take it off the tradelist.
 - Bad, because there is no trend, and a later one can only start when saving begins.
-- Bad, because every new store and every change of owner needs manual approval.
+- Bad, because every new store needs manual approval.
 - Neutral, because an online store gets little from the view until its customers join a group.
 
 ## More Information
 
 These points are open:
 
+- **Role for employees.** The organization has no role that sees store data without managing the organization. Until there is one, an employee who works with the demand view has to be a manager.
 - **Owner of the store's lists.** `lists` has one owning user, and a trade request needs a matching wish of the person who sends it. The same applies to the store's tradelist and the copies on it. The design has to settle whether each staff member keeps their own lists or the store gets shared ones, and what happens to them when the employee leaves.
 - **Product page links.** No table holds a store's product URLs. The store could enter a link per card or supply a feed.
 - **Notice to existing sharers.** The channel (email, in-app message or both) and the wording are not settled.

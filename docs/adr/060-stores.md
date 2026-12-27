@@ -1,0 +1,64 @@
+---
+status: accepted
+date: 2026-12-27
+---
+
+# ADR-060: Stores with Their Own Identity
+
+## Context and Problem Statement
+
+Stores move from one official event platform to another, and both are mirrored (ADR-014). Each mirror has its own store table (`uvsgames_stores`, `playriftbound_organizers`, and `playloltcg_shops` for China), and nothing links a store's rows. A group that follows a store has to follow it once per platform, and the archive holds an organizer only as text.
+
+Stores should be able to present themselves on OpenRift on one page, whatever platforms they use. What identifies a store, how do its platform records attach to it, and who may edit it?
+
+## Decision Drivers
+
+- A rename or an address change on a platform must not break a link.
+- About 8,350 and 8,800 store records exist on the two platforms. Nobody can match or review them by hand.
+- A wrong link is worse than a missing one: it shows one store's events and results on another store's page.
+- A single shop must get through sign-up without learning how OpenRift models chains.
+- Shops that run no official events, such as online shops, need a page too.
+
+## Considered Options
+
+1. **A `stores` table that every platform record points to.**
+2. **A mapping table between pairs of platform records.** No identity of its own, so each new platform adds pairs with all others, and a store on no platform cannot exist.
+3. **Organizations (ADR-033) as the store.** One row for account and location, so a chain needs an account per branch, and thousands of unclaimed stores become organizations without an owner.
+
+## Decision Outcome
+
+We implement option 1.
+
+**Identity.** `stores` has one row per physical shop, or per online shop: a uuid, a slug, name, address, city, country, coordinates and website. Branches of a chain are separate stores.
+
+**Platform records.** Each platform table gets a `store_id` that references `stores`. A record belongs to exactly one store, and a store can have several records, also from one platform, because some shops are registered twice. The link rests on the platform's own id. Every record without a match gets a store of its own, so matching means merging two stores. The slug of a merged store redirects, and a merge can be undone by moving the record to a new store.
+
+**Matching.** Name and place are compared together: name similarity, distance between coordinates, and the postal code, house number and street in the address. A link is made automatically only when there is a single clear candidate on both sides. Names alone are not enough, because unrelated shops share names. In a trial on production data the rule linked 87% of the older platform's stores. The rest keep separate stores and need no review. New platform records run through the same rule on every sync.
+
+**Manual decisions.** An admin can link, split, or mark two stores as different. The link records who made it, and the matcher never changes an admin's decision.
+
+**Stores on no platform.** A store can be created without any platform record, by an admin or by approving a claim for a shop that is not listed. When a platform record later matches such a store, it is suggested to an admin and never linked automatically if the store is claimed.
+
+**Imported and own data.** The sync refreshes the imported name and address on `stores`. What the store enters itself (name, description, logo, opening hours, links) is kept in `store_profiles` and takes priority. Addresses are stored as published. Contact emails and phone numbers stay in the platform tables and are visible to admins only.
+
+**Accounts.** An organization owns one or more stores. The organization holds the members, their roles and the hosted tournaments, the store holds the location and the page. Two shops with the same brand name are never grouped into one organization automatically, because branches of a brand can have different owners.
+
+**Claiming.** A signed-in user claims a store from its page, and an admin approves the claim by hand after confirming it with the store. For a shop that is not listed, the user enters its name and website and confirms from an email address on that domain or one named in the site's imprint. Approval creates the organization in the background when the user has none, with the user as its owner. The word "organization" does not appear in this flow.
+
+**Public page.** Every store has a page with its name, address and events, claimed or not. An admin can hide a page or its address, because some organizers are private individuals. A claimed store adds its profile and its groups. A group appears only when the store and the group's owner both agree. Past results and decklists come from the archive.
+
+**Existing features.** One `friend_group_shops` table with a `store_id` replaces the table per platform. `meta_events` gets a nullable `store_id` from its source, next to the organizer text, which stays for events without a store. Two events on different platforms are compared by store before the name similarity is used. `tournaments` gets a nullable `store_id`, because an organization can have several branches.
+
+### Consequences
+
+- Good, because a group follows a store once and sees its events from every platform.
+- Good, because a further platform adds one table with a `store_id`.
+- Good, because a claim is made once and covers the page, the tournaments and the store group (ADR-059).
+- Good, because stores without official events are supported from the start.
+- Bad, because some shops keep two stores until they claim one, with their past events split between them.
+- Bad, because a chain needs one claim per branch.
+- Bad, because every claim needs manual approval.
+
+## More Information
+
+Stock and singles are not part of the first version. ADR-059 covers the demand view for a store's group and builds on the claim described here.
