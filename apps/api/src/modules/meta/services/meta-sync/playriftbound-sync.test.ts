@@ -268,7 +268,7 @@ describe("syncPlayriftboundCatalog", () => {
           };
         }
         return {
-          nodes: [node("3", "2026-10-25T15:00:00Z"), node("4", "2027-03-01T15:00:00Z")],
+          nodes: [node("3", "2027-01-20T15:00:00Z"), node("4", "2027-03-01T15:00:00Z")],
           next: "c2",
         };
       },
@@ -294,7 +294,7 @@ describe("syncPlayriftboundCatalog", () => {
     expect(clean.missing).toEqual([
       {
         from: new Date(NOW.getTime() - 7 * DAY_MS),
-        to: new Date(NOW.getTime() + 14 * DAY_MS),
+        to: new Date(NOW.getTime() + 120 * DAY_MS),
         seenBefore: NOW,
         at: NOW,
       },

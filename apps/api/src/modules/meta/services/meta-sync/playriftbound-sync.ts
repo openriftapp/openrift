@@ -52,7 +52,8 @@ import { isRecheckPassNoop, isSyncNoop } from "./sync-noop.js";
 const SEARCH_QUERY = "CompeteTournamentSearch";
 
 const SYNC_LOOKBACK_DAYS = 7;
-const SYNC_HORIZON_DAYS = 14;
+/** The source lists about 100 days ahead. */
+const SYNC_HORIZON_DAYS = 120;
 const SWEEP_LOOKBACK_DAYS = 45;
 
 const PAGE_SIZE = 100;

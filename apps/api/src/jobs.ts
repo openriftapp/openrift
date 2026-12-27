@@ -371,7 +371,7 @@ export function createJobDefinitions(deps: JobDefinitionDeps): AnyJobDefinition[
       kind: META_SOURCE_JOB_KINDS.playriftbound.sync,
       title: "PlayRiftbound: refresh mirror",
       description:
-        "Searches around every known PlayRiftbound store for events from the last week to two weeks ahead.",
+        "Searches around every known PlayRiftbound store for events from the last week on, as far ahead as they are listed.",
       suggestedSchedule: "0 8 * * *",
       skipCronTick: skipMetaTick(META_SOURCE_JOB_KINDS.playriftbound.sync),
       execute: (_runId, jobLog) => syncPlayriftboundCatalog(playriftboundDeps(jobLog)),

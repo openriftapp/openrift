@@ -5,6 +5,7 @@
 ### Highlights
 
 - feat(Groups): **One entry per shop** — a group follows a shop once and sees its events from UVS Games and PlayRiftbound together.
+- feat(Groups): **Shop events months ahead** — a subscribed shop calendar shows every PlayRiftbound event a shop has listed, where it used to stop after two weeks.
 
 ### Other
 
