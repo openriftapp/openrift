@@ -42,7 +42,7 @@
         "@sentry/bun": "11.29.0",
         "better-auth": "1.7.32",
         "croner": "11.2.1",
-        "hono": "4.13.28",
+        "hono": "5.0.6",
         "hono-rate-limiter": "0.5.5",
         "kysely": "0.29.10",
         "kysely-postgres-js": "5.1.0",
@@ -244,9 +244,7 @@
     "@tailwindcss/oxide",
   ],
   "overrides": {
-    "@hono/node-server": "2.1.8",
     "@tanstack/query-core": "5.108.11",
-    "hono": "4.13.28",
     "html2canvas": "npm:html2canvas-pro@2.7.0",
     "kysely": "0.29.10",
   },
@@ -1955,7 +1953,7 @@
 
     "hex-rgb": ["hex-rgb@4.3.0", "", {}, "sha512-Ox1pJVrDCyGHMG9CFg1tmrRUMRPRsAWYc/PinY0XzJU4K7y7vjNoLKIQ7BR5UJMCxNN8EM1MNDmHWA/B3aZUuw=="],
 
-    "hono": ["hono@4.13.28", "", {}, "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="],
+    "hono": ["hono@5.0.6", "", {}, "sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ=="],
 
     "hono-rate-limiter": ["hono-rate-limiter@0.5.5", "", { "peerDependencies": { "hono": "^4.10.8 || ^5.0.0", "unstorage": "^1.17.3" }, "optionalPeers": ["unstorage"] }, "sha512-ukmCVpYmc70QNetah5FzMoHRVEp9JvqqpONm1G1GycWdvQ4q6vl0r53S5HTkNlIcue/On/u3FY6k/0+pWwPfzA=="],
 

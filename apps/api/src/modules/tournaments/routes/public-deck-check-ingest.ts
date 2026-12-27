@@ -6,7 +6,7 @@ import { implement } from "@orpc/server";
 import type { Hono } from "hono";
 import { rateLimiter } from "hono-rate-limiter";
 import { bodyLimit } from "hono/body-limit";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 
 import { AppError } from "../../../errors.js";
 import { bearerToken } from "../../../lib/bearer.js";
@@ -33,7 +33,7 @@ const ingestRateLimit = rateLimiter<{ Variables: Variables }>({
 const rejectedPushesByAddress = new Map<string, number>();
 let rejectedWindowStartedAt = 0;
 
-const throttleRejectedKeys = createMiddleware<{ Variables: Variables }>(async (c, next) => {
+const throttleRejectedKeys = defineMiddleware<{ Variables: Variables }>(async (c, next) => {
   const now = Date.now();
   if (now - rejectedWindowStartedAt >= MINUTE_MS) {
     rejectedPushesByAddress.clear();

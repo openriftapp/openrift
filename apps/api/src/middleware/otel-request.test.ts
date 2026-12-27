@@ -55,6 +55,19 @@ describe("otelRequestMiddleware", () => {
     });
   });
 
+  it("names a plain route that the oRPC catch-all also matches", async () => {
+    const app = new Hono();
+    app.use("/api/*", otelRequestMiddleware);
+    app.get("/api/health", (c) => c.json({ ok: true }));
+    app.all("/api/*", (_c, next) => next());
+
+    await app.request("/api/health");
+
+    const spans = exporter.getFinishedSpans();
+    expect(spans[0]?.name).toBe("GET /api/health");
+    expect(spans[0]?.attributes["http.route"]).toBe("/api/health");
+  });
+
   it("falls back to <unmatched> when no route matched", async () => {
     const app = new Hono();
     app.use("/api/*", otelRequestMiddleware);
