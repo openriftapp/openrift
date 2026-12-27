@@ -4,7 +4,7 @@ import { assertFound } from "../../../lib/assertions.js";
 import { storeSlug } from "../lib/store-plan.js";
 import type { StoreClaim } from "../repositories/store-claims.js";
 
-export const MAX_PENDING_CLAIMS = 10;
+const MAX_PENDING_CLAIMS = 10;
 
 export interface StoreProposal {
   name: string;
