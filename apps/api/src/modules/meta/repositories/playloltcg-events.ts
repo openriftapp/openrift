@@ -53,7 +53,10 @@ export type PlayloltcgUpsertInput = Omit<
   "shopId" | "firstSeenAt" | "lastSeenAt" | "missingSince"
 >;
 
-export type PlayloltcgShopInput = Omit<Selectable<PlayloltcgShopsTable>, "createdAt" | "updatedAt">;
+export type PlayloltcgShopInput = Omit<
+  Selectable<PlayloltcgShopsTable>,
+  "storeId" | "createdAt" | "updatedAt"
+>;
 
 export interface PlayloltcgTierInputRow {
   metaEventId: string;

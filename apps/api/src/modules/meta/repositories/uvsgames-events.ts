@@ -49,7 +49,7 @@ type UvsgamesEventRow = Selectable<UvsgamesEventsTable>;
 
 export type UvsgamesStoreDetailsInput = Omit<
   Selectable<UvsgamesStoresTable>,
-  "id" | "name" | "createdAt" | "updatedAt"
+  "id" | "name" | "storeId" | "createdAt" | "updatedAt"
 >;
 
 /** The projection one listing row upserts, minus the crawl bookkeeping. */

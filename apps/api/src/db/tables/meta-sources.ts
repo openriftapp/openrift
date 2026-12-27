@@ -59,6 +59,7 @@ export interface UvsgamesStoresTable {
   longitude: number | null;
   website: string | null;
   email: string | null;
+  storeId: string | null;
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
 }
@@ -96,6 +97,7 @@ export interface PlayloltcgShopsTable {
   address: string | null;
   longitude: number | null;
   latitude: number | null;
+  storeId: string | null;
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
 }
@@ -289,6 +291,7 @@ export interface PlayriftboundOrganizersTable {
   email: string | null;
   phone: string | null;
   contactDueAt: Date | null;
+  storeId: string | null;
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
 }

@@ -179,6 +179,7 @@ import type {
   UserPreferencesTable,
 } from "./tables/settings.js";
 import type { OverlayChannelsTable, StagePresetsTable, TierListsTable } from "./tables/stage.js";
+import type { StoreSlugRedirectsTable, StoresTable } from "./tables/stores.js";
 import type {
   DeckCheckEntriesTable,
   DeckCheckEntryCardsTable,
@@ -326,6 +327,9 @@ export interface Database {
 
   userContactMethods: UserContactMethodsTable;
   friendGroupMemberContacts: FriendGroupMemberContactsTable;
+
+  stores: StoresTable;
+  storeSlugRedirects: StoreSlugRedirectsTable;
 
   organizations: OrganizationsTable;
   organizationMembers: OrganizationMembersTable;

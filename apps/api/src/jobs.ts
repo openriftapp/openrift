@@ -60,6 +60,7 @@ import {
   syncTopdeckCatalog,
 } from "./modules/meta/services/meta-sync/index.js";
 import { rebuildScanBank } from "./modules/scan/services/scan-bank.js";
+import { isMatchStoresNoop, matchStores } from "./modules/stores/services/match-stores.js";
 import {
   extractWatermark,
   postChangelogToDiscord,
@@ -397,6 +398,15 @@ export function createJobDefinitions(deps: JobDefinitionDeps): AnyJobDefinition[
       suggestedSchedule: "30 7 * * *",
       execute: () => inferMetaDeckSlots(repos),
       classifyNoop: isInferSlotsNoop,
+    }),
+    defineJob(log, {
+      kind: JOB_KIND.matchStores,
+      title: "Stores: match platform records",
+      description:
+        "Gives every store record from the event platforms an OpenRift store and joins the records of the same store.",
+      suggestedSchedule: "0 10 * * *",
+      execute: () => matchStores(transact),
+      classifyNoop: isMatchStoresNoop,
     }),
     defineJob(log, {
       kind: JOB_KIND.rebuildScanBank,

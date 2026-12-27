@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict C1nYU3KAk0giv33AGABtLs3aBGJHgVr6xlxFYXHA1DRawIHEedJcCk0bcAuP5M8
+\restrict 3NBPdS1jdlH7zn8CDBrUmvtu9lPoy8RKhBXxl8M8akzVOcSxTkFMBzzjLnzWJGl
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -3826,6 +3826,7 @@ CREATE TABLE public.playloltcg_shops (
     latitude double precision,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    store_id uuid,
     CONSTRAINT chk_playloltcg_shops_name CHECK (((length(name) >= 1) AND (length(name) <= 200)))
 );
 
@@ -3982,6 +3983,7 @@ CREATE TABLE public.playriftbound_organizers (
     email text,
     phone text,
     contact_due_at timestamp with time zone,
+    store_id uuid,
     CONSTRAINT chk_playriftbound_organizers_id CHECK ((id <> ''::text)),
     CONSTRAINT chk_playriftbound_organizers_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
     CONSTRAINT chk_playriftbound_organizers_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
@@ -4376,6 +4378,41 @@ CREATE TABLE public.stage_presets (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT chk_stage_presets_config_object CHECK ((jsonb_typeof(config) = 'object'::text)),
     CONSTRAINT chk_stage_presets_name_not_empty CHECK ((name <> ''::text))
+);
+
+
+--
+-- Name: store_slug_redirects; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.store_slug_redirects (
+    slug text NOT NULL,
+    store_id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: stores; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.stores (
+    id uuid DEFAULT uuidv7() NOT NULL,
+    slug text NOT NULL,
+    name text NOT NULL,
+    address text,
+    city text,
+    country text,
+    latitude double precision,
+    longitude double precision,
+    website text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT chk_stores_country CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text))),
+    CONSTRAINT chk_stores_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
+    CONSTRAINT chk_stores_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
+    CONSTRAINT chk_stores_name CHECK (((length(name) >= 1) AND (length(name) <= 200))),
+    CONSTRAINT chk_stores_slug CHECK ((slug ~ '^[a-z0-9][a-z0-9-]{0,99}$'::text))
 );
 
 
@@ -5046,6 +5083,7 @@ CREATE TABLE public.uvsgames_stores (
     longitude double precision,
     website text,
     email text,
+    store_id uuid,
     CONSTRAINT chk_uvsgames_stores_country CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text))),
     CONSTRAINT chk_uvsgames_stores_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
     CONSTRAINT chk_uvsgames_stores_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
@@ -6268,6 +6306,22 @@ ALTER TABLE ONLY public.stage_presets
 
 
 --
+-- Name: store_slug_redirects pk_store_slug_redirects; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_slug_redirects
+    ADD CONSTRAINT pk_store_slug_redirects PRIMARY KEY (slug);
+
+
+--
+-- Name: stores pk_stores; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stores
+    ADD CONSTRAINT pk_stores PRIMARY KEY (id);
+
+
+--
 -- Name: submission_uploads pk_submission_uploads; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6921,6 +6975,14 @@ ALTER TABLE ONLY public.scan_reports
 
 ALTER TABLE ONLY public.sets
     ADD CONSTRAINT uq_sets_slug UNIQUE (slug);
+
+
+--
+-- Name: stores uq_stores_slug; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stores
+    ADD CONSTRAINT uq_stores_slug UNIQUE (slug);
 
 
 --
@@ -7870,6 +7932,13 @@ CREATE INDEX idx_playloltcg_events_page ON public.playloltcg_events USING btree 
 
 
 --
+-- Name: idx_playloltcg_shops_store; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_playloltcg_shops_store ON public.playloltcg_shops USING btree (store_id);
+
+
+--
 -- Name: idx_playriftbound_event_checks_due; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -7888,6 +7957,13 @@ CREATE INDEX idx_playriftbound_events_organizer ON public.playriftbound_events U
 --
 
 CREATE INDEX idx_playriftbound_events_start ON public.playriftbound_events USING btree (start_at);
+
+
+--
+-- Name: idx_playriftbound_organizers_store; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_playriftbound_organizers_store ON public.playriftbound_organizers USING btree (store_id);
 
 
 --
@@ -7972,6 +8048,13 @@ CREATE INDEX idx_scan_reports_user_created ON public.scan_reports USING btree (u
 --
 
 CREATE INDEX idx_sessions_user_id ON public.sessions USING btree (user_id);
+
+
+--
+-- Name: idx_store_slug_redirects_store; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_store_slug_redirects_store ON public.store_slug_redirects USING btree (store_id);
 
 
 --
@@ -8154,6 +8237,13 @@ CREATE INDEX idx_uvsgames_events_store_start ON public.uvsgames_events USING btr
 --
 
 CREATE INDEX idx_uvsgames_events_template ON public.uvsgames_events USING btree (event_configuration_template) WHERE (event_configuration_template IS NOT NULL);
+
+
+--
+-- Name: idx_uvsgames_stores_store; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_uvsgames_stores_store ON public.uvsgames_stores USING btree (store_id);
 
 
 --
@@ -9554,6 +9644,13 @@ CREATE TRIGGER trg_set_updated_at BEFORE UPDATE ON public.site_settings FOR EACH
 --
 
 CREATE TRIGGER trg_set_updated_at BEFORE UPDATE ON public.stage_presets FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: stores trg_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_set_updated_at BEFORE UPDATE ON public.stores FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
@@ -11316,6 +11413,14 @@ ALTER TABLE ONLY public.playloltcg_events
 
 
 --
+-- Name: playloltcg_shops fk_playloltcg_shops_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.playloltcg_shops
+    ADD CONSTRAINT fk_playloltcg_shops_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE SET NULL;
+
+
+--
 -- Name: playriftbound_event_checks fk_playriftbound_event_checks_tournament_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11353,6 +11458,14 @@ ALTER TABLE ONLY public.playriftbound_event_standings
 
 ALTER TABLE ONLY public.playriftbound_events
     ADD CONSTRAINT fk_playriftbound_events_organizer_id FOREIGN KEY (organizer_id) REFERENCES public.playriftbound_organizers(id) ON DELETE SET NULL;
+
+
+--
+-- Name: playriftbound_organizers fk_playriftbound_organizers_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.playriftbound_organizers
+    ADD CONSTRAINT fk_playriftbound_organizers_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE SET NULL;
 
 
 --
@@ -11537,6 +11650,14 @@ ALTER TABLE ONLY public.set_releases
 
 ALTER TABLE ONLY public.stage_presets
     ADD CONSTRAINT fk_stage_presets_user_id FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_slug_redirects fk_store_slug_redirects_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_slug_redirects
+    ADD CONSTRAINT fk_store_slug_redirects_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
 
 
 --
@@ -11892,8 +12013,16 @@ ALTER TABLE ONLY public.uvsgames_format_mappings
 
 
 --
+-- Name: uvsgames_stores fk_uvsgames_stores_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.uvsgames_stores
+    ADD CONSTRAINT fk_uvsgames_stores_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE SET NULL;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
-\unrestrict C1nYU3KAk0giv33AGABtLs3aBGJHgVr6xlxFYXHA1DRawIHEedJcCk0bcAuP5M8
+\unrestrict 3NBPdS1jdlH7zn8CDBrUmvtu9lPoy8RKhBXxl8M8akzVOcSxTkFMBzzjLnzWJGl
 

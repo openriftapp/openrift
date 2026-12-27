@@ -72,7 +72,7 @@ PostgreSQL stores timestamps with microsecond precision, JavaScript `Date` with 
 
 ## API module layout
 
-`apps/api/src/modules/<domain>/` holds one directory per domain (`catalog`, `candidates`, `marketplace`, `collections`, `decks`, `lists`, `groups`, `tournaments`, `meta`, `stage`, `scan`, `chat`, `users`, `system`), and inside a module every file belongs to one of four homes. There is no `utils/` directory — it existed alongside `lib/` with no rule separating them, the two drifted, and it was folded into `lib/`.
+`apps/api/src/modules/<domain>/` holds one directory per domain (`catalog`, `candidates`, `marketplace`, `collections`, `decks`, `lists`, `groups`, `tournaments`, `meta`, `stores`, `stage`, `scan`, `chat`, `users`, `system`), and inside a module every file belongs to one of four homes. There is no `utils/` directory — it existed alongside `lib/` with no rule separating them, the two drifted, and it was folded into `lib/`.
 
 - **`repositories/`** — all database access. Routes and services reach it through `c.get("repos")`; nothing else may touch `db` / Kysely.
 - **`services/`** — orchestration that has side effects or owns a workflow: sending mail, writing images to disk, running a job, ingesting a provider feed.

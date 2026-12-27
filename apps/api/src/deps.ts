@@ -27,6 +27,8 @@ import { createScanRepos, createScanServices } from "./modules/scan/wiring.js";
 import type { ScanRepos, ScanServices } from "./modules/scan/wiring.js";
 import { createStageRepos } from "./modules/stage/wiring.js";
 import type { StageRepos } from "./modules/stage/wiring.js";
+import { createStoresRepos } from "./modules/stores/wiring.js";
+import type { StoresRepos } from "./modules/stores/wiring.js";
 import { createSystemRepos } from "./modules/system/wiring.js";
 import type { SystemRepos } from "./modules/system/wiring.js";
 import { createTournamentsRepos } from "./modules/tournaments/wiring.js";
@@ -44,6 +46,7 @@ export type Repos = CandidatesRepos &
   MetaRepos &
   ScanRepos &
   StageRepos &
+  StoresRepos &
   SystemRepos &
   TournamentsRepos &
   UsersRepos;
@@ -104,6 +107,7 @@ function buildRepos(db: Kysely<Database>, caches: CatalogCaches): Repos {
     createMetaRepos(db, (trx) => (trx === db ? repos : buildRepos(trx, caches))),
     createScanRepos(db),
     createStageRepos(db),
+    createStoresRepos(db),
     createSystemRepos(db),
     createTournamentsRepos(db),
     createUsersRepos(db),

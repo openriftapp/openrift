@@ -45,7 +45,7 @@ import {
   triageCountSelections,
 } from "./meta-sync-buckets.js";
 import type { MirrorUpsertResult } from "./mirror-upsert.js";
-import { upsertMirrorRows } from "./mirror-upsert.js";
+import { compareKeys, upsertMirrorRows } from "./mirror-upsert.js";
 
 type PlayriftboundEventRow = Selectable<PlayriftboundEventsTable>;
 
@@ -198,7 +198,8 @@ export function playriftboundEventsRepo(db: Kysely<Database>) {
           byId.set(row.id, row);
         }
       }
-      for (const batch of rowBatches([...byId.values()])) {
+      const ordered = [...byId.values()].toSorted((a, b) => compareKeys(a.id, b.id));
+      for (const batch of rowBatches(ordered)) {
         await db
           .insertInto("playriftboundOrganizers")
           .values(batch)

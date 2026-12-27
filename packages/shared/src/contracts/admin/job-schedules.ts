@@ -34,6 +34,7 @@ export const SCHEDULED_JOB_KINDS = [
   META_SOURCE_JOB_KINDS.playriftbound.sync,
   META_SOURCE_JOB_KINDS.playriftbound.recheck,
   JOB_KIND.metaInferSlots,
+  JOB_KIND.matchStores,
   JOB_KIND.rebuildScanBank,
 ] as const;
 

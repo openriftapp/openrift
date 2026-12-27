@@ -1,0 +1,195 @@
+import type { Insertable, Kysely, Selectable, SqlBool } from "kysely";
+import { sql } from "kysely";
+
+import type { Database } from "../../../db/tables.js";
+import type { StoresTable } from "../../../db/tables/stores.js";
+import { keyBatches, rowBatches } from "../../../lib/bind-batches.js";
+import { lockKey } from "../../../repositories/query-helpers.js";
+
+export type StoreSource = "playriftbound" | "uvsgames" | "playloltcg";
+
+/** One platform's record of a store. */
+export interface StoreSourceRow {
+  source: StoreSource;
+  sourceId: string;
+  storeId: string | null;
+  name: string;
+  address: string | null;
+  city: string | null;
+  /** ISO 3166-1 alpha-2 */
+  country: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  website: string | null;
+  email: string | null;
+}
+
+export type StoreFacts = Pick<
+  Selectable<StoresTable>,
+  "name" | "address" | "city" | "country" | "latitude" | "longitude" | "website"
+>;
+
+export type StoreRow = StoreFacts & Pick<Selectable<StoresTable>, "id" | "slug">;
+
+export type NewStore = StoreFacts & Pick<Insertable<StoresTable>, "slug">;
+
+const FACT_COLUMNS = [
+  "name",
+  "address",
+  "city",
+  "country",
+  "latitude",
+  "longitude",
+  "website",
+] as const;
+
+const PLATFORM_TABLE: Record<StoreSource, string> = {
+  playriftbound: "playriftbound_organizers",
+  uvsgames: "uvsgames_stores",
+  playloltcg: "playloltcg_shops",
+};
+
+export function storesRepo(db: Kysely<Database>) {
+  return {
+    /** Call inside a transaction. */
+    lockMatching(): Promise<void> {
+      return lockKey(db, "stores:match");
+    },
+
+    async sourceRecords(): Promise<StoreSourceRow[]> {
+      const [playriftbound, uvsgames, playloltcg] = await Promise.all([
+        db
+          .selectFrom("playriftboundOrganizers")
+          .select(["id", "storeId", "name", "address", "city", "latitude", "longitude"])
+          .select(["website", "email"])
+          .orderBy("id")
+          .execute(),
+        db
+          .selectFrom("uvsgamesStores as s")
+          .select(["s.id", "s.storeId", "s.name", "s.city", "s.country", "s.latitude"])
+          .select(["s.longitude", "s.website", "s.email"])
+          // A store the listing no longer carries has no address of its own, only its events do.
+          .select((eb) =>
+            eb.fn
+              .coalesce(
+                "s.address",
+                eb
+                  .selectFrom("uvsgamesEvents as e")
+                  .select("e.location")
+                  .whereRef("e.storeId", "=", "s.id")
+                  .where("e.location", "is not", null)
+                  .orderBy(sql`e.start_at > now()`)
+                  .orderBy("e.startAt", "desc")
+                  .orderBy("e.externalId")
+                  .limit(1),
+              )
+              .as("address"),
+          )
+          .orderBy("s.id")
+          .execute(),
+        db
+          .selectFrom("playloltcgShops")
+          .select(["id", "storeId", "name", "address", "city", "latitude", "longitude"])
+          .orderBy("id")
+          .execute(),
+      ]);
+      return [
+        ...playriftbound.map(({ id, ...row }) => ({
+          ...row,
+          source: "playriftbound" as const,
+          sourceId: id,
+          country: null,
+        })),
+        ...uvsgames.map(({ id, ...row }) => ({
+          ...row,
+          source: "uvsgames" as const,
+          sourceId: String(id),
+        })),
+        ...playloltcg.map(({ id, ...row }) => ({
+          ...row,
+          source: "playloltcg" as const,
+          sourceId: String(id),
+          country: "CN",
+          website: null,
+          email: null,
+        })),
+      ];
+    },
+
+    listStores(): Promise<StoreRow[]> {
+      return db
+        .selectFrom("stores")
+        .select(["id", "slug", ...FACT_COLUMNS])
+        .execute();
+    },
+
+    async redirectedSlugs(): Promise<string[]> {
+      const rows = await db.selectFrom("storeSlugRedirects").select("slug").execute();
+      return rows.map((row) => row.slug);
+    },
+
+    async createStores(stores: readonly NewStore[]): Promise<Map<string, string>> {
+      const ids = new Map<string, string>();
+      for (const batch of rowBatches(stores)) {
+        const rows = await db
+          .insertInto("stores")
+          .values(batch)
+          .returning(["id", "slug"])
+          .execute();
+        for (const row of rows) {
+          ids.set(row.slug, row.id);
+        }
+      }
+      return ids;
+    },
+
+    async updateFacts(id: string, facts: StoreFacts): Promise<void> {
+      await db.updateTable("stores").set(facts).where("id", "=", id).execute();
+    },
+
+    /** Points platform records at their store; `sourceIds` are keys of that platform's table. */
+    async assignRecords(
+      source: StoreSource,
+      links: readonly { sourceId: string; storeId: string }[],
+    ): Promise<void> {
+      const table = sql.table(PLATFORM_TABLE[source]);
+      const ordered = links.toSorted((a, b) => (a.sourceId < b.sourceId ? -1 : 1));
+      for (const batch of keyBatches(ordered)) {
+        // Locked in key order first: a platform sync writes the same rows in batches.
+        await sql`
+          select 1 from ${table} where id::text = any (${batch.map((link) => link.sourceId)}::text[])
+          order by id for update
+        `.execute(db);
+        const values = sql.join(
+          batch.map((link) => sql`(${link.sourceId}::text, ${link.storeId}::uuid)`),
+        );
+        await sql`
+          update ${table} t set store_id = v.store_id
+          from (values ${values}) as v (source_id, store_id)
+          where t.id::text = v.source_id and t.store_id is distinct from v.store_id
+        `.execute(db);
+      }
+    },
+
+    /** Moves every record and slug of the merged stores to `intoId`, then deletes them. */
+    async mergeStores(intoId: string, mergedIds: readonly string[]): Promise<void> {
+      const inMerged = sql<SqlBool>`store_id = any (${mergedIds}::uuid[])`;
+      for (const table of [
+        "playriftboundOrganizers",
+        "uvsgamesStores",
+        "playloltcgShops",
+        "storeSlugRedirects",
+      ] as const) {
+        await db.updateTable(table).set({ storeId: intoId }).where(inMerged).execute();
+      }
+      await sql`
+        insert into store_slug_redirects (slug, store_id)
+        select slug, ${intoId}::uuid from stores where id = any (${mergedIds}::uuid[])
+      `.execute(db);
+      await db
+        .deleteFrom("stores")
+        .where(sql<SqlBool>`id = any (${mergedIds}::uuid[])`)
+        .execute();
+    },
+  };
+}
