@@ -16,7 +16,7 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
-    "@fontsource/chakra-petch": "5.3.1",
+    "@fontsource/chakra-petch": "6.0.1",
     "@openrift/shared": "workspace:*",
     "@piltoverarchive/riftbound-deck-codes": "1.7.0"
   },

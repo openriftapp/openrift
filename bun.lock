@@ -87,7 +87,7 @@
       "name": "extension",
       "version": "0.6.0",
       "dependencies": {
-        "@fontsource/chakra-petch": "5.3.1",
+        "@fontsource/chakra-petch": "6.0.1",
         "@openrift/shared": "workspace:*",
         "@piltoverarchive/riftbound-deck-codes": "1.7.0",
       },
@@ -111,11 +111,11 @@
         "@dnd-kit/modifiers": "9.0.0",
         "@dnd-kit/sortable": "10.0.0",
         "@dnd-kit/utilities": "3.2.2",
-        "@fontsource-variable/hanken-grotesk": "5.3.1",
-        "@fontsource-variable/roboto-condensed": "5.3.1",
-        "@fontsource/chakra-petch": "5.3.1",
-        "@fontsource/kanit": "5.3.1",
-        "@fontsource/roboto": "5.3.1",
+        "@fontsource-variable/hanken-grotesk": "6.0.1",
+        "@fontsource-variable/roboto-condensed": "6.0.1",
+        "@fontsource/chakra-petch": "6.0.1",
+        "@fontsource/kanit": "6.0.1",
+        "@fontsource/roboto": "6.0.1",
         "@inlang/paraglide-js": "3.5.1",
         "@inlang/paraglide-js-react": "1.0.5",
         "@openrift/shared": "workspace:*",
@@ -493,15 +493,15 @@
 
     "@fluent/syntax": ["@fluent/syntax@0.19.0", "", {}, "sha512-5D2qVpZrgpjtqU4eNOcWGp1gnUCgjfM+vKGE2y03kKN6z5EBhtx0qdRFbg8QuNNj8wXNoX93KJoYb+NqoxswmQ=="],
 
-    "@fontsource-variable/hanken-grotesk": ["@fontsource-variable/hanken-grotesk@5.3.1", "", {}, "sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA=="],
+    "@fontsource-variable/hanken-grotesk": ["@fontsource-variable/hanken-grotesk@6.0.1", "", {}, "sha512-UEqBEkKoF7NM4wkTRtBJYsZAXkqSqa38mwwrQ0dY69eccSXn4m52SxEp7fPezRdn1u93+sv7DgLQHWBJQClyEg=="],
 
-    "@fontsource-variable/roboto-condensed": ["@fontsource-variable/roboto-condensed@5.3.1", "", {}, "sha512-nekdxeuiXY8yn0BJeqZ59PE/AdLe5fw5RgtcmhD7vUmACiemunqabPQIbu2b6uZAMG01U6cgKzBs5X8qa0X1mA=="],
+    "@fontsource-variable/roboto-condensed": ["@fontsource-variable/roboto-condensed@6.0.1", "", {}, "sha512-pBglPKRH7U/QSh2lSJYGCwDHfMLGUzxLKroD/9fcqQphexSxiT9vvj8nELJcjAHxaHvt7hkz2lDd8rPlu4dTtg=="],
 
-    "@fontsource/chakra-petch": ["@fontsource/chakra-petch@5.3.1", "", {}, "sha512-iaiiswPq+z+jp4eNJBheTqhEnU3ykOHTqHBVYqk/g1qOJBfWAFdzTR7d1iFGmL38ZEFdNIPw7PbYkADYdwb7UA=="],
+    "@fontsource/chakra-petch": ["@fontsource/chakra-petch@6.0.1", "", {}, "sha512-d4Krnj4F4/M61a5+GzKh6HjOEmWXk0nsSBTrbv11YaT7YQ3PDy3wqcwTdieuebUcJ5FabipGKSmAvrrhahh1zw=="],
 
-    "@fontsource/kanit": ["@fontsource/kanit@5.3.1", "", {}, "sha512-EI7GQXHgQGWoTPctXLpnEyD9qSaueDLCzEyOUzmaHfVmsR1OAy6JVsf8zeXYPJviuAs1O3AKZBNOsKm13xWNUQ=="],
+    "@fontsource/kanit": ["@fontsource/kanit@6.0.1", "", {}, "sha512-Du+7+qEez285ck4hKJ0VCu4EcPn05/O095tSf6AFkBXRc/HoRwWOKHuHCGq8SkFYD2RADNnAgzsD0xuq8sO0nw=="],
 
-    "@fontsource/roboto": ["@fontsource/roboto@5.3.1", "", {}, "sha512-tkzW42hwQnrcWdr3yjZldgTslD3z9l8z93BE478r/hAWTDKoq4fZR6tgAaGVheYH8j+M/ffa8R8iaDPsau2fyw=="],
+    "@fontsource/roboto": ["@fontsource/roboto@6.0.1", "", {}, "sha512-vdcvuq21Y9QqxGDDIbS/vMvTO/XtuaTmDawxeHVno6xX2gTKclNu6JFJZchD+PIgaja1Gh+LUezJVy9A0xLAZA=="],
 
     "@fregante/relaxed-json": ["@fregante/relaxed-json@2.0.0", "", {}, "sha512-PyUXQWB42s4jBli435TDiYuVsadwRHnMc27YaLouINktvTWsL3FcKrRMGawTayFk46X+n5bE23RjUTWQwrukWw=="],
 
