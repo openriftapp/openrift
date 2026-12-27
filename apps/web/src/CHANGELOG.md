@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27
+
+### Other
+
+- fix(Meta): **Missing event countries** — about 3,700 events without a country, many of them in the UK and Croatia, now show one and appear in the country filter.
+
 ## 2026-12-23
 
 ### Other

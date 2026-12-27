@@ -114,6 +114,33 @@ const UNMAPPED_LISTING = {
   eventConfigurationTemplate: null,
 };
 
+describe("uvsgames event country", () => {
+  async function factsAt(location: string | null, storeCountry: string | null) {
+    const repos = uvsgamesRepos(() =>
+      Promise.resolve({ ...UNMAPPED_LISTING, location, storeCountry }),
+    );
+    const formatMappings = new Map([["arenabrawl", "constructed"]]);
+    const facts = await factsFor(repos, "uvsgames", "e-1", { ...CONTEXT, formatMappings });
+    return facts?.event;
+  }
+
+  it("prefers the event's address, since an organizer can run events abroad", async () => {
+    expect(await factsAt("Messepiazza 1, 70629 Stuttgart, Germany", "US")).toMatchObject({
+      country: "DE",
+    });
+  });
+
+  it("falls back to the store's country when the address names none", async () => {
+    expect(await factsAt("Rua José Lucas, 255", "BR")).toMatchObject({ country: "BR" });
+    expect(await factsAt(null, null)).toMatchObject({ country: null });
+  });
+
+  it("keeps the address as the source published it", async () => {
+    const label = "50 Church Street\nBLACKBURN\nBB1 5AL\nUNITED KINGDOM";
+    expect(await factsAt(label, null)).toMatchObject({ country: "GB", location: label });
+  });
+});
+
 describe("source reads for the admin views", () => {
   it("reads an unmapped format as no facts and no standings", async () => {
     const repos = uvsgamesRepos(() => Promise.resolve(UNMAPPED_LISTING));

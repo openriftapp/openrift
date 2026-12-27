@@ -33,6 +33,7 @@ function row(overrides: Partial<UvsgamesCoverageRow> = {}): UvsgamesCoverageRow 
     storeId: 19_428,
     storeName: "The Rift Room",
     storeDisplayName: "The Rift Room",
+    storeCountry: null,
     location: "Piltover, Valoran",
     timezone: "America/New_York",
     contentHash: "abc",

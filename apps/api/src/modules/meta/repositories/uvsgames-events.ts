@@ -94,6 +94,8 @@ export interface UvsgamesListRow extends UvsgamesEventRow {
   metaEventId: string | null;
   metaEventSlug: string | null;
   storeDisplayName: string | null;
+  /** ISO 3166-1 alpha-2 */
+  storeCountry: string | null;
   nextCheckAt: Date | null;
   checkStage: number;
 }
@@ -190,6 +192,7 @@ export function uvsgamesEventsRepo(db: Kysely<Database>) {
 
   const joinedColumns = [
     sql<string | null>`coalesce(s.name, c.store_name)`.as("storeDisplayName"),
+    sql<string | null>`s.country`.as("storeCountry"),
     sql<Date | null>`ck.next_check_at`.as("nextCheckAt"),
     sql<number>`coalesce(ck.check_stage, 0)`.as("checkStage"),
   ];

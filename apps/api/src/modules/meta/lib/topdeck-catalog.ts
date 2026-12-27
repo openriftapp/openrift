@@ -2,10 +2,10 @@ import type { DeckZone } from "@openrift/shared/types/enums";
 import { WellKnown } from "@openrift/shared/well-known";
 import { inferZone } from "@openrift/shared/zone-inference";
 
+import { countryFromAddress } from "../../../lib/address-country.js";
 import { stableKey } from "../../../lib/hash.js";
 import { coord, count, record, text } from "../../../lib/json-coerce.js";
 import { META_NAME_MAX, META_PLAYER_NAME_MAX } from "../../../lib/meta-name-limits.js";
-import { countryFromAddress } from "./meta-event-classify.js";
 
 /**
  * Reading topdeck.gg's tournament search into the shapes `topdeck_*` stores.
@@ -181,8 +181,6 @@ export function projectTournament(raw: unknown): TopdeckTournamentProjection | n
     teamSize: count(row.teamSize),
     city: text(eventData.city),
     state: text(eventData.state),
-    // The source names the country in full where it names one at all, so both
-    // it and the address go through the same trailing-name reader.
     country: countryFromAddress(text(eventData.country)) ?? countryFromAddress(address),
     address: address === null ? null : address.slice(0, MAX_ADDRESS),
     longitude: coord(eventData.lng),

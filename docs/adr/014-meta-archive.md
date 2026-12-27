@@ -108,7 +108,7 @@ Events have their own page, slug, and permalink. Fields:
 - `organizer text`: nullable, free text (e.g. "Riot Games", "LGS Berlin").
 - `notes text`: nullable markdown, 4 000 char max, shown on the event page.
 - `tier text`: NOT NULL, one of `premier` / `competitive` / `local`, default `local`. How much the event counts for. The source's event template sets a floor where one is mapped, a field at or above `meta_sync_settings.competitive_player_floor` (128 by default) raises it to `competitive`, and the value is editable per event.
-- `country text`: nullable, ISO 3166-1 alpha-2, parsed from the venue address.
+- `country text`: nullable, ISO 3166-1 alpha-2, read from the venue address (`lib/address-country.ts`, any layout or language the sources use). An organizer can run events abroad, so its own country is only the fallback, for uvsgames. The address itself is stored as published.
 - `location text`: nullable, 500 char max, the venue address as the source published it.
 - `created_at`, `updated_at timestamptz`.
 
