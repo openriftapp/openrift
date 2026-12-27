@@ -34,7 +34,7 @@
     "hono-rate-limiter": "0.5.5",
     "kysely": "0.29.10",
     "kysely-postgres-js": "5.1.0",
-    "nodemailer": "10.6.11",
+    "nodemailer": "11.4.1",
     "onnxruntime-node": "1.31.1",
     "postgres": "4.4.0",
     "prom-client": "15.1.3",
