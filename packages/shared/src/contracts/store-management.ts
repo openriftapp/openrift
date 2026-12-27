@@ -19,6 +19,7 @@ export const httpsUrlSchema = z.url({ protocol: /^https$/u, hostname: z.regexes.
 const websiteSchema = z.url({ protocol: /^https?$/u, hostname: z.regexes.domain }).max(500);
 
 export const storeClaimStatusSchema = z.enum(["pending", "approved", "rejected"]);
+export const storeClaimAnswerSchema = z.enum(["confirmed", "denied"]);
 
 export const myStoresResponseSchema = z.object({
   stores: z.array(z.object({ slug: z.string(), name: z.string(), city: z.string().nullable() })),
@@ -68,7 +69,7 @@ export const storeClaimConfirmationSchema = z.object({
   storeName: z.string(),
   claimantName: z.string().nullable(),
   message: z.string(),
-  answer: z.enum(["confirmed", "denied"]).nullable(),
+  answer: storeClaimAnswerSchema.nullable(),
 });
 
 const claimErrors = {
@@ -226,5 +227,5 @@ export const storeClaimConfirmationContract = {
     .route({ method: "POST", path: CONFIRMATION_PATH, tags: [TAG], successStatus: 204 })
     .meta({ auth: "public" })
     .errors(LINK_NOT_FOUND)
-    .input(tokenParam.extend({ answer: z.enum(["confirmed", "denied"]) })),
+    .input(tokenParam.extend({ answer: storeClaimAnswerSchema })),
 };

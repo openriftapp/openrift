@@ -152,7 +152,11 @@ describe.skipIf(!ctx)("storePagesRepo (integration)", () => {
 
   it("finds the closest stores first, those with events ahead before the rest", async () => {
     const place = { latitude: -48.876, longitude: -123.393 };
-    await db.updateTable("stores").set(place).where("id", "=", storeId).execute();
+    await db
+      .updateTable("stores")
+      .set({ ...place, isAddressHidden: false })
+      .where("id", "=", storeId)
+      .execute();
     const quiet = await db
       .insertInto("stores")
       .values([

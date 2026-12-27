@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { authedRoute } from "../_base.js";
+import { storeClaimAnswerSchema } from "../store-management.js";
 
 const TAG = "Admin - Stores";
 const claimIdParam = z.object({ id: z.uuid() });
@@ -34,7 +35,7 @@ export const adminStoreClaimSchema = z.object({
     .object({
       email: z.string(),
       sentAt: z.string(),
-      answer: z.enum(["confirmed", "denied"]).nullable(),
+      answer: storeClaimAnswerSchema.nullable(),
       answeredAt: z.string().nullable(),
     })
     .nullable(),
