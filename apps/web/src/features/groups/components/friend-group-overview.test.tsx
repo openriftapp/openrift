@@ -271,18 +271,18 @@ describe("OverviewContent shop rail", () => {
     };
     renderOverview("member");
     expect(screen.queryByText("Last Week Night")).toBeNull();
-    expect(screen.getByText(/Nothing listed at your shops in the next 14 days/u)).toBeVisible();
+    expect(screen.getByText(/Nothing listed at your stores in the next 14 days/u)).toBeVisible();
   });
 
   it("says so when the linked shops have nothing coming up", () => {
     currentShopEvents = { items: [], shops, horizonDays: 14, pastDays: 30 };
     renderOverview("member");
-    expect(screen.getByText(/Nothing listed at your shops in the next 14 days/u)).toBeVisible();
+    expect(screen.getByText(/Nothing listed at your stores in the next 14 days/u)).toBeVisible();
   });
 
   it("nudges an admin to link the first shop", () => {
     renderOverview("owner");
-    expect(screen.getByRole("link", { name: /Link a shop/u })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Link a store/u })).toHaveAttribute(
       "href",
       "/groups/bothfeld/manage",
     );
@@ -290,8 +290,8 @@ describe("OverviewContent shop rail", () => {
 
   it("hides the rail from a member while no shop is linked", () => {
     renderOverview("member");
-    expect(screen.queryByText(/No shop linked yet/u)).toBeNull();
-    expect(screen.queryByText(/Next at your shops/u)).toBeNull();
+    expect(screen.queryByText(/No store linked yet/u)).toBeNull();
+    expect(screen.queryByText(/Next at your stores/u)).toBeNull();
   });
 });
 

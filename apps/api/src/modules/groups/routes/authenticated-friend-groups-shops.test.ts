@@ -80,6 +80,7 @@ describe("friend-group shops route", () => {
           Promise.resolve([
             {
               storeId: STORE,
+              storeSlug: "funtainment-berlin",
               name: "FUNtainment Berlin",
               location: "79-83 Frankfurter Allee, Berlin, 10247, DE",
               upcomingCount: 8,
@@ -96,6 +97,7 @@ describe("friend-group shops route", () => {
       items: [
         {
           storeId: STORE,
+          storeSlug: "funtainment-berlin",
           name: "FUNtainment Berlin",
           location: "79-83 Frankfurter Allee, Berlin, 10247, DE",
           upcomingCount: 8,

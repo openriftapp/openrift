@@ -13,6 +13,8 @@ export interface StoresTable {
   latitude: number | null;
   longitude: number | null;
   website: string | null;
+  isHidden: Generated<boolean>;
+  isAddressHidden: Generated<boolean>;
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
 }

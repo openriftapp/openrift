@@ -43,6 +43,7 @@ function input(overrides: Partial<SitemapInput> = {}): SitemapInput {
       metaDecks: [{ slug: "aB3dE5gH7jK9", updatedAt: "2026-08-27T10:00:00.000Z" }],
       metaLegends: [{ slug: "kennen-heart-of-the-tempest", updatedAt: "2026-08-28T10:00:00.000Z" }],
       metaPlayers: [{ slug: "u364017", updatedAt: "2026-08-29T10:00:00.000Z" }],
+      stores: [{ slug: "bandle-cards", updatedAt: "2026-08-30T10:00:00.000Z" }],
       rules: [
         {
           kind: "core",
@@ -75,6 +76,7 @@ describe("renderSitemapIndex", () => {
       "https://example.test/sitemap-meta-decks.xml",
       "https://example.test/sitemap-meta-legends.xml",
       "https://example.test/sitemap-meta-players.xml",
+      "https://example.test/sitemap-stores.xml",
     ]);
   });
 

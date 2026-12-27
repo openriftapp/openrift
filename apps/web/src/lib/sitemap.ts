@@ -53,7 +53,14 @@ export interface SitemapInput {
   helpArticles: readonly HelpArticle[];
 }
 
-const SECTIONS = ["site", "meta-events", "meta-decks", "meta-legends", "meta-players"] as const;
+const SECTIONS = [
+  "site",
+  "meta-events",
+  "meta-decks",
+  "meta-legends",
+  "meta-players",
+  "stores",
+] as const;
 
 export type SitemapSection = (typeof SECTIONS)[number];
 
@@ -149,6 +156,7 @@ const SECTION_URLS: Record<SitemapSection, (input: SitemapInput) => SitemapUrl[]
   "meta-decks": ({ data }) => entryUrls("/meta/decks", data.metaDecks),
   "meta-legends": ({ data }) => entryUrls("/meta/legends", data.metaLegends),
   "meta-players": ({ data }) => entryUrls("/meta/players", data.metaPlayers),
+  stores: ({ data }) => entryUrls("/stores", data.stores),
 };
 
 export function sitemapSectionFiles(section: SitemapSection, input: SitemapInput): SitemapUrl[][] {

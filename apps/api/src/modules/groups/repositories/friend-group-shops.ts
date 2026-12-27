@@ -4,18 +4,24 @@ import { sql } from "kysely";
 import type { Database } from "../../../db/tables.js";
 import { containsPattern } from "../../../lib/like-pattern.js";
 import { lockKey } from "../../../repositories/query-helpers.js";
+import {
+  ALSO_ON_PLAYRIFTBOUND,
+  HIDES_ADDRESS,
+  PUBLIC_LOCATION,
+} from "../../../repositories/store-events.js";
 
 export type ShopEventSource = "uvsgames" | "playriftbound";
 
 export interface GroupShopRow {
   storeId: string;
+  storeSlug: string | null;
   name: string;
   location: string | null;
   upcomingCount: number;
   nextEventAt: Date | null;
 }
 
-export type ShopSearchRow = Omit<GroupShopRow, "nextEventAt">;
+export type ShopSearchRow = Omit<GroupShopRow, "nextEventAt" | "storeSlug">;
 
 export interface ShopEventRow {
   source: ShopEventSource;
@@ -45,17 +51,6 @@ function byStart<T extends { startAt: Date; externalId: string }>(a: T, b: T): n
   return a.startAt.getTime() - b.startAt.getTime() || a.externalId.localeCompare(b.externalId);
 }
 
-/**
- * Whether the uvsgames event `e` of the record `us` is also listed on
- * playriftbound: the same store and minute, under a name with something in common.
- */
-const ALSO_ON_PLAYRIFTBOUND = sql<SqlBool>`exists (
-  select 1 from playriftbound_organizers po
-    join playriftbound_events pe on pe.organizer_id = po.id
-   where po.store_id = us.store_id and pe.start_at = e.start_at
-     and pe.missing_since is null and similarity(pe.name, e.name) >= 0.2
-)`;
-
 /** Every listed event ahead, with its store, on every platform. */
 const UPCOMING = sql<{ storeId: string; startAt: Date }>`(
   select us.store_id, e.start_at
@@ -64,7 +59,7 @@ const UPCOMING = sql<{ storeId: string; startAt: Date }>`(
   union all
   select o.store_id, e.start_at
     from playriftbound_events e join playriftbound_organizers o on o.id = e.organizer_id
-   where e.start_at >= now() and e.missing_since is null
+   where e.start_at >= now() and e.missing_since is null and e.is_listed
 )`;
 
 export function friendGroupShopsRepo(db: Kysely<Database>) {
@@ -91,7 +86,9 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
           "e.endAtEstimate as endAtEstimate",
           "s.id as storeId",
           "s.name as storeName",
-          "e.location as location",
+          sql<string | null>`case when ${HIDES_ADDRESS} then s.city else e.location end`.as(
+            "location",
+          ),
           "e.eventFormat as eventFormat",
         ])
         .where("fgs.groupId", "=", groupId)
@@ -111,11 +108,14 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
           "e.startAt as startAt",
           "s.id as storeId",
           "s.name as storeName",
-          "o.address as location",
+          sql<string | null>`case when ${HIDES_ADDRESS} then s.city else o.address end`.as(
+            "location",
+          ),
           "e.format as eventFormat",
         ])
         .where("fgs.groupId", "=", groupId)
         .where("e.missingSince", "is", null)
+        .where("e.isListed", "=", true)
         .where(sql<SqlBool>`e.start_at >= now() - make_interval(days => ${pastDays})`)
         .where(future)
         .execute(),
@@ -138,8 +138,9 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
         .leftJoin(UPCOMING.as("u"), "u.storeId", "s.id")
         .select((eb) => [
           "s.id as storeId",
+          sql<string | null>`case when s.is_hidden then null else s.slug end`.as("storeSlug"),
           "s.name as name",
-          "s.address as location",
+          PUBLIC_LOCATION.as("location"),
           sql<number>`count(u.start_at)::int`.as("upcomingCount"),
           eb.fn.min<Date | null>("u.startAt").as("nextEventAt"),
         ])
@@ -173,14 +174,15 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
         .select([
           "s.id as storeId",
           "s.name as name",
-          "s.address as location",
+          PUBLIC_LOCATION.as("location"),
           sql<number>`count(*)::int`.as("upcomingCount"),
         ])
+        .where("s.isHidden", "=", false)
         .where((eb) =>
           eb.or([
             eb("s.name", "ilike", pattern),
             eb("s.city", "ilike", pattern),
-            eb("s.address", "ilike", pattern),
+            eb.and([eb("s.isAddressHidden", "=", false), eb("s.address", "ilike", pattern)]),
             eb(
               "s.id",
               "in",
@@ -228,6 +230,7 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
         .selectFrom("stores")
         .select("id")
         .where("id", "=", storeId)
+        .where("isHidden", "=", false)
         .executeTakeFirst();
       return row !== undefined;
     },

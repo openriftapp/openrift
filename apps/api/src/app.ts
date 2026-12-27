@@ -46,6 +46,7 @@ import { mountMetaSubmissionsMiddleware } from "./modules/meta/routes/authentica
 import { mountScanReportsMiddleware } from "./modules/scan/routes/authenticated-scan-reports.js";
 import { mountBoardStatesRateLimit } from "./modules/stage/routes/authenticated-board-states-rate-limit.js";
 import { tierListImageRoute } from "./modules/stage/routes/authenticated-tier-list-image.js";
+import { publicStoreCalendarRoute } from "./modules/stores/routes/public-store-calendar.js";
 import { mountAdminSentryTest } from "./modules/system/routes/admin-sentry-test.js";
 import { healthRoute } from "./modules/system/routes/public-health.js";
 import { publicOembedRoute } from "./modules/system/routes/public-oembed.js";
@@ -373,6 +374,7 @@ export function createApp(deps: AppDeps) {
     .route("/api/v1", sentryTunnelRoute)
     .route("/api/v1", unsubscribeOneClickRoute)
     .route("/api/v1", publicFriendGroupCalendarFeedsRoute)
+    .route("/api/v1", publicStoreCalendarRoute)
     .route("/api/v1", listImageRoute)
     .route("/api/v1", collectionImageRoute)
     .route("/api/v1", deckImageRoute)

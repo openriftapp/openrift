@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict IUafheAS9GaAo9eRdbeajwgbbad2vfXv41581I5b4deGE4lfqpI96OOBOGlmANe
+\restrict 5TPo5fJGvaH1aRnTqdHF6HNS1BD06xnMVQGt492yVf4zxCdOZJ6FMJCgMtecad4
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -4488,6 +4488,8 @@ CREATE TABLE public.stores (
     website text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    is_hidden boolean DEFAULT false NOT NULL,
+    is_address_hidden boolean DEFAULT false NOT NULL,
     CONSTRAINT chk_stores_country CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text))),
     CONSTRAINT chk_stores_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
     CONSTRAINT chk_stores_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
@@ -7934,6 +7936,13 @@ CREATE INDEX idx_playloltcg_event_checks_due ON public.playloltcg_event_checks U
 --
 
 CREATE INDEX idx_playloltcg_events_page ON public.playloltcg_events USING btree (start_at DESC NULLS LAST, activity_shop_id DESC);
+
+
+--
+-- Name: idx_playloltcg_events_shop; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_playloltcg_events_shop ON public.playloltcg_events USING btree (shop_id);
 
 
 --
@@ -12013,5 +12022,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict IUafheAS9GaAo9eRdbeajwgbbad2vfXv41581I5b4deGE4lfqpI96OOBOGlmANe
+\unrestrict 5TPo5fJGvaH1aRnTqdHF6HNS1BD06xnMVQGt492yVf4zxCdOZJ6FMJCgMtecad4
 

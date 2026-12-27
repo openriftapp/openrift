@@ -12,6 +12,7 @@ describe("presentGroupShop", () => {
   it("renders the next listing as an ISO instant", () => {
     const shop = {
       storeId: STORE_ID,
+      storeSlug: "funtainment-berlin",
       name: "FUNtainment Berlin",
       location: "79-83 Frankfurter Allee, Berlin, 10247, DE",
       upcomingCount: 8,
@@ -24,6 +25,7 @@ describe("presentGroupShop", () => {
 
   it("keeps a shop with nothing listed", () => {
     const shop = presentGroupShop({
+      storeSlug: "bandle-cards",
       storeId: STORE_ID,
       name: "Dice Heart",
       location: null,

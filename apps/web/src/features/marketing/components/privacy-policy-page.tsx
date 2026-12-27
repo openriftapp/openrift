@@ -73,6 +73,10 @@ export function PrivacyPolicyPage() {
       <p>{m.privacy_extension_p1()}</p>
       <p>{m.privacy_extension_p2()}</p>
 
+      <h2>{m.privacy_stores_heading()}</h2>
+      <p>{m.privacy_stores_p1()}</p>
+      <p>{m.privacy_stores_p2()}</p>
+
       <h2>{m.privacy_rights_heading()}</h2>
       <p>{m.privacy_rights_intro()}</p>
       <ul>

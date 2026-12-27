@@ -43,6 +43,7 @@ const PREFIX_PATHS = [
   "/products/",
   "/help/",
   "/meta/",
+  "/stores/",
   "/decks/share/",
   "/collections/share/",
   "/lists/share/",

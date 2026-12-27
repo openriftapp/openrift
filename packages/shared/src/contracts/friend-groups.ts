@@ -138,6 +138,7 @@ export const friendGroupLinkShopSchema = z.object({
 
 export const friendGroupShopResponseSchema = z.object({
   storeId: z.string(),
+  storeSlug: z.string().nullable(),
   name: z.string(),
   location: z.string().nullable(),
   upcomingCount: z.number().int(),
@@ -725,8 +726,8 @@ export const friendGroupsContract = {
   linkShop: authedRoute
     .route({ method: "POST", path: `${FG}/{slug}/shops`, tags: [TAG], successStatus: 204 })
     .errors({
-      NOT_FOUND: { message: "Group or shop not found" },
-      CONFLICT: { message: "Shop limit reached" },
+      NOT_FOUND: { message: "Group or store not found" },
+      CONFLICT: { message: "Store limit reached" },
     })
     .input(withParams(friendGroupSlugParamSchema, friendGroupLinkShopSchema)),
   unlinkShop: authedRoute
@@ -736,7 +737,7 @@ export const friendGroupsContract = {
       tags: [TAG],
       successStatus: 204,
     })
-    .errors({ NOT_FOUND: { message: "Group or shop not found" } })
+    .errors({ NOT_FOUND: { message: "Group or store not found" } })
     .input(friendGroupSlugAndStoreIdParamSchema),
   shopEvents: authedRoute
     .route({ method: "GET", path: `${FG}/{slug}/shop-events`, tags: [TAG] })

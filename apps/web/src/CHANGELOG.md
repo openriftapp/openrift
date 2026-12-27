@@ -4,8 +4,9 @@
 
 ### Highlights
 
-- feat(Groups): **One entry per shop** — a group follows a shop once and sees its events from UVS Games and PlayRiftbound together.
-- feat(Groups): **Shop events months ahead** — a subscribed shop calendar shows every PlayRiftbound event a shop has listed, where it used to stop after two weeks.
+- feat(App): **A page for every store** — see a store's address, upcoming Riftbound events and past results on one page, and add its events to your calendar without an account. Archived events link to the store that ran them.
+- feat(Groups): **One entry per store** — a group follows a store once and sees its events from UVS Games and PlayRiftbound together.
+- feat(Groups): **Store events months ahead** — a subscribed store calendar shows every PlayRiftbound event a store has listed, where it used to stop after two weeks.
 
 ### Other
 

@@ -42,15 +42,15 @@ beforeEach(() => {
 async function openSearch() {
   const user = userEvent.setup();
   render(<ShopsPanel slug="crew" />);
-  await user.click(screen.getByRole("combobox", { name: /Add shop/u }));
-  return { user, input: await screen.findByPlaceholderText("Search by shop or town") };
+  await user.click(screen.getByRole("combobox", { name: /Add store/u }));
+  return { user, input: await screen.findByPlaceholderText("Search by store or town") };
 }
 
 describe("ShopsPanel shop search", () => {
   it("asks for a shop or town name before searching", async () => {
     await openSearch();
 
-    expect(await screen.findByText("Type a shop or town name")).toBeInTheDocument();
+    expect(await screen.findByText("Type a store or town name")).toBeInTheDocument();
   });
 
   it("links the shop picked with the arrow keys", async () => {
@@ -80,12 +80,12 @@ describe("ShopsPanel shop search", () => {
 
     await user.type(input, "zaun");
 
-    expect(await screen.findByText("No shop with upcoming Riftbound events")).toBeInTheDocument();
+    expect(await screen.findByText("No store with upcoming Riftbound events")).toBeInTheDocument();
   });
 
   it("shows the plus icon on the add button", () => {
     render(<ShopsPanel slug="crew" />);
-    const trigger = screen.getByRole("combobox", { name: /Add shop/u });
+    const trigger = screen.getByRole("combobox", { name: /Add store/u });
     expect(trigger.querySelector("svg.lucide-plus")).not.toBeNull();
   });
 

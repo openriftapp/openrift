@@ -52,12 +52,12 @@ export const friendGroupsShopsRouter = {
     requireRole(ctx.membership, "admin");
 
     const exists = await context.repos.friendGroupShops.storeExists(input.storeId);
-    assertExisted(exists, "Shop not found");
+    assertExisted(exists, "Store not found");
     await context.transact(async (trxRepos) => {
       await trxRepos.friendGroupShops.lockShops(ctx.group.id);
       const count = await trxRepos.friendGroupShops.countShops(ctx.group.id);
       if (count >= MAX_SHOPS_PER_GROUP) {
-        throw conflict(`A group can follow at most ${MAX_SHOPS_PER_GROUP} shops`);
+        throw conflict(`A group can follow at most ${MAX_SHOPS_PER_GROUP} stores`);
       }
       await trxRepos.friendGroupShops.linkShop({ groupId: ctx.group.id, storeId: input.storeId });
     });
@@ -68,7 +68,7 @@ export const friendGroupsShopsRouter = {
     requireRole(ctx.membership, "admin");
 
     const deleted = await context.repos.friendGroupShops.unlinkShop(ctx.group.id, input.storeId);
-    assertExisted(deleted, "Shop not found");
+    assertExisted(deleted, "Store not found");
   }),
 
   shopEvents: os.shopEvents.handler(

@@ -27,6 +27,7 @@ const mockMeta = {
   phasesForEvent: vi.fn(),
   sourcesForEvent: vi.fn(),
   contributorsForEvent: vi.fn(),
+  storeSlugForEvent: vi.fn(),
   allDeckSummaries: vi.fn(),
   deckFacetCounts: vi.fn(),
   allDeckCards: vi.fn(),
@@ -213,6 +214,7 @@ beforeEach(() => {
   mockMeta.phasesForEvent.mockResolvedValue([]);
   mockMeta.sourcesForEvent.mockResolvedValue([]);
   mockMeta.contributorsForEvent.mockResolvedValue([]);
+  mockMeta.storeSlugForEvent.mockResolvedValue(null);
   mockMeta.allDeckSummaries.mockResolvedValue({
     rows: [],
     total: 0,

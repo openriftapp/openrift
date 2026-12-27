@@ -176,6 +176,26 @@ describe.skipIf(!ctx)("friendGroupShopsRepo (integration)", () => {
     expect(await repo.countShops(groupId)).toBe(0);
   });
 
+  it("gives a group no street address or page of a hidden store, and lets no new group follow it", async () => {
+    await repo.linkShop({ groupId, storeId });
+    await db
+      .updateTable("stores")
+      .set({ isHidden: true, address: "1 Secret Street, Bandle City", city: "Bandle City" })
+      .where("id", "=", storeId)
+      .execute();
+    try {
+      expect(await repo.storeExists(storeId)).toBe(false);
+      expect(await repo.listShops(groupId)).toMatchObject([
+        { storeSlug: null, location: "Bandle City" },
+      ]);
+      const feed = await repo.listFeedEvents(groupId, 30);
+      expect(new Set(feed.map((event) => event.location))).toEqual(new Set(["Bandle City"]));
+    } finally {
+      await db.updateTable("stores").set({ isHidden: false }).where("id", "=", storeId).execute();
+      await repo.unlinkShop(groupId, storeId);
+    }
+  });
+
   it("keeps following a store that is merged into another, and only once", async () => {
     const target = await db
       .insertInto("stores")

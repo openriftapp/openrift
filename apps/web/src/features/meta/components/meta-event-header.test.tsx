@@ -115,6 +115,15 @@ describe("MetaEventHeader facts", () => {
     ).toBeInTheDocument();
   });
 
+  it("links the organizer to its store page when it has one", () => {
+    renderHeader({ event: metaEvent({ storeSlug: "lgs-berlin" }) });
+    expect(screen.getByRole("link", { name: "Organized by LGS Berlin" })).toHaveAttribute(
+      "href",
+      "/stores/lgs-berlin",
+    );
+    expect(screen.getByText(/Freeform/u)).toBeInTheDocument();
+  });
+
   it("drops the organizer from the byline when no source named one", () => {
     renderHeader({ event: metaEvent({ organizer: null }) });
     expect(screen.getByText("Freeform")).toBeInTheDocument();

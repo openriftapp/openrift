@@ -293,6 +293,7 @@ export function toMetaEventDetail(
   options: {
     sources: readonly MetaEventSourceRow[];
     contributors: readonly MetaContributorRow[];
+    storeSlug: string | null;
     topFinishes?: readonly MetaEventFinish[];
   },
 ): MetaEventDetail {
@@ -302,6 +303,7 @@ export function toMetaEventDetail(
     sourceCheckedAt: isoOrNull(row.sourceCheckedAt),
     sources: options.sources.map((source) => toMetaEventSource(source)),
     contributors: options.contributors.map((contributor) => contributor.displayName),
+    storeSlug: options.storeSlug,
   };
 }
 

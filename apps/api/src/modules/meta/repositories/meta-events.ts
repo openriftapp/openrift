@@ -19,6 +19,7 @@ import { keyBatches, rowBatches } from "../../../lib/bind-batches.js";
 import { containsPattern } from "../../../lib/like-pattern.js";
 import { eventPromoteKey } from "../../../lib/meta-promote-keys.js";
 import { inTransaction, lockKey, offsetPage } from "../../../repositories/query-helpers.js";
+import { HIDES_ADDRESS } from "../../../repositories/store-events.js";
 import { citedBy, NO_PROVIDER_CITATION, PLAYED, RUNNING, TODAY, UPCOMING } from "./meta-shared.js";
 
 export type MetaEventMatchRow = Selectable<MetaEventMatchesTable>;
@@ -317,6 +318,31 @@ export function metaEventsRepo<R = never>(
 
     eventBySlug(slug: string): Promise<MetaEventRow | undefined> {
       return eventQuery().where("me.slug", "=", slug).executeTakeFirst();
+    },
+
+    async hidesAddress(id: string): Promise<boolean> {
+      const row = await db
+        .selectFrom("metaEventStores as ms")
+        .innerJoin("stores as s", "s.id", "ms.storeId")
+        .select("s.id")
+        .where("ms.metaEventId", "=", id)
+        .where(HIDES_ADDRESS)
+        .limit(1)
+        .executeTakeFirst();
+      return row !== undefined;
+    },
+
+    async storeSlugForEvent(id: string): Promise<string | null> {
+      const row = await db
+        .selectFrom("metaEventStores as ms")
+        .innerJoin("stores as s", "s.id", "ms.storeId")
+        .select("s.slug")
+        .where("ms.metaEventId", "=", id)
+        .where("s.isHidden", "=", false)
+        .orderBy("s.createdAt")
+        .limit(1)
+        .executeTakeFirst();
+      return row?.slug ?? null;
     },
 
     eventById(id: string): Promise<MetaEventRow | undefined> {

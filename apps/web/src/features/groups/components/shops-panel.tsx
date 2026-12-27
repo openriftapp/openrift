@@ -1,5 +1,6 @@
 import { formatDayTimeLocal } from "@openrift/shared/format-date";
 import type { FriendGroupShopSearchResult } from "@openrift/shared/types/api/friend-group";
+import { Link } from "@tanstack/react-router";
 import { PlusIcon, StoreIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
@@ -8,6 +9,7 @@ import { SettingsSection } from "@/components/layout/settings-section";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { RowList, RowListItem } from "@/components/ui/row-list";
+import { TextLink } from "@/components/ui/text-link";
 import {
   SHOP_SEARCH_MIN_LENGTH,
   useFriendGroupShops,
@@ -39,7 +41,17 @@ export function ShopsPanel({ slug }: { slug: string }) {
           {data.items.map((shop) => (
             <RowListItem key={shop.storeId} className="items-start justify-between">
               <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="font-medium">{shop.name}</span>
+                {shop.storeSlug === null ? (
+                  <span className="font-medium">{shop.name}</span>
+                ) : (
+                  <TextLink
+                    variant="inherit"
+                    className="self-start font-medium"
+                    render={<Link to="/stores/$slug" params={{ slug: shop.storeSlug }} />}
+                  >
+                    {shop.name}
+                  </TextLink>
+                )}
                 {shop.location ? (
                   <span className="text-muted-foreground text-sm">{shop.location}</span>
                 ) : null}

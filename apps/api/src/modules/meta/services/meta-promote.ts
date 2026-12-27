@@ -146,7 +146,11 @@ async function promoteEventRow(
       } as Partial<MetaPromotedEventFacts>,
     }),
   );
-  const final = applyOverlays(facts, patches);
+  const claimed = applyOverlays(facts, patches);
+  const final =
+    claimed.location !== null && (await repos.meta.hidesAddress(metaEventId))
+      ? { ...claimed, location: null }
+      : claimed;
 
   if (!sameEventFacts(live, final)) {
     await repos.meta.updateEvent(metaEventId, {

@@ -48,6 +48,7 @@ const ALLOWED_URL_KEYS = new Set([
   "scan.ts:bankUrl",
   "scan.ts:boardDetectorUrl",
   "scan.ts:detectorUrl",
+  "stores.ts:url",
   "scan.ts:encoderUrl",
   "scan.ts:labelsUrl",
   "search.ts:sourceUrl",

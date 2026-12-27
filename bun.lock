@@ -36,6 +36,7 @@
         "@orpc/openapi": "1.17.4",
         "@orpc/server": "1.17.4",
         "@orpc/zod": "1.17.4",
+        "@photostructure/tz-lookup": "11.8.0",
         "@piltoverarchive/riftbound-deck-codes": "1.6.0",
         "@resvg/resvg-js": "2.6.2",
         "@sentry/bun": "11.28.0",
@@ -851,6 +852,8 @@
     "@oxlint/binding-win32-ia32-msvc": ["@oxlint/binding-win32-ia32-msvc@1.81.0", "", { "os": "win32", "cpu": "ia32" }, "sha512-ksqPP5jbFXcYreEQ7zdJh06rJQBymCTyGRCdaXjfcf2aG4f8KxUWY5wcgYHmaTK+FJ4bPG5sUAdOX+6trnH1JA=="],
 
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.81.0", "", { "os": "win32", "cpu": "x64" }, "sha512-IZuUCwGw9emG5JtCp+fYGB+Z4OWEoeEcM8R5BA1pYw63/ieYFVdcU2ylxTpHbVHSenZnsYE+ZZ20uHAJszQ4cA=="],
+
+    "@photostructure/tz-lookup": ["@photostructure/tz-lookup@11.8.0", "", {}, "sha512-RvTkAjjWAfgvoaHVXugwi9XOw4rwyrL8wuqox4PwRLW9FZwpmPhNUY31MgY7k5avK6sbD9S7i1/rUtM4A310/g=="],
 
     "@piltoverarchive/riftbound-deck-codes": ["@piltoverarchive/riftbound-deck-codes@1.6.0", "", {}, "sha512-s2pNe9vXTLdJvJ0OuJ9qJuvhdDcs8+XSBCvdbTjLBujsgGAiKDWUvMmZQCXUciFSmEA2YYl70vQS40oCkaXG1Q=="],
 

@@ -102,8 +102,20 @@ describe.skipIf(!ctx)("storesRepo and matchStores (integration)", () => {
     const intoId = await storeOf(OLD_ID);
     const mergedId = await storeOf(LONE_ID);
 
+    await db
+      .updateTable("stores")
+      .set({ isAddressHidden: true })
+      .where("id", "=", mergedId)
+      .execute();
+
     await repo.mergeStores(intoId, [mergedId]);
 
+    const kept = await db
+      .selectFrom("stores")
+      .select(["isHidden", "isAddressHidden"])
+      .where("id", "=", intoId)
+      .executeTakeFirstOrThrow();
+    expect(kept).toEqual({ isHidden: false, isAddressHidden: true });
     expect(await storeOf(LONE_ID)).toBe(intoId);
     expect(await repo.redirectedSlugs()).toContain("sto-lone-lantern");
     const stores = await repo.listStores();

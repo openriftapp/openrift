@@ -171,7 +171,7 @@ export function storesRepo(db: Kysely<Database>) {
       }
     },
 
-    /** Moves every record, follower and slug of the merged stores to `intoId`, then deletes them. */
+    /** Moves every record, follower and slug of the merged stores to `intoId`, then deletes them. What one of them hides stays hidden. */
     async mergeStores(intoId: string, mergedIds: readonly string[]): Promise<void> {
       // Holds back a group following a merged store now, whose row the delete would drop.
       await sql`
@@ -195,6 +195,13 @@ export function storesRepo(db: Kysely<Database>) {
       await sql`
         insert into store_slug_redirects (slug, store_id)
         select slug, ${intoId}::uuid from stores where id = any (${mergedIds}::uuid[])
+      `.execute(db);
+      await sql`
+        update stores s set is_hidden = s.is_hidden or m.is_hidden,
+               is_address_hidden = s.is_address_hidden or m.is_address_hidden
+          from (select bool_or(is_hidden) as is_hidden, bool_or(is_address_hidden) as is_address_hidden
+                  from stores where id = any (${mergedIds}::uuid[])) m
+         where s.id = ${intoId}::uuid and (m.is_hidden or m.is_address_hidden)
       `.execute(db);
       await db
         .deleteFrom("stores")

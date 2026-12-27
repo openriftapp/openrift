@@ -158,6 +158,7 @@ describe("applyPageCacheControl", () => {
       "/help/getting-started",
       "/meta",
       "/meta/events",
+      "/stores/bandle-cards",
       "/meta/legends/ahri",
       "/changelog",
       "/roadmap",

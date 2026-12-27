@@ -10,13 +10,14 @@ const os = implement(sitemapContract).$context<ApiContext>().use(requireUser);
 
 export const sitemapRouter = {
   get: os.get.handler(async ({ context }): Promise<SitemapDataResponse> => {
-    const { catalog, products, meta, rules } = context.repos;
-    const [cards, sets, productEntries, metaEntries, ruleVersions] = await Promise.all([
+    const { catalog, products, meta, rules, storePages } = context.repos;
+    const [cards, sets, productEntries, metaEntries, ruleVersions, stores] = await Promise.all([
       catalog.allCardSitemapEntries(),
       catalog.allSetSitemapEntries(),
       products.allSitemapEntries(),
       meta.sitemapEntries(),
       rules.listAllVersions(),
+      storePages.sitemapEntries(),
     ]);
     const latestRules = new Map(
       ruleVersions.map((row) => [`${row.kind} ${row.language}`, row] as const),
@@ -34,6 +35,7 @@ export const sitemapRouter = {
         updatedAt: row.updatedAt.toISOString(),
       })),
       metaPlayers: metaEntries.players,
+      stores,
       rules: [...latestRules.values()].map((row) => ({
         kind: row.kind,
         language: row.language,

@@ -34,6 +34,7 @@ export function shopEventFormat(
 export function presentGroupShop(row: GroupShopRow): FriendGroupShopResponse {
   return {
     storeId: row.storeId,
+    storeSlug: row.storeSlug,
     name: row.name,
     location: row.location,
     upcomingCount: row.upcomingCount,

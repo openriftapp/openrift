@@ -27,6 +27,7 @@ function input(players = 3): SitemapInput {
       metaDecks: entries("deck", 1),
       metaLegends: entries("legend", 1),
       metaPlayers: entries("player", players),
+      stores: entries("store", 1),
       rules: [],
     },
   };
