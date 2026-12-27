@@ -7,6 +7,7 @@ import { promoteNewEvent } from "../meta-promote.js";
 import { autoAcceptPlayloltcgBacklog, autoAcceptPlayloltcgEvents } from "./playloltcg-accept.js";
 import type { PlayloltcgClient } from "./playloltcg-client.js";
 import type { PlayloltcgSyncDeps } from "./playloltcg-deps.js";
+import type { SameStoreLiveEvent } from "./same-store-guard.js";
 
 vi.mock("../meta-promote.js", () => ({
   promoteNewEvent: vi.fn(() =>
@@ -79,7 +80,7 @@ function holdRecorder(holds: HoldWrite[]) {
 function fakeDeps(options: {
   unaccepted: PlayloltcgListRow[];
   autoAcceptMinPlayers: number | null;
-  live?: { id: string; name: string; eventDate: string; organizer: string | null }[];
+  live?: SameStoreLiveEvent[];
 }): {
   deps: PlayloltcgSyncDeps;
   inserted: Record<string, unknown>[];
@@ -186,7 +187,13 @@ describe("autoAcceptPlayloltcgEvents", () => {
       unaccepted: [catalogRow()],
       autoAcceptMinPlayers: 16,
       live: [
-        { id: "live-9", name: "本命传奇挑战赛", eventDate: "2026-08-31", organizer: "卡之域卡牌" },
+        {
+          id: "live-9",
+          name: "本命传奇挑战赛",
+          eventDate: "2026-08-31",
+          organizer: "卡之域卡牌",
+          storeIds: [],
+        },
       ],
     });
 
@@ -203,7 +210,15 @@ describe("autoAcceptPlayloltcgEvents", () => {
     const { deps, holds } = fakeDeps({
       unaccepted: [catalogRow()],
       autoAcceptMinPlayers: 16,
-      live: [{ id: "live-9", name: "周五轮抽", eventDate: "2026-08-30", organizer: "卡之域卡牌" }],
+      live: [
+        {
+          id: "live-9",
+          name: "周五轮抽",
+          eventDate: "2026-08-30",
+          organizer: "卡之域卡牌",
+          storeIds: [],
+        },
+      ],
     });
 
     const summary = await autoAcceptPlayloltcgEvents(deps, [109_991]);

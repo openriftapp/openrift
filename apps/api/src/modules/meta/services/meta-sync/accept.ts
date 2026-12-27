@@ -128,6 +128,7 @@ async function sweep(
         name: row.name,
         eventDate: venueLocalDay(row.startAt, row.timezone),
         organizer: row.storeName,
+        storeId: row.openriftStoreId,
       });
       if (twin !== undefined) {
         summary.held++;

@@ -171,8 +171,12 @@ export function storesRepo(db: Kysely<Database>) {
       }
     },
 
-    /** Moves every record and slug of the merged stores to `intoId`, then deletes them. */
+    /** Moves every record, follower and slug of the merged stores to `intoId`, then deletes them. */
     async mergeStores(intoId: string, mergedIds: readonly string[]): Promise<void> {
+      // Holds back a group following a merged store now, whose row the delete would drop.
+      await sql`
+        select 1 from stores where id = any (${mergedIds}::uuid[]) order by id for update
+      `.execute(db);
       const inMerged = sql<SqlBool>`store_id = any (${mergedIds}::uuid[])`;
       for (const table of [
         "playriftboundOrganizers",
@@ -182,6 +186,12 @@ export function storesRepo(db: Kysely<Database>) {
       ] as const) {
         await db.updateTable(table).set({ storeId: intoId }).where(inMerged).execute();
       }
+      await sql`
+        insert into friend_group_shops (group_id, store_id, created_at)
+        select group_id, ${intoId}::uuid, min(created_at) from friend_group_shops
+         where store_id = any (${mergedIds}::uuid[]) group by group_id
+        on conflict do nothing
+      `.execute(db);
       await sql`
         insert into store_slug_redirects (slug, store_id)
         select slug, ${intoId}::uuid from stores where id = any (${mergedIds}::uuid[])

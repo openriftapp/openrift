@@ -1,5 +1,4 @@
 import { formatDayTimeLocal } from "@openrift/shared/format-date";
-import { GROUP_SHOP_SOURCE_LABELS } from "@openrift/shared/group-shops";
 import type { FriendGroupShopSearchResult } from "@openrift/shared/types/api/friend-group";
 import { PlusIcon, StoreIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
@@ -38,14 +37,9 @@ export function ShopsPanel({ slug }: { slug: string }) {
       {data.items.length > 0 ? (
         <RowList>
           {data.items.map((shop) => (
-            <RowListItem key={shop.shopKey} className="items-start justify-between">
+            <RowListItem key={shop.storeId} className="items-start justify-between">
               <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="font-medium">
-                  {shop.name}{" "}
-                  <span className="text-muted-foreground text-xs font-normal">
-                    {GROUP_SHOP_SOURCE_LABELS[shop.source]}
-                  </span>
-                </span>
+                <span className="font-medium">{shop.name}</span>
                 {shop.location ? (
                   <span className="text-muted-foreground text-sm">{shop.location}</span>
                 ) : null}
@@ -61,7 +55,7 @@ export function ShopsPanel({ slug }: { slug: string }) {
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => unlink.mutate({ slug, shopKey: shop.shopKey })}
+                onClick={() => unlink.mutate({ slug, storeId: shop.storeId })}
                 disabled={unlink.isPending}
               >
                 <Trash2Icon className="size-4" />
@@ -90,7 +84,7 @@ function AddShopPicker({ slug, disabled }: { slug: string; disabled: boolean }) 
   const link = useLinkFriendGroupShop();
   const search = useFriendGroupShopSearch(slug, term);
   const results = search.data?.items ?? [];
-  const byKey = new Map(results.map((shop) => [shop.shopKey, shop]));
+  const byId = new Map(results.map((shop) => [shop.storeId, shop]));
   const tooShort = term.trim().length < SHOP_SEARCH_MIN_LENGTH;
 
   return (
@@ -105,12 +99,12 @@ function AddShopPicker({ slug, disabled }: { slug: string; disabled: boolean }) 
       searchPlaceholder={m.groups_shops_search_placeholder()}
       disabled={disabled || link.isPending}
       options={results.map((shop) => ({
-        value: shop.shopKey,
+        value: shop.storeId,
         label: shop.name,
         disabled: shop.linked,
       }))}
       renderOption={(option) => {
-        const shop = byKey.get(option.value);
+        const shop = byId.get(option.value);
         return shop ? <ShopOption shop={shop} /> : option.label;
       }}
       filter="none"
@@ -121,10 +115,10 @@ function AddShopPicker({ slug, disabled }: { slug: string; disabled: boolean }) 
       loadingText={m.groups_shops_searching()}
       emptyText={m.groups_shops_search_empty()}
       value={null}
-      onChange={(shopKey) => {
-        const shop = shopKey === null ? undefined : byKey.get(shopKey);
+      onChange={(storeId) => {
+        const shop = storeId === null ? undefined : byId.get(storeId);
         if (shop && !shop.linked) {
-          link.mutate({ slug, shopKey: shop.shopKey });
+          link.mutate({ slug, storeId: shop.storeId });
         }
       }}
       clearOnSelect
@@ -138,11 +132,7 @@ function ShopOption({ shop }: { shop: FriendGroupShopSearchResult }) {
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate font-medium">{shop.name}</span>
         <span className="text-muted-foreground truncate text-xs">
-          {[
-            GROUP_SHOP_SOURCE_LABELS[shop.source],
-            shop.location,
-            m.groups_shops_upcoming_count({ count: shop.upcomingCount }),
-          ]
+          {[shop.location, m.groups_shops_upcoming_count({ count: shop.upcomingCount })]
             .filter(Boolean)
             .join(" · ")}
         </span>

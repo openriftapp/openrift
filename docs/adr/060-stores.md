@@ -47,7 +47,7 @@ We implement option 1.
 
 **Public page.** Every store has a page with its name, address and events, claimed or not. An admin can hide a page or its address, because some organizers are private individuals. A claimed store adds its profile and its groups. A group appears only when the store and the group's owner both agree. Past results and decklists come from the archive.
 
-**Existing features.** One `friend_group_shops` table with a `store_id` replaces the table per platform. `meta_events` gets a nullable `store_id` from its source, next to the organizer text, which stays for events without a store. Two events on different platforms are compared by store before the name similarity is used. `tournaments` gets a nullable `store_id`, because an organization can have several branches.
+**Existing features.** One `friend_group_shops` table with a `store_id` replaces the table per platform. The view `meta_event_stores` links an archive event to its store through the platform listing it cites, so matching and merging stores never leaves a stale link. The organizer text stays for events without a store. Two events on different platforms count as one tournament's when they share a store, or when the store names are similar, because the match leaves some stores with one record per platform. `tournaments` gets a nullable `store_id`, because an organization can have several branches.
 
 ### Consequences
 

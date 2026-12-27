@@ -241,7 +241,7 @@ function ShopNextUp({ slug, data }: { slug: string; data: FriendGroupDetailRespo
       {upcoming.length > 0 ? (
         <RowList>
           {upcoming.slice(0, 3).map((event) => (
-            <RowListItem key={`${event.shopKey}:${event.externalId}`}>
+            <RowListItem key={event.url}>
               <RowListLink render={<ExternalAnchor href={event.url} />}>
                 <DateLeaf at={event.startAt} clock="local" size="sm" />
                 <span className="flex min-w-0 flex-1 flex-col">

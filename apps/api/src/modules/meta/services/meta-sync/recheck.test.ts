@@ -52,6 +52,7 @@ function dueRow(overrides: Partial<UvsgamesRecheckRow> = {}): UvsgamesRecheckRow
     storeName: null,
     storeDisplayName: null,
     storeCountry: null,
+    openriftStoreId: null,
     location: null,
     timezone: "UTC",
     eventConfigurationTemplate: null,

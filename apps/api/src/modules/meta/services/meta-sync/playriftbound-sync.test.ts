@@ -633,6 +633,7 @@ function dueRow(overrides: Partial<PlayriftboundRecheckRow> = {}): Playriftbound
     metaEventId: "live-1",
     metaEventSlug: "summoner-skirmish",
     organizerName: "Bandle City Games",
+    storeId: null,
     organizerCity: "Bandle City",
     organizerAddress: null,
     organizerLongitude: 9.73,

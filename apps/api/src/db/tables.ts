@@ -84,8 +84,7 @@ import type {
   FriendGroupListSharesTable,
   FriendGroupMemberContactsTable,
   FriendGroupMembersTable,
-  FriendGroupPlayriftboundShopsTable,
-  FriendGroupUvsgamesShopsTable,
+  FriendGroupShopsTable,
   FriendGroupsTable,
   UserContactMethodsTable,
 } from "./tables/friend-groups.js";
@@ -179,7 +178,7 @@ import type {
   UserPreferencesTable,
 } from "./tables/settings.js";
 import type { OverlayChannelsTable, StagePresetsTable, TierListsTable } from "./tables/stage.js";
-import type { StoreSlugRedirectsTable, StoresTable } from "./tables/stores.js";
+import type { MetaEventStoresView, StoreSlugRedirectsTable, StoresTable } from "./tables/stores.js";
 import type {
   DeckCheckEntriesTable,
   DeckCheckEntryCardsTable,
@@ -321,8 +320,7 @@ export interface Database {
   friendGroupDiscordLinks: FriendGroupDiscordLinksTable;
   friendGroupListShares: FriendGroupListSharesTable;
   friendGroupCollectionShares: FriendGroupCollectionSharesTable;
-  friendGroupUvsgamesShops: FriendGroupUvsgamesShopsTable;
-  friendGroupPlayriftboundShops: FriendGroupPlayriftboundShopsTable;
+  friendGroupShops: FriendGroupShopsTable;
   friendGroupCalendarFeeds: FriendGroupCalendarFeedsTable;
 
   userContactMethods: UserContactMethodsTable;
@@ -330,6 +328,7 @@ export interface Database {
 
   stores: StoresTable;
   storeSlugRedirects: StoreSlugRedirectsTable;
+  metaEventStores: MetaEventStoresView;
 
   organizations: OrganizationsTable;
   organizationMembers: OrganizationMembersTable;

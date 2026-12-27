@@ -80,6 +80,8 @@ async function sweep(
         name: row.name,
         eventDate: eventDate(row, clock(deps)),
         organizer: row.shopName,
+        // No other platform lists this region's stores.
+        storeId: null,
       });
       if (twin !== undefined) {
         summary.held++;

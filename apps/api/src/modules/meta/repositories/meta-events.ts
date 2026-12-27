@@ -202,14 +202,23 @@ export function metaEventsRepo<R = never>(
 
   return {
     /** Live events with a store in a date window that no citation from `provider` feeds. */
-    eventsAtStoresOutside(params: {
-      dateFrom: string;
-      dateTo: string;
-      provider: string;
-    }): Promise<{ id: string; name: string; eventDate: string; organizer: string | null }[]> {
+    eventsAtStoresOutside(params: { dateFrom: string; dateTo: string; provider: string }): Promise<
+      {
+        id: string;
+        name: string;
+        eventDate: string;
+        organizer: string | null;
+        storeIds: string[];
+      }[]
+    > {
       return db
         .selectFrom("metaEvents as me")
         .select(["me.id", "me.name", "me.eventDate", "me.organizer"])
+        .select(
+          sql<string[]>`array(
+            select mes.store_id from meta_event_stores mes where mes.meta_event_id = me.id
+          )`.as("storeIds"),
+        )
         .where("me.eventDate", ">=", params.dateFrom)
         .where("me.eventDate", "<=", params.dateTo)
         .where("me.organizer", "is not", null)

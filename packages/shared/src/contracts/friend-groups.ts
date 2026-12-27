@@ -17,7 +17,6 @@ import {
 } from "@openrift/shared/schemas";
 import { z } from "zod";
 
-import { GROUP_SHOP_SOURCES, parseGroupShopKey } from "../group-shops.js";
 import { marketplaceEnum } from "../types/pricing.js";
 import { authedRoute } from "./_base.js";
 import {
@@ -108,15 +107,9 @@ export const friendGroupSlugAndLinkIdParamSchema = z.object({
   linkId: z.uuid(),
 });
 
-const groupShopKeySchema = z
-  .string()
-  .refine((key) => parseGroupShopKey(key) !== null, { message: "Unknown shop key" });
-
-const groupShopSourceSchema = z.enum(GROUP_SHOP_SOURCES);
-
-export const friendGroupSlugAndShopKeyParamSchema = z.object({
+export const friendGroupSlugAndStoreIdParamSchema = z.object({
   slug: friendGroupSlugSchema,
-  shopKey: groupShopKeySchema,
+  storeId: z.uuid(),
 });
 
 export const friendGroupCalendarFeedKindSchema = z.enum(["tournaments", "shop_events"]);
@@ -140,12 +133,11 @@ export const friendGroupShopSearchQuerySchema = z.object({
 });
 
 export const friendGroupLinkShopSchema = z.object({
-  shopKey: groupShopKeySchema,
+  storeId: z.uuid(),
 });
 
 export const friendGroupShopResponseSchema = z.object({
-  shopKey: z.string(),
-  source: groupShopSourceSchema,
+  storeId: z.string(),
   name: z.string(),
   location: z.string().nullable(),
   upcomingCount: z.number().int(),
@@ -158,8 +150,7 @@ export const friendGroupShopsResponseSchema = z.object({
 });
 
 export const friendGroupShopSearchResultSchema = z.object({
-  shopKey: z.string(),
-  source: groupShopSourceSchema,
+  storeId: z.string(),
   name: z.string(),
   location: z.string().nullable(),
   upcomingCount: z.number().int(),
@@ -174,7 +165,7 @@ export const friendGroupShopEventResponseSchema = z.object({
   externalId: z.string(),
   name: z.string(),
   startAt: z.string(),
-  shopKey: z.string(),
+  storeId: z.string(),
   storeName: z.string(),
   eventFormat: z.string().nullable(),
   url: z.string(),
@@ -182,7 +173,7 @@ export const friendGroupShopEventResponseSchema = z.object({
 
 export const friendGroupShopEventsResponseSchema = z.object({
   items: z.array(friendGroupShopEventResponseSchema),
-  shops: z.array(z.object({ shopKey: z.string(), name: z.string() })),
+  shops: z.array(z.object({ storeId: z.string(), name: z.string() })),
   horizonDays: z.number().int(),
   pastDays: z.number().int(),
 });
@@ -741,12 +732,12 @@ export const friendGroupsContract = {
   unlinkShop: authedRoute
     .route({
       method: "DELETE",
-      path: `${FG}/{slug}/shops/{shopKey}`,
+      path: `${FG}/{slug}/shops/{storeId}`,
       tags: [TAG],
       successStatus: 204,
     })
     .errors({ NOT_FOUND: { message: "Group or shop not found" } })
-    .input(friendGroupSlugAndShopKeyParamSchema),
+    .input(friendGroupSlugAndStoreIdParamSchema),
   shopEvents: authedRoute
     .route({ method: "GET", path: `${FG}/{slug}/shop-events`, tags: [TAG] })
     .input(friendGroupSlugParamSchema)

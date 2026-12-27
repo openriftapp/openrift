@@ -41,6 +41,7 @@ function catalogRow(overrides: Partial<UvsgamesListRow> = {}): UvsgamesListRow {
     storeName: "UVS Games Organized Play",
     storeDisplayName: "UVS Games Organized Play",
     storeCountry: null,
+    openriftStoreId: null,
     location: null,
     timezone: "Europe/Rome",
     eventConfigurationTemplate: "0cbcab3e-be80-4d1d-a450-9485e584906d",

@@ -62,6 +62,7 @@ export interface PlayriftboundListRow extends PlayriftboundEventRow {
   metaEventId: string | null;
   metaEventSlug: string | null;
   organizerName: string | null;
+  storeId: string | null;
   organizerCity: string | null;
   organizerAddress: string | null;
   organizerLongitude: number | null;
@@ -114,6 +115,7 @@ export function playriftboundEventsRepo(db: Kysely<Database>) {
 
   const joinedColumns = [
     sql<string | null>`o.name`.as("organizerName"),
+    sql<string | null>`o.store_id`.as("storeId"),
     sql<string | null>`o.city`.as("organizerCity"),
     sql<string | null>`o.address`.as("organizerAddress"),
     sql<number | null>`o.longitude`.as("organizerLongitude"),

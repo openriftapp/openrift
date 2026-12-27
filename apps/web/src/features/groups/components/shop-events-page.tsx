@@ -84,8 +84,8 @@ export function ShopEventsContent({
     );
   }
 
-  const selectedShopKey = shopFilter === ALL_SHOPS ? null : shopFilter;
-  const events = filterShopEventsByRange(filterShopEvents(feed.items, selectedShopKey), range);
+  const selectedStoreId = shopFilter === ALL_SHOPS ? null : shopFilter;
+  const events = filterShopEventsByRange(filterShopEvents(feed.items, selectedStoreId), range);
   const days = groupShopEventsByDay(events, now, range === "past" ? "desc" : "asc");
   const windowLabel = rangeWindowLabel(range, feed.pastDays, feed.horizonDays);
 
@@ -105,7 +105,7 @@ export function ShopEventsContent({
             aria-label={m.groups_shops_filter_aria()}
             options={[
               { value: ALL_SHOPS, label: m.groups_shops_all_shops() },
-              ...feed.shops.map((shop) => ({ value: shop.shopKey, label: shop.name })),
+              ...feed.shops.map((shop) => ({ value: shop.storeId, label: shop.name })),
             ]}
             value={shopFilter}
             onValueChange={setShopFilter}
@@ -133,8 +133,8 @@ export function ShopEventsContent({
                 </SectionHeading>
                 <RowList>
                   {day.events.map((event) => (
-                    <RowListItem key={`${event.shopKey}:${event.externalId}`}>
-                      <ShopEventRow event={event} showShop={selectedShopKey === null} />
+                    <RowListItem key={event.url}>
+                      <ShopEventRow event={event} showShop={selectedStoreId === null} />
                     </RowListItem>
                   ))}
                 </RowList>

@@ -2,6 +2,10 @@
 
 ## 2026-12-27
 
+### Highlights
+
+- feat(Groups): **One entry per shop** — a group follows a shop once and sees its events from UVS Games and PlayRiftbound together.
+
 ### Other
 
 - fix(Meta): **Missing event countries** — about 3,700 events without a country, many of them in the UK and Croatia, now show one and appear in the country filter.

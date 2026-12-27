@@ -1,5 +1,4 @@
 import { friendGroupsContract } from "@openrift/shared/contracts/friend-groups";
-import { parseGroupShopKey } from "@openrift/shared/group-shops";
 import type {
   FriendGroupShopEventsResponse,
   FriendGroupShopSearchResponse,
@@ -8,7 +7,7 @@ import type {
 import { implement } from "@orpc/server";
 
 import { conflict } from "../../../errors.js";
-import { assertExisted, assertFound } from "../../../lib/assertions.js";
+import { assertExisted } from "../../../lib/assertions.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
 import {
@@ -43,8 +42,8 @@ export const friendGroupsShopsRouter = {
         context.repos.friendGroupShops.searchShops(input.q),
         context.repos.friendGroupShops.listShops(ctx.group.id),
       ]);
-      const linkedKeys = new Set(linked.map((shop) => presentGroupShop(shop).shopKey));
-      return { items: results.map((shop) => presentShopSearchResult(shop, linkedKeys)) };
+      const linkedIds = new Set(linked.map((shop) => shop.storeId));
+      return { items: results.map((shop) => presentShopSearchResult(shop, linkedIds)) };
     },
   ),
 
@@ -52,9 +51,7 @@ export const friendGroupsShopsRouter = {
     const ctx = await loadGroupForMember(context.repos, input.slug, context.userId);
     requireRole(ctx.membership, "admin");
 
-    const key = parseGroupShopKey(input.shopKey);
-    assertFound(key, "Shop not found");
-    const exists = await context.repos.friendGroupShops.storeExists(key.source, key.storeId);
+    const exists = await context.repos.friendGroupShops.storeExists(input.storeId);
     assertExisted(exists, "Shop not found");
     await context.transact(async (trxRepos) => {
       await trxRepos.friendGroupShops.lockShops(ctx.group.id);
@@ -62,11 +59,7 @@ export const friendGroupsShopsRouter = {
       if (count >= MAX_SHOPS_PER_GROUP) {
         throw conflict(`A group can follow at most ${MAX_SHOPS_PER_GROUP} shops`);
       }
-      await trxRepos.friendGroupShops.linkShop({
-        groupId: ctx.group.id,
-        source: key.source,
-        storeId: key.storeId,
-      });
+      await trxRepos.friendGroupShops.linkShop({ groupId: ctx.group.id, storeId: input.storeId });
     });
   }),
 
@@ -74,13 +67,7 @@ export const friendGroupsShopsRouter = {
     const ctx = await loadGroupForMember(context.repos, input.slug, context.userId);
     requireRole(ctx.membership, "admin");
 
-    const key = parseGroupShopKey(input.shopKey);
-    assertFound(key, "Shop not found");
-    const deleted = await context.repos.friendGroupShops.unlinkShop(
-      ctx.group.id,
-      key.source,
-      key.storeId,
-    );
+    const deleted = await context.repos.friendGroupShops.unlinkShop(ctx.group.id, input.storeId);
     assertExisted(deleted, "Shop not found");
   }),
 
@@ -98,7 +85,7 @@ export const friendGroupsShopsRouter = {
       ]);
       return {
         items: events.map((event) => presentShopEvent(event)),
-        shops: shops.map((shop) => ({ shopKey: presentGroupShop(shop).shopKey, name: shop.name })),
+        shops: shops.map((shop) => ({ storeId: shop.storeId, name: shop.name })),
         horizonDays: SHOP_EVENT_HORIZON_DAYS,
         pastDays: SHOP_EVENT_PAST_DAYS,
       };

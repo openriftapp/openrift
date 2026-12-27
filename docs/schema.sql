@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 3NBPdS1jdlH7zn8CDBrUmvtu9lPoy8RKhBXxl8M8akzVOcSxTkFMBzzjLnzWJGl
+\restrict IUafheAS9GaAo9eRdbeajwgbbad2vfXv41581I5b4deGE4lfqpI96OOBOGlmANe
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -2481,24 +2481,13 @@ CREATE TABLE public.friend_group_members (
 
 
 --
--- Name: friend_group_playriftbound_shops; Type: TABLE; Schema: public; Owner: -
+-- Name: friend_group_shops; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.friend_group_playriftbound_shops (
-    group_id uuid NOT NULL,
-    organizer_id text NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
-);
-
-
---
--- Name: friend_group_uvsgames_shops; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.friend_group_uvsgames_shops (
-    group_id uuid CONSTRAINT friend_group_shops_group_id_not_null NOT NULL,
-    uvsgames_store_id integer CONSTRAINT friend_group_shops_uvsgames_store_id_not_null NOT NULL,
-    created_at timestamp with time zone DEFAULT now() CONSTRAINT friend_group_shops_created_at_not_null NOT NULL
+CREATE TABLE public.friend_group_shops (
+    group_id uuid CONSTRAINT friend_group_shops_group_id_not_null1 NOT NULL,
+    store_id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() CONSTRAINT friend_group_shops_created_at_not_null1 NOT NULL
 );
 
 
@@ -3356,6 +3345,225 @@ CREATE TABLE public.meta_event_sources (
 
 
 --
+-- Name: playloltcg_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.playloltcg_events (
+    activity_shop_id integer NOT NULL,
+    shop_id integer,
+    shop_name text,
+    name text NOT NULL,
+    activity_type text,
+    activity_type_name text,
+    battle_mode text,
+    status smallint,
+    start_at date,
+    end_at date,
+    player_count integer,
+    max_user integer,
+    fee integer,
+    province text,
+    city text,
+    area text,
+    address text,
+    longitude double precision,
+    latitude double precision,
+    content_hash text NOT NULL,
+    first_seen_at timestamp with time zone DEFAULT now() NOT NULL,
+    last_seen_at timestamp with time zone NOT NULL,
+    missing_since timestamp with time zone,
+    CONSTRAINT chk_playloltcg_events_content_hash CHECK ((content_hash <> ''::text)),
+    CONSTRAINT chk_playloltcg_events_name CHECK ((length(name) >= 1)),
+    CONSTRAINT chk_playloltcg_events_player_count CHECK (((player_count IS NULL) OR (player_count >= 0))),
+    CONSTRAINT chk_playloltcg_events_status CHECK (((status IS NULL) OR ((status >= 1) AND (status <= 5))))
+);
+
+
+--
+-- Name: playloltcg_shops; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.playloltcg_shops (
+    id integer NOT NULL,
+    name text NOT NULL,
+    province text,
+    city text,
+    area text,
+    address text,
+    longitude double precision,
+    latitude double precision,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    store_id uuid,
+    CONSTRAINT chk_playloltcg_shops_name CHECK (((length(name) >= 1) AND (length(name) <= 200)))
+);
+
+
+--
+-- Name: playriftbound_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.playriftbound_events (
+    tournament_id text NOT NULL,
+    organizer_id text,
+    name text NOT NULL,
+    start_at timestamp with time zone NOT NULL,
+    tournament_type text,
+    format text,
+    player_format text,
+    participant_capacity integer,
+    registered_count integer,
+    waitlisted_count integer,
+    pricing text,
+    entry_fee_currency text,
+    entry_fee_minor integer,
+    content_hash text NOT NULL,
+    first_seen_at timestamp with time zone DEFAULT now() NOT NULL,
+    last_seen_at timestamp with time zone NOT NULL,
+    missing_since timestamp with time zone,
+    structure text,
+    match_format text,
+    round_count integer,
+    rounds_played integer,
+    rounds_finalized integer,
+    source_updated_at timestamp with time zone,
+    results_fetched_at timestamp with time zone,
+    deck_submission_policy text,
+    deck_submission_due_at timestamp with time zone,
+    deck_policy_read_at timestamp with time zone,
+    is_listed boolean DEFAULT true NOT NULL,
+    CONSTRAINT chk_playriftbound_events_content_hash CHECK ((content_hash <> ''::text)),
+    CONSTRAINT chk_playriftbound_events_entry_fee_minor CHECK (((entry_fee_minor IS NULL) OR (entry_fee_minor >= 0))),
+    CONSTRAINT chk_playriftbound_events_name CHECK (((length(name) >= 1) AND (length(name) <= 200))),
+    CONSTRAINT chk_playriftbound_events_participant_capacity CHECK (((participant_capacity IS NULL) OR (participant_capacity >= 0))),
+    CONSTRAINT chk_playriftbound_events_registered_count CHECK (((registered_count IS NULL) OR (registered_count >= 0))),
+    CONSTRAINT chk_playriftbound_events_round_count CHECK (((round_count IS NULL) OR (round_count >= 0))),
+    CONSTRAINT chk_playriftbound_events_rounds_finalized CHECK (((rounds_finalized IS NULL) OR (rounds_finalized >= 0))),
+    CONSTRAINT chk_playriftbound_events_rounds_played CHECK (((rounds_played IS NULL) OR (rounds_played >= 0))),
+    CONSTRAINT chk_playriftbound_events_tournament_id CHECK ((tournament_id ~ '^[0-9]+$'::text)),
+    CONSTRAINT chk_playriftbound_events_waitlisted_count CHECK (((waitlisted_count IS NULL) OR (waitlisted_count >= 0)))
+);
+
+
+--
+-- Name: playriftbound_organizers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.playriftbound_organizers (
+    id text NOT NULL,
+    name text NOT NULL,
+    city text,
+    admin_area text,
+    address text,
+    latitude double precision,
+    longitude double precision,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    google_place_id text,
+    website text,
+    email text,
+    phone text,
+    contact_due_at timestamp with time zone,
+    store_id uuid,
+    CONSTRAINT chk_playriftbound_organizers_id CHECK ((id <> ''::text)),
+    CONSTRAINT chk_playriftbound_organizers_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
+    CONSTRAINT chk_playriftbound_organizers_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
+    CONSTRAINT chk_playriftbound_organizers_name CHECK (((length(name) >= 1) AND (length(name) <= 200)))
+);
+
+
+--
+-- Name: uvsgames_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.uvsgames_events (
+    external_id text NOT NULL,
+    name text NOT NULL,
+    start_at timestamp with time zone NOT NULL,
+    end_at_estimate timestamp with time zone,
+    display_status text NOT NULL,
+    decklist_status text,
+    player_count integer,
+    event_type text,
+    event_format text,
+    store_name text,
+    location text,
+    timezone text,
+    content_hash text NOT NULL,
+    first_seen_at timestamp with time zone DEFAULT now() NOT NULL,
+    last_seen_at timestamp with time zone NOT NULL,
+    missing_since timestamp with time zone,
+    event_configuration_template text,
+    store_id integer,
+    results_fetched_at timestamp with time zone,
+    missing_probe text,
+    CONSTRAINT chk_uvsgames_events_content_hash CHECK ((content_hash <> ''::text)),
+    CONSTRAINT chk_uvsgames_events_display_status CHECK ((display_status <> ''::text)),
+    CONSTRAINT chk_uvsgames_events_external_id CHECK ((external_id <> ''::text)),
+    CONSTRAINT chk_uvsgames_events_missing_probe CHECK ((missing_probe = ANY (ARRAY['found'::text, 'absent'::text]))),
+    CONSTRAINT chk_uvsgames_events_missing_probe_needs_missing CHECK (((missing_probe IS NULL) OR (missing_since IS NOT NULL))),
+    CONSTRAINT chk_uvsgames_events_name CHECK ((name <> ''::text)),
+    CONSTRAINT chk_uvsgames_events_player_count CHECK (((player_count IS NULL) OR (player_count >= 0)))
+);
+
+
+--
+-- Name: uvsgames_stores; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.uvsgames_stores (
+    id integer NOT NULL,
+    name text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    address text,
+    city text,
+    state text,
+    country text,
+    latitude double precision,
+    longitude double precision,
+    website text,
+    email text,
+    store_id uuid,
+    CONSTRAINT chk_uvsgames_stores_country CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text))),
+    CONSTRAINT chk_uvsgames_stores_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
+    CONSTRAINT chk_uvsgames_stores_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
+    CONSTRAINT chk_uvsgames_stores_name CHECK (((length(name) >= 1) AND (length(name) <= 200)))
+);
+
+
+--
+-- Name: meta_event_stores; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.meta_event_stores AS
+ SELECT src.meta_event_id,
+    s.store_id
+   FROM ((public.meta_event_sources src
+     JOIN public.uvsgames_events e ON ((e.external_id = src.external_id)))
+     JOIN public.uvsgames_stores s ON ((s.id = e.store_id)))
+  WHERE ((src.provider = 'uvsgames'::text) AND (s.store_id IS NOT NULL))
+UNION ALL
+ SELECT src.meta_event_id,
+    o.store_id
+   FROM ((public.meta_event_sources src
+     JOIN public.playriftbound_events e ON ((e.tournament_id = src.external_id)))
+     JOIN public.playriftbound_organizers o ON ((o.id = e.organizer_id)))
+  WHERE ((src.provider = 'playriftbound'::text) AND (o.store_id IS NOT NULL))
+UNION ALL
+ SELECT src.meta_event_id,
+    p.store_id
+   FROM ((public.meta_event_sources src
+     JOIN public.playloltcg_events e ON ((e.activity_shop_id =
+        CASE
+            WHEN (src.provider = 'playloltcg'::text) THEN (src.external_id)::integer
+            ELSE NULL::integer
+        END)))
+     JOIN public.playloltcg_shops p ON ((p.id = e.shop_id)))
+  WHERE ((src.provider = 'playloltcg'::text) AND (p.store_id IS NOT NULL));
+
+
+--
 -- Name: meta_events; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3777,61 +3985,6 @@ CREATE TABLE public.playloltcg_event_standings (
 
 
 --
--- Name: playloltcg_events; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.playloltcg_events (
-    activity_shop_id integer NOT NULL,
-    shop_id integer,
-    shop_name text,
-    name text NOT NULL,
-    activity_type text,
-    activity_type_name text,
-    battle_mode text,
-    status smallint,
-    start_at date,
-    end_at date,
-    player_count integer,
-    max_user integer,
-    fee integer,
-    province text,
-    city text,
-    area text,
-    address text,
-    longitude double precision,
-    latitude double precision,
-    content_hash text NOT NULL,
-    first_seen_at timestamp with time zone DEFAULT now() NOT NULL,
-    last_seen_at timestamp with time zone NOT NULL,
-    missing_since timestamp with time zone,
-    CONSTRAINT chk_playloltcg_events_content_hash CHECK ((content_hash <> ''::text)),
-    CONSTRAINT chk_playloltcg_events_name CHECK ((length(name) >= 1)),
-    CONSTRAINT chk_playloltcg_events_player_count CHECK (((player_count IS NULL) OR (player_count >= 0))),
-    CONSTRAINT chk_playloltcg_events_status CHECK (((status IS NULL) OR ((status >= 1) AND (status <= 5))))
-);
-
-
---
--- Name: playloltcg_shops; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.playloltcg_shops (
-    id integer NOT NULL,
-    name text NOT NULL,
-    province text,
-    city text,
-    area text,
-    address text,
-    longitude double precision,
-    latitude double precision,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    store_id uuid,
-    CONSTRAINT chk_playloltcg_shops_name CHECK (((length(name) >= 1) AND (length(name) <= 200)))
-);
-
-
---
 -- Name: playriftbound_event_checks; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3915,79 +4068,6 @@ CREATE TABLE public.playriftbound_event_standings (
     CONSTRAINT chk_playriftbound_event_standings_rank CHECK (((rank IS NULL) OR (rank >= 1))),
     CONSTRAINT chk_playriftbound_event_standings_team_id CHECK ((team_id <> ''::text)),
     CONSTRAINT chk_playriftbound_event_standings_tiebreakers CHECK ((((opponent_match_win_pct IS NULL) OR ((opponent_match_win_pct >= (0)::double precision) AND (opponent_match_win_pct <= (1)::double precision))) AND ((game_win_pct IS NULL) OR ((game_win_pct >= (0)::double precision) AND (game_win_pct <= (1)::double precision))) AND ((opponent_game_win_pct IS NULL) OR ((opponent_game_win_pct >= (0)::double precision) AND (opponent_game_win_pct <= (1)::double precision)))))
-);
-
-
---
--- Name: playriftbound_events; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.playriftbound_events (
-    tournament_id text NOT NULL,
-    organizer_id text,
-    name text NOT NULL,
-    start_at timestamp with time zone NOT NULL,
-    tournament_type text,
-    format text,
-    player_format text,
-    participant_capacity integer,
-    registered_count integer,
-    waitlisted_count integer,
-    pricing text,
-    entry_fee_currency text,
-    entry_fee_minor integer,
-    content_hash text NOT NULL,
-    first_seen_at timestamp with time zone DEFAULT now() NOT NULL,
-    last_seen_at timestamp with time zone NOT NULL,
-    missing_since timestamp with time zone,
-    structure text,
-    match_format text,
-    round_count integer,
-    rounds_played integer,
-    rounds_finalized integer,
-    source_updated_at timestamp with time zone,
-    results_fetched_at timestamp with time zone,
-    deck_submission_policy text,
-    deck_submission_due_at timestamp with time zone,
-    deck_policy_read_at timestamp with time zone,
-    is_listed boolean DEFAULT true NOT NULL,
-    CONSTRAINT chk_playriftbound_events_content_hash CHECK ((content_hash <> ''::text)),
-    CONSTRAINT chk_playriftbound_events_entry_fee_minor CHECK (((entry_fee_minor IS NULL) OR (entry_fee_minor >= 0))),
-    CONSTRAINT chk_playriftbound_events_name CHECK (((length(name) >= 1) AND (length(name) <= 200))),
-    CONSTRAINT chk_playriftbound_events_participant_capacity CHECK (((participant_capacity IS NULL) OR (participant_capacity >= 0))),
-    CONSTRAINT chk_playriftbound_events_registered_count CHECK (((registered_count IS NULL) OR (registered_count >= 0))),
-    CONSTRAINT chk_playriftbound_events_round_count CHECK (((round_count IS NULL) OR (round_count >= 0))),
-    CONSTRAINT chk_playriftbound_events_rounds_finalized CHECK (((rounds_finalized IS NULL) OR (rounds_finalized >= 0))),
-    CONSTRAINT chk_playriftbound_events_rounds_played CHECK (((rounds_played IS NULL) OR (rounds_played >= 0))),
-    CONSTRAINT chk_playriftbound_events_tournament_id CHECK ((tournament_id ~ '^[0-9]+$'::text)),
-    CONSTRAINT chk_playriftbound_events_waitlisted_count CHECK (((waitlisted_count IS NULL) OR (waitlisted_count >= 0)))
-);
-
-
---
--- Name: playriftbound_organizers; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.playriftbound_organizers (
-    id text NOT NULL,
-    name text NOT NULL,
-    city text,
-    admin_area text,
-    address text,
-    latitude double precision,
-    longitude double precision,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    google_place_id text,
-    website text,
-    email text,
-    phone text,
-    contact_due_at timestamp with time zone,
-    store_id uuid,
-    CONSTRAINT chk_playriftbound_organizers_id CHECK ((id <> ''::text)),
-    CONSTRAINT chk_playriftbound_organizers_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
-    CONSTRAINT chk_playriftbound_organizers_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
-    CONSTRAINT chk_playriftbound_organizers_name CHECK (((length(name) >= 1) AND (length(name) <= 200)))
 );
 
 
@@ -4991,41 +5071,6 @@ CREATE TABLE public.uvsgames_event_templates (
 
 
 --
--- Name: uvsgames_events; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.uvsgames_events (
-    external_id text NOT NULL,
-    name text NOT NULL,
-    start_at timestamp with time zone NOT NULL,
-    end_at_estimate timestamp with time zone,
-    display_status text NOT NULL,
-    decklist_status text,
-    player_count integer,
-    event_type text,
-    event_format text,
-    store_name text,
-    location text,
-    timezone text,
-    content_hash text NOT NULL,
-    first_seen_at timestamp with time zone DEFAULT now() NOT NULL,
-    last_seen_at timestamp with time zone NOT NULL,
-    missing_since timestamp with time zone,
-    event_configuration_template text,
-    store_id integer,
-    results_fetched_at timestamp with time zone,
-    missing_probe text,
-    CONSTRAINT chk_uvsgames_events_content_hash CHECK ((content_hash <> ''::text)),
-    CONSTRAINT chk_uvsgames_events_display_status CHECK ((display_status <> ''::text)),
-    CONSTRAINT chk_uvsgames_events_external_id CHECK ((external_id <> ''::text)),
-    CONSTRAINT chk_uvsgames_events_missing_probe CHECK ((missing_probe = ANY (ARRAY['found'::text, 'absent'::text]))),
-    CONSTRAINT chk_uvsgames_events_missing_probe_needs_missing CHECK (((missing_probe IS NULL) OR (missing_since IS NOT NULL))),
-    CONSTRAINT chk_uvsgames_events_name CHECK ((name <> ''::text)),
-    CONSTRAINT chk_uvsgames_events_player_count CHECK (((player_count IS NULL) OR (player_count >= 0)))
-);
-
-
---
 -- Name: uvsgames_format_mappings; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -5063,31 +5108,6 @@ CREATE TABLE public.uvsgames_players (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT chk_uvsgames_players_display_name CHECK (((length(display_name) >= 1) AND (length(display_name) <= 80)))
-);
-
-
---
--- Name: uvsgames_stores; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.uvsgames_stores (
-    id integer NOT NULL,
-    name text NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    address text,
-    city text,
-    state text,
-    country text,
-    latitude double precision,
-    longitude double precision,
-    website text,
-    email text,
-    store_id uuid,
-    CONSTRAINT chk_uvsgames_stores_country CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text))),
-    CONSTRAINT chk_uvsgames_stores_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
-    CONSTRAINT chk_uvsgames_stores_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
-    CONSTRAINT chk_uvsgames_stores_name CHECK (((length(name) >= 1) AND (length(name) <= 200)))
 );
 
 
@@ -5658,19 +5678,11 @@ ALTER TABLE ONLY public.friend_group_members
 
 
 --
--- Name: friend_group_playriftbound_shops pk_friend_group_playriftbound_shops; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: friend_group_shops pk_friend_group_shops; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.friend_group_playriftbound_shops
-    ADD CONSTRAINT pk_friend_group_playriftbound_shops PRIMARY KEY (group_id, organizer_id);
-
-
---
--- Name: friend_group_uvsgames_shops pk_friend_group_uvsgames_shops; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.friend_group_uvsgames_shops
-    ADD CONSTRAINT pk_friend_group_uvsgames_shops PRIMARY KEY (group_id, uvsgames_store_id);
+ALTER TABLE ONLY public.friend_group_shops
+    ADD CONSTRAINT pk_friend_group_shops PRIMARY KEY (group_id, store_id);
 
 
 --
@@ -7596,17 +7608,10 @@ CREATE INDEX idx_friend_group_list_shares_list ON public.friend_group_list_share
 
 
 --
--- Name: idx_friend_group_playriftbound_shops_organizer; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_friend_group_shops_store; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX idx_friend_group_playriftbound_shops_organizer ON public.friend_group_playriftbound_shops USING btree (organizer_id);
-
-
---
--- Name: idx_friend_group_uvsgames_shops_store; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_friend_group_uvsgames_shops_store ON public.friend_group_uvsgames_shops USING btree (uvsgames_store_id);
+CREATE INDEX idx_friend_group_shops_store ON public.friend_group_shops USING btree (store_id);
 
 
 --
@@ -10773,35 +10778,19 @@ ALTER TABLE ONLY public.friend_group_members
 
 
 --
--- Name: friend_group_playriftbound_shops fk_friend_group_playriftbound_shops_group_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: friend_group_shops fk_friend_group_shops_group_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.friend_group_playriftbound_shops
-    ADD CONSTRAINT fk_friend_group_playriftbound_shops_group_id FOREIGN KEY (group_id) REFERENCES public.friend_groups(id) ON DELETE CASCADE;
-
-
---
--- Name: friend_group_playriftbound_shops fk_friend_group_playriftbound_shops_organizer_id; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.friend_group_playriftbound_shops
-    ADD CONSTRAINT fk_friend_group_playriftbound_shops_organizer_id FOREIGN KEY (organizer_id) REFERENCES public.playriftbound_organizers(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.friend_group_shops
+    ADD CONSTRAINT fk_friend_group_shops_group_id FOREIGN KEY (group_id) REFERENCES public.friend_groups(id) ON DELETE CASCADE;
 
 
 --
--- Name: friend_group_uvsgames_shops fk_friend_group_uvsgames_shops_group_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: friend_group_shops fk_friend_group_shops_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.friend_group_uvsgames_shops
-    ADD CONSTRAINT fk_friend_group_uvsgames_shops_group_id FOREIGN KEY (group_id) REFERENCES public.friend_groups(id) ON DELETE CASCADE;
-
-
---
--- Name: friend_group_uvsgames_shops fk_friend_group_uvsgames_shops_uvsgames_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.friend_group_uvsgames_shops
-    ADD CONSTRAINT fk_friend_group_uvsgames_shops_uvsgames_store_id FOREIGN KEY (uvsgames_store_id) REFERENCES public.uvsgames_stores(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.friend_group_shops
+    ADD CONSTRAINT fk_friend_group_shops_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
 
 
 --
@@ -12024,5 +12013,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 3NBPdS1jdlH7zn8CDBrUmvtu9lPoy8RKhBXxl8M8akzVOcSxTkFMBzzjLnzWJGl
+\unrestrict IUafheAS9GaAo9eRdbeajwgbbad2vfXv41581I5b4deGE4lfqpI96OOBOGlmANe
 

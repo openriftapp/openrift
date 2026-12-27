@@ -50,9 +50,9 @@ export function groupShopEventsByDay(
 
 export function filterShopEvents(
   events: FriendGroupShopEventResponse[],
-  shopKey: string | null,
+  storeId: string | null,
 ): FriendGroupShopEventResponse[] {
-  return shopKey === null ? events : events.filter((event) => event.shopKey === shopKey);
+  return storeId === null ? events : events.filter((event) => event.storeId === storeId);
 }
 
 /**

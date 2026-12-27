@@ -24,9 +24,8 @@ const { ShopsPanel } = await import("./shops-panel");
 
 function shop(overrides: Partial<FriendGroupShopSearchResult> = {}): FriendGroupShopSearchResult {
   return {
-    shopKey: "s1",
+    storeId: "s1",
     name: "Piltover Games",
-    source: "uvsgames",
     location: "Piltover",
     upcomingCount: 2,
     linked: false,
@@ -61,7 +60,7 @@ describe("ShopsPanel shop search", () => {
     await user.type(input, "pilt");
     await user.keyboard("{ArrowDown}{Enter}");
 
-    expect(state.link).toHaveBeenCalledExactlyOnceWith({ slug: "crew", shopKey: "s1" });
+    expect(state.link).toHaveBeenCalledExactlyOnceWith({ slug: "crew", storeId: "s1" });
   });
 
   it("disables shops that are already linked", async () => {

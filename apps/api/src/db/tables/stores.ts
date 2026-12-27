@@ -22,3 +22,9 @@ export interface StoreSlugRedirectsTable {
   storeId: string;
   createdAt: CreatedAt;
 }
+
+/** An event cited from several platforms has a row for each citation with a store. */
+export interface MetaEventStoresView {
+  metaEventId: string;
+  storeId: string;
+}
