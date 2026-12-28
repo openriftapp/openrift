@@ -138,8 +138,8 @@ export function DeckCardRow({
   planTag,
   printingLabel,
   shortfall,
-  locked,
-  proxies,
+  locked = 0,
+  proxies = 0,
   lockedReason,
   borrowed,
   borrowedReason,
@@ -246,9 +246,7 @@ export function DeckCardRow({
             <span
               className={cn(
                 "text-2xs tabular-nums",
-                shortfall > (locked ?? 0) + (proxies ?? 0)
-                  ? "text-warning"
-                  : "text-muted-foreground",
+                shortfall > locked + proxies ? "text-warning" : "text-muted-foreground",
               )}
             >
               {card.quantity - shortfall}/{card.quantity}
@@ -263,7 +261,7 @@ export function DeckCardRow({
         </Tooltip>
       )}
 
-      {proxies !== undefined && proxies > 0 && (
+      {proxies > 0 && (
         <Tooltip>
           <TooltipTrigger className="flex shrink-0 items-center gap-0.5">
             <CopyIcon className="size-3" />
@@ -273,7 +271,7 @@ export function DeckCardRow({
         </Tooltip>
       )}
 
-      {locked !== undefined && locked > 0 && (
+      {locked > 0 && (
         <Tooltip>
           <TooltipTrigger className="text-muted-foreground flex shrink-0 items-center gap-0.5">
             <LockIcon className="size-3" />
