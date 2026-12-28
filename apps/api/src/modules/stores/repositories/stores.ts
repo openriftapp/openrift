@@ -173,6 +173,11 @@ export function storesRepo(db: Kysely<Database>) {
 
     async updateFacts(id: string, facts: StoreFacts): Promise<void> {
       await db.updateTable("stores").set(facts).where("id", "=", id).execute();
+      await sql`
+        update users set name = ${facts.name}
+         where id = (select user_id from store_accounts where store_id = ${id}::uuid)
+           and name is distinct from ${facts.name}
+      `.execute(db);
     },
 
     /** Points platform records at their store; `sourceIds` are keys of that platform's table. */

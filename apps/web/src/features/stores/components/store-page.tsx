@@ -7,7 +7,7 @@ import type {
 } from "@openrift/shared/types/api/store";
 import { useInfiniteQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CheckIcon, GlobeIcon, MapPinIcon, PencilIcon } from "lucide-react";
+import { CheckIcon, GlobeIcon, MapPinIcon, PencilIcon, TagIcon } from "lucide-react";
 import { useState } from "react";
 
 import { PageHero } from "@/components/layout/page-hero";
@@ -72,14 +72,24 @@ export function StorePage({ slug }: { slug: string }) {
           <p className="max-w-2xl whitespace-pre-line">{profile.description}</p>
         )}
         {isManager && (
-          <Link
-            to="/stores/$slug/edit"
-            params={{ slug }}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            <PencilIcon />
-            {m.stores_edit_page()}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/stores/$slug/edit"
+              params={{ slug }}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <PencilIcon />
+              {m.stores_edit_page()}
+            </Link>
+            <Link
+              to="/stores/$slug/cards"
+              params={{ slug }}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <TagIcon />
+              {m.stores_cards_title()}
+            </Link>
+          </div>
         )}
       </PageHero>
       <div

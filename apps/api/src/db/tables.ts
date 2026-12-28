@@ -180,6 +180,7 @@ import type {
 import type { OverlayChannelsTable, StagePresetsTable, TierListsTable } from "./tables/stage.js";
 import type {
   MetaEventStoresView,
+  StoreAccountsTable,
   StoreClaimsTable,
   StoreDistinctionsTable,
   StoreGroupsTable,
@@ -335,6 +336,7 @@ export interface Database {
   friendGroupMemberContacts: FriendGroupMemberContactsTable;
 
   stores: StoresTable;
+  storeAccounts: StoreAccountsTable;
   storeClaims: StoreClaimsTable;
   storeDistinctions: StoreDistinctionsTable;
   storeGroups: StoreGroupsTable;

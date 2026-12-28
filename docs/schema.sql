@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 7TNdVK74lsMX5KcjIaFc0ieKT47KusnMYLtOFWJkQ3EiJbcKNZ2jBydukMT4das
+\restrict AwdNpa3Va3BsJOdlUrH9wXWsTdBHZs6G2LMuiVsz3YIjb1syO0W2j1NZf9tBEpZ
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -309,6 +309,34 @@ CREATE FUNCTION public.check_printing_pair_language() RETURNS trigger
     RETURN NULL;
   END
   $$;
+
+
+--
+-- Name: delete_store_account_on_owner_change(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.delete_store_account_on_owner_change() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+      BEGIN
+        DELETE FROM store_accounts WHERE store_id = NEW.id;
+        RETURN NULL;
+      END;
+      $$;
+
+
+--
+-- Name: delete_store_account_user(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.delete_store_account_user() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+      BEGIN
+        DELETE FROM users WHERE id = OLD.user_id AND is_store;
+        RETURN NULL;
+      END;
+      $$;
 
 
 --
@@ -4462,6 +4490,21 @@ CREATE TABLE public.stage_presets (
 
 
 --
+-- Name: store_accounts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.store_accounts (
+    store_id uuid NOT NULL,
+    user_id text NOT NULL,
+    stock_collection_id uuid NOT NULL,
+    sell_list_id uuid NOT NULL,
+    buy_card_list_id uuid NOT NULL,
+    buy_printing_list_id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
 -- Name: store_claims; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -5006,6 +5049,7 @@ CREATE TABLE public.users (
     referral_code text,
     referred_by text,
     is_profile_referral_tier_shown boolean DEFAULT true CONSTRAINT users_profile_show_referral_tier_not_null NOT NULL,
+    is_store boolean DEFAULT false NOT NULL,
     CONSTRAINT chk_users_bio CHECK (((bio IS NULL) OR ((bio <> ''::text) AND (char_length(bio) <= 200)))),
     CONSTRAINT chk_users_meta_credit_visibility CHECK ((meta_credit_visibility = ANY (ARRAY['hidden'::text, 'name'::text, 'riot_id'::text]))),
     CONSTRAINT chk_users_referred_by_not_self CHECK ((referred_by <> id))
@@ -6400,6 +6444,14 @@ ALTER TABLE ONLY public.stage_presets
 
 
 --
+-- Name: store_accounts pk_store_accounts; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT pk_store_accounts PRIMARY KEY (store_id);
+
+
+--
 -- Name: store_claims pk_store_claims; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7101,6 +7153,46 @@ ALTER TABLE ONLY public.scan_reports
 
 ALTER TABLE ONLY public.sets
     ADD CONSTRAINT uq_sets_slug UNIQUE (slug);
+
+
+--
+-- Name: store_accounts uq_store_accounts_buy_card_list; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT uq_store_accounts_buy_card_list UNIQUE (buy_card_list_id);
+
+
+--
+-- Name: store_accounts uq_store_accounts_buy_printing_list; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT uq_store_accounts_buy_printing_list UNIQUE (buy_printing_list_id);
+
+
+--
+-- Name: store_accounts uq_store_accounts_sell_list; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT uq_store_accounts_sell_list UNIQUE (sell_list_id);
+
+
+--
+-- Name: store_accounts uq_store_accounts_stock_collection; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT uq_store_accounts_stock_collection UNIQUE (stock_collection_id);
+
+
+--
+-- Name: store_accounts uq_store_accounts_user; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT uq_store_accounts_user UNIQUE (user_id);
 
 
 --
@@ -10012,6 +10104,20 @@ CREATE TRIGGER trg_snapshot_deleted_user_names BEFORE DELETE ON public.users FOR
 
 
 --
+-- Name: store_accounts trg_store_accounts_delete_user; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_store_accounts_delete_user AFTER DELETE ON public.store_accounts FOR EACH ROW EXECUTE FUNCTION public.delete_store_account_user();
+
+
+--
+-- Name: stores trg_stores_owner_change_deletes_account; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_stores_owner_change_deletes_account AFTER UPDATE OF org_id ON public.stores FOR EACH ROW WHEN ((old.org_id IS DISTINCT FROM new.org_id)) EXECUTE FUNCTION public.delete_store_account_on_owner_change();
+
+
+--
 -- Name: super_types trg_super_types_catalog_version; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -11855,6 +11961,54 @@ ALTER TABLE ONLY public.stage_presets
 
 
 --
+-- Name: store_accounts fk_store_accounts_buy_card_list_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT fk_store_accounts_buy_card_list_id FOREIGN KEY (buy_card_list_id) REFERENCES public.lists(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_accounts fk_store_accounts_buy_printing_list_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT fk_store_accounts_buy_printing_list_id FOREIGN KEY (buy_printing_list_id) REFERENCES public.lists(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_accounts fk_store_accounts_sell_list_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT fk_store_accounts_sell_list_id FOREIGN KEY (sell_list_id) REFERENCES public.lists(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_accounts fk_store_accounts_stock_collection_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT fk_store_accounts_stock_collection_id FOREIGN KEY (stock_collection_id) REFERENCES public.collections(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_accounts fk_store_accounts_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT fk_store_accounts_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_accounts fk_store_accounts_user_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_accounts
+    ADD CONSTRAINT fk_store_accounts_user_id FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: store_claims fk_store_claims_resolved_by_user_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12306,5 +12460,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 7TNdVK74lsMX5KcjIaFc0ieKT47KusnMYLtOFWJkQ3EiJbcKNZ2jBydukMT4das
+\unrestrict AwdNpa3Va3BsJOdlUrH9wXWsTdBHZs6G2LMuiVsz3YIjb1syO0W2j1NZf9tBEpZ
 

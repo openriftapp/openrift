@@ -18,31 +18,13 @@ import { orpcErrorResponse } from "../../../orpc/error-body.js";
 import type { Variables } from "../../../types.js";
 import { loadGroupForMember, requireRole } from "../../groups/lib/group-access.js";
 import { requestToJoinGroup } from "../../groups/services/join-request.js";
-import { hasOrgRole } from "../../tournaments/lib/org-access.js";
+import { loadManagedStore } from "../lib/managed-store.js";
 import { STORE_LOGO_MAX_BYTES } from "../lib/store-logo.js";
-import type { StorePageRow } from "../repositories/store-pages.js";
 import { purgeStorePage } from "../services/purge-store-page.js";
 import { submitStoreClaim } from "../services/store-claims.js";
 import { deleteStoreLogo, saveStoreLogo } from "../services/store-logos.js";
 
 const os = implement(storeManagementContract).$context<ApiContext>().use(requireAuthedUser);
-
-/** 404 for everyone who does not manage the store. */
-async function loadManagedStore(
-  { repos, userId }: { repos: ApiContext["repos"]; userId: string },
-  slug: string,
-): Promise<StorePageRow & { orgId: string }> {
-  const store = await repos.storePages.getBySlug(slug);
-  const orgId = store?.orgId;
-  if (store === undefined || typeof orgId !== "string") {
-    throw notFound("Store not found");
-  }
-  const membership = await repos.organizations.getMembership(orgId, userId);
-  if (membership === undefined || !hasOrgRole(membership.role, "manager")) {
-    throw notFound("Store not found");
-  }
-  return { ...store, orgId };
-}
 
 export const storeManagementRouter = {
   mine: os.mine.handler(async ({ context }): Promise<MyStoresResponse> => {

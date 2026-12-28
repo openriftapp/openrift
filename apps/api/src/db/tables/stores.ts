@@ -83,3 +83,14 @@ export interface StoreClaimsTable {
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
 }
+
+/** The account a store buys and sells with. Nobody can sign in to it. */
+export interface StoreAccountsTable {
+  storeId: string;
+  userId: string;
+  stockCollectionId: string;
+  sellListId: string;
+  buyCardListId: string;
+  buyPrintingListId: string;
+  createdAt: CreatedAt;
+}

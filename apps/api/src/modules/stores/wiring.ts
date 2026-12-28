@@ -3,6 +3,7 @@ import type { Kysely } from "kysely";
 import type { Database } from "../../db/tables.js";
 import { bindEmailDeps } from "../../email.js";
 import type { EmailDeps } from "../../email.js";
+import { storeAccountsRepo } from "./repositories/store-accounts.js";
 import { storeAdminRepo } from "./repositories/store-admin.js";
 import { storeClaimsRepo } from "./repositories/store-claims.js";
 import { storePagesRepo } from "./repositories/store-pages.js";
@@ -16,6 +17,7 @@ import {
 
 export interface StoresRepos {
   stores: ReturnType<typeof storesRepo>;
+  storeAccounts: ReturnType<typeof storeAccountsRepo>;
   storeAdmin: ReturnType<typeof storeAdminRepo>;
   storeClaims: ReturnType<typeof storeClaimsRepo>;
   storePages: ReturnType<typeof storePagesRepo>;
@@ -31,6 +33,7 @@ export interface StoresServices {
 export function createStoresRepos(db: Kysely<Database>): StoresRepos {
   return {
     stores: storesRepo(db),
+    storeAccounts: storeAccountsRepo(db),
     storeAdmin: storeAdminRepo(db),
     storeClaims: storeClaimsRepo(db),
     storePages: storePagesRepo(db),

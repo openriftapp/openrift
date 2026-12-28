@@ -97,6 +97,7 @@ import { publicOverlayRouter } from "../modules/stage/routes/public-overlay.js";
 import { publicTierListsRouter } from "../modules/stage/routes/public-tier-lists.js";
 import { adminStoresRouter } from "../modules/stores/routes/admin-stores.js";
 import { storesRouter } from "../modules/stores/routes/public-stores.js";
+import { storeCardsRouter } from "../modules/stores/routes/store-cards.js";
 import { storeClaimConfirmationRouter } from "../modules/stores/routes/store-claim-confirmation.js";
 import { storeManagementRouter } from "../modules/stores/routes/store-management.js";
 import { adminAuditEventsRouter } from "../modules/system/routes/admin-audit-events.js";
@@ -248,6 +249,7 @@ const apiRouter = {
   landingSummaryRouter,
   metaRouter,
   storesRouter,
+  storeCardsRouter,
   storeClaimConfirmationRouter,
   storeManagementRouter,
   publicFriendGroupsRouter,
