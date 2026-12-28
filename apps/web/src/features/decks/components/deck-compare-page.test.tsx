@@ -11,6 +11,8 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { PastedCompareSource } from "./deck-compare-paste-dialog";
+
 function cardRow(deckId: string, cardId: string, quantity: number): DeckCardWithDeckResponse {
   return {
     deckId,
@@ -106,7 +108,34 @@ vi.mock("@/components/layout/page-top-bar", () => ({
 
 vi.mock("@/features/cards/components/card-mini-row", () => ({ CardMiniRow: () => null }));
 vi.mock("./deck-mini-identity", () => ({ DeckMiniIdentity: () => null }));
-vi.mock("./deck-compare-paste-dialog", () => ({ DeckComparePasteDialog: () => null }));
+vi.mock("./deck-compare-paste-dialog", () => ({
+  DeckComparePasteDialog: ({
+    open,
+    onOpenChange,
+    onResolved,
+  }: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onResolved: (source: PastedCompareSource) => void;
+  }) =>
+    open ? (
+      <button
+        type="button"
+        onClick={() => {
+          onResolved({
+            cards: [
+              { cardId: "card-3", cardName: "Braum", zone: WellKnown.deckZone.MAIN, quantity: 2 },
+            ],
+            unmatched: [],
+            text: "2 Braum",
+          });
+          onOpenChange(false);
+        }}
+      >
+        Resolve paste
+      </button>
+    ) : null,
+}));
 vi.mock("@/features/cards/components/hovered-card-preview", () => ({
   HoveredCardPreview: () => null,
 }));
@@ -177,30 +206,75 @@ describe("DeckComparePage", () => {
     expect(screen.queryByText("Braum")).toBeNull();
   });
 
-  it("swaps the selected decks and reverses the comparison", async () => {
+  function renderCompare(initial: { from?: string; to?: string }) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const comparison = (fromId: string, toId?: string) => (
+    const page = (search: { from?: string; to?: string }) => (
       <QueryClientProvider client={client}>
-        <DeckComparePage fromId={fromId} toId={toId} />
+        <DeckComparePage fromId={search.from} toId={search.to} />
       </QueryClientProvider>
     );
-    const { rerender } = render(comparison("deck-a"));
-    const swap = screen.getByRole("button", { name: "Swap decks" });
-    expect(swap).toBeDisabled();
+    const { rerender } = render(page(initial));
+    const show = (search: { from?: string; to?: string }) => rerender(page(search));
+    const lastNavigation = () =>
+      navigate.mock.lastCall?.[0] as {
+        search: { from?: string; to?: string };
+        replace?: boolean;
+      };
+    return { show, lastNavigation, followNavigation: () => show(lastNavigation().search) };
+  }
 
-    rerender(comparison("deck-a", "deck-b"));
+  it("offers the swap only once both sides are chosen", async () => {
+    const { show } = renderCompare({ from: "deck-a" });
+    expect(screen.queryByRole("button", { name: "Swap decks" })).toBeNull();
+
+    show({ from: "deck-a", to: "deck-b" });
+    expect(await screen.findByRole("button", { name: "Swap decks" })).toBeInTheDocument();
+  });
+
+  it("swaps the selected decks and reverses the comparison", async () => {
+    const { lastNavigation, followNavigation } = renderCompare({ from: "deck-a", to: "deck-b" });
     expect(await screen.findByRole("button", { name: "From: Rift Rush" })).toBeInTheDocument();
-    await userEvent.click(swap);
-    expect(navigate).toHaveBeenLastCalledWith({
+
+    await userEvent.click(screen.getByRole("button", { name: "Swap decks" }));
+    expect(lastNavigation()).toEqual({
       to: "/decks/compare",
       search: { from: "deck-b", to: "deck-a" },
-      replace: false,
     });
 
-    rerender(comparison("deck-b", "deck-a"));
+    followNavigation();
     expect(await screen.findByRole("button", { name: "From: Rift Guard" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "To: Rift Rush" })).toBeInTheDocument();
     expect(screen.getByText("Ahri").closest("a")?.firstElementChild).toHaveTextContent("1×Ahri");
+  });
+
+  it("swaps a pasted list, and going back restores both sides", async () => {
+    const { show, lastNavigation, followNavigation } = renderCompare({
+      from: "deck-a",
+      to: "deck-b",
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "To: Rift Guard" }));
+    await userEvent.click(await screen.findByRole("button", { name: /paste/iu }));
+    await userEvent.click(await screen.findByRole("button", { name: "Resolve paste" }));
+    const beforeSwap = lastNavigation().search;
+    expect(lastNavigation().replace).toBe(true);
+    followNavigation();
+    expect(screen.getByRole("button", { name: "To: Pasted list" })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Swap decks" }));
+    expect(lastNavigation().replace).toBeUndefined();
+    followNavigation();
+    expect(screen.getByRole("button", { name: "From: Pasted list" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "To: Rift Rush" })).toBeInTheDocument();
+
+    show(beforeSwap);
+    expect(screen.getByRole("button", { name: "From: Rift Rush" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "To: Pasted list" })).toBeInTheDocument();
+  });
+
+  it("shows an empty side for a pasted list this page does not hold", () => {
+    renderCompare({ from: "deck-a", to: "pasted:from-another-visit" });
+    expect(screen.getByRole("button", { name: "To: Choose a deck" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Swap decks" })).toBeNull();
   });
 
   it("links each row to its card page", async () => {

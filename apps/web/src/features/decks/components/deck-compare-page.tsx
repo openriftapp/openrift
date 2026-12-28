@@ -4,6 +4,7 @@ import { WellKnown } from "@openrift/shared/well-known";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+  ArrowRightIcon,
   ArrowRightLeftIcon,
   CheckIcon,
   ChevronDownIcon,
@@ -41,7 +42,7 @@ import { useDeckHoverPreview } from "@/features/decks/hooks/use-deck-hover-previ
 import { useDeckCardsFor, useDeckList } from "@/features/decks/hooks/use-decks";
 import { useLocalDeck, useLocalDecks } from "@/features/decks/hooks/use-local-decks";
 import type { CompareSide } from "@/features/decks/lib/deck-compare-side";
-import { parseCompareSide } from "@/features/decks/lib/deck-compare-side";
+import { newPastedParam, parseCompareSide } from "@/features/decks/lib/deck-compare-side";
 import type { OwnDeckCard } from "@/features/decks/lib/deck-compare-sources";
 import {
   collectCompareDeckOptions,
@@ -69,8 +70,6 @@ function DeckPicker({
   identityById,
   onPick,
   onPaste,
-  onSwap,
-  swapDisabled,
   onClear,
 }: {
   label: string;
@@ -82,8 +81,6 @@ function DeckPicker({
   identityById: ReadonlyMap<string, DeckIdentity>;
   onPick: (deckId: string) => void;
   onPaste: () => void;
-  onSwap?: () => void;
-  swapDisabled?: boolean;
   onClear: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -206,19 +203,6 @@ function DeckPicker({
           >
             {m.common_save()}
           </Link>
-        )}
-        {onSwap && (
-          <Button
-            variant="outline"
-            size="icon"
-            className="self-center"
-            aria-label={m.decks_compare_swap()}
-            title={m.decks_compare_swap()}
-            disabled={swapDisabled}
-            onClick={onSwap}
-          >
-            <ArrowRightLeftIcon aria-hidden />
-          </Button>
         )}
         {(side !== null || pastedText !== null) && (
           <Button
@@ -345,8 +329,9 @@ function openSideLink(side: CompareSide, name: string) {
 
 export function DeckComparePage({ fromId, toId }: { fromId?: string; toId?: string }) {
   const [changesOnly, setChangesOnly] = useState(true);
-  const [pastedFrom, setPastedFrom] = useState<PastedCompareSource | null>(null);
-  const [pastedTo, setPastedTo] = useState<PastedCompareSource | null>(null);
+  const [pastedByParam, setPastedByParam] = useState<ReadonlyMap<string, PastedCompareSource>>(
+    new Map(),
+  );
   const [pasteFor, setPasteFor] = useState<SideKey | null>(null);
 
   const navigate = useNavigate();
@@ -368,7 +353,7 @@ export function DeckComparePage({ fromId, toId }: { fromId?: string; toId?: stri
     identityById.set(deck.id, localIdentity(deck));
   }
 
-  const anchor = parseCompareSide(toId ?? fromId);
+  const anchor = parseCompareSide(toId) ?? parseCompareSide(fromId);
   const anchorId = anchor?.kind === "deck" ? anchor.deckId : null;
   const anchorFamilyId = items.find((item) => item.deck.id === anchorId)?.deck.familyId ?? null;
   const familyIds =
@@ -385,10 +370,10 @@ export function DeckComparePage({ fromId, toId }: { fromId?: string; toId?: stri
     .filter((option) => !familySet.has(option.id))
     .map((option) => option.id);
 
-  const fromParam = pastedFrom ? null : (fromId ?? null);
-  const toParam = pastedTo ? null : (toId ?? null);
-  const fromSide = parseCompareSide(fromParam ?? undefined);
-  const toSide = parseCompareSide(toParam ?? undefined);
+  const pastedFrom = pastedByParam.get(fromId ?? "") ?? null;
+  const pastedTo = pastedByParam.get(toId ?? "") ?? null;
+  const fromSide = parseCompareSide(fromId);
+  const toSide = parseCompareSide(toId);
   const fromData = useSideData(fromSide);
   const toData = useSideData(toSide);
 
@@ -423,69 +408,35 @@ export function DeckComparePage({ fromId, toId }: { fromId?: string; toId?: stri
   const rows = zones.flatMap((zone) => zone.rows);
   const sharedCount = rows.reduce((total, row) => total + Math.min(row.from, row.to), 0);
   const bothChosen =
-    (fromParam !== null || pastedFrom !== null) && (toParam !== null || pastedTo !== null);
+    (fromSide !== null || pastedFrom !== null) && (toSide !== null || pastedTo !== null);
   const bothPicked = fromCards !== null && toCards !== null;
   const isIdentical = bothPicked && rows.every((row) => row.kind === "same");
   const unmatched = [...(pastedFrom?.unmatched ?? []), ...(pastedTo?.unmatched ?? [])];
 
+  const showSides = (search: { from?: string; to?: string }, options?: { replace: boolean }) => {
+    void navigate({ to: "/decks/compare", search, ...options });
+  };
+
+  const withSide = (side: SideKey, param?: string) =>
+    side === "from" ? { from: param, to: toId } : { from: fromId, to: param };
+
   /** A deck id from the picker, or a `meta:`/`share:` param from a pasted link. */
   const handlePick = (side: SideKey, pickedParam: string) => {
-    if (side === "from") {
-      setPastedFrom(null);
-    } else {
-      setPastedTo(null);
-    }
-    void navigate({
-      to: "/decks/compare",
-      search: {
-        from: side === "from" ? pickedParam : (fromParam ?? undefined),
-        to: side === "to" ? pickedParam : (toParam ?? undefined),
-      },
-    });
+    showSides(withSide(side, pickedParam));
   };
 
   const handleSwap = () => {
-    setPastedFrom(pastedTo);
-    setPastedTo(pastedFrom);
-    void navigate({
-      to: "/decks/compare",
-      search: { from: toParam ?? undefined, to: fromParam ?? undefined },
-      replace: pastedFrom !== null || pastedTo !== null,
-    });
+    showSides({ from: toId, to: fromId });
   };
 
   const handleClear = (side: SideKey) => {
-    if (side === "from") {
-      setPastedFrom(null);
-    } else {
-      setPastedTo(null);
-    }
-    void navigate({
-      to: "/decks/compare",
-      search: {
-        from: side === "from" ? undefined : (fromParam ?? undefined),
-        to: side === "to" ? undefined : (toParam ?? undefined),
-      },
-      replace: true,
-    });
+    showSides(withSide(side), { replace: true });
   };
 
   const handlePasted = (source: PastedCompareSource) => {
-    if (pasteFor === "from") {
-      setPastedFrom(source);
-    } else {
-      setPastedTo(source);
-    }
-    // The pasted side leaves the URL: it can't be linked to, and a stale id
-    // there would come back the moment the other side changes.
-    void navigate({
-      to: "/decks/compare",
-      search: {
-        from: pasteFor === "from" ? undefined : (fromParam ?? undefined),
-        to: pasteFor === "to" ? undefined : (toParam ?? undefined),
-      },
-      replace: true,
-    });
+    const param = newPastedParam();
+    setPastedByParam(new Map(pastedByParam).set(param, source));
+    showSides(withSide(pasteFor ?? "to", param), { replace: true });
   };
 
   return (
@@ -532,7 +483,7 @@ export function DeckComparePage({ fromId, toId }: { fromId?: string; toId?: stri
 
       <div ref={containerRef} className="relative">
         <div className={cn(PAGE_WIDTH.capped, PAGE_PADDING_NO_TOP, "flex flex-col gap-6 pt-3")}>
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-2">
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-2">
             <DeckPicker
               label={m.decks_compare_from()}
               side={fromSide}
@@ -543,10 +494,28 @@ export function DeckComparePage({ fromId, toId }: { fromId?: string; toId?: stri
               identityById={identityById}
               onPick={(picked) => handlePick("from", picked)}
               onPaste={() => setPasteFor("from")}
-              onSwap={handleSwap}
-              swapDisabled={!bothChosen}
               onClear={() => handleClear("from")}
             />
+            <div
+              className={cn(
+                "items-center justify-center sm:w-8 sm:pt-5",
+                bothChosen ? "flex" : "hidden sm:flex",
+              )}
+            >
+              {bothChosen ? (
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={m.decks_compare_swap()}
+                  title={m.decks_compare_swap()}
+                  onClick={handleSwap}
+                >
+                  <ArrowRightLeftIcon aria-hidden className="max-sm:rotate-90" />
+                </Button>
+              ) : (
+                <ArrowRightIcon aria-hidden className="text-muted-foreground size-3 shrink-0" />
+              )}
+            </div>
             <DeckPicker
               label={m.decks_compare_to()}
               side={toSide}

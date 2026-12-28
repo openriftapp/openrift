@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { compareLinkParam, parseCompareSide, queryDeckLink } from "./deck-compare-side";
+import {
+  compareLinkParam,
+  newPastedParam,
+  parseCompareSide,
+  queryDeckLink,
+} from "./deck-compare-side";
 
 vi.mock("@/features/decks/lib/decks-queries", () => ({
   publicDeckQueryOptions: (token: string) => ({ queryKey: ["share", token] }),
@@ -37,6 +42,10 @@ describe("parseCompareSide", () => {
       kind: "meta",
       token: "eFHFCGDrFNr4",
     });
+  });
+
+  it("reads a pasted list's param as no deck", () => {
+    expect(parseCompareSide(newPastedParam())).toBeNull();
   });
 
   it("does not read a malformed token as a link", () => {
