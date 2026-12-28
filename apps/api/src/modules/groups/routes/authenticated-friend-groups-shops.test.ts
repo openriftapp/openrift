@@ -81,6 +81,7 @@ describe("friend-group shops route", () => {
             {
               storeId: STORE,
               storeSlug: "funtainment-berlin",
+              isManaged: true,
               name: "FUNtainment Berlin",
               location: "79-83 Frankfurter Allee, Berlin, 10247, DE",
               upcomingCount: 8,
@@ -98,6 +99,7 @@ describe("friend-group shops route", () => {
         {
           storeId: STORE,
           storeSlug: "funtainment-berlin",
+          isManaged: true,
           name: "FUNtainment Berlin",
           location: "79-83 Frankfurter Allee, Berlin, 10247, DE",
           upcomingCount: 8,

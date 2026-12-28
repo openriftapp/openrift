@@ -12,6 +12,7 @@ import { orNotFound } from "@/lib/server-fns/api-error";
 import { apiOrpcClient } from "@/lib/server-fns/orpc-client";
 
 export const storeKeys = {
+  all: ["stores"] as const,
   store: (slug: string) => ["stores", slug] as const,
   pastEvents: (slug: string) => ["stores", slug, "past-events"] as const,
 };

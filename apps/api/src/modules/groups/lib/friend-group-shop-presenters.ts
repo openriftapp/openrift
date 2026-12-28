@@ -36,6 +36,7 @@ export function presentGroupShop(row: GroupShopRow): FriendGroupShopResponse {
     storeId: row.storeId,
     storeSlug: row.storeSlug,
     name: row.name,
+    isManaged: row.isManaged,
     location: row.location,
     upcomingCount: row.upcomingCount,
     nextEventAt: isoOrNull(row.nextEventAt),

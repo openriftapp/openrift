@@ -16,6 +16,10 @@ export interface FriendGroupsTable {
   description: string | null;
   code: string | null;
   codeRotatedAt: ColumnType<Date, Date | undefined, Date>;
+  /** The store that runs the group; null for a group run by a player. */
+  storeId: string | null;
+  /** Anyone may join without a request. Only read while a store runs the group. */
+  isOpen: Generated<boolean>;
   bannerUrl: string | null;
   /** Vertical crop focus, percent from the top. */
   bannerPosition: Generated<number>;
@@ -32,6 +36,18 @@ export interface FriendGroupMembersTable {
   joinedAt: ColumnType<Date, Date | undefined, Date>;
   isAutoAcceptingOffers: Generated<boolean>;
   isAutoAcceptingRequests: Generated<boolean>;
+  /** The role comes from the store's organization; database triggers keep it in step. */
+  isStoreStaff: Generated<boolean>;
+  /** The role a store's person falls back to when they leave the store; null for everyone else. */
+  roleWithoutStore: Generated<Exclude<FriendGroupRole, "owner"> | null>;
+}
+
+/** A group its owner wants to hand over to a store. */
+export interface FriendGroupStoreOffersTable {
+  groupId: string;
+  storeId: string;
+  offeredByUserId: string;
+  createdAt: CreatedAt;
 }
 
 export interface UserContactMethodsTable {

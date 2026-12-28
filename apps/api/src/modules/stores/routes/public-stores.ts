@@ -49,13 +49,13 @@ export const storesRouter = {
     if (row === undefined || row.isHidden) {
       throw errors.NOT_FOUND();
     }
-    const { storePages, storeProfiles } = context.repos;
+    const { storePages, storeGroups, storeProfiles } = context.repos;
     const isManaged = row.orgId !== null;
     const [upcoming, past, profile, groups] = await Promise.all([
       storePages.listedEvents(row.id, 0),
       pastEventsPage(context.repos, row.id, 1),
       isManaged ? storeProfiles.get(row.id) : undefined,
-      isManaged ? storeProfiles.listGroups(row.id) : [],
+      isManaged ? storeGroups.listForStore(row.id) : [],
     ]);
     const timeZone = storeTimeZone(row.latitude, row.longitude);
     return {

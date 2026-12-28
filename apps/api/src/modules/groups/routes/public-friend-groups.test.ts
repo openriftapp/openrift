@@ -17,6 +17,8 @@ const group = {
   name: "Tuesday Crew",
   description: "Weekly Riftbound at the shop",
   code: CODE,
+  storeId: null as string | null,
+  isOpen: false,
   codeRotatedAt: now,
   createdAt: now,
   updatedAt: now,

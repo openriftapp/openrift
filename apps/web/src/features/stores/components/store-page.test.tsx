@@ -74,7 +74,7 @@ const PROFILE = {
   openingHours: [[], [], [], [], [], [], []].map(() => [{ from: "10:00", to: "19:00" }]),
   hoursNote: null,
   links: ["https://discord.gg/bandle"],
-  groups: [{ id: "g-1", name: "Hexgate Playgroup", memberCount: 4 }],
+  groups: [{ id: "g-1", name: "Hexgate Playgroup", memberCount: 4, isOpen: false }],
 };
 
 afterEach(() => {

@@ -16,7 +16,6 @@ import { adminStoresKeys } from "@/features/admin/lib/admin-stores-queries";
 import {
   adminStoreClaimsQueryOptions,
   claimConfirmationQueryOptions,
-  groupStorePagesQueryOptions,
   myStoresQueryOptions,
   nearbyStoresQueryOptions,
   storeEditQueryOptions,
@@ -77,41 +76,6 @@ const removeLogoFn = createServerFn({ method: "POST" })
     await apiOrpcClient(storeManagementContract, context.cookie).removeLogo(data);
   });
 
-const addGroupFn = createServerFn({ method: "POST" })
-  .validator((input: { slug: string; groupId: string }) => input)
-  .middleware([withCookies])
-  .handler(async ({ context, data }) => {
-    await apiOrpcClient(storeManagementContract, context.cookie).addGroup(data);
-  });
-
-const removeGroupFn = createServerFn({ method: "POST" })
-  .validator((input: { slug: string; groupId: string }) => input)
-  .middleware([withCookies])
-  .handler(async ({ context, data }) => {
-    await apiOrpcClient(storeManagementContract, context.cookie).removeGroup(data);
-  });
-
-const joinGroupFn = createServerFn({ method: "POST" })
-  .validator((input: { slug: string; groupId: string }) => input)
-  .middleware([withCookies])
-  .handler(async ({ context, data }) => {
-    await apiOrpcClient(storeManagementContract, context.cookie).joinGroup(data);
-  });
-
-const confirmGroupPageFn = createServerFn({ method: "POST" })
-  .validator((input: { slug: string; storeId: string }) => input)
-  .middleware([withCookies])
-  .handler(async ({ context, data }) => {
-    await apiOrpcClient(storeManagementContract, context.cookie).confirmGroupPage(data);
-  });
-
-const removeGroupPageFn = createServerFn({ method: "POST" })
-  .validator((input: { slug: string; storeId: string }) => input)
-  .middleware([withCookies])
-  .handler(async ({ context, data }) => {
-    await apiOrpcClient(storeManagementContract, context.cookie).removeGroupPage(data);
-  });
-
 const answerClaimFn = createServerFn({ method: "POST" })
   .validator((input: { token: string; answer: "confirmed" | "denied" }) => input)
   .handler(async ({ data }) => {
@@ -154,10 +118,6 @@ export function useMyStores() {
 
 export function useStoreEdit(slug: string) {
   return useSuspenseQuery(storeEditQueryOptions(useRequiredUserId(), slug));
-}
-
-export function useGroupStorePages(slug: string) {
-  return useSuspenseQuery(groupStorePagesQueryOptions(useRequiredUserId(), slug));
 }
 
 export function useStoreSearch(term: string) {
@@ -250,45 +210,6 @@ export function useRemoveStoreLogo() {
   return useMutationWithInvalidation({
     mutationFn: (slug: string) => removeLogoFn({ data: { slug } }),
     invalidates: (slug) => pageKeys(userId, slug),
-  });
-}
-
-export function useAddStoreGroup() {
-  const userId = useRequiredUserId();
-  return useMutationWithInvalidation({
-    mutationFn: (data: { slug: string; groupId: string }) => addGroupFn({ data }),
-    invalidates: ({ slug }) => pageKeys(userId, slug),
-  });
-}
-
-export function useRemoveStoreGroup() {
-  const userId = useRequiredUserId();
-  return useMutationWithInvalidation({
-    mutationFn: (data: { slug: string; groupId: string }) => removeGroupFn({ data }),
-    invalidates: ({ slug }) => pageKeys(userId, slug),
-  });
-}
-
-export function useJoinStoreGroup() {
-  return useMutationWithInvalidation({
-    mutationFn: (data: { slug: string; groupId: string }) => joinGroupFn({ data }),
-    invalidates: [],
-  });
-}
-
-export function useConfirmGroupStorePage() {
-  const userId = useRequiredUserId();
-  return useMutationWithInvalidation({
-    mutationFn: (data: { slug: string; storeId: string }) => confirmGroupPageFn({ data }),
-    invalidates: ({ slug }) => [storeManagementKeys.groupPages(userId, slug)],
-  });
-}
-
-export function useRemoveGroupStorePage() {
-  const userId = useRequiredUserId();
-  return useMutationWithInvalidation({
-    mutationFn: (data: { slug: string; storeId: string }) => removeGroupPageFn({ data }),
-    invalidates: ({ slug }) => [storeManagementKeys.groupPages(userId, slug)],
   });
 }
 

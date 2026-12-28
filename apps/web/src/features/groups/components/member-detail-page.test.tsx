@@ -24,6 +24,7 @@ vi.mock("@/features/groups/hooks/use-friend-groups", () => ({
         userImage: null,
         gravatarHash: "hash",
         role: "member",
+        isStoreStaff: false,
         contactMethods: [],
         joinedAt: "2026-01-01T00:00:00Z",
       },

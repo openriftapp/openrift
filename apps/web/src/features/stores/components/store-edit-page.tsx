@@ -23,21 +23,16 @@ import { SettingsRow } from "@/components/layout/settings-row";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { TopBarBreadcrumbTrail } from "@/components/layout/top-bar-breadcrumb";
 import { SaveError } from "@/components/save-error";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dropzone } from "@/components/ui/dropzone";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Input } from "@/components/ui/input";
-import { RowList, RowListItem } from "@/components/ui/row-list";
-import { SimpleSelect } from "@/components/ui/simple-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { StoreHoursEditor } from "@/features/stores/components/store-hours-editor";
 import {
-  useAddStoreGroup,
-  useRemoveStoreGroup,
   useRemoveStoreLogo,
   useStoreEdit,
   useUpdateStoreProfile,
@@ -163,7 +158,6 @@ export function StoreEditPage({ slug }: { slug: string }) {
           </SettingsSection>
 
           <LinksSection links={links} onChange={setLinks} />
-          <GroupsSection slug={slug} data={data} />
           <PeopleSection slug={slug} data={data} />
         </div>
       </div>
@@ -285,57 +279,6 @@ function PeopleSection({ slug, data }: { slug: string; data: StoreEditResponse }
         <p className="text-muted-foreground text-sm">
           {m.stores_people_other_stores({ stores: data.otherStores.join(", ") })}
         </p>
-      )}
-    </SettingsSection>
-  );
-}
-
-function GroupsSection({ slug, data }: { slug: string; data: StoreEditResponse }) {
-  const add = useAddStoreGroup();
-  const remove = useRemoveStoreGroup();
-
-  return (
-    <SettingsSection title={m.stores_groups_heading()} description={m.stores_groups_description()}>
-      {data.groups.length > 0 && (
-        <RowList>
-          {data.groups.map((group) => (
-            <RowListItem key={group.id} className="justify-between">
-              <span className="flex min-w-0 flex-wrap items-center gap-2">
-                <span className="font-medium">{group.name}</span>
-                {!group.isConfirmed && <Badge variant="warning">{m.stores_groups_waiting()}</Badge>}
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={remove.isPending}
-                pending={remove.isPending && remove.variables.groupId === group.id}
-                onClick={() => remove.mutate({ slug, groupId: group.id })}
-              >
-                <Trash2Icon />
-                {m.stores_groups_remove()}
-              </Button>
-            </RowListItem>
-          ))}
-        </RowList>
-      )}
-      {data.availableGroups.length > 0 ? (
-        <Field>
-          <FieldLabel htmlFor="store-group">{m.stores_groups_add()}</FieldLabel>
-          <SimpleSelect
-            id="store-group"
-            items={data.availableGroups.map((group) => ({ value: group.id, label: group.name }))}
-            value={null}
-            placeholder={m.stores_groups_choose()}
-            disabled={add.isPending}
-            className="w-full"
-            onChange={(groupId) => add.mutate({ slug, groupId })}
-          />
-          <FieldDescription>{m.stores_groups_consent()}</FieldDescription>
-        </Field>
-      ) : (
-        data.groups.length === 0 && (
-          <p className="text-muted-foreground">{m.stores_groups_none()}</p>
-        )
       )}
     </SettingsSection>
   );

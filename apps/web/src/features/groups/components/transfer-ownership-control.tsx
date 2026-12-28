@@ -19,6 +19,8 @@ export function TransferOwnershipControl({
   slug: string;
 }) {
   const viewerId = useRequiredUserId();
+  const isStoreRun = data.store !== null;
+  const title = isStoreRun ? m.groups_hand_back_title() : m.groups_transfer_title();
   const transfer = useTransferFriendGroupOwnership();
   const [targetId, setTargetId] = useState<string | null>(null);
 
@@ -42,9 +44,11 @@ export function TransferOwnershipControl({
     <FieldSet>
       <FieldLegend variant="label" className="flex items-center gap-2">
         <CrownIcon className="size-4" />
-        {m.groups_transfer_title()}
+        {title}
       </FieldLegend>
-      <FieldDescription>{m.groups_transfer_description()}</FieldDescription>
+      <FieldDescription>
+        {isStoreRun ? m.groups_hand_back_description() : m.groups_transfer_description()}
+      </FieldDescription>
       <div className="flex flex-wrap items-center gap-2">
         <SimpleSelect
           items={items}
@@ -61,10 +65,14 @@ export function TransferOwnershipControl({
           title={m.groups_transfer_confirm_title({
             member: memberName(target?.userName),
           })}
-          description={m.groups_transfer_confirm_description()}
+          description={
+            isStoreRun
+              ? m.groups_hand_back_confirm_description()
+              : m.groups_transfer_confirm_description()
+          }
           confirmLabel={m.groups_transfer_button()}
         >
-          {m.groups_transfer_title()}
+          {title}
         </ConfirmActionButton>
       </div>
     </FieldSet>

@@ -85,6 +85,7 @@ import type {
   FriendGroupMemberContactsTable,
   FriendGroupMembersTable,
   FriendGroupShopsTable,
+  FriendGroupStoreOffersTable,
   FriendGroupsTable,
   UserContactMethodsTable,
 } from "./tables/friend-groups.js";
@@ -183,7 +184,6 @@ import type {
   StoreAccountsTable,
   StoreClaimsTable,
   StoreDistinctionsTable,
-  StoreGroupsTable,
   StoreProfilesTable,
   StoreSlugRedirectsTable,
   StoresTable,
@@ -330,6 +330,7 @@ export interface Database {
   friendGroupListShares: FriendGroupListSharesTable;
   friendGroupCollectionShares: FriendGroupCollectionSharesTable;
   friendGroupShops: FriendGroupShopsTable;
+  friendGroupStoreOffers: FriendGroupStoreOffersTable;
   friendGroupCalendarFeeds: FriendGroupCalendarFeedsTable;
 
   userContactMethods: UserContactMethodsTable;
@@ -339,7 +340,6 @@ export interface Database {
   storeAccounts: StoreAccountsTable;
   storeClaims: StoreClaimsTable;
   storeDistinctions: StoreDistinctionsTable;
-  storeGroups: StoreGroupsTable;
   storeProfiles: StoreProfilesTable;
   storeSlugRedirects: StoreSlugRedirectsTable;
   metaEventStores: MetaEventStoresView;

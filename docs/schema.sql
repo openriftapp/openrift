@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict AwdNpa3Va3BsJOdlUrH9wXWsTdBHZs6G2LMuiVsz3YIjb1syO0W2j1NZf9tBEpZ
+\restrict VQfRsyVYHI068yAQRqloOBealaZq2bynfdZapGmppXxROjwx1NpDMogqBf1PFaM
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -77,6 +77,51 @@ CREATE TYPE public.set_type AS ENUM (
     'main',
     'supplemental'
 );
+
+
+--
+-- Name: apply_group_store_change(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.apply_group_store_change() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+      DECLARE
+        successor text;
+      BEGIN
+        IF NEW.store_id IS NOT NULL THEN
+          -- Waits for a change of the store's people that is under way, as the release below does.
+          PERFORM 1 FROM organizations o JOIN stores s ON s.org_id = o.id
+            WHERE s.id = NEW.store_id FOR NO KEY UPDATE OF o;
+          IF NOT FOUND THEN
+            RAISE EXCEPTION 'store % has no owner and cannot run a group', NEW.store_id;
+          END IF;
+          UPDATE friend_group_members SET role = 'admin'
+           WHERE group_id = NEW.id AND role = 'owner' AND NOT is_store_staff;
+          PERFORM sync_store_group_staff(NEW.id);
+          RETURN NULL;
+        END IF;
+
+        PERFORM 1 FROM organizations o JOIN stores s ON s.org_id = o.id
+          WHERE s.id = OLD.store_id FOR NO KEY UPDATE OF o;
+        SELECT user_id INTO successor
+          FROM friend_group_members
+         WHERE group_id = NEW.id
+         ORDER BY (role <> 'member') DESC, joined_at, user_id
+         LIMIT 1;
+        IF successor IS NULL THEN
+          DELETE FROM friend_groups WHERE id = NEW.id;
+          RETURN NULL;
+        END IF;
+        UPDATE friend_group_members
+           SET role = CASE WHEN user_id = successor THEN 'owner' WHEN role = 'owner' THEN 'admin' ELSE role END,
+             role_without_store = NULL,
+               is_store_staff = false
+         WHERE group_id = NEW.id AND (is_store_staff OR user_id = successor);
+        UPDATE friend_groups SET is_open = false WHERE id = NEW.id AND is_open;
+        RETURN NULL;
+      END;
+      $$;
 
 
 --
@@ -546,30 +591,35 @@ CREATE FUNCTION public.protect_well_known_language() RETURNS trigger
 CREATE FUNCTION public.rebalance_friend_group_owner() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
-    DECLARE
-      successor RECORD;
-    BEGIN
-      IF OLD.role <> 'owner' THEN
-        RETURN OLD;
-      END IF;
+        DECLARE
+          successor RECORD;
+        BEGIN
+          IF OLD.role <> 'owner' THEN
+            RETURN OLD;
+          END IF;
 
-      SELECT user_id INTO successor
-      FROM friend_group_members
-      WHERE group_id = OLD.group_id
-      ORDER BY (role = 'admin') DESC, joined_at ASC
-      LIMIT 1;
+          -- A store's group is owned by the store, so nobody inherits it.
+          IF OLD.is_store_staff THEN
+            RETURN OLD;
+          END IF;
 
-      IF FOUND THEN
-        UPDATE friend_group_members
-           SET role = 'owner'
-         WHERE group_id = OLD.group_id AND user_id = successor.user_id;
-      ELSE
-        DELETE FROM friend_groups WHERE id = OLD.group_id;
-      END IF;
+          SELECT user_id INTO successor
+          FROM friend_group_members
+          WHERE group_id = OLD.group_id
+          ORDER BY (role = 'admin') DESC, joined_at ASC
+          LIMIT 1;
 
-      RETURN OLD;
-    END;
-    $$;
+          IF FOUND THEN
+            UPDATE friend_group_members
+               SET role = 'owner'
+             WHERE group_id = OLD.group_id AND user_id = successor.user_id;
+          ELSE
+            DELETE FROM friend_groups WHERE id = OLD.group_id;
+          END IF;
+
+          RETURN OLD;
+        END;
+        $$;
 
 
 --
@@ -646,6 +696,22 @@ CREATE FUNCTION public.release_deck_cards_off_printing() RETURNS trigger
     RETURN NULL;
   END
   $$;
+
+
+--
+-- Name: release_store_groups(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.release_store_groups() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+      BEGIN
+        PERFORM 1 FROM organizations WHERE id = OLD.org_id FOR NO KEY UPDATE;
+        DELETE FROM friend_group_store_offers WHERE store_id = NEW.id;
+        UPDATE friend_groups SET store_id = NULL WHERE store_id = NEW.id;
+        RETURN NULL;
+      END;
+      $$;
 
 
 --
@@ -799,6 +865,68 @@ CREATE FUNCTION public.snapshot_deleted_user_names() RETURNS trigger
       RETURN OLD;
     END;
     $$;
+
+
+--
+-- Name: sync_store_group_staff(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.sync_store_group_staff(target_group uuid) RETURNS void
+    LANGUAGE plpgsql
+    AS $$
+      DECLARE
+        org uuid;
+      BEGIN
+        SELECT s.org_id INTO org
+          FROM friend_groups g JOIN stores s ON s.id = g.store_id
+         WHERE g.id = target_group;
+        IF org IS NULL THEN
+          RETURN;
+        END IF;
+
+        UPDATE friend_group_members m
+           SET role = role_without_store, is_store_staff = false, role_without_store = NULL
+         WHERE m.group_id = target_group AND m.is_store_staff
+           AND NOT EXISTS (
+             SELECT 1 FROM organization_members om
+              WHERE om.org_id = org AND om.user_id = m.user_id AND om.role IN ('owner', 'manager')
+           );
+
+        INSERT INTO friend_group_members (group_id, user_id, role, is_store_staff, role_without_store)
+        SELECT target_group, om.user_id, CASE om.role WHEN 'owner' THEN 'owner' ELSE 'admin' END, true, 'member'
+          FROM organization_members om
+         WHERE om.org_id = org AND om.role IN ('owner', 'manager')
+        ON CONFLICT (group_id, user_id) DO UPDATE
+           SET role = EXCLUDED.role, is_store_staff = true,
+             role_without_store = COALESCE(friend_group_members.role_without_store, friend_group_members.role);
+
+        DELETE FROM friend_group_invites i
+         USING friend_group_members m
+         WHERE i.group_id = target_group AND m.group_id = i.group_id AND m.user_id = i.user_id;
+      END;
+      $$;
+
+
+--
+-- Name: sync_store_groups_of_organization(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.sync_store_groups_of_organization() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+      DECLARE
+        org uuid := COALESCE(NEW.org_id, OLD.org_id);
+      BEGIN
+        -- While an organization is being deleted, its stores let go of their groups instead.
+        PERFORM 1 FROM organizations WHERE id = org FOR NO KEY UPDATE;
+        IF FOUND THEN
+          PERFORM sync_store_group_staff(g.id)
+             FROM friend_groups g JOIN stores s ON s.id = g.store_id
+            WHERE s.org_id = org;
+        END IF;
+        RETURN NULL;
+      END;
+      $$;
 
 
 --
@@ -2504,7 +2632,11 @@ CREATE TABLE public.friend_group_members (
     joined_at timestamp with time zone DEFAULT now() NOT NULL,
     is_auto_accepting_offers boolean DEFAULT true NOT NULL,
     is_auto_accepting_requests boolean DEFAULT true NOT NULL,
-    CONSTRAINT chk_friend_group_members_role CHECK ((role = ANY (ARRAY['owner'::text, 'admin'::text, 'member'::text])))
+    is_store_staff boolean DEFAULT false NOT NULL,
+    role_without_store text,
+    CONSTRAINT chk_friend_group_members_role CHECK ((role = ANY (ARRAY['owner'::text, 'admin'::text, 'member'::text]))),
+    CONSTRAINT chk_friend_group_members_role_without_store CHECK ((role_without_store = ANY (ARRAY['admin'::text, 'member'::text]))),
+    CONSTRAINT chk_friend_group_members_store_staff CHECK ((is_store_staff = (role_without_store IS NOT NULL)))
 );
 
 
@@ -2516,6 +2648,18 @@ CREATE TABLE public.friend_group_shops (
     group_id uuid CONSTRAINT friend_group_shops_group_id_not_null1 NOT NULL,
     store_id uuid NOT NULL,
     created_at timestamp with time zone DEFAULT now() CONSTRAINT friend_group_shops_created_at_not_null1 NOT NULL
+);
+
+
+--
+-- Name: friend_group_store_offers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.friend_group_store_offers (
+    group_id uuid NOT NULL,
+    store_id uuid NOT NULL,
+    offered_by_user_id text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -2537,6 +2681,8 @@ CREATE TABLE public.friend_groups (
     banner_position smallint DEFAULT 50 NOT NULL,
     banner_uploaded_by_user_id text,
     banner_uploaded_at timestamp with time zone,
+    store_id uuid,
+    is_open boolean DEFAULT false NOT NULL,
     CONSTRAINT chk_friend_groups_banner_position CHECK (((banner_position >= 0) AND (banner_position <= 100))),
     CONSTRAINT chk_friend_groups_banner_url CHECK (((banner_url IS NULL) OR (banner_url ~ '^/media/group-banners/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$'::text))),
     CONSTRAINT chk_friend_groups_description CHECK (((description IS NULL) OR (length(description) <= 500))),
@@ -4550,18 +4696,6 @@ CREATE TABLE public.store_distinctions (
 
 
 --
--- Name: store_groups; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.store_groups (
-    store_id uuid NOT NULL,
-    group_id uuid NOT NULL,
-    is_confirmed boolean DEFAULT false NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
-);
-
-
---
 -- Name: store_profiles; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -5812,6 +5946,14 @@ ALTER TABLE ONLY public.friend_group_shops
 
 
 --
+-- Name: friend_group_store_offers pk_friend_group_store_offers; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.friend_group_store_offers
+    ADD CONSTRAINT pk_friend_group_store_offers PRIMARY KEY (group_id);
+
+
+--
 -- Name: friend_groups pk_friend_groups; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6465,14 +6607,6 @@ ALTER TABLE ONLY public.store_claims
 
 ALTER TABLE ONLY public.store_distinctions
     ADD CONSTRAINT pk_store_distinctions PRIMARY KEY (first_store_id, second_store_id);
-
-
---
--- Name: store_groups pk_store_groups; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.store_groups
-    ADD CONSTRAINT pk_store_groups PRIMARY KEY (store_id, group_id);
 
 
 --
@@ -7829,6 +7963,20 @@ CREATE INDEX idx_friend_group_shops_store ON public.friend_group_shops USING btr
 
 
 --
+-- Name: idx_friend_group_store_offers_offered_by; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_friend_group_store_offers_offered_by ON public.friend_group_store_offers USING btree (offered_by_user_id);
+
+
+--
+-- Name: idx_friend_group_store_offers_store; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_friend_group_store_offers_store ON public.friend_group_store_offers USING btree (store_id);
+
+
+--
 -- Name: idx_friend_groups_banner_uploaded_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -7840,6 +7988,13 @@ CREATE INDEX idx_friend_groups_banner_uploaded_at ON public.friend_groups USING 
 --
 
 CREATE INDEX idx_friend_groups_previous_slug ON public.friend_groups USING btree (previous_slug) WHERE (previous_slug IS NOT NULL);
+
+
+--
+-- Name: idx_friend_groups_store; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_friend_groups_store ON public.friend_groups USING btree (store_id) WHERE (store_id IS NOT NULL);
 
 
 --
@@ -8312,13 +8467,6 @@ CREATE INDEX idx_store_distinctions_second_store ON public.store_distinctions US
 
 
 --
--- Name: idx_store_groups_group; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_store_groups_group ON public.store_groups USING btree (group_id);
-
-
---
 -- Name: idx_store_slug_redirects_store; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -8672,7 +8820,7 @@ CREATE UNIQUE INDEX uq_friend_group_discord_links_pending ON public.friend_group
 -- Name: uq_friend_group_one_owner; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX uq_friend_group_one_owner ON public.friend_group_members USING btree (group_id) WHERE (role = 'owner'::text);
+CREATE UNIQUE INDEX uq_friend_group_one_owner ON public.friend_group_members USING btree (group_id) WHERE ((role = 'owner'::text) AND (NOT is_store_staff));
 
 
 --
@@ -9299,6 +9447,13 @@ CREATE CONSTRAINT TRIGGER trg_format_sets_catalog_version AFTER INSERT OR DELETE
 
 
 --
+-- Name: friend_groups trg_friend_groups_store_change; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_friend_groups_store_change AFTER UPDATE OF store_id ON public.friend_groups FOR EACH ROW WHEN ((old.store_id IS DISTINCT FROM new.store_id)) EXECUTE FUNCTION public.apply_group_store_change();
+
+
+--
 -- Name: graders trg_graders_protect_well_known; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -9429,6 +9584,13 @@ CREATE TRIGGER trg_meta_event_players_counts_update AFTER UPDATE ON public.meta_
 --
 
 CREATE CONSTRAINT TRIGGER trg_organization_members_owner_guard AFTER DELETE OR UPDATE OF role ON public.organization_members DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.assert_organization_has_owner();
+
+
+--
+-- Name: organization_members trg_organization_members_sync_groups; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_organization_members_sync_groups AFTER INSERT OR DELETE OR UPDATE OF role ON public.organization_members FOR EACH ROW EXECUTE FUNCTION public.sync_store_groups_of_organization();
 
 
 --
@@ -10115,6 +10277,13 @@ CREATE TRIGGER trg_store_accounts_delete_user AFTER DELETE ON public.store_accou
 --
 
 CREATE TRIGGER trg_stores_owner_change_deletes_account AFTER UPDATE OF org_id ON public.stores FOR EACH ROW WHEN ((old.org_id IS DISTINCT FROM new.org_id)) EXECUTE FUNCTION public.delete_store_account_on_owner_change();
+
+
+--
+-- Name: stores trg_stores_owner_change_releases_groups; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_stores_owner_change_releases_groups AFTER UPDATE OF org_id ON public.stores FOR EACH ROW WHEN ((old.org_id IS DISTINCT FROM new.org_id)) EXECUTE FUNCTION public.release_store_groups();
 
 
 --
@@ -11113,11 +11282,43 @@ ALTER TABLE ONLY public.friend_group_shops
 
 
 --
+-- Name: friend_group_store_offers fk_friend_group_store_offers_group_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.friend_group_store_offers
+    ADD CONSTRAINT fk_friend_group_store_offers_group_id FOREIGN KEY (group_id) REFERENCES public.friend_groups(id) ON DELETE CASCADE;
+
+
+--
+-- Name: friend_group_store_offers fk_friend_group_store_offers_offered_by_user_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.friend_group_store_offers
+    ADD CONSTRAINT fk_friend_group_store_offers_offered_by_user_id FOREIGN KEY (offered_by_user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: friend_group_store_offers fk_friend_group_store_offers_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.friend_group_store_offers
+    ADD CONSTRAINT fk_friend_group_store_offers_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
 -- Name: friend_groups fk_friend_groups_banner_uploaded_by_user_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.friend_groups
     ADD CONSTRAINT fk_friend_groups_banner_uploaded_by_user_id FOREIGN KEY (banner_uploaded_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: friend_groups fk_friend_groups_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.friend_groups
+    ADD CONSTRAINT fk_friend_groups_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE SET NULL;
 
 
 --
@@ -12057,22 +12258,6 @@ ALTER TABLE ONLY public.store_distinctions
 
 
 --
--- Name: store_groups fk_store_groups_group_id; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.store_groups
-    ADD CONSTRAINT fk_store_groups_group_id FOREIGN KEY (group_id) REFERENCES public.friend_groups(id) ON DELETE CASCADE;
-
-
---
--- Name: store_groups fk_store_groups_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.store_groups
-    ADD CONSTRAINT fk_store_groups_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
-
-
---
 -- Name: store_profiles fk_store_profiles_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12460,5 +12645,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict AwdNpa3Va3BsJOdlUrH9wXWsTdBHZs6G2LMuiVsz3YIjb1syO0W2j1NZf9tBEpZ
+\unrestrict VQfRsyVYHI068yAQRqloOBealaZq2bynfdZapGmppXxROjwx1NpDMogqBf1PFaM
 

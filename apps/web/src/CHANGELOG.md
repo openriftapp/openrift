@@ -2,6 +2,10 @@
 
 ## 2026-12-28
 
+### Highlights
+
+- feat(Groups): **Groups run by a store** — a store creates its own player groups or takes over an existing one, and its owners and managers get their rights in the group automatically. The group shows the store's address and opening hours, and players join it from the store's page.
+
 ### Other
 
 - feat(App): **Buying and selling lists for stores** — the people who manage a store keep a list of the cards it sells and the cards it buys, with quantities and prices. Players do not see these lists yet.

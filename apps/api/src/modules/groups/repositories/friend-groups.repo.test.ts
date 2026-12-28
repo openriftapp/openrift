@@ -68,7 +68,12 @@ describe("friendGroupsRepo", () => {
   });
 
   it("transferOwnership demotes then promotes in one transaction", async () => {
-    const { db, events } = createRecordingDb([{ numAffectedRows: 1n }, [{ user_id: "u1" }]]);
+    const { db, events } = createRecordingDb([
+      [{ id: "grp-1" }],
+      { numAffectedRows: 1n },
+      { numAffectedRows: 0n },
+      [{ user_id: "u1" }],
+    ]);
     await expect(friendGroupsRepo(db).transferOwnership("grp-1", "u-owner", "u1")).resolves.toBe(
       true,
     );
@@ -76,14 +81,26 @@ describe("friendGroupsRepo", () => {
   });
 
   it("transferOwnership reports a caller who no longer owns the group", async () => {
-    const { db } = createRecordingDb([{ numAffectedRows: 0n }]);
+    const { db } = createRecordingDb([[{ id: "grp-1" }], { numAffectedRows: 0n }]);
+    await expect(friendGroupsRepo(db).transferOwnership("grp-1", "u-owner", "u1")).resolves.toBe(
+      false,
+    );
+  });
+
+  it("transferOwnership leaves a group alone that a store has taken over", async () => {
+    const { db } = createRecordingDb([[]]);
     await expect(friendGroupsRepo(db).transferOwnership("grp-1", "u-owner", "u1")).resolves.toBe(
       false,
     );
   });
 
   it("transferOwnership rolls back when the target is not a member", async () => {
-    const { db, events } = createRecordingDb([{ numAffectedRows: 1n }, []]);
+    const { db, events } = createRecordingDb([
+      [{ id: "grp-1" }],
+      { numAffectedRows: 1n },
+      { numAffectedRows: 0n },
+      [],
+    ]);
     await expect(friendGroupsRepo(db).transferOwnership("grp-1", "u-owner", "u1")).rejects.toThrow(
       /is not a member/u,
     );

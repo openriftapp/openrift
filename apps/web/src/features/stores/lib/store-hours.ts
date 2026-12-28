@@ -45,3 +45,9 @@ export function hoursRowTimes({ slots }: HoursRow): string {
     ? m.stores_hours_closed()
     : slots.map((slot) => `${slot.from}–${slot.to}`).join(", ");
 }
+
+/** By the viewer's clock, which is the store's for anyone near it. */
+export function hoursToday(week: StoreOpeningHours): string {
+  const day = (new Date().getDay() + 6) % 7;
+  return hoursRowTimes({ firstDay: day, lastDay: day, slots: week[day] ?? [] });
+}

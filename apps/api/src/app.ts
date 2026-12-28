@@ -40,6 +40,7 @@ import { createPublicChatRoute } from "./modules/chat/routes/public-chat.js";
 import { collectionImageRoute } from "./modules/collections/routes/authenticated-collection-image.js";
 import { deckImageRoute } from "./modules/decks/routes/authenticated-deck-image.js";
 import { mountFriendGroupBannerMiddleware } from "./modules/groups/routes/authenticated-friend-groups-banner.js";
+import { mountStoreOffersMiddleware } from "./modules/groups/routes/authenticated-friend-groups-members.js";
 import { publicFriendGroupCalendarFeedsRoute } from "./modules/groups/routes/public-friend-group-calendar-feeds.js";
 import { listImageRoute } from "./modules/lists/routes/authenticated-list-image.js";
 import { mountMetaSubmissionsMiddleware } from "./modules/meta/routes/authenticated-meta-submissions.js";
@@ -397,6 +398,7 @@ export function createApp(deps: AppDeps) {
   mountCardSubmissionsMiddleware(app);
   mountFriendGroupBannerMiddleware(app);
   mountStoreClaimsMiddleware(app);
+  mountStoreOffersMiddleware(app);
   mountStoreLogoMiddleware(app);
   mountScanReportsMiddleware(app);
   mountBoardStatesRateLimit(app);

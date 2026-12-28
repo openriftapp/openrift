@@ -10,6 +10,7 @@ import type {
   friendGroupCollectionCoverSchema,
   friendGroupCollectionShareResponseSchema,
   friendGroupDetailResponseSchema,
+  friendGroupStoreSchema,
   friendGroupDiscordLinkCodeResponseSchema,
   friendGroupDiscordLinkResponseSchema,
   friendGroupDiscordLinksResponseSchema,
@@ -66,6 +67,8 @@ export type FriendGroupCollectionShareResponse = z.infer<
 export type FriendGroupRequestResponse = z.infer<typeof friendGroupRequestResponseSchema>;
 
 export type FriendGroupViewerStatus = "member" | "pending";
+
+export type FriendGroupStore = z.infer<typeof friendGroupStoreSchema>;
 
 export type FriendGroupDetailResponse = z.infer<typeof friendGroupDetailResponseSchema>;
 

@@ -4,16 +4,6 @@ import type { Database } from "../../../db/tables.js";
 
 export function tournamentLookupsRepo(db: Kysely<Database>) {
   return {
-    async getGroupOwnerUserId(groupId: string): Promise<string | undefined> {
-      const row = await db
-        .selectFrom("friendGroupMembers")
-        .select("userId")
-        .where("groupId", "=", groupId)
-        .where("role", "=", "owner")
-        .executeTakeFirst();
-      return row?.userId;
-    },
-
     async getGroupInfo(groupIds: string[]): Promise<Map<string, { slug: string; name: string }>> {
       const unique = [...new Set(groupIds)];
       if (unique.length === 0) {

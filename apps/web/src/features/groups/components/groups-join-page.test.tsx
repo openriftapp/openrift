@@ -66,6 +66,7 @@ function preview(
     name: "Tuesday Night Crew",
     description: null,
     memberCount: 4,
+    isOpen: false,
     viewerStatus: "available",
     ...overrides,
   };
@@ -164,6 +165,17 @@ describe("GroupsJoinPage", () => {
     render(<GroupsJoinPage code="abc123" />);
 
     expect(screen.getByRole("button", { name: "Already requested" })).toBeInTheDocument();
+  });
+
+  it("offers to join an open group at once, even with a request waiting", () => {
+    previewState = {
+      data: preview({ viewerStatus: "pending", isOpen: true }),
+      isError: false,
+      isLoading: false,
+    };
+    render(<GroupsJoinPage code="abc123" />);
+    expect(screen.getByRole("button", { name: "Join" })).toBeInTheDocument();
+    expect(screen.queryByText(/for approval/u)).toBeNull();
   });
 
   it("sends an existing member to the group instead of asking again", () => {

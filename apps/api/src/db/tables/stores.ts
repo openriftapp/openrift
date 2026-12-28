@@ -53,14 +53,6 @@ export interface StoreProfilesTable {
   updatedAt: UpdatedAt;
 }
 
-/** A group on a store's page. It shows once the group's owner agreed too. */
-export interface StoreGroupsTable {
-  storeId: string;
-  groupId: string;
-  isConfirmed: Generated<boolean>;
-  createdAt: CreatedAt;
-}
-
 export interface StoreClaimsTable {
   id: Generated<string>;
   userId: string;

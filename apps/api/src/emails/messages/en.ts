@@ -219,4 +219,10 @@ export const en: EmailMessages = {
   storeRejectedLead: (storeHtml) => `We could not confirm your claim for ${storeHtml}.`,
   storeRejectedButton: "View your claims",
   storeClaimFooter: "You're receiving this because you claimed a store on OpenRift.",
+  groupOfferSubject: (groupName) => `A group for your store: ${groupName}`,
+  groupOfferHeading: "A group is offered to your store",
+  groupOfferLead: (offeredBy, groupHtml, storeHtml) =>
+    `${offeredBy ?? "A player"} would like to hand the group ${groupHtml} over to ${storeHtml}. If you accept, your store runs it.`,
+  groupOfferButton: "View the offer",
+  groupOfferFooter: "You're receiving this because you own a store on OpenRift.",
 };

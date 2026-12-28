@@ -114,3 +114,36 @@ export function buildStoreClaimOutcomeEmail(input: {
     }),
   };
 }
+
+export function buildGroupOfferEmail(input: {
+  locale: DisplayLocale;
+  recipientName: string | null;
+  offeredBy: string | null;
+  groupName: string;
+  storeName: string;
+  url: string;
+}): Email {
+  const messages = emailMessages(input.locale);
+  const strong = (text: string) => `<strong>${escapeHtml(text)}</strong>`;
+  return {
+    subject: messages.groupOfferSubject(input.groupName),
+    html: renderEmailLayout({
+      locale: input.locale,
+      heading: messages.groupOfferHeading,
+      bodyHtml: [
+        paragraph(
+          messages.greeting(input.recipientName === null ? null : escapeHtml(input.recipientName)),
+        ),
+        paragraph(
+          messages.groupOfferLead(
+            input.offeredBy === null ? null : escapeHtml(input.offeredBy),
+            strong(input.groupName),
+            strong(input.storeName),
+          ),
+        ),
+        `<p style="margin:0;">${emailButton(messages.groupOfferButton, input.url)}</p>`,
+      ].join("\n"),
+      footerNote: messages.groupOfferFooter,
+    }),
+  };
+}

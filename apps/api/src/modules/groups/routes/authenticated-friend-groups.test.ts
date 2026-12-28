@@ -25,6 +25,8 @@ const group = {
   bannerUploadedBy: null,
   bannerUploadedAt: null,
   code: "ABCDEFGHIJKL",
+  storeId: null as string | null,
+  isOpen: false,
   codeRotatedAt: now,
   createdAt: now,
   updatedAt: now,
@@ -37,6 +39,8 @@ const ownerMembership = {
   joinedAt: now,
   isAutoAcceptingOffers: true,
   isAutoAcceptingRequests: true,
+  isStoreStaff: false,
+  roleWithoutStore: null,
 };
 
 const enrichedOwner = {
@@ -48,6 +52,8 @@ const enrichedOwner = {
 
 const memberMembership = { ...ownerMembership, role: "member" as const };
 
+const notifyStoreOfGroupOffer = vi.fn();
+
 function makeApp(overrides: {
   friendGroups?: Record<string, unknown>;
   friendGroupMatches?: Record<string, unknown>;
@@ -58,6 +64,8 @@ function makeApp(overrides: {
   userPreferences?: Record<string, unknown>;
   cardTrades?: Record<string, unknown>;
   printingImages?: Record<string, unknown>;
+  storeGroups?: Record<string, unknown>;
+  storePages?: Record<string, unknown>;
   user?: { id: string };
 }) {
   const friendGroups = {
@@ -100,6 +108,12 @@ function makeApp(overrides: {
     viewerCanReadCollection: vi.fn(),
     collectionsBundleForViewer: vi.fn(() => Promise.resolve([])),
     ...overrides.friendGroups,
+  };
+  const storeGroups = {
+    storeOf: vi.fn(() => Promise.resolve(undefined)),
+    offeredTo: vi.fn(() => Promise.resolve(undefined)),
+    offer: vi.fn(),
+    ...overrides.storeGroups,
   };
   const friendGroupMatches = {
     othersHaveYourWants: vi.fn(() => Promise.resolve([])),
@@ -146,6 +160,8 @@ function makeApp(overrides: {
     const repos = {
       friendGroups,
       friendGroupMatches,
+      storeGroups,
+      storePages: overrides.storePages,
       lists,
       collections,
       copies,
@@ -156,7 +172,11 @@ function makeApp(overrides: {
     };
     c.set("user", (overrides.user ?? { id: USER_ID }) as never);
     c.set("repos", repos as never);
-    c.set("services", { notifyAdminsOfGroupJoinRequest, notifyMemberOfGroupApproval } as never);
+    c.set("services", {
+      notifyAdminsOfGroupJoinRequest,
+      notifyMemberOfGroupApproval,
+      notifyStoreOfGroupOffer,
+    } as never);
     c.set("transact", (async (fn: (r: typeof repos) => unknown) => fn(repos)) as never);
     await next();
   });
@@ -651,6 +671,8 @@ describe("friend-groups route", () => {
       joinedAt: now,
       isAutoAcceptingOffers: true,
       isAutoAcceptingRequests: true,
+      isStoreStaff: false,
+      roleWithoutStore: null,
       userName: "Other Member",
       userEmail: "other@example.com",
       userImage: null,
@@ -800,6 +822,82 @@ describe("friend-groups route", () => {
       body: JSON.stringify({ userId: OTHER_ID }),
     });
     expect(res.status).toBe(409);
+  });
+
+  it("keeps the store's people in place in a group run by a store", async () => {
+    const staff = { ...ownerMembership, role: "admin" as const, isStoreStaff: true };
+    const removeMember = vi.fn();
+    const { app } = makeApp({
+      friendGroups: {
+        getBySlug: vi.fn(() => Promise.resolve({ ...group, storeId: "store-1" })),
+        getMembership: vi.fn(async (_g, uid) =>
+          uid === USER_ID ? { ...ownerMembership, isStoreStaff: true } : staff,
+        ),
+        removeMember,
+      },
+    });
+    const base = "/api/v1/friend-groups/playgroup";
+    const headers = { "content-type": "application/json" };
+    const answers = await Promise.all([
+      app.request(`${base}/members/${OTHER_ID}`, { method: "DELETE" }),
+      app.request(`${base}/leave`, { method: "POST" }),
+      app.request(`${base}/members/${OTHER_ID}/role`, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ role: "member" }),
+      }),
+    ]);
+    expect(answers.map((res) => res.status)).toEqual([409, 409, 409]);
+    expect(removeMember).not.toHaveBeenCalled();
+  });
+
+  it("tells the store about an offer once, and only the group's owner makes one", async () => {
+    const offer = vi.fn(() => Promise.resolve(true));
+    const store = { id: GROUP_ID, slug: "hexgate", name: "Hexgate", orgId: "org-1" };
+    const statusFor = async (role: "owner" | "admin", orgId: string | null) => {
+      const { app } = makeApp({
+        friendGroups: {
+          getBySlug: vi.fn(() => Promise.resolve(group)),
+          getMembership: vi.fn(() => Promise.resolve({ ...ownerMembership, role })),
+        },
+        storeGroups: { offer },
+        storePages: { getById: vi.fn(() => Promise.resolve({ ...store, orgId })) },
+      });
+      const res = await app.request("/api/v1/friend-groups/playgroup/store-offer", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ storeId: GROUP_ID }),
+      });
+      return res.status;
+    };
+    expect(await statusFor("admin", "org-1")).toBe(403);
+    expect(await statusFor("owner", null)).toBe(404);
+    expect(notifyStoreOfGroupOffer).not.toHaveBeenCalled();
+    expect(await statusFor("owner", "org-1")).toBe(204);
+    offer.mockResolvedValue(false);
+    expect(await statusFor("owner", "org-1")).toBe(204);
+    expect(notifyStoreOfGroupOffer).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens only a group run by a store, and only for its owners", async () => {
+    const statusFor = async (storeId: string | null, role: "owner" | "admin") => {
+      const { app } = makeApp({
+        friendGroups: {
+          getBySlug: vi.fn(() => Promise.resolve({ ...group, storeId })),
+          getMembership: vi.fn(() => Promise.resolve({ ...ownerMembership, role })),
+          update: vi.fn(() => Promise.resolve({ ...group, storeId, isOpen: true })),
+        },
+      });
+      const res = await app.request("/api/v1/friend-groups/playgroup", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ isOpen: true }),
+      });
+      return res.status;
+    };
+    expect(await statusFor("store-1", "owner")).toBe(200);
+    expect(await statusFor("store-1", "admin")).toBe(403);
+    expect(await statusFor(null, "owner")).toBe(409);
   });
 
   it("POST /{slug}/transfer-ownership rejects non-member targets", async () => {

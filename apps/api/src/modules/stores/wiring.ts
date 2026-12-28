@@ -6,11 +6,13 @@ import type { EmailDeps } from "../../email.js";
 import { storeAccountsRepo } from "./repositories/store-accounts.js";
 import { storeAdminRepo } from "./repositories/store-admin.js";
 import { storeClaimsRepo } from "./repositories/store-claims.js";
+import { storeGroupsRepo } from "./repositories/store-groups.js";
 import { storePagesRepo } from "./repositories/store-pages.js";
 import { storeProfilesRepo } from "./repositories/store-profiles.js";
 import { storesRepo } from "./repositories/stores.js";
 import {
   notifyAdminsOfStoreClaim,
+  notifyStoreOfGroupOffer,
   sendStoreClaimOutcome,
   sendStoreConfirmation,
 } from "./services/store-claim-notifications.js";
@@ -20,12 +22,14 @@ export interface StoresRepos {
   storeAccounts: ReturnType<typeof storeAccountsRepo>;
   storeAdmin: ReturnType<typeof storeAdminRepo>;
   storeClaims: ReturnType<typeof storeClaimsRepo>;
+  storeGroups: ReturnType<typeof storeGroupsRepo>;
   storePages: ReturnType<typeof storePagesRepo>;
   storeProfiles: ReturnType<typeof storeProfilesRepo>;
 }
 
 export interface StoresServices {
   notifyAdminsOfStoreClaim: typeof notifyAdminsOfStoreClaim;
+  notifyStoreOfGroupOffer: typeof notifyStoreOfGroupOffer;
   sendStoreClaimOutcome: typeof sendStoreClaimOutcome;
   sendStoreConfirmation: typeof sendStoreConfirmation;
 }
@@ -36,6 +40,7 @@ export function createStoresRepos(db: Kysely<Database>): StoresRepos {
     storeAccounts: storeAccountsRepo(db),
     storeAdmin: storeAdminRepo(db),
     storeClaims: storeClaimsRepo(db),
+    storeGroups: storeGroupsRepo(db),
     storePages: storePagesRepo(db),
     storeProfiles: storeProfilesRepo(db),
   };
@@ -44,6 +49,7 @@ export function createStoresRepos(db: Kysely<Database>): StoresRepos {
 export function createStoresServices(emailDeps?: EmailDeps): StoresServices {
   return {
     notifyAdminsOfStoreClaim: bindEmailDeps(notifyAdminsOfStoreClaim, emailDeps),
+    notifyStoreOfGroupOffer: bindEmailDeps(notifyStoreOfGroupOffer, emailDeps),
     sendStoreClaimOutcome: bindEmailDeps(sendStoreClaimOutcome, emailDeps),
     sendStoreConfirmation: (message) => sendStoreConfirmation(message, emailDeps),
   };

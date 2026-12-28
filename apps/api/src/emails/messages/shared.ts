@@ -128,6 +128,11 @@ export interface EmailMessages {
   storeRejectedLead: (storeHtml: string) => string;
   storeRejectedButton: string;
   storeClaimFooter: string;
+  groupOfferSubject: (groupName: string) => string;
+  groupOfferHeading: string;
+  groupOfferLead: (offeredBy: string | null, groupHtml: string, storeHtml: string) => string;
+  groupOfferButton: string;
+  groupOfferFooter: string;
 }
 
 const numberFormats = new Map<DisplayLocale, Intl.NumberFormat>();

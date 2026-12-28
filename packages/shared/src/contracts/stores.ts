@@ -23,7 +23,14 @@ export const storeProfileResponseSchema = z.object({
   openingHours: storeOpeningHoursSchema.nullable(),
   hoursNote: z.string().nullable(),
   links: z.array(z.string()),
-  groups: z.array(z.object({ id: z.string(), name: z.string(), memberCount: z.number().int() })),
+  groups: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      memberCount: z.number().int(),
+      isOpen: z.boolean(),
+    }),
+  ),
 });
 
 export const storeSearchResultSchema = z.object({

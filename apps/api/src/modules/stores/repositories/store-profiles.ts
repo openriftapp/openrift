@@ -1,5 +1,4 @@
 import type { Kysely, Selectable } from "kysely";
-import { sql } from "kysely";
 
 import type { Database } from "../../../db/tables.js";
 import type { StoreProfilesTable } from "../../../db/tables/stores.js";
@@ -12,13 +11,6 @@ export type StoreProfileValues = Pick<
   "description" | "website" | "openingHours" | "hoursNote" | "links"
 >;
 
-export interface StoreGroupRow {
-  id: string;
-  name: string;
-  memberCount: number;
-  isConfirmed: boolean;
-}
-
 export interface ManagedStoreRow {
   slug: string;
   name: string;
@@ -27,7 +19,6 @@ export interface ManagedStoreRow {
 
 /** Returns the logo whose file is left over. */
 async function dropProfile(trx: Kysely<Database>, storeId: string): Promise<string | null> {
-  await trx.deleteFrom("storeGroups").where("storeId", "=", storeId).execute();
   const profile = await trx
     .deleteFrom("storeProfiles")
     .where("storeId", "=", storeId)
@@ -75,10 +66,12 @@ export function storeProfilesRepo(db: Kysely<Database>) {
         .execute();
     },
 
-    async namesOfOrganization(orgId: string): Promise<{ id: string; name: string }[]> {
+    async namesOfOrganization(
+      orgId: string,
+    ): Promise<{ id: string; slug: string; name: string }[]> {
       return db
         .selectFrom("stores")
-        .select(["id", "name"])
+        .select(["id", "slug", "name"])
         .where("orgId", "=", orgId)
         .orderBy("name")
         .orderBy("id")
@@ -123,69 +116,6 @@ export function storeProfilesRepo(db: Kysely<Database>) {
           .executeTakeFirst();
         return store === undefined ? undefined : { logoUrl: await dropProfile(trx, store.id) };
       });
-    },
-
-    async listGroups(storeId: string): Promise<StoreGroupRow[]> {
-      const rows = await db
-        .selectFrom("storeGroups as sg")
-        .innerJoin("friendGroups as g", "g.id", "sg.groupId")
-        .select(["g.id", "g.name", "sg.isConfirmed"])
-        .select((eb) =>
-          eb
-            .selectFrom("friendGroupMembers as m")
-            .select(eb.fn.countAll<string>().as("count"))
-            .whereRef("m.groupId", "=", "g.id")
-            .as("memberCount"),
-        )
-        .where("sg.storeId", "=", storeId)
-        .orderBy("g.name")
-        .orderBy("g.id")
-        .execute();
-      return rows.map((row) => ({ ...row, memberCount: Number(row.memberCount) }));
-    },
-
-    async addGroup(storeId: string, groupId: string, isConfirmed: boolean): Promise<void> {
-      await db
-        .insertInto("storeGroups")
-        .values({ storeId, groupId, isConfirmed })
-        .onConflict((oc) => oc.columns(["storeId", "groupId"]).doNothing())
-        .execute();
-    },
-
-    async confirmGroup(storeId: string, groupId: string): Promise<boolean> {
-      const result = await db
-        .updateTable("storeGroups")
-        .set({ isConfirmed: true })
-        .where("storeId", "=", storeId)
-        .where("groupId", "=", groupId)
-        .executeTakeFirst();
-      return result.numUpdatedRows > 0n;
-    },
-
-    async removeGroup(storeId: string, groupId: string): Promise<boolean> {
-      const result = await db
-        .deleteFrom("storeGroups")
-        .where("storeId", "=", storeId)
-        .where("groupId", "=", groupId)
-        .executeTakeFirst();
-      return result.numDeletedRows > 0n;
-    },
-
-    listGroupPages(
-      groupId: string,
-    ): Promise<
-      { storeId: string; storeSlug: string | null; storeName: string; isConfirmed: boolean }[]
-    > {
-      return db
-        .selectFrom("storeGroups as sg")
-        .innerJoin("stores as s", "s.id", "sg.storeId")
-        .select(["s.id as storeId", "s.name as storeName", "sg.isConfirmed"])
-        .select(sql<string | null>`case when s.is_hidden then null else s.slug end`.as("storeSlug"))
-        .where("sg.groupId", "=", groupId)
-        .where("s.orgId", "is not", null)
-        .orderBy("s.name")
-        .orderBy("s.id")
-        .execute();
     },
   };
 }

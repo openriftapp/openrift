@@ -13,6 +13,7 @@ import {
 } from "../../../lib/assertions.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
+import { purgeStorePage } from "../../stores/services/purge-store-page.js";
 import { toOrganizationResponse, toOrganizationSummary } from "../lib/tournament-presenters.js";
 
 const ORGANIZATION_SLUG_KEY = "uq_organizations_slug";
@@ -74,7 +75,11 @@ export const adminOrganizationsRouter = {
   }),
 
   remove: os.remove.handler(async ({ input, context }): Promise<void> => {
+    const stores = await context.repos.storeProfiles.namesOfOrganization(input.id);
     const deleted = await context.repos.organizations.deleteById(input.id);
     assertExisted(deleted, "Organization not found");
+    for (const store of stores) {
+      await purgeStorePage(context, store.slug);
+    }
   }),
 };

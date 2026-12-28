@@ -6,7 +6,6 @@ import type { Variables } from "../../../types.js";
 import { storeManagementRouter } from "./store-management.js";
 
 const USER = "user-1";
-const GROUP_ID = "01a00000-0000-7000-8000-0000000000a1";
 const STORE = {
   id: "01a00000-0000-7000-8000-000000000001",
   slug: "bandle-cards",
@@ -29,8 +28,6 @@ const storeProfiles = {
   namesOfOrganization: vi.fn(),
   get: vi.fn(),
   save: vi.fn(),
-  addGroup: vi.fn(),
-  listGroups: vi.fn(),
 };
 const storeClaims = {
   lockUser: vi.fn(),
@@ -39,20 +36,13 @@ const storeClaims = {
   insert: vi.fn(),
 };
 const userPreferences = { getEmailNotificationContext: vi.fn() };
-const friendGroups = {
-  listGroupsForUser: vi.fn(),
-  getMembership: vi.fn(),
-  getById: vi.fn(),
-  createInvite: vi.fn(),
-};
-const services = { notifyAdminsOfStoreClaim: vi.fn(), notifyAdminsOfGroupJoinRequest: vi.fn() };
+const services = { notifyAdminsOfStoreClaim: vi.fn() };
 const repos = {
   storePages,
   organizations,
   storeProfiles,
   storeClaims,
   userPreferences,
-  friendGroups,
 };
 
 const app = new Hono<{ Variables: Variables }>();
@@ -149,55 +139,17 @@ describe("editing a store page", () => {
   });
 });
 
-describe("player groups", () => {
-  it("names a group to other managers only once its owner agreed", async () => {
+describe("the edit page", () => {
+  it("names the owner's other stores", async () => {
     storePages.isOnPlatform.mockResolvedValue(true);
     storeProfiles.namesOfOrganization.mockResolvedValue([
       { id: STORE.id, name: "Bandle Cards" },
       { id: "other", name: "Bandle Cards Zaun" },
     ]);
-    friendGroups.listGroupsForUser.mockResolvedValue([
-      { id: "joined", name: "Hexgate", viewerRole: "member" },
-    ]);
-    storeProfiles.listGroups.mockResolvedValue([
-      { id: "joined", name: "Hexgate", isConfirmed: false },
-      { id: "agreed", name: "Zaun Regulars", isConfirmed: true },
-      { id: "private", name: "Secret Club", isConfirmed: false },
-    ]);
     const res = await send("GET", "/api/v1/stores/bandle-cards/profile");
-    const body = await res.text();
-    expect(body).toContain("Hexgate");
-    expect(body).toContain("Zaun Regulars");
-    expect(body).not.toContain("Secret Club");
-    expect(JSON.parse(body)).toMatchObject({
+    expect(await res.json()).toMatchObject({
       organizationId: "org-1",
       otherStores: ["Bandle Cards Zaun"],
     });
-  });
-
-  it("shows a group at once only when the person adding it owns it", async () => {
-    friendGroups.getMembership.mockResolvedValue({ role: "owner" });
-    await send("POST", "/api/v1/stores/bandle-cards/groups", { groupId: GROUP_ID });
-    friendGroups.getMembership.mockResolvedValue({ role: "admin" });
-    await send("POST", "/api/v1/stores/bandle-cards/groups", { groupId: GROUP_ID });
-    expect(storeProfiles.addGroup.mock.calls.map((call) => call[2])).toEqual([true, false]);
-
-    friendGroups.getMembership.mockResolvedValue(undefined);
-    const res = await send("POST", "/api/v1/stores/bandle-cards/groups", { groupId: GROUP_ID });
-    expect(res.status).toBe(404);
-  });
-
-  it("takes join requests only for a group the page shows", async () => {
-    const path = `/api/v1/stores/bandle-cards/groups/${GROUP_ID}/join`;
-    storeProfiles.listGroups.mockResolvedValue([{ id: GROUP_ID, isConfirmed: false }]);
-    const refused = await send("POST", path);
-    expect(refused.status).toBe(404);
-
-    storeProfiles.listGroups.mockResolvedValue([{ id: GROUP_ID, isConfirmed: true }]);
-    friendGroups.getById.mockResolvedValue({ id: GROUP_ID, slug: "hexgate", name: "Hexgate" });
-    friendGroups.createInvite.mockResolvedValue(true);
-    const accepted = await send("POST", path);
-    expect(accepted.status).toBe(202);
-    expect(friendGroups.createInvite).toHaveBeenCalledWith(GROUP_ID, USER, "request");
   });
 });

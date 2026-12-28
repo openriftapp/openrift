@@ -210,4 +210,10 @@ export const zhHant: EmailMessages = {
   storeRejectedLead: (storeHtml) => `我們無法確認您對 ${storeHtml} 的申請。`,
   storeRejectedButton: "查看您的申請",
   storeClaimFooter: "您收到這封信是因為您在 OpenRift 上認領了店家。",
+  groupOfferSubject: (groupName) => `有社團想交給您的店家：${groupName}`,
+  groupOfferHeading: "有人想把社團交給您的店家",
+  groupOfferLead: (offeredBy, groupHtml, storeHtml) =>
+    `${offeredBy ?? "一位玩家"} 想把社團 ${groupHtml} 交給 ${storeHtml}。接受後，由您的店家管理該社團。`,
+  groupOfferButton: "查看提議",
+  groupOfferFooter: "您收到這封信是因為您在 OpenRift 上擁有店家。",
 };

@@ -5,11 +5,14 @@ import type {
   FriendGroupMemberResponse,
 } from "@openrift/shared/types/api/friend-group";
 import { implement } from "@orpc/server";
+import type { Hono } from "hono";
 
-import { badRequest, conflict, forbidden } from "../../../errors.js";
-import { assertFound } from "../../../lib/assertions.js";
+import { badRequest, conflict, forbidden, notFound } from "../../../errors.js";
+import { assertExisted, assertFound } from "../../../lib/assertions.js";
+import { mountPerUserHourlyLimit } from "../../../middleware/user-rate-limit.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
+import type { Variables } from "../../../types.js";
 import { expandRuleListCounts } from "../../lists/lib/list-counts.js";
 import {
   COLLECTION_COVER_COUNT,
@@ -19,6 +22,15 @@ import {
   toShare,
 } from "../lib/friend-group-presenters.js";
 import { loadGroupBySlug, loadGroupForMember, requireRole } from "../lib/group-access.js";
+import type { GroupMember } from "../repositories/friend-groups-shared.js";
+import { purgePageOfGroup } from "../services/group-store.js";
+
+/** The store's people come and go with its People list, not through the group. */
+function assertNotStoreStaff(membership: GroupMember): void {
+  if (membership.isStoreStaff) {
+    throw conflict("This person runs the store. Change that in the store's People section");
+  }
+}
 
 const os = implement(friendGroupsContract).$context<ApiContext>().use(requireAuthedUser);
 
@@ -74,6 +86,7 @@ export const friendGroupsMembersRouter = {
     const viewerId = context.userId;
 
     const ctx = await loadGroupForMember(context.repos, input.slug, viewerId);
+    assertNotStoreStaff(ctx.membership);
     if (ctx.membership.role === "owner") {
       throw conflict("Owner cannot leave without first transferring ownership");
     }
@@ -84,6 +97,36 @@ export const friendGroupsMembersRouter = {
       await trxRepos.cardTrades.cancelForDepartingMember(ctx.group.id, viewerId);
       await trxRepos.friendGroups.removeMember(ctx.group.id, viewerId);
     });
+  }),
+
+  offerToStore: os.offerToStore.handler(async ({ input, context }): Promise<void> => {
+    const { storeGroups, storePages } = context.repos;
+    const ctx = await loadGroupForMember(context.repos, input.slug, context.userId);
+    requireRole(ctx.membership, "owner");
+    if (ctx.group.storeId !== null) {
+      throw conflict("A store runs this group already");
+    }
+    const store = await storePages.getById(input.storeId);
+    if (store === undefined || store.orgId === null) {
+      throw notFound("Store not found");
+    }
+    const isNew = await storeGroups.offer(ctx.group.id, store.id, context.userId);
+    if (!isNew) {
+      return;
+    }
+    void context.services.notifyStoreOfGroupOffer(context.repos, {
+      orgId: store.orgId,
+      storeSlug: store.slug,
+      storeName: store.name,
+      groupName: ctx.group.name,
+      offeredByUserId: context.userId,
+    });
+  }),
+
+  withdrawStoreOffer: os.withdrawStoreOffer.handler(async ({ input, context }): Promise<void> => {
+    const ctx = await loadGroupForMember(context.repos, input.slug, context.userId);
+    requireRole(ctx.membership, "owner");
+    assertExisted(await context.repos.storeGroups.deleteOffer(ctx.group.id), "Offer not found");
   }),
 
   transferOwnership: os.transferOwnership.handler(async ({ input, context }): Promise<void> => {
@@ -102,7 +145,11 @@ export const friendGroupsMembersRouter = {
       throw badRequest("Target must already be a member");
     }
 
-    const transferred = await friendGroups.transferOwnership(ctx.group.id, viewerId, targetUserId);
+    const transferred =
+      ctx.group.storeId === null
+        ? await friendGroups.transferOwnership(ctx.group.id, viewerId, targetUserId)
+        : await friendGroups.handBackToMember(ctx.group.id, targetUserId);
+    await purgePageOfGroup(context, ctx.group);
     if (!transferred) {
       throw conflict("You no longer own this group");
     }
@@ -119,6 +166,7 @@ export const friendGroupsMembersRouter = {
 
       const target = await friendGroups.getMembership(ctx.group.id, targetUserId);
       assertFound(target, "Member not found");
+      assertNotStoreStaff(target);
       if (target.role === "owner") {
         throw conflict("Cannot demote the owner");
       }
@@ -202,6 +250,7 @@ export const friendGroupsMembersRouter = {
     }
     const target = await friendGroups.getMembership(ctx.group.id, targetUserId);
     assertFound(target, "Member not found");
+    assertNotStoreStaff(target);
     if (target.role === "owner") {
       throw conflict("Cannot kick the owner");
     }
@@ -267,3 +316,15 @@ export const friendGroupsMembersRouter = {
     },
   ),
 };
+
+const STORE_OFFERS_PER_HOUR = 5;
+
+/** Each new offer emails the store's owners. */
+export function mountStoreOffersMiddleware(app: Hono<{ Variables: Variables }>): void {
+  mountPerUserHourlyLimit(
+    app,
+    "/api/v1/friend-groups/:slug/store-offer",
+    STORE_OFFERS_PER_HOUR,
+    "You made several offers already. Please try again in an hour.",
+  );
+}

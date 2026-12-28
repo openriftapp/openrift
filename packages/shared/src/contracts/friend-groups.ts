@@ -25,6 +25,7 @@ import {
   nameField,
   tradeCancelConflictError,
 } from "./fields.js";
+import { storeOpeningHoursSchema } from "./stores.js";
 
 // Slugs that collide with app-level routes or squat targets, mirrored in the
 // route layer for a clean 400 before the DB rejects.
@@ -48,6 +49,8 @@ export const updateFriendGroupSchema = z
     name: nameField(60).optional(),
     description: z.string().max(500).nullable().optional(),
     bannerPosition: z.number().int().min(0).max(100).optional(),
+    /** Only for a group run by a store, and only by the store's owners. */
+    isOpen: z.boolean().optional(),
   })
   .refine((data) => data.slug === undefined || !RESERVED_FRIEND_GROUP_SLUGS.has(data.slug), {
     message: "Slug is reserved",
@@ -140,6 +143,8 @@ export const friendGroupShopResponseSchema = z.object({
   storeId: z.string(),
   storeSlug: z.string().nullable(),
   name: z.string(),
+  /** The store runs its own page, so the group can be handed over to it. */
+  isManaged: z.boolean(),
   location: z.string().nullable(),
   upcomingCount: z.number().int(),
   nextEventAt: z.string().nullable(),
@@ -214,6 +219,8 @@ export const friendGroupResponseSchema = z.object({
   description: z.string().nullable(),
   bannerUrl: z.string().nullable(),
   bannerPosition: z.number().int(),
+  /** Anyone may join from the store's page; false for a group that no store runs. */
+  isOpen: z.boolean(),
   code: z.string().nullable(),
   codeRotatedAt: z.string(),
   createdAt: z.string(),
@@ -262,6 +269,8 @@ export const friendGroupMemberResponseSchema = z.object({
   userImage: z.string().nullable(),
   gravatarHash: z.string(),
   role: friendGroupRoleSchema,
+  /** The role comes from the store that runs the group and changes there. */
+  isStoreStaff: z.boolean(),
   contactMethods: z.array(contactMethodSchema),
   autoAcceptOffers: z.boolean(),
   autoAcceptRequests: z.boolean(),
@@ -306,8 +315,21 @@ export const friendGroupRequestResponseSchema = z.object({
 
 const friendGroupViewerStatusSchema = z.enum(["member", "pending"]);
 
+export const friendGroupStoreSchema = z.object({
+  /** Null when the store's page is hidden. */
+  slug: z.string().nullable(),
+  name: z.string(),
+  address: z.string().nullable(),
+  logoUrl: z.string().nullable(),
+  openingHours: storeOpeningHoursSchema.nullable(),
+});
+
 export const friendGroupDetailResponseSchema = z.object({
   group: friendGroupResponseSchema,
+  /** The store that runs the group. */
+  store: friendGroupStoreSchema.nullable(),
+  /** The store the group is offered to. Only its owner sees the offer. */
+  storeOffer: z.object({ storeName: z.string() }).nullable(),
   viewerStatus: friendGroupViewerStatusSchema,
   viewerRole: friendGroupRoleSchema.nullable(),
   members: z.array(friendGroupMemberResponseSchema),
@@ -324,6 +346,8 @@ export const friendGroupJoinPreviewResponseSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   memberCount: z.number().int().nonnegative(),
+  /** Joining needs no approval. */
+  isOpen: z.boolean(),
   viewerStatus: z.enum(["available", "pending", "member"]),
 });
 
@@ -585,6 +609,28 @@ export const friendGroupsContract = {
       CONFLICT: { message: "Transfer ownership before leaving" },
     })
     .input(friendGroupSlugParamSchema),
+  offerToStore: authedRoute
+    .route({
+      method: "POST",
+      path: `${FG}/{slug}/store-offer`,
+      tags: [TAG],
+      successStatus: 204,
+    })
+    .errors({
+      NOT_FOUND: { message: "Group or store not found" },
+      CONFLICT: { message: "A store runs this group already" },
+    })
+    .input(withParams(friendGroupSlugParamSchema, friendGroupLinkShopSchema)),
+  withdrawStoreOffer: authedRoute
+    .route({
+      method: "DELETE",
+      path: `${FG}/{slug}/store-offer`,
+      tags: [TAG],
+      successStatus: 204,
+    })
+    .errors({ NOT_FOUND: { message: "Group or offer not found" } })
+    .input(friendGroupSlugParamSchema),
+  /** In a group run by a store, this hands it back to a player. */
   transferOwnership: authedRoute
     .route({
       method: "POST",

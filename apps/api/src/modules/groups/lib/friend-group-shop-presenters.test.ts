@@ -14,6 +14,7 @@ describe("presentGroupShop", () => {
       storeId: STORE_ID,
       storeSlug: "funtainment-berlin",
       name: "FUNtainment Berlin",
+      isManaged: false,
       location: "79-83 Frankfurter Allee, Berlin, 10247, DE",
       upcomingCount: 8,
     };
@@ -29,6 +30,7 @@ describe("presentGroupShop", () => {
       storeId: STORE_ID,
       name: "Dice Heart",
       location: null,
+      isManaged: false,
       upcomingCount: 0,
       nextEventAt: null,
     });

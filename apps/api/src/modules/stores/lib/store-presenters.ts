@@ -8,13 +8,14 @@ import type {
 } from "@openrift/shared/types/api/store";
 
 import { shopEventFormat, shopEventUrl } from "../../groups/lib/friend-group-shop-presenters.js";
+import type { StoreGroupRow } from "../repositories/store-groups.js";
 import type {
   StoreListedEventRow,
   StorePageRow,
   StorePastEventRow,
   StoreSearchRow,
 } from "../repositories/store-pages.js";
-import type { StoreGroupRow, StoreProfileRow } from "../repositories/store-profiles.js";
+import type { StoreProfileRow } from "../repositories/store-profiles.js";
 import { localStart, storeTimeZone } from "./store-clock.js";
 
 /** Listed in whole units; every other currency is listed in hundredths. */
@@ -59,9 +60,7 @@ export function toStoreProfile(
     openingHours: row?.openingHours ?? null,
     hoursNote: row?.hoursNote ?? null,
     links: row?.links ?? [],
-    groups: groups
-      .filter((group) => group.isConfirmed)
-      .map(({ id, name, memberCount }) => ({ id, name, memberCount })),
+    groups: groups.map(({ id, name, memberCount, isOpen }) => ({ id, name, memberCount, isOpen })),
   };
 }
 

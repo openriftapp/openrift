@@ -9,7 +9,8 @@ import { IconChip } from "@/components/ui/icon-chip";
 import { MetaItem } from "@/components/ui/meta-item";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
-import { useJoinStoreGroup } from "@/features/stores/hooks/use-store-management";
+import { useFriendGroupsList } from "@/features/groups/hooks/use-friend-groups";
+import { useJoinStoreGroup } from "@/features/stores/hooks/use-store-groups";
 import { hoursRowDays, hoursRows, hoursRowTimes } from "@/features/stores/lib/store-hours";
 import { storeLinkLabel } from "@/features/stores/lib/store-link-label";
 import { useUserId } from "@/hooks/use-session";
@@ -71,9 +72,10 @@ function OpeningHours({ week, note }: { week: StoreOpeningHours | null; note: st
   );
 }
 
-function PlayerGroup({ slug, group }: { slug: string; group: StoreProfile["groups"][number] }) {
+type StoreGroup = StoreProfile["groups"][number];
+
+function PlayerGroup({ slug, group }: { slug: string; group: StoreGroup }) {
   const userId = useUserId();
-  const join = useJoinStoreGroup();
 
   return (
     <div className="flex flex-col items-start gap-3">
@@ -95,18 +97,41 @@ function PlayerGroup({ slug, group }: { slug: string; group: StoreProfile["group
         >
           {m.stores_group_sign_in()}
         </Link>
-      ) : join.isSuccess ? (
-        <p className="text-muted-foreground text-sm">{m.stores_group_requested()}</p>
       ) : (
-        <Button
-          variant="outline"
-          size="sm"
-          pending={join.isPending}
-          onClick={() => join.mutate({ slug, groupId: group.id })}
-        >
-          {m.stores_group_join()}
-        </Button>
+        <JoinGroup slug={slug} group={group} />
       )}
     </div>
+  );
+}
+
+function JoinGroup({ slug, group }: { slug: string; group: StoreGroup }) {
+  const { data: own, isPending } = useFriendGroupsList(true);
+  const join = useJoinStoreGroup();
+  const joined = own?.items.find((item) => item.id === group.id);
+
+  if (joined !== undefined) {
+    return (
+      <Link
+        to="/groups/$slug"
+        params={{ slug: joined.slug }}
+        className={buttonVariants({ variant: "outline", size: "sm" })}
+      >
+        {m.stores_group_view()}
+      </Link>
+    );
+  }
+  if (!group.isOpen && own?.outgoingRequests.some((request) => request.groupId === group.id)) {
+    return <p className="text-muted-foreground text-sm">{m.stores_group_requested()}</p>;
+  }
+  return (
+    <Button
+      variant={group.isOpen ? "default" : "outline"}
+      size="sm"
+      disabled={isPending}
+      pending={join.isPending}
+      onClick={() => join.mutate({ slug, groupId: group.id })}
+    >
+      {group.isOpen ? m.stores_group_join_open() : m.stores_group_join()}
+    </Button>
   );
 }

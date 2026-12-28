@@ -26,6 +26,7 @@ import {
   toShare,
 } from "../lib/friend-group-presenters.js";
 import { hasRole, loadGroupBySlug, loadGroupForMember, requireRole } from "../lib/group-access.js";
+import { loadGroupStore, purgePageOfGroup } from "../services/group-store.js";
 import { requestToJoinGroup } from "../services/join-request.js";
 
 async function rejectTakenSlug<T>(write: () => Promise<T>): Promise<T> {
@@ -101,6 +102,8 @@ export const friendGroupsCoreRouter = {
     if (!membership && invite?.direction === "request") {
       return {
         group: toGroup(group, false),
+        store: null,
+        storeOffer: null,
         viewerStatus: "pending",
         viewerRole: null,
         members: [],
@@ -123,6 +126,8 @@ export const friendGroupsCoreRouter = {
       contactsByUser,
       cardsTradedCount,
       cardsTradedByMember,
+      store,
+      offeredTo,
     ] = await Promise.all([
       friendGroups.listMembers(group.id),
       friendGroups.listSharesForGroup(group.id),
@@ -131,6 +136,10 @@ export const friendGroupsCoreRouter = {
       friendGroups.getRevealedContactsForMembers(group.id),
       cardTrades.countCompletedCardsInGroup(group.id),
       cardTrades.countTradedCardsWithViewerInGroup(group.id, viewerId),
+      loadGroupStore(context.repos, group),
+      membership.role === "owner" && group.storeId === null
+        ? context.repos.storeGroups.offeredTo(group.id, viewerId)
+        : undefined,
     ]);
 
     // The materialized `entryCount` counts only manual rows, so rule-based lists
@@ -150,6 +159,8 @@ export const friendGroupsCoreRouter = {
 
     return {
       group: toGroup(group, canSeeCode(membership.role)),
+      store,
+      storeOffer: offeredTo === undefined ? null : { storeName: offeredTo },
       viewerStatus: "member",
       viewerRole: membership.role,
       members: members.map((row) => toMember(row, contactsByUser.get(row.userId) ?? [])),
@@ -175,6 +186,12 @@ export const friendGroupsCoreRouter = {
 
     const ctx = await loadGroupForMember(context.repos, slug, viewerId);
     requireRole(ctx.membership, "admin");
+    if (body.isOpen !== undefined) {
+      requireRole(ctx.membership, "owner");
+      if (ctx.group.storeId === null) {
+        throw conflict("Only a group run by a store can be open to everyone");
+      }
+    }
 
     const isRename = Boolean(body.slug) && body.slug !== ctx.group.slug;
     if (body.slug && isRename) {
@@ -195,10 +212,12 @@ export const friendGroupsCoreRouter = {
         name: body.name,
         description: body.description ?? undefined,
         bannerPosition: body.bannerPosition,
+        isOpen: body.isOpen,
         updatedAt: new Date(),
       }),
     );
     assertFound(patched, "Group not found");
+    await purgePageOfGroup(context, patched);
     return toGroup(patched, true);
   }),
 
@@ -210,6 +229,7 @@ export const friendGroupsCoreRouter = {
     requireRole(ctx.membership, "owner");
 
     assertExisted(await friendGroups.deleteById(ctx.group.id), "Group not found");
+    await purgePageOfGroup(context, ctx.group);
   }),
 
   disableCode: os.disableCode.handler(async ({ input, context }): Promise<FriendGroupResponse> => {

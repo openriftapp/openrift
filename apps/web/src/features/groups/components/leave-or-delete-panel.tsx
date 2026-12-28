@@ -10,6 +10,7 @@ import {
   useDeleteFriendGroup,
   useLeaveFriendGroup,
 } from "@/features/groups/hooks/use-friend-group-mutations";
+import { useRequiredUserId } from "@/hooks/use-session";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 import { m } from "@/paraglide/messages.js";
 
@@ -23,7 +24,9 @@ export function LeaveOrDeletePanel({
   const navigate = useNavigate();
   const leave = useLeaveFriendGroup();
   const remove = useDeleteFriendGroup();
+  const viewerId = useRequiredUserId();
   const isOwner = data.viewerRole === "owner";
+  const isStoreStaff = data.members.some((own) => own.userId === viewerId && own.isStoreStaff);
 
   async function handleDelete() {
     await remove.mutateAsync(slug);
@@ -39,7 +42,13 @@ export function LeaveOrDeletePanel({
   return (
     <DangerZone
       title={m.groups_leave_title()}
-      description={isOwner ? m.groups_leave_owner_note() : undefined}
+      description={
+        isStoreStaff
+          ? m.groups_leave_store_note()
+          : isOwner
+            ? m.groups_leave_owner_note()
+            : undefined
+      }
       contentClassName={isOwner ? "flex flex-col items-start gap-4" : undefined}
     >
       {isOwner ? (
@@ -56,7 +65,7 @@ export function LeaveOrDeletePanel({
             {m.groups_leave_delete_group()}
           </ConfirmActionButton>
         </>
-      ) : (
+      ) : isStoreStaff ? null : (
         <Button variant="outline" pending={leave.isPending} onClick={() => void handleLeave()}>
           {m.groups_leave_button()}
         </Button>

@@ -37,11 +37,12 @@ const EVENT = {
 
 const storePages = { getBySlug: vi.fn(), listedEvents: vi.fn(), pastEvents: vi.fn() };
 
-const storeProfiles = { get: vi.fn(), listGroups: vi.fn() };
+const storeProfiles = { get: vi.fn() };
+const storeGroups = { listForStore: vi.fn() };
 
 const app = new Hono<{ Variables: Variables }>();
 app.use("*", async (c, next) => {
-  c.set("repos", { storePages, storeProfiles } as never);
+  c.set("repos", { storePages, storeProfiles, storeGroups } as never);
   await next();
 });
 app.route("/api/v1", publicStoreCalendarRoute);
@@ -49,7 +50,7 @@ registerRouterForTest(app as never, storesRouter);
 
 beforeEach(() => {
   storeProfiles.get.mockReset();
-  storeProfiles.listGroups.mockReset();
+  storeGroups.listForStore.mockReset();
   storePages.getBySlug.mockReset().mockResolvedValue(STORE);
   storePages.listedEvents.mockReset().mockResolvedValue([EVENT]);
   storePages.pastEvents.mockReset().mockResolvedValue({ rows: [], total: 0 });
@@ -68,7 +69,7 @@ describe("GET /api/v1/stores/{slug}", () => {
     expect(storePages.pastEvents).toHaveBeenCalledWith(STORE.id, { limit: 10, offset: 0 });
   });
 
-  it("adds what the store entered, and only the groups whose owner agreed", async () => {
+  it("adds what the store entered, and the groups it runs", async () => {
     storePages.getBySlug.mockResolvedValue({
       ...STORE,
       orgId: "org-1",
@@ -82,10 +83,15 @@ describe("GET /api/v1/stores/{slug}", () => {
       hoursNote: null,
       links: ["https://discord.gg/bandle"],
     });
-    const group = { memberCount: 4, isConfirmed: true };
-    storeProfiles.listGroups.mockResolvedValue([
-      { ...group, id: "g-1", name: "Hexgate Playgroup" },
-      { ...group, id: "g-2", name: "Secret Club", isConfirmed: false },
+    storeGroups.listForStore.mockResolvedValue([
+      {
+        id: "g-1",
+        slug: "hexgate",
+        name: "Hexgate Playgroup",
+        memberCount: 4,
+        isOpen: true,
+        pendingRequestCount: 2,
+      },
     ]);
     const res = await app.request("/api/v1/stores/bandle-cards");
     expect(await readJson(res)).toMatchObject({
@@ -93,7 +99,7 @@ describe("GET /api/v1/stores/{slug}", () => {
       profile: {
         description: "Nexus Night every Monday",
         links: ["https://discord.gg/bandle"],
-        groups: [{ id: "g-1", name: "Hexgate Playgroup", memberCount: 4 }],
+        groups: [{ id: "g-1", name: "Hexgate Playgroup", memberCount: 4, isOpen: true }],
       },
     });
   });

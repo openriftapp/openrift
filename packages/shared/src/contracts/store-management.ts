@@ -53,19 +53,6 @@ export const storeEditResponseSchema = z.object({
   listedWebsite: z.string().nullable(),
   logoUrl: z.string().nullable(),
   profile: storeProfileInputSchema,
-  groups: z.array(z.object({ id: z.string(), name: z.string(), isConfirmed: z.boolean() })),
-  availableGroups: z.array(z.object({ id: z.string(), name: z.string(), isOwned: z.boolean() })),
-});
-
-export const groupStorePagesResponseSchema = z.object({
-  items: z.array(
-    z.object({
-      storeId: z.string(),
-      storeSlug: z.string().nullable(),
-      storeName: z.string(),
-      isConfirmed: z.boolean(),
-    }),
-  ),
 });
 
 export const storeClaimConfirmationSchema = z.object({
@@ -151,65 +138,6 @@ export const storeManagementContract = {
     })
     .errors(STORE_NOT_FOUND)
     .input(slugParam),
-
-  addGroup: authedRoute
-    .route({
-      method: "POST",
-      path: "/api/v1/stores/{slug}/groups",
-      tags: [TAG],
-      successStatus: 204,
-    })
-    .errors({ NOT_FOUND: { message: "Store or group not found" } })
-    .input(slugParam.extend({ groupId: z.uuid() })),
-
-  removeGroup: authedRoute
-    .route({
-      method: "DELETE",
-      path: "/api/v1/stores/{slug}/groups/{groupId}",
-      tags: [TAG],
-      successStatus: 204,
-    })
-    .errors({ NOT_FOUND: { message: "Store or group not found" } })
-    .input(slugParam.extend({ groupId: z.uuid() })),
-
-  joinGroup: authedRoute
-    .route({
-      method: "POST",
-      path: "/api/v1/stores/{slug}/groups/{groupId}/join",
-      tags: [TAG],
-      successStatus: 202,
-    })
-    .errors({
-      NOT_FOUND: { message: "Store or group not found" },
-      CONFLICT: { message: "You are already a member of that group" },
-    })
-    .input(slugParam.extend({ groupId: z.uuid() })),
-
-  groupPages: authedRoute
-    .route({ method: "GET", path: "/api/v1/friend-groups/{slug}/store-pages", tags: [TAG] })
-    .errors({ NOT_FOUND: { message: "Group not found" } })
-    .input(slugParam)
-    .output(groupStorePagesResponseSchema),
-
-  confirmGroupPage: authedRoute
-    .route({
-      method: "POST",
-      path: "/api/v1/friend-groups/{slug}/store-pages/{storeId}",
-      tags: [TAG],
-      successStatus: 204,
-    })
-    .errors({ NOT_FOUND: { message: "Group or store not found" } })
-    .input(slugParam.extend({ storeId: z.uuid() })),
-
-  removeGroupPage: authedRoute
-    .route({
-      method: "DELETE",
-      path: "/api/v1/friend-groups/{slug}/store-pages/{storeId}",
-      tags: [TAG],
-      successStatus: 204,
-    })
-    .errors({ NOT_FOUND: { message: "Group or store not found" } })
-    .input(slugParam.extend({ storeId: z.uuid() })),
 };
 
 const tokenParam = z.object({ token: z.string().min(20).max(100) });

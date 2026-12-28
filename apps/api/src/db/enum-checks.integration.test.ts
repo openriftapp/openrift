@@ -105,6 +105,7 @@ const ENUM_CHECKS: Record<string, readonly string[]> = {
   chk_friend_group_calendar_feeds_kind: friendGroupCalendarFeedKindSchema.options,
   chk_friend_group_invites_direction: friendGroupInviteDirectionSchema.options,
   chk_friend_group_members_role: friendGroupRoleSchema.options,
+  chk_friend_group_members_role_without_store: friendGroupRoleSchema.exclude(["owner"]).options,
   chk_job_runs_status: JOB_STATUSES,
   chk_job_runs_trigger: JOB_TRIGGERS,
   chk_list_entries_kind: listKindResponseSchema.options,

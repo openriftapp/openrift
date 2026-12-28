@@ -227,4 +227,11 @@ export const fr: EmailMessages = {
     `Nous n'avons pas pu confirmer votre demande pour ${storeHtml}.`,
   storeRejectedButton: "Voir vos demandes",
   storeClaimFooter: "Vous recevez cet e-mail car vous avez revendiqué une boutique sur OpenRift.",
+  groupOfferSubject: (groupName) => `Un groupe pour votre boutique : ${groupName}`,
+  groupOfferHeading: "Un groupe est proposé à votre boutique",
+  groupOfferLead: (offeredBy, groupHtml, storeHtml) =>
+    `${offeredBy ?? "Un joueur"} souhaite confier le groupe ${groupHtml} à ${storeHtml}. Si vous acceptez, votre boutique le gère.`,
+  groupOfferButton: "Voir la proposition",
+  groupOfferFooter:
+    "Vous recevez cet e-mail car vous êtes propriétaire d'une boutique sur OpenRift.",
 };

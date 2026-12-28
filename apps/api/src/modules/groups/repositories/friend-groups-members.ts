@@ -172,6 +172,31 @@ export function friendGroupMembersRepo(db: Kysely<Database>) {
       });
     },
 
+    /** Takes the group from the store that runs it; the store's people stay as ordinary admins. */
+    handBackToMember(groupId: string, toUserId: string): Promise<boolean> {
+      return inTransaction(db, async (trx) => {
+        const released = await trx
+          .updateTable("friendGroups")
+          .set({ storeId: null })
+          .where("id", "=", groupId)
+          .where("storeId", "is not", null)
+          .executeTakeFirst();
+        if (released.numUpdatedRows === 0n) {
+          return false;
+        }
+        const owner = await trx
+          .selectFrom("friendGroupMembers")
+          .select("userId")
+          .where("groupId", "=", groupId)
+          .where("role", "=", "owner")
+          .executeTakeFirstOrThrow();
+        return (
+          owner.userId === toUserId ||
+          (await friendGroupMembersRepo(trx).transferOwnership(groupId, owner.userId, toUserId))
+        );
+      });
+    },
+
     /**
      * Atomic ownership transfer. Demotes the outgoing owner to `admin` and
      * promotes the target to `owner`, in one transaction. The partial unique
@@ -187,6 +212,17 @@ export function friendGroupMembersRepo(db: Kysely<Database>) {
      */
     transferOwnership(groupId: string, fromUserId: string, toUserId: string): Promise<boolean> {
       return inTransaction(db, async (trx) => {
+        // A store may have taken the group over since the caller looked.
+        const group = await trx
+          .selectFrom("friendGroups")
+          .select("id")
+          .where("id", "=", groupId)
+          .where("storeId", "is", null)
+          .forUpdate()
+          .executeTakeFirst();
+        if (group === undefined) {
+          return false;
+        }
         const demoted = await trx
           .updateTable("friendGroupMembers")
           .set({ role: "admin" })
@@ -197,6 +233,7 @@ export function friendGroupMembersRepo(db: Kysely<Database>) {
         if (Number(demoted.numUpdatedRows) === 0) {
           return false;
         }
+        await trx.deleteFrom("friendGroupStoreOffers").where("groupId", "=", groupId).execute();
 
         await trx
           .updateTable("friendGroupMembers")

@@ -222,4 +222,10 @@ export const de: EmailMessages = {
   storeRejectedLead: (storeHtml) => `Wir konnten deine Anfrage zu ${storeHtml} nicht bestätigen.`,
   storeRejectedButton: "Deine Anfragen ansehen",
   storeClaimFooter: "Du erhältst diese E-Mail, weil du auf OpenRift einen Laden beansprucht hast.",
+  groupOfferSubject: (groupName) => `Eine Gruppe für deinen Laden: ${groupName}`,
+  groupOfferHeading: "Deinem Laden wird eine Gruppe angeboten",
+  groupOfferLead: (offeredBy, groupHtml, storeHtml) =>
+    `${offeredBy ?? "Jemand"} möchte die Gruppe ${groupHtml} an ${storeHtml} übergeben. Wenn du annimmst, führt dein Laden die Gruppe.`,
+  groupOfferButton: "Angebot ansehen",
+  groupOfferFooter: "Du erhältst diese E-Mail, weil dir auf OpenRift ein Laden gehört.",
 };

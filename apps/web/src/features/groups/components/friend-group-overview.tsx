@@ -42,6 +42,7 @@ import { m } from "@/paraglide/messages.js";
 
 import { FriendGroupActivityFeed } from "./friend-group-activity-feed";
 import { GroupSetupNudges } from "./group-setup-nudges";
+import { GroupStoreCard } from "./group-store-card";
 import { PendingRequestsBand } from "./pending-requests-band";
 import { TradesHubBand } from "./trades-hub-band";
 
@@ -51,6 +52,7 @@ export function OverviewContent({ slug, data }: { slug: string; data: FriendGrou
       {isGroupAdminRole(data.viewerRole) && data.pendingRequests.length > 0 ? (
         <PendingRequestsBand slug={slug} requests={data.pendingRequests} />
       ) : null}
+      {data.store !== null && <GroupStoreCard store={data.store} />}
       <GroupSetupNudges slug={slug} data={data} />
       <TradesHubBand slug={slug} data={data} />
       <ActionTiles slug={slug} data={data} />

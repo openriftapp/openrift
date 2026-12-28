@@ -39,6 +39,8 @@ const group = {
   bannerUploadedByUserId: null,
   bannerUploadedAt: null,
   code: "ABCDEFGHIJKL",
+  storeId: null,
+  isOpen: false,
   codeRotatedAt: NOW,
   createdAt: NOW,
   updatedAt: NOW,

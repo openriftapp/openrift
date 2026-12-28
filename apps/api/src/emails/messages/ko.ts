@@ -209,4 +209,10 @@ export const ko: EmailMessages = {
   storeRejectedLead: (storeHtml) => `${storeHtml} 관리 요청을 확인하지 못했습니다.`,
   storeRejectedButton: "내 요청 보기",
   storeClaimFooter: "OpenRift에서 매장 관리를 요청하셨기 때문에 보내드리는 메일입니다.",
+  groupOfferSubject: (groupName) => `매장에 제안된 그룹: ${groupName}`,
+  groupOfferHeading: "매장에 그룹이 제안되었습니다",
+  groupOfferLead: (offeredBy, groupHtml, storeHtml) =>
+    `${offeredBy ?? "한 플레이어"} 님이 ${groupHtml} 그룹을 ${storeHtml}에 넘기려고 합니다. 수락하면 매장이 그룹을 운영합니다.`,
+  groupOfferButton: "제안 보기",
+  groupOfferFooter: "OpenRift에서 매장을 소유하고 계시기 때문에 보내드리는 메일입니다.",
 };

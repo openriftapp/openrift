@@ -1,12 +1,13 @@
 import type { FriendGroupDetailResponse } from "@openrift/shared/types/api/friend-group";
 import { Link } from "@tanstack/react-router";
-import { SettingsIcon } from "lucide-react";
+import { SettingsIcon, StoreIcon } from "lucide-react";
 import type { ReactElement } from "react";
 import { Fragment } from "react";
 
 import { CardFan, CardFanOutline } from "@/components/card-fan";
 import { Heading } from "@/components/heading";
 import { MarkdownText } from "@/components/markdown-text";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { TextLink } from "@/components/ui/text-link";
@@ -128,6 +129,12 @@ export function FriendGroupHero({ slug, data }: { slug: string; data: FriendGrou
           <Heading level={1} className="text-3xl text-balance">
             {data.group.name}
           </Heading>
+          {data.store !== null && (
+            <Badge variant="success" className="self-start">
+              <StoreIcon />
+              {m.groups_run_by({ store: data.store.name })}
+            </Badge>
+          )}
           {data.group.description ? (
             <MarkdownText
               text={data.group.description}

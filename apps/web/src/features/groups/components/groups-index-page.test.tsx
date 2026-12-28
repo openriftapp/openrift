@@ -76,6 +76,7 @@ function makeSummary(
     description: null,
     bannerUrl: null,
     bannerPosition: 50,
+    isOpen: false,
     code: null,
     codeRotatedAt: "2026-01-01T00:00:00Z",
     createdAt: "2026-01-01T00:00:00Z",

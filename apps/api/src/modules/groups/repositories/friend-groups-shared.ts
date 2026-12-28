@@ -38,7 +38,7 @@ export type NewGroupValues = Pick<
 
 export type GroupUpdate = Pick<
   Updateable<FriendGroupsTable>,
-  "slug" | "previousSlug" | "name" | "description" | "bannerPosition" | "updatedAt"
+  "slug" | "previousSlug" | "name" | "description" | "bannerPosition" | "isOpen" | "updatedAt"
 >;
 
 export interface GroupBannerValues {

@@ -8,7 +8,6 @@ import { MINUTE_MS } from "@openrift/shared/format-date";
 import type { StoreSearchResponse } from "@openrift/shared/types/api/store";
 import type {
   AdminStoreClaimsResponse,
-  GroupStorePagesResponse,
   MyStoresResponse,
   StoreClaimConfirmation,
   StoreEditResponse,
@@ -28,7 +27,6 @@ export interface Position {
 export const storeManagementKeys = {
   mine: (userId: string) => ["my-stores", userId] as const,
   edit: (userId: string, slug: string) => ["my-stores", userId, slug] as const,
-  groupPages: (userId: string, slug: string) => ["group-store-pages", userId, slug] as const,
   search: (term: string) => ["store-search", term] as const,
   adminClaims: ["admin", "store-claims"] as const,
 };
@@ -57,20 +55,6 @@ export function storeEditQueryOptions(userId: string, slug: string) {
   return queryOptions({
     queryKey: storeManagementKeys.edit(userId, slug),
     queryFn: () => fetchStoreEdit({ data: slug }),
-  });
-}
-
-const fetchGroupPages = createServerFn({ method: "GET" })
-  .validator((input: string) => input)
-  .middleware([withCookies])
-  .handler(({ context, data: slug }): Promise<GroupStorePagesResponse> =>
-    apiOrpcClient(storeManagementContract, context.cookie).groupPages({ slug }),
-  );
-
-export function groupStorePagesQueryOptions(userId: string, slug: string) {
-  return queryOptions({
-    queryKey: storeManagementKeys.groupPages(userId, slug),
-    queryFn: () => fetchGroupPages({ data: slug }),
   });
 }
 

@@ -329,9 +329,10 @@ function MemberRow({
     },
   ].filter((pill) => pill.count > 0);
 
-  const canKick = !isSelf && canManageMember(viewerRole, member.role);
-  const canPromote = viewerRole === "owner" && !isSelf && member.role !== "admin";
-  const canDemote = viewerRole === "owner" && !isSelf && member.role === "admin";
+  const isManaged = isSelf || member.isStoreStaff;
+  const canKick = !isManaged && canManageMember(viewerRole, member.role);
+  const canPromote = viewerRole === "owner" && !isManaged && member.role !== "admin";
+  const canDemote = viewerRole === "owner" && !isManaged && member.role === "admin";
 
   return (
     // The identity link stretches over the row via the ::before overlay (the
@@ -353,6 +354,9 @@ function MemberRow({
             <span className="font-medium break-words">{memberName(member.userName)}</span>
             {member.role === "member" ? null : (
               <Badge variant={ROLE_BADGE_VARIANT[member.role]}>{roleLabel(member.role)}</Badge>
+            )}
+            {member.isStoreStaff && (
+              <Badge variant="success">{m.groups_members_badge_store()}</Badge>
             )}
             {isSelf ? <Badge variant="neutral">{m.groups_members_badge_you()}</Badge> : null}
             {isNewMember(member.joinedAt) ? (

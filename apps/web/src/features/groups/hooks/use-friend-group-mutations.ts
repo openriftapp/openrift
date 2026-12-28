@@ -6,6 +6,7 @@ import type {
 import { createServerFn } from "@tanstack/react-start";
 
 import { badgesKeys, friendGroupsKeys } from "@/features/groups/lib/groups-query-keys";
+import { storeKeys } from "@/features/stores/lib/store-queries";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { useRequiredUserId } from "@/hooks/use-session";
 import { withCookies } from "@/lib/server-fns/middleware";
@@ -29,6 +30,7 @@ const updateGroupFn = createServerFn({ method: "POST" })
       description?: string | null;
       newSlug?: string;
       bannerPosition?: number;
+      isOpen?: boolean;
     }) => input,
   )
   .middleware([withCookies])
@@ -98,6 +100,20 @@ const leaveFn = createServerFn({ method: "POST" })
     await apiOrpcClient(friendGroupsContract, context.cookie).leave({ slug });
   });
 
+const offerToStoreFn = createServerFn({ method: "POST" })
+  .validator((input: { slug: string; storeId: string }) => input)
+  .middleware([withCookies])
+  .handler(async ({ context, data }) => {
+    await apiOrpcClient(friendGroupsContract, context.cookie).offerToStore(data);
+  });
+
+const withdrawStoreOfferFn = createServerFn({ method: "POST" })
+  .validator((input: string) => input)
+  .middleware([withCookies])
+  .handler(async ({ context, data: slug }) => {
+    await apiOrpcClient(friendGroupsContract, context.cookie).withdrawStoreOffer({ slug });
+  });
+
 const transferOwnershipFn = createServerFn({ method: "POST" })
   .validator((input: { slug: string; userId: string }) => input)
   .middleware([withCookies])
@@ -163,12 +179,14 @@ export function useUpdateFriendGroup() {
       description?: string | null;
       newSlug?: string;
       bannerPosition?: number;
+      isOpen?: boolean;
     }
   >({
     mutationFn: (data) => updateGroupFn({ data }),
     invalidates: (variables) => [
       friendGroupsKeys.all(userId),
       friendGroupsKeys.detail(userId, variables.slug),
+      storeKeys.all,
       ...(variables.newSlug ? [friendGroupsKeys.detail(userId, variables.newSlug)] : []),
     ],
   });
@@ -186,7 +204,7 @@ export function useDeleteFriendGroup() {
   const userId = useRequiredUserId();
   return useMutationWithInvalidation({
     mutationFn: (slug: string) => deleteGroupFn({ data: slug }),
-    invalidates: () => [friendGroupsKeys.all(userId)],
+    invalidates: () => [friendGroupsKeys.all(userId), storeKeys.all],
   });
 }
 
@@ -246,11 +264,27 @@ export function useLeaveFriendGroup() {
   });
 }
 
+export function useOfferGroupToStore() {
+  const userId = useRequiredUserId();
+  return useMutationWithInvalidation({
+    mutationFn: (data: { slug: string; storeId: string }) => offerToStoreFn({ data }),
+    invalidates: ({ slug }) => [friendGroupsKeys.detail(userId, slug)],
+  });
+}
+
+export function useWithdrawStoreOffer() {
+  const userId = useRequiredUserId();
+  return useMutationWithInvalidation({
+    mutationFn: (slug: string) => withdrawStoreOfferFn({ data: slug }),
+    invalidates: (slug) => [friendGroupsKeys.detail(userId, slug)],
+  });
+}
+
 export function useTransferFriendGroupOwnership() {
   const userId = useRequiredUserId();
   return useMutationWithInvalidation<unknown, { slug: string; userId: string }>({
     mutationFn: (data) => transferOwnershipFn({ data }),
-    invalidates: (variables) => [friendGroupsKeys.detail(userId, variables.slug)],
+    invalidates: (variables) => [friendGroupsKeys.detail(userId, variables.slug), storeKeys.all],
   });
 }
 

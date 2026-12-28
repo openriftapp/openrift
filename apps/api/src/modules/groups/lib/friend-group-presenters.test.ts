@@ -39,6 +39,8 @@ function groupRow(overrides: Partial<Group> = {}): Group {
     name: "Summoner Skirmish",
     description: "Tuesday nights",
     code: "ABCDEFGHIJKL",
+    storeId: null,
+    isOpen: false,
     codeRotatedAt: new Date("2026-03-01T10:00:00.000Z"),
     bannerUrl: null,
     bannerPosition: 50,
@@ -59,6 +61,7 @@ describe("toGroup", () => {
       description: "Tuesday nights",
       bannerUrl: null,
       bannerPosition: 50,
+      isOpen: false,
       code: "ABCDEFGHIJKL",
       codeRotatedAt: "2026-03-01T10:00:00.000Z",
       createdAt: "2026-02-01T10:00:00.000Z",
@@ -109,6 +112,8 @@ describe("toMember", () => {
       joinedAt: new Date("2026-02-10T08:00:00.000Z"),
       isAutoAcceptingOffers: true,
       isAutoAcceptingRequests: false,
+      isStoreStaff: false,
+      roleWithoutStore: null,
     };
     expect(toMember(row, [])).toEqual({
       userId: USER_ID,
@@ -116,6 +121,7 @@ describe("toMember", () => {
       userImage: "https://cdn.example/jinx.png",
       gravatarHash: gravatarHashForEmail("jinx@example.com"),
       role: "admin",
+      isStoreStaff: false,
       contactMethods: [],
       autoAcceptOffers: true,
       autoAcceptRequests: false,

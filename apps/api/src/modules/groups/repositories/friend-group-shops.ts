@@ -16,12 +16,13 @@ export interface GroupShopRow {
   storeId: string;
   storeSlug: string | null;
   name: string;
+  isManaged: boolean;
   location: string | null;
   upcomingCount: number;
   nextEventAt: Date | null;
 }
 
-export type ShopSearchRow = Omit<GroupShopRow, "nextEventAt" | "storeSlug">;
+export type ShopSearchRow = Omit<GroupShopRow, "isManaged" | "nextEventAt" | "storeSlug">;
 
 export interface ShopEventRow {
   source: ShopEventSource;
@@ -140,6 +141,7 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
           "s.id as storeId",
           sql<string | null>`case when s.is_hidden then null else s.slug end`.as("storeSlug"),
           "s.name as name",
+          eb("s.orgId", "is not", null).$castTo<boolean>().as("isManaged"),
           PUBLIC_LOCATION.as("location"),
           sql<number>`count(u.start_at)::int`.as("upcomingCount"),
           eb.fn.min<Date | null>("u.startAt").as("nextEventAt"),

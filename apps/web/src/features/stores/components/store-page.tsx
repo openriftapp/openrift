@@ -7,7 +7,7 @@ import type {
 } from "@openrift/shared/types/api/store";
 import { useInfiniteQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CheckIcon, GlobeIcon, MapPinIcon, PencilIcon, TagIcon } from "lucide-react";
+import { CheckIcon, GlobeIcon, MapPinIcon, PencilIcon, TagIcon, UsersIcon } from "lucide-react";
 import { useState } from "react";
 
 import { PageHero } from "@/components/layout/page-hero";
@@ -88,6 +88,14 @@ export function StorePage({ slug }: { slug: string }) {
             >
               <TagIcon />
               {m.stores_cards_title()}
+            </Link>
+            <Link
+              to="/stores/$slug/groups"
+              params={{ slug }}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <UsersIcon />
+              {m.stores_groups_heading()}
             </Link>
           </div>
         )}

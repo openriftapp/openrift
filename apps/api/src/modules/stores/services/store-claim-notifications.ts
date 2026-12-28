@@ -4,6 +4,7 @@ import type { Repos } from "../../../deps.js";
 import { sendChannelEmail } from "../../../email.js";
 import type { EmailDeps } from "../../../email.js";
 import {
+  buildGroupOfferEmail,
   buildStoreClaimAlertEmail,
   buildStoreClaimOutcomeEmail,
   buildStoreConfirmationEmail,
@@ -114,5 +115,43 @@ export async function sendStoreClaimOutcome(
     await deps.sendEmail({ to: account.email, subject, html });
   } catch (error) {
     deps.log.error({ err: error, userId: claim.userId }, "Failed to send a claim outcome");
+  }
+}
+
+/** Never throws. The offer waits for the owners' answer, so no preference turns it off. */
+export async function notifyStoreOfGroupOffer(
+  repos: Repos,
+  offer: {
+    orgId: string;
+    storeSlug: string;
+    storeName: string;
+    groupName: string;
+    offeredByUserId: string;
+  },
+  deps?: EmailDeps,
+): Promise<void> {
+  if (deps === undefined) {
+    return;
+  }
+  try {
+    const owners = await repos.storeGroups.ownersOfOrganization(offer.orgId);
+    const sender = await repos.users.getById(offer.offeredByUserId);
+    for (const userId of owners.filter((id) => id !== offer.offeredByUserId)) {
+      const account = await repos.userPreferences.getEmailNotificationContext(userId);
+      if (account?.emailVerified !== true) {
+        continue;
+      }
+      const { subject, html } = buildGroupOfferEmail({
+        locale: account.displayLocale,
+        recipientName: account.name,
+        offeredBy: sender?.name ?? null,
+        groupName: offer.groupName,
+        storeName: offer.storeName,
+        url: `${deps.appBaseUrl}/stores/${offer.storeSlug}/groups`,
+      });
+      await deps.sendEmail({ to: account.email, subject, html });
+    }
+  } catch (error) {
+    deps.log.error({ err: error, orgId: offer.orgId }, "Failed to announce a group offer");
   }
 }

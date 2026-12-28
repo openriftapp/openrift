@@ -86,9 +86,11 @@ function JoinAction({
       >
         {preview?.viewerStatus === "member"
           ? m.groups_join_open_group()
-          : preview?.viewerStatus === "pending"
-            ? m.groups_join_already_requested()
-            : m.groups_join_request()}
+          : preview?.isOpen === true
+            ? m.stores_group_join_open()
+            : preview?.viewerStatus === "pending"
+              ? m.groups_join_already_requested()
+              : m.groups_join_request()}
       </Button>
     </div>
   );
@@ -98,6 +100,7 @@ export function GroupsJoinPage({ code = "" }: GroupsJoinPageProps) {
   const userId = useUserId();
   const preview = useQuery(friendGroupJoinPreviewQueryOptions(code));
   const deadLink = !code || preview.isError;
+  const isOpen = preview.data?.isOpen === true;
 
   return (
     <>
@@ -108,7 +111,9 @@ export function GroupsJoinPage({ code = "" }: GroupsJoinPageProps) {
         </PageTopBar>
       </PageTopBarSticky>
       <div className={cn(PAGE_WIDTH.capped, "px-safe flex flex-col gap-6 pt-3 pb-12")}>
-        <PageDescription>{m.groups_join_subtitle()}</PageDescription>
+        <PageDescription>
+          {isOpen ? m.groups_join_open_subtitle() : m.groups_join_subtitle()}
+        </PageDescription>
 
         {deadLink ? (
           <EmptyState
@@ -144,10 +149,12 @@ export function GroupsJoinPage({ code = "" }: GroupsJoinPageProps) {
           <JoinAction code={code} preview={preview.data} previewLoading={preview.isLoading} />
         ) : preview.data ? (
           <div className="flex flex-col gap-3">
-            <p className="text-muted-foreground text-sm">{m.groups_join_signed_out()}</p>
+            {!isOpen && (
+              <p className="text-muted-foreground text-sm">{m.groups_join_signed_out()}</p>
+            )}
             <SignedOutAuthButtons
               source="group-join"
-              signInLabel={m.groups_join_sign_in_label()}
+              signInLabel={isOpen ? m.stores_group_sign_in() : m.groups_join_sign_in_label()}
               onNavigate={() => rememberJoinIntent(code)}
             />
           </div>

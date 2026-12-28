@@ -36,6 +36,7 @@ export const publicFriendGroupsRouter = {
         name: group.name,
         description: group.description,
         memberCount: members.length,
+        isOpen: group.storeId !== null && group.isOpen,
         viewerStatus,
       };
     },

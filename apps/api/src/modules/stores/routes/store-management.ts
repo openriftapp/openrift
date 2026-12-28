@@ -1,7 +1,6 @@
 import { storeManagementContract } from "@openrift/shared/contracts/store-management";
 import { ERROR_CODES } from "@openrift/shared/error-codes";
 import type {
-  GroupStorePagesResponse,
   MyStoresResponse,
   StoreEditResponse,
 } from "@openrift/shared/types/api/store-management";
@@ -9,15 +8,13 @@ import { implement } from "@orpc/server";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 
-import { conflict, notFound } from "../../../errors.js";
-import { assertExisted, assertFound } from "../../../lib/assertions.js";
+import { conflict } from "../../../errors.js";
+import { assertExisted } from "../../../lib/assertions.js";
 import { mountPerUserHourlyLimit } from "../../../middleware/user-rate-limit.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
 import { orpcErrorResponse } from "../../../orpc/error-body.js";
 import type { Variables } from "../../../types.js";
-import { loadGroupForMember, requireRole } from "../../groups/lib/group-access.js";
-import { requestToJoinGroup } from "../../groups/services/join-request.js";
 import { loadManagedStore } from "../lib/managed-store.js";
 import { STORE_LOGO_MAX_BYTES } from "../lib/store-logo.js";
 import { purgeStorePage } from "../services/purge-store-page.js";
@@ -95,16 +92,12 @@ export const storeManagementRouter = {
 
   edit: os.edit.handler(async ({ input, context }): Promise<StoreEditResponse> => {
     const store = await loadManagedStore(context, input.slug);
-    const { friendGroups, storePages, storeProfiles } = context.repos;
-    const [profile, groups, own, isOnPlatform, stores] = await Promise.all([
+    const { storePages, storeProfiles } = context.repos;
+    const [profile, isOnPlatform, stores] = await Promise.all([
       storeProfiles.get(store.id),
-      storeProfiles.listGroups(store.id),
-      friendGroups.listGroupsForUser(context.userId),
       storePages.isOnPlatform(store.id),
       storeProfiles.namesOfOrganization(store.orgId),
     ]);
-    const linked = new Set(groups.map((group) => group.id));
-    const joined = new Set(own.map((group) => group.id));
     return {
       slug: store.slug,
       name: store.name,
@@ -120,17 +113,6 @@ export const storeManagementRouter = {
         hoursNote: profile?.hoursNote ?? null,
         links: profile?.links ?? [],
       },
-      // Until its owner agrees, only members of a group may know that it exists.
-      groups: groups
-        .filter((group) => group.isConfirmed || joined.has(group.id))
-        .map(({ id, name, isConfirmed }) => ({ id, name, isConfirmed })),
-      availableGroups: own
-        .filter((group) => !linked.has(group.id))
-        .map((group) => ({
-          id: group.id,
-          name: group.name,
-          isOwned: group.viewerRole === "owner",
-        })),
     };
   }),
 
@@ -180,80 +162,7 @@ export const storeManagementRouter = {
     await deleteStoreLogo(context.io, previous?.logoUrl ?? null);
     await purgeStorePage(context, store.slug);
   }),
-
-  addGroup: os.addGroup.handler(async ({ input, context }): Promise<void> => {
-    const store = await loadManagedStore(context, input.slug);
-    const membership = await context.repos.friendGroups.getMembership(
-      input.groupId,
-      context.userId,
-    );
-    assertFound(membership, "Group not found");
-    await context.repos.storeProfiles.addGroup(
-      store.id,
-      input.groupId,
-      membership.role === "owner",
-    );
-    await purgeStorePage(context, store.slug);
-  }),
-
-  removeGroup: os.removeGroup.handler(async ({ input, context }): Promise<void> => {
-    const store = await loadManagedStore(context, input.slug);
-    const removed = await context.repos.storeProfiles.removeGroup(store.id, input.groupId);
-    assertExisted(removed, "Group not found");
-    await purgeStorePage(context, store.slug);
-  }),
-
-  joinGroup: os.joinGroup.handler(async ({ input, context }): Promise<void> => {
-    const { friendGroups, storePages, storeProfiles } = context.repos;
-    const store = await storePages.getBySlug(input.slug);
-    if (store === undefined || store.isHidden || store.orgId === null) {
-      throw notFound("Store not found");
-    }
-    const groups = await storeProfiles.listGroups(store.id);
-    const isShown = groups.some((group) => group.id === input.groupId && group.isConfirmed);
-    const group = isShown ? await friendGroups.getById(input.groupId) : undefined;
-    assertFound(group, "Group not found");
-    await requestToJoinGroup(context, group);
-  }),
-
-  groupPages: os.groupPages.handler(
-    async ({ input, context }): Promise<GroupStorePagesResponse> => {
-      const { group } = await loadGroupForMember(context.repos, input.slug, context.userId);
-      return { items: await context.repos.storeProfiles.listGroupPages(group.id) };
-    },
-  ),
-
-  confirmGroupPage: os.confirmGroupPage.handler(async ({ input, context }): Promise<void> => {
-    const { group, membership } = await loadGroupForMember(
-      context.repos,
-      input.slug,
-      context.userId,
-    );
-    requireRole(membership, "owner");
-    const confirmed = await context.repos.storeProfiles.confirmGroup(input.storeId, group.id);
-    assertExisted(confirmed, "Store not found");
-    await purgeById(context, input.storeId);
-  }),
-
-  removeGroupPage: os.removeGroupPage.handler(async ({ input, context }): Promise<void> => {
-    const { group, membership } = await loadGroupForMember(
-      context.repos,
-      input.slug,
-      context.userId,
-    );
-    requireRole(membership, "owner");
-    const removed = await context.repos.storeProfiles.removeGroup(input.storeId, group.id);
-    assertExisted(removed, "Store not found");
-    await purgeById(context, input.storeId);
-  }),
 };
-
-async function purgeById(context: ApiContext, storeId: string): Promise<void> {
-  const store = await context.repos.storePages.getById(storeId);
-  if (store !== undefined) {
-    await purgeStorePage(context, store.slug);
-  }
-}
 
 const CLAIMS_PER_HOUR = 10;
 

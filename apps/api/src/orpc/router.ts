@@ -99,6 +99,7 @@ import { adminStoresRouter } from "../modules/stores/routes/admin-stores.js";
 import { storesRouter } from "../modules/stores/routes/public-stores.js";
 import { storeCardsRouter } from "../modules/stores/routes/store-cards.js";
 import { storeClaimConfirmationRouter } from "../modules/stores/routes/store-claim-confirmation.js";
+import { storeGroupsRouter } from "../modules/stores/routes/store-groups.js";
 import { storeManagementRouter } from "../modules/stores/routes/store-management.js";
 import { adminAuditEventsRouter } from "../modules/system/routes/admin-audit-events.js";
 import { adminCacheRouter } from "../modules/system/routes/admin-cache.js";
@@ -251,6 +252,7 @@ const apiRouter = {
   storesRouter,
   storeCardsRouter,
   storeClaimConfirmationRouter,
+  storeGroupsRouter,
   storeManagementRouter,
   publicFriendGroupsRouter,
   publicListsRouter,
