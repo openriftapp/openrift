@@ -730,22 +730,27 @@ export const CardThumbnail = memo(function CardThumbnail({
         const siblingImageId = siblingArt.imageId;
         const siblingSizes = cardWidth ? `${Math.round(cardWidth - 12)}px` : sizesOverride;
         return (
-          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- decorative layer beside the card's own click target; keyboard nav handled by the grid
-          <div
-            key={sideKey(sibling)}
-            className={cn(
-              "pointer-events-none absolute inset-0",
-              fanReady && "pointer-events-auto cursor-pointer",
+          <div key={sideKey(sibling)} className="pointer-events-none absolute inset-0">
+            {/* Keep hit testing in the original stack order while the artwork is raised. */}
+            {fanReady && (
+              <div
+                aria-hidden="true"
+                data-slot="fan-trigger"
+                className="peer pointer-events-auto absolute inset-0 origin-bottom cursor-pointer"
+                style={{ borderRadius: CARD_BORDER_RADIUS, rotate: `${depth * fanAngle}deg` }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  (onSiblingClick ?? onClick)(sibling);
+                }}
+              />
             )}
-            onClick={(e) => {
-              e.stopPropagation();
-              (onSiblingClick ?? onClick)(sibling);
-            }}
-          >
             {/* preserve-3d must sit on this element and overflow-hidden on a separate
                 child below, or Firefox mis-sizes and clips the rotated overlay. */}
             <div
-              className={cn(SHELL_INNER_CLASS, "origin-bottom")}
+              className={cn(
+                AFTER_BORDER,
+                "peer-hover:ring-primary/60 relative origin-bottom peer-hover:z-30 peer-hover:ring-2",
+              )}
               style={{
                 borderRadius: CARD_BORDER_RADIUS,
                 transformStyle: "preserve-3d",
