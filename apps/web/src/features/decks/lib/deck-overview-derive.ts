@@ -102,7 +102,7 @@ export function zoneShowsAllCopies(
 export type CopyOwnershipStatus = "owned" | "borrowed" | "locked" | "proxy" | "missing";
 
 export function copyOwnershipStatus(
-  entry: Pick<CardOwnership, "owned" | "borrowed" | "locked" | "proxies">,
+  entry: Pick<CardOwnership, "owned" | "borrowed" | "locked" | "unowned" | "proxies">,
   copyIndex: number,
 ): CopyOwnershipStatus {
   if (copyIndex < entry.owned) {
@@ -111,10 +111,12 @@ export function copyOwnershipStatus(
   if (copyIndex < entry.owned + entry.borrowed) {
     return "borrowed";
   }
-  if (copyIndex < entry.owned + entry.borrowed + entry.locked) {
+  const proxies = entry.proxies ?? 0;
+  const stillLocked = entry.locked - Math.max(0, proxies - entry.unowned);
+  if (copyIndex < entry.owned + entry.borrowed + stillLocked) {
     return "locked";
   }
-  if (copyIndex < entry.owned + entry.borrowed + entry.locked + (entry.proxies ?? 0)) {
+  if (copyIndex < entry.owned + entry.borrowed + stillLocked + proxies) {
     return "proxy";
   }
   return "missing";

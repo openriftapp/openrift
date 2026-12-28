@@ -3570,17 +3570,9 @@
   "decks_overview_hero_missing_side": "{count} side missing",
   "decks_overview_hero_missing_split": "{main} + {side} side missing",
   "decks_overview_hero_owned": "{owned}/{needed} owned",
-  "decks_overview_hero_proxies_side": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} side proxy",
-        "countPlural=*": "{count} side proxies"
-      }
-    }
-  ],
-  "decks_overview_hero_proxies_split": "{main} + {side} side proxies",
+  "decks_overview_hero_proxies": "{count} covered by proxies",
+  "decks_overview_hero_proxies_side": "{count} side covered by proxies",
+  "decks_overview_hero_proxies_split": "{main} + {side} side covered by proxies",
   "decks_overview_hero_sign_in": "Sign in to compare with your collection",
   "decks_overview_hero_to_complete": "To complete",
   "decks_overview_hero_value_breakdown": "Show value breakdown",

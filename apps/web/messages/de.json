@@ -3569,17 +3569,9 @@
   "decks_overview_hero_missing_side": "{count} im Sideboard fehlen",
   "decks_overview_hero_missing_split": "{main} + {side} im Sideboard fehlen",
   "decks_overview_hero_owned": "{owned}/{needed} im Besitz",
-  "decks_overview_hero_proxies_side": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} Proxy im Sideboard",
-        "countPlural=*": "{count} Proxys im Sideboard"
-      }
-    }
-  ],
-  "decks_overview_hero_proxies_split": "{main} + {side} Proxys im Sideboard",
+  "decks_overview_hero_proxies": "{count} durch Proxys abgedeckt",
+  "decks_overview_hero_proxies_side": "{count} im Sideboard durch Proxys abgedeckt",
+  "decks_overview_hero_proxies_split": "{main} + {side} im Sideboard durch Proxys abgedeckt",
   "decks_overview_hero_sign_in": "Melde dich an, um mit deiner Sammlung zu vergleichen",
   "decks_overview_hero_to_complete": "Zum Vervollständigen",
   "decks_overview_hero_value_breakdown": "Wertaufschlüsselung zeigen",

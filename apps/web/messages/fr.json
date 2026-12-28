@@ -3570,17 +3570,9 @@
   "decks_overview_hero_missing_side": "{count} manquantes en réserve",
   "decks_overview_hero_missing_split": "{main} + {side} manquantes en réserve",
   "decks_overview_hero_owned": "{owned}/{needed} possédées",
-  "decks_overview_hero_proxies_side": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} proxy en réserve",
-        "countPlural=*": "{count} proxies en réserve"
-      }
-    }
-  ],
-  "decks_overview_hero_proxies_split": "{main} + {side} proxies en réserve",
+  "decks_overview_hero_proxies": "{count} couvertes par des proxies",
+  "decks_overview_hero_proxies_side": "{count} en réserve couvertes par des proxies",
+  "decks_overview_hero_proxies_split": "{main} + {side} en réserve couvertes par des proxies",
   "decks_overview_hero_sign_in": "Connectez-vous pour comparer avec votre collection",
   "decks_overview_hero_to_complete": "Pour compléter",
   "decks_overview_hero_value_breakdown": "Afficher le détail de la valeur",

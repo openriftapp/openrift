@@ -358,13 +358,17 @@ export function aggregateByVariant<V extends OwnedBreakdownVariant>(
   variants: readonly V[],
   collectionNameById: Map<string, string>,
   viewCollectionId?: string,
+  kind: "originals" | "proxies" = "originals",
 ): VariantCollectionBreakdownEntry<V>[] {
   const buckets = new Map<string, Map<string, number>>();
   for (const variant of variants) {
     buckets.set(variant.printingId, new Map());
   }
   for (const copy of copies) {
-    if (copy.isProxy || (copy.groupId !== null && copy.collectionId !== viewCollectionId)) {
+    if (
+      copy.isProxy !== (kind === "proxies") ||
+      (copy.groupId !== null && copy.collectionId !== viewCollectionId)
+    ) {
       continue;
     }
     const bucket = buckets.get(copy.printingId);
@@ -401,9 +405,10 @@ export function aggregateByVariant<V extends OwnedBreakdownVariant>(
   return result;
 }
 
-export function useOwnedCollectionsByVariants<V extends OwnedBreakdownVariant>(
+function useCollectionsByVariants<V extends OwnedBreakdownVariant>(
   variants: readonly V[],
   enabled: boolean,
+  kind: "originals" | "proxies",
   viewCollectionId?: string,
 ): { data: VariantCollectionBreakdownEntry<V>[] | undefined } {
   const copiesCollection = useCopiesCollection();
@@ -417,5 +422,21 @@ export function useOwnedCollectionsByVariants<V extends OwnedBreakdownVariant>(
     return { data: undefined };
   }
   const nameById = new Map((collections ?? []).map((col) => [col.id, col.name]));
-  return { data: aggregateByVariant(copies, variants, nameById, viewCollectionId) };
+  return { data: aggregateByVariant(copies, variants, nameById, viewCollectionId, kind) };
+}
+
+export function useOwnedCollectionsByVariants<V extends OwnedBreakdownVariant>(
+  variants: readonly V[],
+  enabled: boolean,
+  viewCollectionId?: string,
+): { data: VariantCollectionBreakdownEntry<V>[] | undefined } {
+  return useCollectionsByVariants(variants, enabled, "originals", viewCollectionId);
+}
+
+/** The viewer's own proxies, which every owned count leaves out. */
+export function useProxyCollectionsByVariants<V extends OwnedBreakdownVariant>(
+  variants: readonly V[],
+  enabled: boolean,
+): { data: VariantCollectionBreakdownEntry<V>[] | undefined } {
+  return useCollectionsByVariants(variants, enabled, "proxies");
 }

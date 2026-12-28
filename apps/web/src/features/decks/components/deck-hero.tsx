@@ -217,7 +217,7 @@ export function DeckHero({
     proxyCounts.main > 0 && proxyCounts.side > 0
       ? m.decks_overview_hero_proxies_split(proxyCounts)
       : proxyCounts.main > 0
-        ? m.decks_overview_proxy_count({ count: proxyCounts.main })
+        ? m.decks_overview_hero_proxies({ count: proxyCounts.main })
         : proxyCounts.side > 0
           ? m.decks_overview_hero_proxies_side({ count: proxyCounts.side })
           : "";
@@ -433,7 +433,7 @@ export function DeckHero({
                       </span>
                     )}
                     {proxyLabel && (
-                      <span className={cn(CHIP_CLASS, "text-warning tabular-nums")}>
+                      <span className={cn(CHIP_CLASS, "tabular-nums")}>
                         <CopyIcon className="size-3" />
                         {proxyLabel}
                       </span>

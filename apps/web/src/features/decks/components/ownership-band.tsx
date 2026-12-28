@@ -35,7 +35,7 @@ export function OwnershipBand({
         <span className="bg-locked" style={{ flexGrow: band.locked, flexBasis: 0 }} />
       )}
       {band.proxy !== undefined && band.proxy > 0 && (
-        <span className="bg-warning" style={{ flexGrow: band.proxy, flexBasis: 0 }} />
+        <span className="bg-foreground/60" style={{ flexGrow: band.proxy, flexBasis: 0 }} />
       )}
       {band.missing > 0 && <span style={{ flexGrow: band.missing, flexBasis: 0 }} />}
     </span>
@@ -65,7 +65,7 @@ const LABELED_SEGMENTS = [
   },
   {
     key: "proxy",
-    className: "bg-warning/20 text-warning",
+    className: "bg-foreground/20 text-foreground",
     label: () => m.collections_copies_marker_proxy(),
   },
   {
@@ -125,7 +125,7 @@ export function OwnershipBandPopover({
   className?: string;
 }) {
   const labeled = <LabeledOwnershipBand quantity={quantity} band={band} />;
-  if (band.exact + band.other + band.locked === 0) {
+  if (band.exact + band.other + band.locked + (band.proxy ?? 0) === 0) {
     return <span className={cn("flex", className)}>{labeled}</span>;
   }
   return (
@@ -140,7 +140,7 @@ export function OwnershipBandPopover({
         {labeled}
       </PopoverTrigger>
       <PopoverContent side="bottom" align="center" className="w-60 p-0">
-        <OwnedCardBreakdown cardId={cardId} />
+        <OwnedCardBreakdown cardId={cardId} withProxies />
         {band.locked > 0 && (
           <p className="text-muted-foreground px-3 pb-2.5 text-xs">
             {m.decks_overview_own_locked_hint()}

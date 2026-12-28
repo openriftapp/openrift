@@ -78,6 +78,16 @@ const NAME_MAP = new Map([
 ]);
 
 describe("aggregateByVariant", () => {
+  it("counts proxies only when asked for them", () => {
+    const copies = [copy("p1", "c-import"), { ...copy("p1", "c-inbox"), isProxy: true }];
+    const collectionsOf = (count?: "proxies") =>
+      aggregateByVariant(copies, [v1], NAME_MAP, undefined, count).map((entry) =>
+        entry.collections.map((row) => [row.collectionName, row.count]),
+      );
+    expect(collectionsOf()).toEqual([[["RiftCore Import", 1]]]);
+    expect(collectionsOf("proxies")).toEqual([[["Inbox", 1]]]);
+  });
+
   it("lists a printing with the card on both sides once", () => {
     const result = aggregateByVariant([copy("p1", "c-import")], [v1, v1], new Map());
     expect(result).toHaveLength(1);

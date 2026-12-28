@@ -44,13 +44,17 @@ export function ownershipBandSegments(
   };
 }
 
-/** Proxies only fill gaps left by owned, borrowed and locked copies. */
+/** Proxies stand in for missing copies first, then for locked ones. */
 export function withProxyCoverage(
   band: OwnershipBandSegments,
   proxyCount: number,
 ): OwnershipBandSegments {
-  const proxy = Math.min(proxyCount, band.missing);
-  return proxy > 0 ? { ...band, proxy, missing: band.missing - proxy } : band;
+  const forMissing = Math.min(proxyCount, band.missing);
+  const forLocked = Math.min(proxyCount - forMissing, band.locked);
+  const proxy = forMissing + forLocked;
+  return proxy > 0
+    ? { ...band, proxy, missing: band.missing - forMissing, locked: band.locked - forLocked }
+    : band;
 }
 
 /** Add proxy-only rows without adding bands for cards with no copies at all. */
@@ -62,7 +66,7 @@ export function addProxyCoverageToBands(
   const coverage = proxyCoverageByDeckEntry(
     cards,
     proxiesByCard,
-    (card) => bands.get(deckCardKey(card))?.missing ?? card.quantity,
+    (card) => bands.get(deckCardKey(card)) ?? { missing: card.quantity, locked: 0 },
   );
   if (coverage.size === 0) {
     return bands;

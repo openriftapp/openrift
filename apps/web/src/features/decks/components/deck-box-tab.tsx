@@ -971,7 +971,7 @@ function CopyDetails({
         {copy.isProxy && (
           <>
             {parts.length > 0 && " · "}
-            <span className={muted ? undefined : "text-warning"}>
+            <span className={muted ? undefined : "text-foreground"}>
               {m.collections_copies_marker_proxy()}
             </span>
           </>

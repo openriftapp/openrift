@@ -3,7 +3,10 @@ import { OwnedVariantBreakdown } from "@/features/cards/components/owned-variant
 import { PlaceListHeader } from "@/features/cards/components/place-count-list";
 import { useCards } from "@/features/cards/hooks/use-cards";
 import type { VariantCollectionBreakdownEntry } from "@/features/collections/hooks/use-owned-count";
-import { useOwnedCollectionsByVariants } from "@/features/collections/hooks/use-owned-count";
+import {
+  useOwnedCollectionsByVariants,
+  useProxyCollectionsByVariants,
+} from "@/features/collections/hooks/use-owned-count";
 import { m } from "@/paraglide/messages.js";
 
 function countCopies(variants: readonly VariantCollectionBreakdownEntry[]): number {
@@ -20,15 +23,32 @@ function countCopies(variants: readonly VariantCollectionBreakdownEntry[]): numb
  * Popover body only: its live query reads the whole copies collection, so it
  * must mount when the popover opens, never once per row.
  */
-export function OwnedCardBreakdown({ cardId }: { cardId: string }) {
+export function OwnedCardBreakdown({
+  cardId,
+  withProxies = false,
+}: {
+  cardId: string;
+  withProxies?: boolean;
+}) {
   const { printingsByCardId } = useCards();
   const siblings = printingsByCardId.get(cardId) ?? [];
   const { data: breakdown } = useOwnedCollectionsByVariants(siblings, true);
+  const { data: proxies } = useProxyCollectionsByVariants(siblings, withProxies);
 
-  if (breakdown === undefined) {
+  if (breakdown === undefined || (withProxies && proxies === undefined)) {
     return (
       <p className="text-muted-foreground px-3 py-2.5 text-sm">{m.trades_counting_copies()}</p>
     );
+  }
+
+  const proxyList = proxies !== undefined && proxies.length > 0 && (
+    <>
+      <PlaceListHeader title={m.decks_overview_proxy_count({ count: countCopies(proxies) })} />
+      <OwnedVariantBreakdown variants={proxies} />
+    </>
+  );
+  if (breakdown.length === 0 && proxyList) {
+    return proxyList;
   }
 
   return (
@@ -51,6 +71,7 @@ export function OwnedCardBreakdown({ cardId }: { cardId: string }) {
       ) : (
         <OwnedVariantBreakdown variants={breakdown} />
       )}
+      {proxyList}
     </>
   );
 }

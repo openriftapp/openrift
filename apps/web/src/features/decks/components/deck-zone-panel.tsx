@@ -19,11 +19,13 @@ import { DeckZoneSection } from "@/features/decks/components/deck-zone-section";
 import { useDeckCards, useDeckViolations } from "@/features/decks/hooks/use-deck-builder";
 import { useDeckStats } from "@/features/decks/hooks/use-deck-stats";
 import { useDeckDetail } from "@/features/decks/hooks/use-decks";
+import { useDeckProxyCoverage } from "@/features/decks/hooks/use-proxy-copies-by-card";
 import type { DeckBuilderCard } from "@/features/decks/lib/deck-builder-card";
 import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
 import { useDeckBuilderUiStore } from "@/features/decks/stores/deck-builder-ui-store";
 import { useDomainColors } from "@/hooks/use-domain-colors";
 import { useZoneOrder } from "@/hooks/use-enums";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useShiftHeld } from "@/hooks/use-shift-held";
 import type { CardViewerItem } from "@/lib/card-viewer-types";
 import { deckGlowStyle } from "@/lib/domain";
@@ -228,6 +230,11 @@ export function DeckZonePanel({
   const visibleZones = zoneOrder.filter((zone) => isZoneShown(zone, deckDetail.deck.format, cards));
 
   const shiftHeld = useShiftHeld();
+  const hydrated = useHydrated();
+  const { coverage: proxyCoverage } = useDeckProxyCoverage(cards, ownershipData, {
+    enabled: hydrated && ownershipData !== undefined,
+    homeCollectionId: deckDetail.deck.collectionId,
+  });
 
   return (
     // gap-4 must clear the drop ring a section grows to while a card hovers over it.
@@ -259,6 +266,7 @@ export function DeckZonePanel({
           zone={zone}
           cards={cards.filter((card) => card.zone === zone)}
           ownership={ownershipData}
+          proxyCoverage={proxyCoverage}
           violations={violations}
           isActive={activeZone === zone}
           shiftHeld={shiftHeld}

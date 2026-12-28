@@ -41,8 +41,8 @@ import {
   TYPE_GROUP_ORDER,
 } from "@/features/decks/lib/deck-card-sort";
 import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
-import { rowOwnership } from "@/features/decks/lib/deck-ownership-types";
 import { zoneAddLabel, zoneEmptyHint } from "@/features/decks/lib/deck-zone-labels";
+import { rowOwnershipWithProxies } from "@/features/decks/lib/proxy-print-scope";
 import { useWorkbenchStore } from "@/features/decks/stores/workbench-store";
 import { useBorrowedLenders } from "@/features/groups/hooks/use-loans";
 import { borrowedReasonText } from "@/features/groups/lib/loan-derivation";
@@ -67,11 +67,14 @@ const DRAG_ZONES = new Set<DeckZone>([
   WellKnown.deckZone.CHAMPION,
 ]);
 
+const NO_COVERAGE: ReadonlyMap<string, number> = new Map();
+
 interface DeckZoneSectionProps {
   deckId: string;
   zone: DeckZone;
   cards: DeckBuilderCard[];
   ownership?: DeckOwnershipData;
+  proxyCoverage?: ReadonlyMap<string, number>;
   violations: DeckViolation[];
   isActive: boolean;
   shiftHeld?: boolean;
@@ -88,6 +91,7 @@ export function DeckZoneSection({
   zone,
   cards,
   ownership,
+  proxyCoverage = NO_COVERAGE,
   violations,
   isActive,
   shiftHeld,
@@ -180,7 +184,7 @@ export function DeckZoneSection({
 
   const printingLabels = labelEntryPrintings(cards);
   const renderCardRow = (card: DeckBuilderCard) => {
-    const entry = rowOwnership(ownership, card);
+    const entry = rowOwnershipWithProxies(ownership, proxyCoverage, card);
     return (
       <DeckCardPrintingMenu
         key={deckCardKey(card)}
@@ -198,6 +202,7 @@ export function DeckZoneSection({
           printingLabel={printingLabels.get(deckCardKey(card))}
           shortfall={entry?.shortfall}
           locked={entry?.locked}
+          proxies={entry?.proxies}
           lockedReason={entry && entry.locked > 0 ? lockedReasonText(entry) : undefined}
           borrowed={entry?.borrowed}
           borrowedReason={

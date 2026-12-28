@@ -25,6 +25,13 @@ function ownershipFor(entries: [DeckBuilderCard, Partial<CardOwnership>][]) {
   };
 }
 
+function missingOnly(ownership: ReturnType<typeof ownershipFor>) {
+  return (card: DeckBuilderCard) => ({
+    missing: rowOwnership(ownership, card)?.unowned ?? 0,
+    locked: 0,
+  });
+}
+
 describe("proxyPrintCards", () => {
   const owned = stubDeckBuilderCard({ cardId: "owned", quantity: 3 });
   const partly = stubDeckBuilderCard({ cardId: "partly", quantity: 3, preferredPrintingId: "p-1" });
@@ -64,13 +71,9 @@ describe("proxyPrintCards", () => {
       [second, { shortfall: 1 }],
     ]);
     const proxies = new Map([["partly", 2]]);
-    expect(
-      proxyCoverageByDeckEntry(
-        [partly, second],
-        proxies,
-        (card) => rowOwnership(split, card)?.unowned ?? 0,
-      ),
-    ).toEqual(new Map([[deckCardKey(partly), 2]]));
+    expect(proxyCoverageByDeckEntry([partly, second], proxies, missingOnly(split))).toEqual(
+      new Map([[deckCardKey(partly), 2]]),
+    );
     expect(proxyPrintCards([partly, second], "missing", split, proxies)).toEqual([
       { ...second, quantity: 1 },
     ]);
@@ -86,13 +89,39 @@ describe("proxyPrintCards", () => {
       [overflow, { unowned: 2 }],
     ]);
 
-    expect(
-      proxyCoverageByDeckEntry(cards, stock, (card) => rowOwnership(split, card)?.unowned ?? 0),
-    ).toEqual(new Map([[deckCardKey(partly), 1]]));
+    expect(proxyCoverageByDeckEntry(cards, stock, missingOnly(split))).toEqual(
+      new Map([[deckCardKey(partly), 1]]),
+    );
   });
 
   it("prints nothing when ownership has not loaded", () => {
     expect(proxyPrintCards(cards, "missing", undefined)).toEqual([]);
+  });
+});
+
+describe("proxyCoverageByDeckEntry", () => {
+  const main = stubDeckBuilderCard({ cardId: "shared", quantity: 2 });
+  const side = stubDeckBuilderCard({
+    cardId: "shared",
+    quantity: 1,
+    zone: "sideboard" as DeckZone,
+  });
+  const gaps = (card: DeckBuilderCard) =>
+    card.zone === "sideboard" ? { missing: 1, locked: 0 } : { missing: 0, locked: 2 };
+
+  it("covers a missing copy in a later zone before a locked one in an earlier zone", () => {
+    expect(proxyCoverageByDeckEntry([main, side], new Map([["shared", 1]]), gaps)).toEqual(
+      new Map([[deckCardKey(side), 1]]),
+    );
+  });
+
+  it("covers locked copies with the proxies left over", () => {
+    expect(proxyCoverageByDeckEntry([main, side], new Map([["shared", 9]]), gaps)).toEqual(
+      new Map([
+        [deckCardKey(side), 1],
+        [deckCardKey(main), 2],
+      ]),
+    );
   });
 });
 
@@ -118,7 +147,7 @@ describe("countProxiesByCard", () => {
       { printingId: "p-3", groupId: null, isProxy: false },
       { printingId: "p-3", groupId: "group-1", isProxy: true },
     ];
-    expect(countProxiesByCard(copies, printingsById)).toEqual(new Map([["c-1", 2]]));
+    expect(countProxiesByCard(copies, printingsById, () => true)).toEqual(new Map([["c-1", 2]]));
   });
 
   it("counts only the proxies the filter lets through", () => {
@@ -133,7 +162,11 @@ describe("countProxiesByCard", () => {
 
   it("skips printings missing from the catalogue", () => {
     expect(
-      countProxiesByCard([{ printingId: "gone", groupId: null, isProxy: true }], printingsById),
+      countProxiesByCard(
+        [{ printingId: "gone", groupId: null, isProxy: true }],
+        printingsById,
+        () => true,
+      ),
     ).toEqual(new Map());
   });
 });

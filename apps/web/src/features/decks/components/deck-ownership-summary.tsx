@@ -105,7 +105,7 @@ export function DeckOwnershipSummary({
         {band.proxy !== undefined && band.proxy > 0 && (
           <SummaryRow
             icon={CopyIcon}
-            iconClassName="text-warning"
+            iconClassName="text-foreground"
             label={m.collections_copies_marker_proxy()}
             count={band.proxy}
           />

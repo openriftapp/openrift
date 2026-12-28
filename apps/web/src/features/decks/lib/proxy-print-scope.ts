@@ -8,26 +8,29 @@ import { rowOwnership } from "@/features/decks/lib/deck-ownership-types";
 
 export type ProxyPrintScope = "all" | "missing";
 
-/** Allocate personal proxies to missing copies once across the deck's zones. */
+/** Each proxy covers one copy across the deck's zones: missing copies first, then locked ones. */
 export function proxyCoverageByDeckEntry(
   cards: readonly DeckBuilderCard[],
   proxiesByCard: ReadonlyMap<string, number> | undefined,
-  missingFor: (card: DeckBuilderCard) => number,
+  gapsFor: (card: DeckBuilderCard) => { missing: number; locked: number },
 ): Map<string, number> {
   const coverage = new Map<string, number>();
   if (!proxiesByCard?.size) {
     return coverage;
   }
   const proxiesLeft = new Map(proxiesByCard);
-  for (const card of cards) {
-    if (!isCountedZone(card.zone)) {
-      continue;
-    }
-    const available = proxiesLeft.get(card.cardId) ?? 0;
-    const covered = Math.min(missingFor(card), available);
-    if (covered > 0) {
-      coverage.set(deckCardKey(card), covered);
-      proxiesLeft.set(card.cardId, available - covered);
+  for (const gap of ["missing", "locked"] as const) {
+    for (const card of cards) {
+      if (!isCountedZone(card.zone)) {
+        continue;
+      }
+      const available = proxiesLeft.get(card.cardId) ?? 0;
+      const covered = Math.min(gapsFor(card)[gap], available);
+      if (covered > 0) {
+        const key = deckCardKey(card);
+        coverage.set(key, (coverage.get(key) ?? 0) + covered);
+        proxiesLeft.set(card.cardId, available - covered);
+      }
     }
   }
   return coverage;
@@ -73,7 +76,10 @@ export function proxyPrintCards(
     return cards;
   }
   const missingFor = (card: DeckBuilderCard) => rowOwnership(ownership, card)?.unowned ?? 0;
-  const coverage = proxyCoverageByDeckEntry(cards, proxiesByCard, missingFor);
+  const coverage = proxyCoverageByDeckEntry(cards, proxiesByCard, (card) => ({
+    missing: missingFor(card),
+    locked: 0,
+  }));
   return cards.flatMap((card) => {
     if (!isCountedZone(card.zone)) {
       return [];
@@ -110,7 +116,7 @@ export function countProxiesByCard<
 >(
   copies: readonly Copy[],
   printingsById: Readonly<Record<string, { cardId: string } | undefined>>,
-  isAvailable: (copy: Copy) => boolean = () => true,
+  isAvailable: (copy: Copy) => boolean,
 ): Map<string, number> {
   const counts = new Map<string, number>();
   for (const copy of copies) {

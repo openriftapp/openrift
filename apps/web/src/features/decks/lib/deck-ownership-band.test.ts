@@ -40,6 +40,15 @@ function sourcesFor(
 }
 
 describe("addProxyCoverageToBands", () => {
+  it("covers locked copies with the proxies missing copies leave over", () => {
+    const card = stubDeckBuilderCard({ cardId: "locked", quantity: 3 });
+    const bands = new Map([[deckCardKey(card), ownershipBandSegments(3, 0, 0, 0, 2)]]);
+
+    const display = addProxyCoverageToBands([card], bands, new Map([["locked", 2]]));
+
+    expect(display.get(deckCardKey(card))).toMatchObject({ proxy: 2, locked: 1, missing: 0 });
+  });
+
   it("adds a proxy-only band and keeps fully missing rows without a band", () => {
     const mixed = stubDeckBuilderCard({ cardId: CARD, quantity: 2 });
     const proxyOnly = stubDeckBuilderCard({ cardId: "proxy-only", quantity: 2 });

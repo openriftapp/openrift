@@ -3,6 +3,7 @@ import { legendDisplayName } from "@openrift/shared/card-name";
 import type { DeckZone } from "@openrift/shared/types/enums";
 import {
   AlertTriangleIcon,
+  CopyIcon,
   EllipsisVerticalIcon,
   HandHeartIcon,
   LockIcon,
@@ -40,6 +41,7 @@ interface DeckCardRowProps {
   printingLabel?: string;
   shortfall?: number;
   locked?: number;
+  proxies?: number;
   lockedReason?: string;
   borrowed?: number;
   borrowedReason?: string;
@@ -137,6 +139,7 @@ export function DeckCardRow({
   printingLabel,
   shortfall,
   locked,
+  proxies,
   lockedReason,
   borrowed,
   borrowedReason,
@@ -243,7 +246,9 @@ export function DeckCardRow({
             <span
               className={cn(
                 "text-2xs tabular-nums",
-                shortfall > (locked ?? 0) ? "text-warning" : "text-muted-foreground",
+                shortfall > (locked ?? 0) + (proxies ?? 0)
+                  ? "text-warning"
+                  : "text-muted-foreground",
               )}
             >
               {card.quantity - shortfall}/{card.quantity}
@@ -255,6 +260,16 @@ export function DeckCardRow({
               total: card.quantity,
             })}
           </TooltipContent>
+        </Tooltip>
+      )}
+
+      {proxies !== undefined && proxies > 0 && (
+        <Tooltip>
+          <TooltipTrigger className="flex shrink-0 items-center gap-0.5">
+            <CopyIcon className="size-3" />
+            <span className="text-2xs tabular-nums">{proxies}</span>
+          </TooltipTrigger>
+          <TooltipContent>{m.decks_overview_proxy_count({ count: proxies })}</TooltipContent>
         </Tooltip>
       )}
 

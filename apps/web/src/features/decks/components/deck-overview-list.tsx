@@ -86,6 +86,7 @@ interface RowPrinting {
  * some rows shifts later columns out of line with their neighbours.
  */
 interface ReservedCells {
+  proxies: boolean;
   lock: boolean;
   borrowed: boolean;
   price: boolean;
@@ -102,6 +103,7 @@ export function reservedListCells(
 ): ReservedCells {
   const { showOwnership, showPrices, getPrice } = options;
   return {
+    proxies: showOwnership && cards.some((card) => (getEntry(card)?.proxies ?? 0) > 0),
     lock: showOwnership && cards.some((card) => (getEntry(card)?.locked ?? 0) > 0),
     borrowed: showOwnership && cards.some((card) => (getEntry(card)?.borrowed ?? 0) > 0),
     price: showPrices && cards.some((card) => getPrice(card) !== undefined),
@@ -812,8 +814,7 @@ function OwnershipCell({
     status === undefined && proxies > 0 ? m.decks_overview_proxy_count({ count: proxies }) : "";
   const statusLabel = status ? COPY_STATUS_LABELS[status]() : proxyLabel;
   const whereCopies = m.decks_overview_own_where_copies({ card: cardName });
-  const warn =
-    status === undefined ? entry.unowned > proxies : status === "missing" || status === "proxy";
+  const warn = status === undefined ? entry.unowned > proxies : status === "missing";
 
   return (
     <Popover>
@@ -825,8 +826,17 @@ function OwnershipCell({
           warn ? "text-warning" : "text-muted-foreground",
         )}
       >
-        {proxyLabel && <span className="text-warning whitespace-nowrap">{proxyLabel}</span>}
-        <span className="flex w-8 justify-end">
+        {reserved.proxies && (
+          <span className="text-foreground flex min-w-6 items-center justify-end gap-0.5">
+            {proxyLabel && (
+              <>
+                <CopyIcon className="size-3" />
+                {proxies}
+              </>
+            )}
+          </span>
+        )}
+        <span className={cn("flex w-8 justify-end", status === "proxy" && "text-foreground")}>
           {status ? <CopyStatusIcon status={status} /> : `${entry.owned}/${entry.needed}`}
         </span>
         {reserved.lock && (
@@ -846,7 +856,7 @@ function OwnershipCell({
       </PopoverTrigger>
       <PopoverContent side="bottom" align="end" className="w-60 p-0">
         <DeckOwnershipSummary entry={entry} lenders={lenders} />
-        <OwnedCardBreakdown cardId={cardId} />
+        <OwnedCardBreakdown cardId={cardId} withProxies />
       </PopoverContent>
     </Popover>
   );
