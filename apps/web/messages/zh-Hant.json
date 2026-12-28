@@ -3258,6 +3258,7 @@
   "decks_compare_open": "開啟",
   "decks_compare_open_aria": "開啟 {name}",
   "decks_compare_save_pasted_aria": "將貼上的牌組清單儲存為牌組",
+  "decks_compare_swap": "交換牌組",
   "decks_compare_clear_aria": "清除{side}側的牌組",
   "decks_compare_pasted_list": "貼上的牌組清單",
   "decks_compare_shared": [

@@ -3258,6 +3258,7 @@
   "decks_compare_open": "열기",
   "decks_compare_open_aria": "{name} 열기",
   "decks_compare_save_pasted_aria": "붙여 넣은 목록을 덱으로 저장",
+  "decks_compare_swap": "두 덱 바꾸기",
   "decks_compare_clear_aria": "{side} 덱 비우기",
   "decks_compare_pasted_list": "붙여 넣은 목록",
   "decks_compare_shared": [
