@@ -22,6 +22,9 @@ vi.mock("@/features/cards/hooks/use-cards", () => ({
 
 vi.mock("@/features/collections/hooks/use-owned-count", () => ({
   useOwnedCollectionsByVariants: breakdownMock,
+  useProxyCollectionsByVariants: (_variants: unknown, enabled: boolean) => ({
+    data: enabled ? [PROXY_IN_SLEEVE_BOX] : undefined,
+  }),
 }));
 
 vi.mock("@/hooks/use-enums", () => ({
@@ -57,6 +60,11 @@ const BREAKDOWN = [
   },
 ];
 
+const PROXY_IN_SLEEVE_BOX = {
+  ...BREAKDOWN[0],
+  collections: [{ collectionId: "col-3", collectionName: "Sleeve Box", count: 1 }],
+};
+
 describe("AvailableCopiesPopover", () => {
   beforeEach(() => {
     siblingsMock.mockReset().mockReturnValue(SIBLINGS);
@@ -79,6 +87,17 @@ describe("AvailableCopiesPopover", () => {
     expect(getByText("Foil")).toBeTruthy();
     expect(getByText("Trade Box")).toBeTruthy();
     expect(getByText("5 total")).toBeTruthy();
+  });
+
+  it("leaves proxies out, since they cannot be traded", async () => {
+    const { getByRole, findByText, queryByText } = render(
+      <AvailableCopiesPopover cardId="card-1" availableCount={2} />,
+    );
+
+    await userEvent.click(getByRole("button", { name: "2 available" }));
+
+    await findByText("5 total");
+    expect(queryByText("Sleeve Box")).toBeNull();
   });
 
   it("does not query the breakdown while closed", () => {

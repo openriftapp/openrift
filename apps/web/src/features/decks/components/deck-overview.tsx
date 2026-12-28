@@ -52,6 +52,7 @@ import { DeckStatsBand } from "@/features/decks/components/stats/deck-stats-band
 import { DeckStatsSummary } from "@/features/decks/components/stats/deck-stats-summary";
 import { useDeckStats } from "@/features/decks/hooks/use-deck-stats";
 import { useOwnershipBandSources } from "@/features/decks/hooks/use-ownership-band-sources";
+import { useDeckProxyCoverage } from "@/features/decks/hooks/use-proxy-copies-by-card";
 import { useRuleCardJudge } from "@/features/decks/hooks/use-rule-card-judge";
 import type { BattlefieldPlanPicks } from "@/features/decks/lib/battlefield-plan-tags";
 import {
@@ -81,9 +82,12 @@ import {
 } from "@/features/decks/lib/deck-overview-geometry";
 import type { DeckListSortContext } from "@/features/decks/lib/deck-overview-list-sort";
 import { sortDeckOverviewList } from "@/features/decks/lib/deck-overview-list-sort";
-import { buildOwnershipCopies, copyPrintingId } from "@/features/decks/lib/deck-ownership-band";
+import {
+  addProxyCoverageToBands,
+  buildOwnershipCopies,
+  copyPrintingId,
+} from "@/features/decks/lib/deck-ownership-band";
 import type { DeckOwnershipData } from "@/features/decks/lib/deck-ownership-types";
-import { rowOwnership } from "@/features/decks/lib/deck-ownership-types";
 import type { StatsFocus } from "@/features/decks/lib/deck-stats-focus";
 import {
   statsFocusCount,
@@ -91,6 +95,7 @@ import {
   statsFocusOpeningChance,
 } from "@/features/decks/lib/deck-stats-focus";
 import { zoneEmptyHint } from "@/features/decks/lib/deck-zone-labels";
+import { proxyCountsByZone, rowOwnershipWithProxies } from "@/features/decks/lib/proxy-print-scope";
 import { useDeckBuilderUiStore } from "@/features/decks/stores/deck-builder-ui-store";
 import { useDeckOverviewViewStore } from "@/features/decks/stores/deck-overview-view-store";
 import { useWorkbenchStore } from "@/features/decks/stores/workbench-store";
@@ -303,6 +308,11 @@ export function DeckOverview({
     enabled: hydrated && canPreferOwned,
     homeCollectionId: deck.collectionId,
   });
+  const { proxiesByCard, coverage: proxyCoverage } = useDeckProxyCoverage(cards, ownershipData, {
+    enabled: hydrated && canPreferOwned,
+    homeCollectionId: deck.collectionId,
+  });
+  const proxyCounts = proxyCountsByZone(cards, proxyCoverage);
   const bandsActive = showBands && canPreferOwned && displayMode !== "list";
   const ownedPrintingByCardId = ownershipData?.ownedPrintingByCardId;
   // Computed whenever sources are up, not just while bands show: the stats
@@ -315,7 +325,9 @@ export function DeckOverview({
   const copyPrintingIdFor = (card: DeckBuilderCard, copyIndex: number) =>
     preferOwned && ownershipCopies ? copyPrintingId(ownershipCopies, card, copyIndex) : undefined;
   const bandByCardKey =
-    bandsActive && ownershipSegmentsByCardKey ? ownershipSegmentsByCardKey : NO_BANDS;
+    bandsActive && ownershipSegmentsByCardKey
+      ? addProxyCoverageToBands(cards, ownershipSegmentsByCardKey, proxiesByCard)
+      : NO_BANDS;
 
   // priceMap only prices owned printings; display printings are already priced by ownership.
   const showPrices = hydrated && storedShowPrices;
@@ -373,7 +385,8 @@ export function DeckOverview({
           : onHoverCard(null)
     : undefined;
 
-  const getOwnershipEntry = (card: DeckBuilderCard) => rowOwnership(ownershipData, card);
+  const getOwnershipEntry = (card: DeckBuilderCard) =>
+    rowOwnershipWithProxies(ownershipData, proxyCoverage, card);
   const overviewSortContext: DeckListSortContext = {
     getEntry: getOwnershipEntry,
     rarityOrder: enumOrders.rarities,
@@ -563,6 +576,7 @@ export function DeckOverview({
           }
           domainDistribution={stats.domainDistribution}
           ownershipData={ownershipData}
+          proxyCounts={proxyCounts}
           hideValue={hideDeckValue}
           marketplace={marketplace}
           showSignIn={showSignIn}
@@ -756,7 +770,7 @@ export function DeckOverview({
                 cards={cards}
                 format={deck.format}
                 violations={violations}
-                ownership={ownershipData}
+                getEntry={getOwnershipEntry}
                 showOwnership={canPreferOwned && showBands}
                 showPrices={showListPrices}
                 showAllCopies={showAllCopies}

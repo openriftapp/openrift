@@ -121,7 +121,7 @@ describe("zoneShowsAllCopies", () => {
 });
 
 describe("copyOwnershipStatus", () => {
-  const entry = { owned: 1, borrowed: 1, locked: 1 };
+  const entry = { owned: 1, borrowed: 1, locked: 1, unowned: 1 };
 
   it("fills owned, then borrowed, then locked copies", () => {
     expect(copyOwnershipStatus(entry, 0)).toBe("owned");
@@ -129,8 +129,16 @@ describe("copyOwnershipStatus", () => {
     expect(copyOwnershipStatus(entry, 2)).toBe("locked");
   });
 
+  it("shows a locked copy as a proxy once every missing copy is covered", () => {
+    expect(copyOwnershipStatus({ ...entry, proxies: 2 }, 1)).toBe("borrowed");
+    expect(copyOwnershipStatus({ ...entry, proxies: 2 }, 2)).toBe("proxy");
+    expect(copyOwnershipStatus({ ...entry, proxies: 2 }, 3)).toBe("proxy");
+  });
+
   it("marks every copy past those as missing", () => {
     expect(copyOwnershipStatus(entry, 3)).toBe("missing");
-    expect(copyOwnershipStatus({ owned: 0, borrowed: 0, locked: 0 }, 0)).toBe("missing");
+    expect(copyOwnershipStatus({ owned: 0, borrowed: 0, locked: 0, unowned: 1 }, 0)).toBe(
+      "missing",
+    );
   });
 });

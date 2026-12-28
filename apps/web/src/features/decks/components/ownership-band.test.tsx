@@ -9,6 +9,19 @@ vi.mock("@/features/cards/components/owned-card-breakdown", () => ({
 import { LabeledOwnershipBand, OwnershipBandPopover } from "./ownership-band";
 
 describe("LabeledOwnershipBand", () => {
+  it("shows the proxy segment alongside owned, locked and missing copies", () => {
+    render(
+      <LabeledOwnershipBand
+        quantity={5}
+        band={{ exact: 1, other: 0, borrowed: 0, locked: 1, proxy: 2, missing: 1 }}
+      />,
+    );
+
+    expect(screen.getByText("Proxy")).toHaveStyle({ flexGrow: "2" });
+    expect(screen.getByText("Missing")).toHaveStyle({ flexGrow: "1" });
+    expect(screen.getByText("Proxy").parentElement?.title).toContain("2 proxies");
+  });
+
   it("labels each present segment and sizes it by copy count", () => {
     render(
       <LabeledOwnershipBand

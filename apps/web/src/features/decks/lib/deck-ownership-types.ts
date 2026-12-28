@@ -23,6 +23,7 @@ export interface CardOwnership {
   owned: number;
   shortfall: number;
   unowned: number;
+  proxies?: number;
   locked: number;
   lockedLoaned: number;
   lockedReserved: number;

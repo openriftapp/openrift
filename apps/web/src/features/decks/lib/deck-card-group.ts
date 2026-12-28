@@ -172,6 +172,8 @@ export interface CopyRowGroup<Row> {
   rows: Row[];
 }
 
+const COPY_GROUP_KEYS = ["owned", "locked", "proxy", "missing"] as const;
+
 /** With `splitByCopy`, ownership groups hold copies, not cards. Borrowed copies count as owned. */
 export function copyRowGroups<Row extends { card: DeckBuilderCard; copyIndex?: number | null }>(
   groups: DeckCardGroup[],
@@ -190,19 +192,19 @@ export function copyRowGroups<Row extends { card: DeckBuilderCard; copyIndex?: n
     }));
   }
   const rows = rowsFor(groups.flatMap((group) => group.cards));
-  const byKey = Map.groupBy(rows, (row): "owned" | "locked" | "missing" => {
+  const byKey = Map.groupBy(rows, (row): (typeof COPY_GROUP_KEYS)[number] => {
     const entry = options.getEntry?.(row.card);
     const status = entry ? copyOwnershipStatus(entry, row.copyIndex ?? 0) : "owned";
     return status === "borrowed" ? "owned" : status;
   });
-  const keys = (["owned", "locked", "missing"] as const).filter((key) => byKey.has(key));
+  const keys = COPY_GROUP_KEYS.filter((key) => byKey.has(key));
   const ordered = options.dir === "desc" ? keys.toReversed() : keys;
   return ordered.map((key) => {
     const keyRows = byKey.get(key) ?? [];
     return {
       group: {
         key,
-        label: ownershipGroupLabel(key),
+        label: key === "proxy" ? m.collections_copies_marker_proxy() : ownershipGroupLabel(key),
         cards: [...new Set(keyRows.map((row) => row.card))],
       },
       count: keyRows.length,

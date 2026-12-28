@@ -28,6 +28,7 @@ function renderRow({
   locked = 0,
   lockedExcluded = 0,
   borrowed = 0,
+  proxies = 0,
   price,
   reserved,
   borrowedLenders,
@@ -36,8 +37,9 @@ function renderRow({
   locked?: number;
   lockedExcluded?: number;
   borrowed?: number;
+  proxies?: number;
   price?: number;
-  reserved: { lock: boolean; borrowed: boolean; price: boolean };
+  reserved: { proxies?: boolean; lock: boolean; borrowed: boolean; price: boolean };
   borrowedLenders?: Record<string, { name: string; count: number }[]>;
   copyIndex?: number;
 }) {
@@ -60,12 +62,13 @@ function renderRow({
         locked,
         lockedExcluded,
         borrowed,
+        proxies,
       })}
       rarityLabels={labelMapOf({})}
       domainLabels={labelMapOf({ fury: "Fury" })}
       domainColors={DOMAIN_COLORS}
       showOwnership
-      reserved={reserved}
+      reserved={{ proxies: false, ...reserved }}
       borrowedLenders={borrowedLenders}
       fmtPrice={(cents) => `$${cents / 100}`}
       resolveRowPrinting={() => ({ printing: undefined, price, hoverPrintingId: null })}
@@ -80,6 +83,7 @@ function renderRow({
 
 const BOTH = { lock: true, borrowed: false, price: true };
 const NEITHER = { lock: false, borrowed: false, price: false };
+const WITH_PROXIES = { ...NEITHER, proxies: true };
 const WITH_BORROWED = { lock: true, borrowed: true, price: true };
 
 function ownershipTrigger(row: Element) {
@@ -94,6 +98,12 @@ describe("DeckCardListRow", () => {
   it("gives locked and unlocked rows the same lock slot once the list reserves it", () => {
     expect(ownershipTrigger(renderRow({ locked: 0, reserved: BOTH })).children.length).toBe(
       ownershipTrigger(renderRow({ locked: 2, reserved: BOTH })).children.length,
+    );
+  });
+
+  it("gives rows with and without proxies the same slot once the list reserves it", () => {
+    expect(ownershipTrigger(renderRow({ reserved: WITH_PROXIES })).children.length).toBe(
+      ownershipTrigger(renderRow({ proxies: 1, reserved: WITH_PROXIES })).children.length,
     );
   });
 
@@ -161,19 +171,19 @@ describe("reservedListCells", () => {
   it("reserves the lock, borrow and price cells when all are shown", () => {
     expect(
       reservedListCells([card], getEntry, { showOwnership: true, showPrices: true, getPrice }),
-    ).toEqual({ lock: true, borrowed: true, price: true });
+    ).toEqual({ proxies: false, lock: true, borrowed: true, price: true });
   });
 
   it("drops the lock and borrow cells with ownership hidden", () => {
     expect(
       reservedListCells([card], getEntry, { showOwnership: false, showPrices: true, getPrice }),
-    ).toEqual({ lock: false, borrowed: false, price: true });
+    ).toEqual({ proxies: false, lock: false, borrowed: false, price: true });
   });
 
   it("drops the price cell with prices hidden", () => {
     expect(
       reservedListCells([card], getEntry, { showOwnership: true, showPrices: false, getPrice }),
-    ).toEqual({ lock: true, borrowed: true, price: false });
+    ).toEqual({ proxies: false, lock: true, borrowed: true, price: false });
   });
 });
 
@@ -183,6 +193,26 @@ describe("per-copy rows", () => {
     const missing = renderRow({ reserved: NEITHER, copyIndex: 1 });
     expect(owned.querySelector('[aria-label^="Owned."]')).not.toBeNull();
     expect(missing.querySelector('[aria-label^="Missing."]')).not.toBeNull();
+  });
+
+  it("shows a proxy count on a stack and marks the corresponding copy", () => {
+    const stack = renderRow({ reserved: WITH_PROXIES, proxies: 1 });
+    const owned = renderRow({ reserved: NEITHER, copyIndex: 0, proxies: 1 });
+    const proxy = renderRow({ reserved: NEITHER, copyIndex: 1, proxies: 1 });
+
+    expect(ownershipTrigger(stack)).toHaveTextContent("11/2");
+    expect(ownershipTrigger(stack)).toHaveAttribute(
+      "aria-label",
+      "1 proxy. Where your copies of Jinx are",
+    );
+    expect(ownershipTrigger(owned)).toHaveAttribute(
+      "aria-label",
+      "Owned. Where your copies of Jinx are",
+    );
+    expect(ownershipTrigger(proxy)).toHaveAttribute(
+      "aria-label",
+      "Proxy. Where your copies of Jinx are",
+    );
   });
 
   it("counts one copy per row instead of the card's total", () => {
@@ -241,7 +271,7 @@ describe("a card split across printings", () => {
           domainLabels={labelMapOf({})}
           domainColors={DOMAIN_COLORS}
           showOwnership
-          reserved={NEITHER}
+          reserved={{ proxies: false, ...NEITHER }}
           fmtPrice={(cents) => `$${cents / 100}`}
           resolveRowPrinting={() => ({
             printing: undefined,
@@ -268,7 +298,7 @@ describe("DraggableDeckListRow", () => {
           domainLabels={labelMapOf({})}
           domainColors={DOMAIN_COLORS}
           showOwnership={false}
-          reserved={NEITHER}
+          reserved={{ proxies: false, ...NEITHER }}
           fmtPrice={(cents) => `$${cents / 100}`}
           resolveRowPrinting={() => ({
             printing: undefined,

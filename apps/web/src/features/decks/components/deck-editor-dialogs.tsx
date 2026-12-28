@@ -171,6 +171,7 @@ export function DeckEditorDialogs({
           kind="proxies"
           cards={cards}
           ownershipData={ownershipData}
+          homeCollectionId={deck.collectionId}
           initialScope={proxyScope}
           open
           onOpenChange={(next) => {

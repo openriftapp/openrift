@@ -163,6 +163,21 @@ describe("copyRowGroups", () => {
     ]);
   });
 
+  it("puts copies covered by a proxy between locked and missing", () => {
+    const covered = (card: { cardId: string }) =>
+      card.cardId === "vi" ? { ...entries.get("vi")!, proxies: 1 } : entries.get(card.cardId);
+    const result = copyRowGroups(groups, perCopy, {
+      splitByCopy: true,
+      dir: "asc",
+      getEntry: covered,
+    });
+    expect(result.map(({ group, rows }) => [group.key, group.label, rows.length])).toEqual([
+      ["owned", "Owned", 2],
+      ["locked", "Locked", 1],
+      ["proxy", "Proxy", 1],
+    ]);
+  });
+
   it("reverses the group order for a descending direction", () => {
     const result = copyRowGroups(groups, perCopy, { splitByCopy: true, dir: "desc", getEntry });
     expect(result.map(({ group }) => group.key)).toEqual(["missing", "locked", "owned"]);

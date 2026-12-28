@@ -82,6 +82,7 @@ function DeckProxyPrintPanel({
   deckName,
   ownershipData,
   computeViewerOwnership,
+  homeCollectionId,
   initialScope,
   onDone,
 }: {
@@ -90,6 +91,7 @@ function DeckProxyPrintPanel({
   deckName: string;
   ownershipData?: DeckOwnershipData;
   computeViewerOwnership: boolean;
+  homeCollectionId?: string | null;
   initialScope: ProxyPrintScope;
   onDone: () => void;
 }) {
@@ -104,7 +106,7 @@ function DeckProxyPrintPanel({
   });
   const offerMissing = isLoggedIn && (ownershipData !== undefined || computeViewerOwnership);
   const ownership = offerMissing ? (ownershipData ?? viewerOwnership) : undefined;
-  const proxiesByCard = useProxyCopiesByCard(offerMissing);
+  const proxiesByCard = useProxyCopiesByCard(offerMissing, homeCollectionId);
   const missingCards =
     ownership && proxiesByCard
       ? proxyPrintCards(cards, "missing", ownership, proxiesByCard)
@@ -384,6 +386,7 @@ interface DeckPrintDialogProps {
   cards?: DeckBuilderCard[];
   ownershipData?: DeckOwnershipData;
   computeViewerOwnership?: boolean;
+  homeCollectionId?: string | null;
   initialScope?: ProxyPrintScope;
 }
 
@@ -403,6 +406,7 @@ export function DeckPrintDialog({
   cards: cardsProp,
   ownershipData,
   computeViewerOwnership = false,
+  homeCollectionId,
   initialScope = "all",
 }: DeckPrintDialogProps) {
   // Subscribing only when cardsProp is omitted keeps the deck-list menus from
@@ -424,6 +428,7 @@ export function DeckPrintDialog({
             deckName={deckName}
             ownershipData={ownershipData}
             computeViewerOwnership={computeViewerOwnership}
+            homeCollectionId={homeCollectionId}
             initialScope={initialScope}
             onDone={() => onOpenChange(false)}
           />

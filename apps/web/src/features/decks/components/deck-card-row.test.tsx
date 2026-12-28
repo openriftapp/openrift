@@ -164,6 +164,20 @@ describe("DeckCardRow", () => {
     ).toEqual(["Remove one copy of Iron Ballista", "Add one copy of Iron Ballista"]);
   });
 
+  it("shows how many copies proxies cover", async () => {
+    render(
+      <DeckCardRow
+        card={stubDeckBuilderCard({ cardName: "Iron Ballista", quantity: 5 })}
+        shortfall={4}
+        proxies={3}
+        onIncrement={() => {}}
+        onDecrement={() => {}}
+      />,
+    );
+    await userEvent.hover(screen.getByText("3"));
+    expect(await screen.findByText("3 proxies")).toBeVisible();
+  });
+
   it("tints the row in its domain colour", () => {
     expect(rowStyle(renderRow().container)).toContain("background-color");
   });

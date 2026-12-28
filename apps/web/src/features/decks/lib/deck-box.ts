@@ -26,6 +26,7 @@ export interface DeckBoxCopy extends VariantLabelPrinting {
   imageId: string | null;
   condition: string | null;
   grade: number | null;
+  isProxy: boolean;
   setId: string;
   collectionId: string;
   collectionName: string;
@@ -130,6 +131,10 @@ function candidateComparator(
     if (excluded !== 0) {
       return excluded;
     }
+    const proxy = Number(a.isProxy) - Number(b.isProxy);
+    if (proxy !== 0) {
+      return proxy;
+    }
     const pinned =
       Number(b.printingId === pinnedPrintingId) - Number(a.printingId === pinnedPrintingId);
     if (pinned !== 0) {
@@ -176,7 +181,13 @@ function boxOrder(
 }
 
 function alternativeKey(copy: CopyResponse): string {
-  return [copy.printingId, copy.collectionId, copy.condition ?? "", copy.grade ?? ""].join("|");
+  return [
+    copy.printingId,
+    copy.collectionId,
+    copy.condition ?? "",
+    copy.grade ?? "",
+    copy.isProxy,
+  ].join("|");
 }
 
 function groupAlternatives(
@@ -220,6 +231,7 @@ function toBoxCopy(
     setId: printing.setId,
     condition: copy.condition,
     grade: copy.grade,
+    isProxy: copy.isProxy,
     collectionId: copy.collectionId,
     collectionName: collectionNameById.get(copy.collectionId) ?? "",
   };

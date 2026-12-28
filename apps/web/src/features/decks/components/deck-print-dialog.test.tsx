@@ -14,7 +14,7 @@ const { fetchImageBlobMock, fetchImageBlobFromPostMock, downloadImageAsPdfMock, 
     fetchImageBlobFromPostMock: vi.fn(),
     downloadImageAsPdfMock: vi.fn(),
     session: { data: undefined as { user: { id: string } } | undefined },
-    proxies: new Map<string, number>(),
+    proxies: new Map<string, Map<string, number>>(),
   }));
 
 vi.mock("@/lib/share-image", async (importOriginal) => ({
@@ -36,7 +36,8 @@ vi.mock("@/features/decks/hooks/use-viewer-deck-ownership", () => ({
 }));
 
 vi.mock("@/features/decks/hooks/use-proxy-copies-by-card", () => ({
-  useProxyCopiesByCard: (enabled: boolean) => (enabled ? proxies : undefined),
+  useProxyCopiesByCard: (enabled: boolean, homeCollectionId?: string) =>
+    enabled ? (proxies.get(homeCollectionId ?? "") ?? NO_PROXIES) : undefined,
 }));
 
 // Only the client read is stubbed; the module graph pulls a real QueryClient through the server cache.
@@ -46,6 +47,8 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
 }));
 
 import { DeckPrintDialog, DeckSheetPrintPanel } from "./deck-print-dialog";
+
+const NO_PROXIES = new Map<string, number>();
 
 const cards = [stubDeckBuilderCard({ cardId: "card-1", cardName: "Yasuo", quantity: 3 })];
 
@@ -163,9 +166,9 @@ describe("DeckPrintDialog proxy scope", () => {
     expect(screen.getByText("Missing cards only (2)")).toBeTruthy();
   });
 
-  it("counts copies the viewer already has as proxies as not missing", () => {
-    proxies.set("card-1", 1);
-    renderProxies({ ownershipData, initialScope: "missing" });
+  it("counts proxies this deck can use as not missing", () => {
+    proxies.set("deck-box", new Map([["card-1", 1]]));
+    renderProxies({ ownershipData, homeCollectionId: "deck-box", initialScope: "missing" });
     expect(screen.getByText("Missing cards only (1)")).toBeTruthy();
   });
 
