@@ -31,16 +31,17 @@ const os = implement(storeManagementContract).$context<ApiContext>().use(require
 async function loadManagedStore(
   { repos, userId }: { repos: ApiContext["repos"]; userId: string },
   slug: string,
-): Promise<StorePageRow> {
+): Promise<StorePageRow & { orgId: string }> {
   const store = await repos.storePages.getBySlug(slug);
-  const membership =
-    typeof store?.orgId === "string"
-      ? await repos.organizations.getMembership(store.orgId, userId)
-      : undefined;
-  if (store === undefined || membership === undefined || !hasOrgRole(membership.role, "manager")) {
+  const orgId = store?.orgId;
+  if (store === undefined || typeof orgId !== "string") {
     throw notFound("Store not found");
   }
-  return store;
+  const membership = await repos.organizations.getMembership(orgId, userId);
+  if (membership === undefined || !hasOrgRole(membership.role, "manager")) {
+    throw notFound("Store not found");
+  }
+  return { ...store, orgId };
 }
 
 export const storeManagementRouter = {
@@ -113,11 +114,12 @@ export const storeManagementRouter = {
   edit: os.edit.handler(async ({ input, context }): Promise<StoreEditResponse> => {
     const store = await loadManagedStore(context, input.slug);
     const { friendGroups, storePages, storeProfiles } = context.repos;
-    const [profile, groups, own, isOnPlatform] = await Promise.all([
+    const [profile, groups, own, isOnPlatform, stores] = await Promise.all([
       storeProfiles.get(store.id),
       storeProfiles.listGroups(store.id),
       friendGroups.listGroupsForUser(context.userId),
       storePages.isOnPlatform(store.id),
+      storeProfiles.namesOfOrganization(store.orgId),
     ]);
     const linked = new Set(groups.map((group) => group.id));
     const joined = new Set(own.map((group) => group.id));
@@ -125,6 +127,8 @@ export const storeManagementRouter = {
       slug: store.slug,
       name: store.name,
       isOnPlatform,
+      organizationId: store.orgId,
+      otherStores: stores.filter((other) => other.id !== store.id).map((other) => other.name),
       listedWebsite: store.website,
       logoUrl: profile?.logoUrl ?? null,
       profile: {

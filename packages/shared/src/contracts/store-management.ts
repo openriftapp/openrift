@@ -47,6 +47,9 @@ export const storeEditResponseSchema = z.object({
   slug: z.string(),
   name: z.string(),
   isOnPlatform: z.boolean(),
+  organizationId: z.string(),
+  /** The owner's other stores, which the same people manage. */
+  otherStores: z.array(z.string()),
   listedWebsite: z.string().nullable(),
   logoUrl: z.string().nullable(),
   profile: storeProfileInputSchema,

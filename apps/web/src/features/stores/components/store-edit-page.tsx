@@ -7,9 +7,10 @@ import {
 } from "@openrift/shared/contracts/store-management";
 import type { StoreOpeningHours } from "@openrift/shared/contracts/stores";
 import type { StoreEditResponse } from "@openrift/shared/types/api/store-management";
-import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ImageUpIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -30,6 +31,7 @@ import { ImgWithFallback } from "@/components/ui/img-with-fallback";
 import { Input } from "@/components/ui/input";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SimpleSelect } from "@/components/ui/simple-select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { StoreHoursEditor } from "@/features/stores/components/store-hours-editor";
@@ -42,6 +44,9 @@ import {
   useUploadStoreLogo,
 } from "@/features/stores/hooks/use-store-management";
 import { EMPTY_WEEK } from "@/features/stores/lib/store-hours";
+import { storeManagementKeys } from "@/features/stores/lib/store-management-queries";
+import { OrganizationMembers } from "@/features/tournaments/components/organization-members";
+import { useRequiredUserId } from "@/hooks/use-session";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 import { cn, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
@@ -159,6 +164,7 @@ export function StoreEditPage({ slug }: { slug: string }) {
 
           <LinksSection links={links} onChange={setLinks} />
           <GroupsSection slug={slug} data={data} />
+          <PeopleSection slug={slug} data={data} />
         </div>
       </div>
     </div>
@@ -253,6 +259,32 @@ function LinksSection({
           <PlusIcon />
           {m.stores_links_add()}
         </Button>
+      )}
+    </SettingsSection>
+  );
+}
+
+function PeopleSection({ slug, data }: { slug: string; data: StoreEditResponse }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const userId = useRequiredUserId();
+  return (
+    <SettingsSection title={m.stores_people_title()} description={m.stores_people_description()}>
+      <Suspense fallback={<Skeleton className="h-16 w-full" />}>
+        <OrganizationMembers
+          id={data.organizationId}
+          addDescription={m.stores_people_add_description()}
+          removeDescription={(name) => m.stores_people_remove_description({ name })}
+          onLeft={() => {
+            void queryClient.invalidateQueries({ queryKey: storeManagementKeys.mine(userId) });
+            void navigate({ to: "/stores/$slug", params: { slug } });
+          }}
+        />
+      </Suspense>
+      {data.otherStores.length > 0 && (
+        <p className="text-muted-foreground text-sm">
+          {m.stores_people_other_stores({ stores: data.otherStores.join(", ") })}
+        </p>
       )}
     </SettingsSection>
   );

@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { OrganizationMembers } from "./organization-members";
 import { OrganizationPage } from "./organization-page";
 
 const { addMutateAsync, removeMutateAsync, extraMembers } = vi.hoisted(() => ({
@@ -41,6 +42,8 @@ vi.mock("@/features/tournaments/hooks/use-organizations", () => ({
   useRemoveOrganizationMember: () => ({ mutateAsync: removeMutateAsync, isPending: false }),
   useUpdateOrganizationMemberRole: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
+
+vi.mock("@/hooks/use-session", () => ({ useRequiredUserId: () => "member-1" }));
 
 // Pulls in deck-check server wiring; stub it so the page renders in isolation.
 vi.mock("@/features/tournaments/components/deck-check-keys-section", () => ({
@@ -137,5 +140,24 @@ describe("OrganizationPage add member", () => {
       role: "manager",
     });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("OrganizationMembers", () => {
+  it("tells the page when someone removed themselves", async () => {
+    const onLeft = vi.fn();
+    render(
+      <OrganizationMembers
+        id="org-1"
+        addDescription="Add someone"
+        removeDescription={(name) => `Remove ${name}?`}
+        onLeft={onLeft}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByText("Remove Bob Manager?")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
+    expect(onLeft).toHaveBeenCalledTimes(1);
   });
 });

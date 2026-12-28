@@ -52,24 +52,32 @@ The setting is chosen at verification, before the store invites customers. It ca
 
 **Verification.** Linking a store to a group grants nothing by itself. A store is claimed once, through its organization, and an OpenRift admin approves that claim (ADR-060). An owner or manager of the organization then marks a group as the store's group. No further approval is needed, but the group's owner has to be an owner or manager of the organization too. A store that is on no event platform is created with its claim. Verification ties one group to one store. It pauses when the group's owner no longer belongs to the organization in one of those roles, until a new owner does. This matters because deleting the owner's account passes the group to the longest-standing admin, or to the longest-standing member if there is no admin. While verification is paused, a group with member visibility off shows shared lists to nobody but their owners.
 
-**Staff.** The organization's owners and managers are the store's staff in the group, once they are members of it. There is no separate marker on the group membership. The organization's judges are not staff, because they often help at tournaments without working for the store. Only staff see the demand view, the export and the actions on cards. Members see a "Store staff" label next to the name. The group's admin role stays limited to running the group. A player who helps as admin gets no store data, and an employee needs no power over the group's members.
+**Staff.** The owners and managers of the store's organization are its staff. Only they see the demand view and the export, and only they act for the store. The organization's judges are not staff, because they often help at tournaments without working for the store. The group's admin role stays limited to running the group. A player who helps as admin gets no store data, and an employee needs no power over the group's members.
+
+**Store account.** Each store has an account of its own, a row in `users` that no one can sign in to. It owns the store's wishlist, tradelist, collections and trades and is a member of the store's group, so lists, matching and trades work for it as for any player. Members see and trade with the store under its name. Each branch has its own account, because each has its own stock.
+
+Staff act for the account in a buying and selling area of the store's page. The server checks on every request that the person is an owner or manager of the store's organization, and it accepts the store account only for lists, collections, copies and trades. A trade records which person acted, visible to staff only. Emails about the store's trades go to its staff.
+
+The account is left out of user counts, player profiles, the admin user list, and every lookup by name or email. When the store loses its owner, its open trades are cancelled and it leaves the group.
+
+A second owner column on lists, collections and trades would avoid the special account, but it changes every query that players use today. Lists owned by the group would not help, because a trade needs an account on each side.
 
 **Acting on an offered card.** The view itself shows no player names. Each offered card has two actions:
 
 - "We buy this" puts the card on the store's wishlist, which is shared with the group. Members who offer the card see the match and can make an offer.
 - "See who offers it" lists the members who offer the card and links to their shared tradelists, where staff can send a trade request (ADR-019).
 
-**Acting on a wanted card.** "We have this" asks for the printing and the number of copies and puts them on the store's tradelist, which is shared with the group. Members who wish for the card see on their wishlist that the store has it, with a link to the store's product page where one exists. The link must point to the website confirmed with the store's claim. Tradelists hold only copies from a collection, so the action also adds the copies to a store collection.
+**Acting on a wanted card.** "We have this" asks for the printing and the number of copies and puts them on the store's tradelist, which is shared with the group. Members who wish for the card see on their wishlist that the store has it, with a link to the store's product page where one exists. The link must point to the website confirmed with the store's claim. Tradelists hold only copies from a collection, so the action also adds the copies to one of the store account's collections.
 
 There is no "See who wants it". "We have this" reaches every member who wishes for the card and takes offers, so staff do not need the names to make an offer. Staff can still open shared wishlists by name.
 
 **Notifications.** The match on the wishlist is passive and stays as long as the list is shared. A digest of wishlist cards available at the store is opt-in per store. The daily match digest leaves store matches out unless the member has opted in for that store.
 
-**Opting out of offers.** Each membership in a store group has the switch "No offers from this store". It hides the store's matches on the member's wishlist, stops the digest, and refuses trade offers from staff for cards the member wants. The member stays in the group, and their lists stay shared and counted. Purchase requests for cards on the member's tradelist are not affected, because the member offers those cards.
+**Opting out of offers.** Each membership in a store group has the switch "No offers from this store". It hides the store's matches on the member's wishlist, stops the digest, and refuses trade offers from the store for cards the member wants. The member stays in the group, and their lists stay shared and counted. Purchase requests for cards on the member's tradelist are not affected, because the member offers those cards.
 
-**Requests and offers from staff.** They always wait for the member's confirmation, whatever the member's automatic acceptance settings. Those settings are on by default, and an accepted trade reserves the copy. The exception also covers staff who trade privately in the group.
+**Requests and offers from the store.** They always wait for the member's confirmation, whatever the member's automatic acceptance settings. Those settings are on by default, and an accepted trade reserves the copy.
 
-**Staff lists.** They are left out of both counts. Otherwise the store's buylist would appear as player demand and its own cards as player supply.
+**Staff lists.** The store account's lists are left out of both counts. Otherwise the store's buylist would appear as player demand and its own cards as player supply. A staff member's private lists count like any player's.
 
 **Export.** Each of the two lists can be downloaded as a general CSV without names: card name, set code, number, finish, language, players, copies. Each printing has its own row, and "any version" wishes have a row marked as such.
 
@@ -94,6 +102,5 @@ Option 2 gives clearer consent, but it adds a second sharing setting and leaves 
 These points are open:
 
 - **Role for employees.** The organization has no role that sees store data without managing the organization. Until there is one, an employee who works with the demand view has to be a manager.
-- **Owner of the store's lists.** `lists` has one owning user, and a trade request needs a matching wish of the person who sends it. The same applies to the store's tradelist and the copies on it. The design has to settle whether each staff member keeps their own lists or the store gets shared ones, and what happens to them when the employee leaves.
 - **Product page links.** No table holds a store's product URLs. The store could enter a link per card or supply a feed.
 - **Notice to existing sharers.** The channel (email, in-app message or both) and the wording are not settled.

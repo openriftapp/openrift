@@ -75,6 +75,16 @@ export function storeProfilesRepo(db: Kysely<Database>) {
         .execute();
     },
 
+    async namesOfOrganization(orgId: string): Promise<{ id: string; name: string }[]> {
+      return db
+        .selectFrom("stores")
+        .select(["id", "name"])
+        .where("orgId", "=", orgId)
+        .orderBy("name")
+        .orderBy("id")
+        .execute();
+    },
+
     listOwned(): Promise<(ManagedStoreRow & { organizationName: string })[]> {
       return db
         .selectFrom("stores as s")

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28
+
+### Other
+
+- feat(App): **Colleagues on your store page** — owners and managers of a store add the people who may edit its page and run its tournaments.
+
 ## 2026-12-27
 
 ### Highlights

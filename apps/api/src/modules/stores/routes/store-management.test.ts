@@ -25,7 +25,13 @@ const PROFILE = {
 
 const storePages = { getBySlug: vi.fn(), isOnPlatform: vi.fn() };
 const organizations = { getMembership: vi.fn() };
-const storeProfiles = { get: vi.fn(), save: vi.fn(), addGroup: vi.fn(), listGroups: vi.fn() };
+const storeProfiles = {
+  namesOfOrganization: vi.fn(),
+  get: vi.fn(),
+  save: vi.fn(),
+  addGroup: vi.fn(),
+  listGroups: vi.fn(),
+};
 const storeClaims = {
   lockUser: vi.fn(),
   pendingByUser: vi.fn(),
@@ -146,6 +152,10 @@ describe("editing a store page", () => {
 describe("player groups", () => {
   it("names a group to other managers only once its owner agreed", async () => {
     storePages.isOnPlatform.mockResolvedValue(true);
+    storeProfiles.namesOfOrganization.mockResolvedValue([
+      { id: STORE.id, name: "Bandle Cards" },
+      { id: "other", name: "Bandle Cards Zaun" },
+    ]);
     friendGroups.listGroupsForUser.mockResolvedValue([
       { id: "joined", name: "Hexgate", viewerRole: "member" },
     ]);
@@ -159,6 +169,10 @@ describe("player groups", () => {
     expect(body).toContain("Hexgate");
     expect(body).toContain("Zaun Regulars");
     expect(body).not.toContain("Secret Club");
+    expect(JSON.parse(body)).toMatchObject({
+      organizationId: "org-1",
+      otherStores: ["Bandle Cards Zaun"],
+    });
   });
 
   it("shows a group at once only when the person adding it owns it", async () => {
