@@ -97,6 +97,7 @@ export function metaEvent(overrides: Partial<MetaEventDetail> = {}): MetaEventDe
     sourceCheckedAt: null,
     sources: [],
     contributors: [],
+    storeSlug: null,
     ...overrides,
   };
 }

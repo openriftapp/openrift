@@ -26,6 +26,7 @@ import {
   formatRelativeTime,
   formatWeekdayDayLocal,
   formatWeekdayLocal,
+  formatWeekdayUtc,
   HOUR_MS,
   todayUtc,
 } from "./format-date.js";
@@ -177,6 +178,13 @@ describe("formatDayTimeLocal", () => {
 
   it("returns an empty string for unparseable input", () => {
     expect(formatDayTimeLocal("nope")).toBe("");
+  });
+});
+
+describe("formatWeekdayUtc", () => {
+  it("names the calendar day's weekday", () => {
+    expect(formatWeekdayUtc("2026-12-28")).toBe("Monday");
+    expect(formatWeekdayUtc("nonsense")).toBe("");
   });
 });
 

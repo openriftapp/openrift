@@ -29,6 +29,7 @@ const repos = {
   cardSubmissions: {
     pendingReviewQueueRows: vi.fn(),
     getByCandidateCardId: vi.fn(),
+    lockByCandidateCardId: vi.fn(),
     liveCardByNormName: vi.fn(),
     getByExternalId: vi.fn(),
     resolve: vi.fn(),
@@ -99,6 +100,7 @@ function resetDefaults(): void {
   repos.providerSettings.helperReviewableProviders.mockResolvedValue(new Set(["usersubmission"]));
   repos.cardSubmissions.pendingReviewQueueRows.mockResolvedValue([]);
   repos.cardSubmissions.getByCandidateCardId.mockResolvedValue(pendingSubmission);
+  repos.cardSubmissions.lockByCandidateCardId.mockResolvedValue(pendingSubmission);
   services.notifySubmitterOfCardAcceptance.mockResolvedValue(undefined);
   services.notifySubmitterOfCardRejection.mockResolvedValue(undefined);
   repos.cardSubmissions.liveCardByNormName.mockResolvedValue({ id: "card-1", slug: "jinx" });

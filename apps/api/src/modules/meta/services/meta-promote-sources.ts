@@ -3,6 +3,7 @@ import { createLogger } from "@openrift/shared/logger";
 import { WellKnown } from "@openrift/shared/well-known";
 
 import type { Repos } from "../../../deps.js";
+import { countryFromAddress } from "../../../lib/address-country.js";
 import { META_NAME_MAX } from "../../../lib/meta-name-limits.js";
 import {
   PLAYLOLTCG_PROVIDER,
@@ -10,7 +11,7 @@ import {
   TOPDECK_PROVIDER,
   UVSGAMES_PROVIDER,
 } from "../../../lib/meta-providers.js";
-import { classifyMetaEventTier, countryFromAddress } from "../lib/meta-event-classify.js";
+import { classifyMetaEventTier } from "../lib/meta-event-classify.js";
 import { longitudeLocalDay } from "../lib/meta-local-day.js";
 import { playriftboundFormat } from "../lib/playriftbound-catalog.js";
 import { topdeckFormat } from "../lib/topdeck-catalog.js";
@@ -89,7 +90,7 @@ async function uvsgamesFacts(
         },
         competitivePlayerFloor,
       ),
-      country: countryFromAddress(location),
+      country: countryFromAddress(location) ?? listing.storeCountry,
       location,
     },
     standings: standings

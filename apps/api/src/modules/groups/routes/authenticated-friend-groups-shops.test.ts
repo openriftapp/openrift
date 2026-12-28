@@ -70,7 +70,8 @@ function makeApp(overrides: {
 }
 
 describe("friend-group shops route", () => {
-  const RIOT_STORE = "019f0000-0000-7000-8000-000000000001";
+  const STORE = "019f0000-0000-7000-8000-000000000001";
+  const OTHER_STORE = "019f0000-0000-7000-8000-000000000002";
 
   it("GET /shops reports the linked shops and the cap", async () => {
     const { app } = makeApp({
@@ -78,8 +79,8 @@ describe("friend-group shops route", () => {
         listShops: vi.fn(() =>
           Promise.resolve([
             {
-              source: "uvsgames",
-              storeId: "42",
+              storeId: STORE,
+              storeSlug: "funtainment-berlin",
               name: "FUNtainment Berlin",
               location: "79-83 Frankfurter Allee, Berlin, 10247, DE",
               upcomingCount: 8,
@@ -95,8 +96,8 @@ describe("friend-group shops route", () => {
     expect(await readJson(res)).toEqual({
       items: [
         {
-          shopKey: "uvsgames:42",
-          source: "uvsgames",
+          storeId: STORE,
+          storeSlug: "funtainment-berlin",
           name: "FUNtainment Berlin",
           location: "79-83 Frankfurter Allee, Berlin, 10247, DE",
           upcomingCount: 8,
@@ -117,7 +118,7 @@ describe("friend-group shops route", () => {
               externalId: "9911",
               name: "Nexus Night",
               startAt: new Date("2026-09-11T15:00:00Z"),
-              storeId: "42",
+              storeId: STORE,
               storeName: "FUNtainment Berlin",
               eventFormat: "Constructed",
             },
@@ -126,7 +127,7 @@ describe("friend-group shops route", () => {
               externalId: "117000000000000001",
               name: "Summoner Skirmish",
               startAt: new Date("2026-09-12T15:00:00Z"),
-              storeId: RIOT_STORE,
+              storeId: OTHER_STORE,
               storeName: "Bandle City Games",
               eventFormat: "CONSTRUCTED",
             },
@@ -135,8 +136,7 @@ describe("friend-group shops route", () => {
         listShops: vi.fn(() =>
           Promise.resolve([
             {
-              source: "uvsgames",
-              storeId: "42",
+              storeId: STORE,
               name: "FUNtainment Berlin",
               location: null,
               upcomingCount: 1,
@@ -150,8 +150,8 @@ describe("friend-group shops route", () => {
     const res = await app.request("/api/v1/friend-groups/playgroup/shop-events");
     expect(res.status).toBe(200);
     const body = (await readJson(res)) as {
-      items: { url: string; startAt: string; shopKey: string }[];
-      shops: { shopKey: string }[];
+      items: { url: string; startAt: string; storeId: string }[];
+      shops: { storeId: string }[];
       horizonDays: number;
       pastDays: number;
     };
@@ -159,8 +159,8 @@ describe("friend-group shops route", () => {
       "https://locator.riftbound.uvsgames.com/events/9911",
       "https://playriftbound.com/en-US/events/117000000000000001",
     ]);
-    expect(body.items[1]?.shopKey).toBe(`playriftbound:${RIOT_STORE}`);
-    expect(body.shops).toEqual([{ shopKey: "uvsgames:42", name: "FUNtainment Berlin" }]);
+    expect(body.items[1]?.storeId).toBe(OTHER_STORE);
+    expect(body.shops).toEqual([{ storeId: STORE, name: "FUNtainment Berlin" }]);
     expect(body.horizonDays).toBe(14);
     expect(body.pastDays).toBe(30);
   });
@@ -171,15 +171,13 @@ describe("friend-group shops route", () => {
         searchShops: vi.fn(() =>
           Promise.resolve([
             {
-              source: "uvsgames",
-              storeId: "42",
+              storeId: STORE,
               name: "FUNtainment Berlin",
               location: null,
               upcomingCount: 8,
             },
             {
-              source: "playriftbound",
-              storeId: RIOT_STORE,
+              storeId: OTHER_STORE,
               name: "Dice Heart",
               location: null,
               upcomingCount: 3,
@@ -189,8 +187,7 @@ describe("friend-group shops route", () => {
         listShops: vi.fn(() =>
           Promise.resolve([
             {
-              source: "playriftbound",
-              storeId: RIOT_STORE,
+              storeId: OTHER_STORE,
               name: "Dice Heart",
               location: null,
               upcomingCount: 3,
@@ -203,10 +200,10 @@ describe("friend-group shops route", () => {
 
     const res = await app.request("/api/v1/friend-groups/playgroup/shop-search?q=berlin");
     expect(res.status).toBe(200);
-    const body = (await readJson(res)) as { items: { shopKey: string; linked: boolean }[] };
+    const body = (await readJson(res)) as { items: { storeId: string; linked: boolean }[] };
     expect(body.items).toEqual([
-      expect.objectContaining({ shopKey: "uvsgames:42", linked: false }),
-      expect.objectContaining({ shopKey: `playriftbound:${RIOT_STORE}`, linked: true }),
+      expect.objectContaining({ storeId: STORE, linked: false }),
+      expect.objectContaining({ storeId: OTHER_STORE, linked: true }),
     ]);
   });
 
@@ -218,19 +215,19 @@ describe("friend-group shops route", () => {
     const res = await app.request("/api/v1/friend-groups/playgroup/shops", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ shopKey: "uvsgames:999" }),
+      body: JSON.stringify({ storeId: OTHER_STORE }),
     });
     expect(res.status).toBe(404);
     expect(friendGroupShops.linkShop).not.toHaveBeenCalled();
   });
 
-  it("POST /shops rejects a key from no known source", async () => {
+  it("POST /shops rejects anything but a store id", async () => {
     const { app, friendGroupShops } = makeApp({ role: "admin" });
 
     const res = await app.request("/api/v1/friend-groups/playgroup/shops", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ shopKey: "elsewhere:42" }),
+      body: JSON.stringify({ storeId: "uvsgames:42" }),
     });
     expect(res.status).toBe(400);
     expect(friendGroupShops.linkShop).not.toHaveBeenCalled();
@@ -244,28 +241,24 @@ describe("friend-group shops route", () => {
     const res = await app.request("/api/v1/friend-groups/playgroup/shops", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ shopKey: "uvsgames:42" }),
+      body: JSON.stringify({ storeId: STORE }),
     });
     expect(res.status).toBe(409);
     expect(friendGroupShops.lockShops).toHaveBeenCalledBefore(friendGroupShops.countShops);
     expect(friendGroupShops.linkShop).not.toHaveBeenCalled();
   });
 
-  it("POST /shops links a shop from either source for an admin", async () => {
+  it("POST /shops links a shop for an admin", async () => {
     const { app, friendGroupShops } = makeApp({ role: "admin" });
 
     const res = await app.request("/api/v1/friend-groups/playgroup/shops", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ shopKey: `playriftbound:${RIOT_STORE}` }),
+      body: JSON.stringify({ storeId: STORE }),
     });
     expect(res.status).toBe(204);
-    expect(friendGroupShops.storeExists).toHaveBeenCalledWith("playriftbound", RIOT_STORE);
-    expect(friendGroupShops.linkShop).toHaveBeenCalledWith({
-      groupId: GROUP_ID,
-      source: "playriftbound",
-      storeId: RIOT_STORE,
-    });
+    expect(friendGroupShops.storeExists).toHaveBeenCalledWith(STORE);
+    expect(friendGroupShops.linkShop).toHaveBeenCalledWith({ groupId: GROUP_ID, storeId: STORE });
   });
 
   it("POST /shops is closed to plain members", async () => {
@@ -274,7 +267,7 @@ describe("friend-group shops route", () => {
     const res = await app.request("/api/v1/friend-groups/playgroup/shops", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ shopKey: "uvsgames:42" }),
+      body: JSON.stringify({ storeId: STORE }),
     });
     expect(res.status).toBe(403);
     expect(friendGroupShops.linkShop).not.toHaveBeenCalled();
@@ -287,24 +280,24 @@ describe("friend-group shops route", () => {
     expect(res.status).toBe(200);
   });
 
-  it("DELETE /shops/{shopKey} reports an unlinked shop as missing", async () => {
+  it("DELETE /shops/{storeId} reports an unlinked shop as missing", async () => {
     const { app } = makeApp({
       friendGroupShops: { unlinkShop: vi.fn(() => Promise.resolve(false)) },
     });
 
-    const res = await app.request("/api/v1/friend-groups/playgroup/shops/uvsgames%3A42", {
+    const res = await app.request(`/api/v1/friend-groups/playgroup/shops/${STORE}`, {
       method: "DELETE",
     });
     expect(res.status).toBe(404);
   });
 
-  it("DELETE /shops/{shopKey} removes the link", async () => {
+  it("DELETE /shops/{storeId} removes the link", async () => {
     const { app, friendGroupShops } = makeApp({});
 
-    const res = await app.request("/api/v1/friend-groups/playgroup/shops/uvsgames%3A42", {
+    const res = await app.request(`/api/v1/friend-groups/playgroup/shops/${STORE}`, {
       method: "DELETE",
     });
     expect(res.status).toBe(204);
-    expect(friendGroupShops.unlinkShop).toHaveBeenCalledWith(GROUP_ID, "uvsgames", "42");
+    expect(friendGroupShops.unlinkShop).toHaveBeenCalledWith(GROUP_ID, STORE);
   });
 });

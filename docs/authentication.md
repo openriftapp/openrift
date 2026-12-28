@@ -87,7 +87,7 @@ The `/profile` page (under the `/_authenticated` layout) provides:
 
 ## Database Tables
 
-All auth tables are created by migration `003_auth_tables.ts`. See [Data Layer — Auth Tables](data-layer.md#auth-tables) for the full schema. Summary:
+All auth tables are created by migration `001-core-schema.ts`. See [Data Layer — Auth Tables](data-layer.md#auth-tables) for the full schema. Summary:
 
 | Table           | Purpose                                          |
 | --------------- | ------------------------------------------------ |
@@ -95,6 +95,7 @@ All auth tables are created by migration `003_auth_tables.ts`. See [Data Layer �
 | `sessions`      | Active sessions (token, expiry, IP, user agent)  |
 | `accounts`      | Provider links (credential, Google, Discord)     |
 | `verifications` | OTP/email verification tokens (auto-cleaned)     |
+| `api_keys`      | API keys for script access                       |
 
 ## Email Delivery
 

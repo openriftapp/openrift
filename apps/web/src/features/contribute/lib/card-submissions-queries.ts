@@ -2,6 +2,7 @@ import { cardSubmissionsContract } from "@openrift/shared/contracts/card-submiss
 import type {
   CardSubmissionListResponse,
   MissingImagesResponse,
+  PendingCardSubmissionResponse,
 } from "@openrift/shared/contracts/card-submissions";
 import { MINUTE_MS } from "@openrift/shared/format-date";
 import { infiniteQueryOptions, queryOptions, skipToken } from "@tanstack/react-query";
@@ -30,6 +31,20 @@ export function cardSubmissionsQueryOptions(userId: string) {
       }) as Promise<CardSubmissionListResponse>,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage: CardSubmissionListResponse) => lastPage.nextCursor ?? undefined,
+  });
+}
+
+const fetchPendingSubmissionFn = createServerFn({ method: "GET" })
+  .validator((input: { id: string }) => input)
+  .middleware([withCookies])
+  .handler(({ context, data }): Promise<PendingCardSubmissionResponse> =>
+    apiOrpcClient(cardSubmissionsContract, context.cookie).pendingDetail(data),
+  );
+
+export function pendingSubmissionQueryOptions(userId: string, id: string) {
+  return queryOptions({
+    queryKey: cardSubmissionsKeys.detail(userId, id),
+    queryFn: () => fetchPendingSubmissionFn({ data: { id } }),
   });
 }
 

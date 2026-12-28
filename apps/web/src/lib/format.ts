@@ -78,6 +78,15 @@ export function formatMoney(value: number, currency: Currency): string {
   return currencyFormat(currency, 2).format(value);
 }
 
+/** Any ISO 4217 currency; decimals only when the amount has them. */
+export function formatFee(amount: number, currency: string): string {
+  const fractionDigits = Number.isInteger(amount) ? 0 : 2;
+  return numberFormat(
+    `fee:${currency}:${fractionDigits}`,
+    moneyFormatOptions(currency, fractionDigits),
+  ).format(amount);
+}
+
 export function formatCentsInLocale(cents: number, currency: string): string {
   return formatCents(cents, currency, getLocale());
 }

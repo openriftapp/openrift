@@ -26,6 +26,7 @@ import {
   PlayriftboundRefusedError,
   PlayriftboundUnavailableError,
 } from "./playriftbound-client.js";
+import { readOrganizerContacts } from "./playriftbound-contacts.js";
 import type { PlayriftboundDeepFetchResult } from "./playriftbound-deep-fetch.js";
 import {
   playriftboundDeepFetch,
@@ -51,7 +52,8 @@ import { isRecheckPassNoop, isSyncNoop } from "./sync-noop.js";
 const SEARCH_QUERY = "CompeteTournamentSearch";
 
 const SYNC_LOOKBACK_DAYS = 7;
-const SYNC_HORIZON_DAYS = 14;
+/** The source lists about 100 days ahead. */
+const SYNC_HORIZON_DAYS = 120;
 const SWEEP_LOOKBACK_DAYS = 45;
 
 const PAGE_SIZE = 100;
@@ -71,6 +73,7 @@ const RECHECK_BUDGET_MS = 5 * MINUTE_MS;
 export interface PlayriftboundSyncResult extends MetaSyncResultBase, SourceStopFields {
   cells: number;
   cellsWithEvents: number;
+  contactsRead: number;
 }
 
 function emptyResult(): PlayriftboundSyncResult {
@@ -78,6 +81,7 @@ function emptyResult(): PlayriftboundSyncResult {
     ...emptyMetaSyncResult(),
     cells: 0,
     cellsWithEvents: 0,
+    contactsRead: 0,
     ...noSourceStop(),
   };
 }
@@ -92,7 +96,7 @@ function recordStop(
 }
 
 export function isPlayriftboundSyncNoop(result: PlayriftboundSyncResult): boolean {
-  return isSyncNoop(result);
+  return isSyncNoop(result, [result.contactsRead]);
 }
 
 export interface PlayriftboundRecheckResult extends RecheckPassResult {
@@ -391,6 +395,18 @@ export async function syncPlayriftboundCatalog(
     await readUpcomingDeckPolicies(deps, result, budget.withinTime);
   }
   await finish(deps, result, state.touched);
+  if (!stopped && result.blockedUntil === null && result.pausedUntil === null) {
+    const contacts = await readOrganizerContacts(
+      deps,
+      result.errors,
+      () => !budget.outOfTime() && deps.client.requests < SYNC_REQUEST_BUDGET,
+    );
+    result.contactsRead = contacts.read;
+    if (contacts.block !== null) {
+      recordStop(result, contacts.block, clock(deps));
+    }
+    result.requests = deps.client.requests;
+  }
   return result;
 }
 

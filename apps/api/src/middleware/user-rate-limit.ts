@@ -1,5 +1,5 @@
 import { HOUR_MS } from "@openrift/shared/format-date";
-import type { Context, MiddlewareHandler } from "hono";
+import type { Context, Hono, MiddlewareHandler } from "hono";
 import { rateLimiter } from "hono-rate-limiter";
 
 import { orpcErrorResponse } from "../orpc/error-body.js";
@@ -8,8 +8,22 @@ import { resolveSession } from "./load-session.js";
 
 type Ctx = Context<{ Variables: Variables }>;
 
-/** In-memory, per API process. Must be registered before the oRPC catch-all. */
-export function perUserHourlyLimit(
+/**
+ * In-memory, per API process. Must be registered before the oRPC catch-all. Hono matches
+ * a path exactly while oRPC ignores a trailing slash, so both forms share the limiter.
+ */
+export function mountPerUserHourlyLimit(
+  app: Hono<{ Variables: Variables }>,
+  path: string,
+  limit: number,
+  message: string,
+): void {
+  const limiter = perUserHourlyLimit(limit, message);
+  app.use(path, limiter);
+  app.use(`${path}/`, limiter);
+}
+
+function perUserHourlyLimit(
   limit: number,
   message: string,
 ): MiddlewareHandler<{ Variables: Variables }> {

@@ -1068,6 +1068,48 @@ describe.skipIf(!ctx)("uvsgamesEventsRepo", () => {
       expect(untouched?.storeDisplayName).toBe("MTC Store Renamed");
     });
 
+    it("stores the store's details, and keeps them when a later row omits some", async () => {
+      const storeDetails = {
+        address: "1 Hextech Way",
+        city: "Piltover",
+        state: null,
+        country: "US",
+        latitude: 40.1,
+        longitude: -75.3,
+        website: "https://mtc.example/",
+        email: "hello@mtc.example",
+      };
+      const listed = row({
+        externalId: "mtc-store-1",
+        contentHash: "h-store-1b",
+        storeId: STORE_ID,
+        storeName: "MTC Store Renamed",
+        storeDetails,
+      });
+      await repo().upsertBatch([listed], SEEN);
+      await repo().upsertBatch(
+        [
+          { ...listed, storeDetails: { ...storeDetails, city: "Zaun", email: null } },
+          { ...listed, externalId: "mtc-store-2", storeDetails: null },
+        ],
+        SEEN,
+      );
+
+      const stored = await ctx!.db
+        .selectFrom("uvsgamesStores")
+        .select(["address", "city", "country", "latitude", "website", "email"])
+        .where("id", "=", STORE_ID)
+        .executeTakeFirstOrThrow();
+      expect(stored).toEqual({
+        address: "1 Hextech Way",
+        city: "Zaun",
+        country: "US",
+        latitude: 40.1,
+        website: "https://mtc.example/",
+        email: "hello@mtc.example",
+      });
+    });
+
     it("falls back to the row's own name when the source keyed no store", async () => {
       await repo().upsertBatch(
         [

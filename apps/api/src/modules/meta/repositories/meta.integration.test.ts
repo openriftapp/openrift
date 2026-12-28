@@ -802,6 +802,99 @@ describe.skipIf(!ctx)("metaRepo", () => {
       expect(ids.has(after)).toBe(false);
     });
 
+    it("leads an event to its store through the listing it cites, on each platform", async () => {
+      const store = await ctx!.db
+        .insertInto("stores")
+        .values({ slug: `mta-${crypto.randomUUID()}`, name: "MTA Hexgate" })
+        .returning("id")
+        .executeTakeFirstOrThrow();
+      const storeId = store.id;
+      const listing = {
+        name: "MTA Nexus Night",
+        contentHash: "hash",
+        lastSeenAt: new Date(),
+      };
+      const uvsgamesId = 990_901;
+      const organizerId = `mta-${crypto.randomUUID()}`;
+      const shopId = 990_902;
+      const keys = {
+        uvsgames: "mta-view-1",
+        playriftbound: "990900000000000001",
+        playloltcg: "990903",
+      };
+      await db
+        .insertInto("uvsgamesStores")
+        .values({ id: uvsgamesId, name: "MTA Hexgate", storeId })
+        .execute();
+      await db
+        .insertInto("uvsgamesEvents")
+        .values({
+          ...listing,
+          externalId: keys.uvsgames,
+          startAt: new Date("2032-03-01T18:00:00Z"),
+          displayStatus: "complete",
+          storeId: uvsgamesId,
+        })
+        .execute();
+      await db
+        .insertInto("playriftboundOrganizers")
+        .values({ id: organizerId, name: "MTA Hexgate", storeId })
+        .execute();
+      await db
+        .insertInto("playriftboundEvents")
+        .values({
+          ...listing,
+          tournamentId: keys.playriftbound,
+          startAt: new Date("2032-03-01T18:00:00Z"),
+          organizerId,
+        })
+        .execute();
+      await db
+        .insertInto("playloltcgShops")
+        .values({ id: shopId, name: "MTA Hexgate", storeId })
+        .execute();
+      await db
+        .insertInto("playloltcgEvents")
+        .values({ ...listing, activityShopId: Number(keys.playloltcg), shopId })
+        .execute();
+
+      try {
+        for (const [provider, externalId] of Object.entries(keys)) {
+          const id = await seedEvent(repo, `mta-view-${provider}`, {
+            eventDate: "2032-03-01",
+            organizer: "MTA Hexgate",
+          });
+          await repo.insertEventSource({
+            metaEventId: id,
+            provider,
+            externalId,
+            label: provider,
+            sourceUrl: null,
+          });
+        }
+        const rows = await repo.eventsAtStoresOutside({
+          dateFrom: "2032-03-01",
+          dateTo: "2032-03-01",
+          provider: "topdeck",
+        });
+        expect(rows.map((row) => row.storeIds)).toEqual([[storeId], [storeId], [storeId]]);
+      } finally {
+        await db.deleteFrom("uvsgamesEvents").where("externalId", "=", keys.uvsgames).execute();
+        await db.deleteFrom("uvsgamesStores").where("id", "=", uvsgamesId).execute();
+        await db
+          .deleteFrom("playriftboundEvents")
+          .where("tournamentId", "=", keys.playriftbound)
+          .execute();
+        await db.deleteFrom("playriftboundOrganizers").where("id", "=", organizerId).execute();
+        await db
+          .deleteFrom("playloltcgEvents")
+          .where("activityShopId", "=", Number(keys.playloltcg))
+          .execute();
+        await db.deleteFrom("playloltcgShops").where("id", "=", shopId).execute();
+        await db.deleteFrom("stores").where("id", "=", storeId).execute();
+      }
+    });
+
     it("finds events at a store in the window that the given provider does not cite", async () => {
       const options = { eventDate: "2032-02-14", organizer: "MTA Bandle Games" };
       const other = await seedEvent(repo, "mta-outside-other", options);
@@ -837,6 +930,7 @@ describe.skipIf(!ctx)("metaRepo", () => {
       const ids = rows.map((row) => row.id);
 
       expect(ids).toContain(other);
+      expect(rows.find((row) => row.id === other)?.storeIds).toEqual([]);
       expect(ids).not.toContain(own);
       expect(ids).not.toContain(storeless);
       expect(ids).not.toContain(late);

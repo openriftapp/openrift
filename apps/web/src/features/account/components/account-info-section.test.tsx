@@ -3,6 +3,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { drainInputOtpTimers } from "@/test/input-otp";
+
 vi.mock("@/features/account/lib/auth-client", () => ({
   authClient: {
     updateUser: vi.fn(),
@@ -36,6 +38,8 @@ async function startEmailChange(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("New email"), "jinx@example.com");
   await user.click(screen.getByRole("button", { name: "Send code to current email" }));
 }
+
+drainInputOtpTimers();
 
 describe("AccountInfoSection email change", () => {
   beforeEach(() => {

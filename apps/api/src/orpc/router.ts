@@ -95,6 +95,11 @@ import { tierListsRouter } from "../modules/stage/routes/authenticated-tier-list
 import { publicBoardStatesRouter } from "../modules/stage/routes/public-board-states.js";
 import { publicOverlayRouter } from "../modules/stage/routes/public-overlay.js";
 import { publicTierListsRouter } from "../modules/stage/routes/public-tier-lists.js";
+import { adminStoresRouter } from "../modules/stores/routes/admin-stores.js";
+import { storesRouter } from "../modules/stores/routes/public-stores.js";
+import { storeCardsRouter } from "../modules/stores/routes/store-cards.js";
+import { storeClaimConfirmationRouter } from "../modules/stores/routes/store-claim-confirmation.js";
+import { storeManagementRouter } from "../modules/stores/routes/store-management.js";
 import { adminAuditEventsRouter } from "../modules/system/routes/admin-audit-events.js";
 import { adminCacheRouter } from "../modules/system/routes/admin-cache.js";
 import { adminChangelogRouter } from "../modules/system/routes/admin-changelog.js";
@@ -180,6 +185,7 @@ const apiRouter = {
   adminMetaSubmissionsRouter,
   adminOperationsRouter,
   adminOrganizationsRouter,
+  adminStoresRouter,
   adminPrintingCitationsRouter,
   adminPrintingDeskRouter,
   adminPrintingEventsRouter,
@@ -242,6 +248,10 @@ const apiRouter = {
   initRouter,
   landingSummaryRouter,
   metaRouter,
+  storesRouter,
+  storeCardsRouter,
+  storeClaimConfirmationRouter,
+  storeManagementRouter,
   publicFriendGroupsRouter,
   publicListsRouter,
   publicOverlayRouter,

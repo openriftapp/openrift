@@ -23,6 +23,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { PageTopBarIconButton, PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
+import { SaveError } from "@/components/save-error";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DefinitionDetail, DefinitionList, DefinitionTerm } from "@/components/ui/definition-list";
@@ -40,7 +41,6 @@ import { FormatStateBadge } from "@/features/decks/components/deck-format-badge"
 import { DeckIdentityLine } from "@/features/decks/components/deck-identity-line";
 import { FannedPreview, typeCountSummary } from "@/features/decks/components/deck-tile";
 import { DeckCheckStateBadge } from "@/features/tournaments/components/deck-check-state-badge";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   TournamentBreadcrumbBar,
   tournamentDecksCrumb,

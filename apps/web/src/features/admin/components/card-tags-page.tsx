@@ -34,8 +34,8 @@ function CardTagCategoriesSection({ categories }: { categories: TagCategoryRespo
   return (
     <TagCategoriesTable
       categories={categories}
-      slugExample="species"
-      labelExample="Species"
+      slugExample="trait"
+      labelExample="Trait"
       emptyText="No categories yet — create one before classifying tags."
       description="Groups printed tags into filter sections. Delete is blocked while tags are classified under a category."
       onCreate={(input) => createMutation.mutateAsync(input)}
@@ -111,16 +111,16 @@ function ClassificationSection({
   const [unclassifiedOnly, setUnclassifiedOnly] = useState(false);
   const [detectResult, setDetectResult] = useState<string | null>(null);
 
-  // Target for the detect helper: the "legend" category by convention,
+  // Target for the detect helper: the "champion" category by convention,
   // falling back to nothing (button disabled) if it was deleted/renamed away.
-  const legendCategory = categories.find((cat) => cat.slug === "legend");
+  const championCategory = categories.find((cat) => cat.slug === "champion");
   const detectLegendTags = async () => {
-    if (!legendCategory) {
+    if (!championCategory) {
       return;
     }
     let result: Awaited<ReturnType<typeof detectMutation.mutateAsync>> | undefined;
     const ok = await runReportedMutation(async () => {
-      result = await detectMutation.mutateAsync({ categoryId: legendCategory.id });
+      result = await detectMutation.mutateAsync({ categoryId: championCategory.id });
     });
     if (!ok || !result) {
       return;
@@ -129,7 +129,7 @@ function ClassificationSection({
       setDetectResult(`All ${result.found} Legend tags were already classified.`);
     } else {
       setDetectResult(
-        `Classified ${result.assigned} of ${result.found} Legend tags as ${legendCategory.label}.`,
+        `Classified ${result.assigned} of ${result.found} Legend tags as ${championCategory.label}.`,
       );
     }
   };
@@ -204,12 +204,12 @@ function ClassificationSection({
               variant="outline"
               size="sm"
               onClick={() => void detectLegendTags()}
-              disabled={!legendCategory}
+              disabled={!championCategory}
               pending={detectMutation.isPending}
               title={
-                legendCategory
-                  ? "Classify every tag found on a Legend card as Legend"
-                  : "Create a category with slug 'legend' first"
+                championCategory
+                  ? "Classify every tag found on a Legend card as Champion"
+                  : "Create a category with slug 'champion' first"
               }
             >
               Detect legend tags

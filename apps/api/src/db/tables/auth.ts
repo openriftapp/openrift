@@ -31,6 +31,8 @@ export interface UsersTable {
   isProfileReferralTierShown: Generated<boolean>;
   referralCode: string | null;
   referredBy: string | null;
+  /** The account of a store, which no one signs in to. */
+  isStore: Generated<boolean>;
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
 }

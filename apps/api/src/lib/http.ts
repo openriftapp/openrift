@@ -6,6 +6,7 @@ import type { Fetch } from "../io.js";
 
 export const DEFAULT_TIMEOUT_MS = 10_000;
 const DEFAULT_RETRY_DELAY_MS = 250;
+const DEFAULT_THROTTLE_DELAY_MS = 1000;
 
 interface FetchOkOptions {
   headers?: Record<string, string>;
@@ -19,7 +20,22 @@ export interface FetchJsonOptions<T> extends FetchOkOptions {
   transform?: (body: unknown) => T;
 }
 
-type Attempt = { response: Response } | { error: unknown; retryable: boolean };
+type Attempt =
+  | { response: Response }
+  | { error: unknown; retryable: boolean; retryAfterMs?: number };
+
+export function retryAfterMs(headers: Headers): number | null {
+  const header = headers.get("retry-after");
+  if (header === null || header.trim() === "") {
+    return null;
+  }
+  const seconds = Number(header);
+  if (Number.isFinite(seconds)) {
+    return Math.max(0, seconds * 1000);
+  }
+  const at = Date.parse(header);
+  return Number.isNaN(at) ? null : Math.max(0, at - Date.now());
+}
 
 async function attemptGet(
   fetchFn: Fetch,
@@ -32,16 +48,21 @@ async function attemptGet(
     if (res.ok) {
       return { response: res };
     }
-    return {
-      error: new Error(`HTTP ${res.status} for ${label}: ${await res.text()}`),
-      retryable: res.status >= 500,
-    };
+    const error = new Error(`HTTP ${res.status} for ${label}: ${await res.text()}`);
+    if (res.status === 429) {
+      return {
+        error,
+        retryable: true,
+        retryAfterMs: retryAfterMs(res.headers) ?? DEFAULT_THROTTLE_DELAY_MS,
+      };
+    }
+    return { error, retryable: res.status >= 500 };
   } catch (error) {
     return { error, retryable: !init.signal.aborted };
   }
 }
 
-/** Retries a network error or 5xx up to `retries` times, all attempts within one `timeoutMs`. */
+/** Retries a network error, 429 or 5xx up to `retries` times, all attempts within one `timeoutMs`. */
 export async function fetchOk(
   fetchFn: Fetch,
   url: string,
@@ -58,7 +79,7 @@ export async function fetchOk(
     if ("response" in outcome) {
       return outcome.response;
     }
-    const delayMs = retryDelayMs * 2 ** attempt;
+    const delayMs = outcome.retryAfterMs ?? retryDelayMs * 2 ** attempt;
     if (!outcome.retryable || attempt >= retries || Date.now() + delayMs >= deadline) {
       throw outcome.error;
     }

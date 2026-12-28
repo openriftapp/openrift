@@ -8,7 +8,7 @@ import { shopEventFormat, shopEventUrl } from "./friend-group-shop-presenters.js
 
 const FEED_NAME_SUFFIX: Record<FriendGroupCalendarFeedKind, string> = {
   tournaments: "Tournaments",
-  shop_events: "Shop events",
+  shop_events: "Store events",
 };
 
 const DEFAULT_EVENT_HOURS = 5;

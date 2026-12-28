@@ -178,6 +178,61 @@ describe("fetchOk retries", () => {
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 
+  it("retries a 429 after its Retry-After delay", async () => {
+    const fetchFn = vi
+      .fn<Fetch>()
+      .mockResolvedValueOnce(
+        new Response("slow down", { status: 429, headers: { "Retry-After": "0" } }),
+      )
+      .mockResolvedValueOnce(Response.json({ ok: true }));
+    const res = await fetchOk(fetchFn, URL, { retries: 1, retryDelayMs: 5000, timeoutMs: 2000 });
+    expect(res.status).toBe(200);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads a Retry-After HTTP date in the past as an immediate retry", async () => {
+    const fetchFn = vi
+      .fn<Fetch>()
+      .mockResolvedValueOnce(
+        new Response("slow down", {
+          status: 429,
+          headers: { "Retry-After": "Wed, 01 Jan 2025 00:00:00 GMT" },
+        }),
+      )
+      .mockResolvedValueOnce(Response.json({ ok: true }));
+    const res = await fetchOk(fetchFn, URL, { retries: 1, retryDelayMs: 5000, timeoutMs: 2000 });
+    expect(res.status).toBe(200);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it("waits a second on a 429 without Retry-After", async () => {
+    const fetchFn = sequence(429, 200);
+    const startedAt = performance.now();
+    const res = await fetchOk(fetchFn, URL, { retries: 1, retryDelayMs: 1, timeoutMs: 3000 });
+    expect(res.status).toBe(200);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    expect(performance.now() - startedAt).toBeGreaterThanOrEqual(950);
+  });
+
+  it("gives up on a 429 whose Retry-After outlasts the timeout budget", async () => {
+    const fetchFn = vi
+      .fn<Fetch>()
+      .mockResolvedValueOnce(
+        new Response("slow down", { status: 429, headers: { "Retry-After": "5" } }),
+      )
+      .mockResolvedValueOnce(Response.json({ ok: true }));
+    await expect(fetchOk(fetchFn, URL, { retries: 1, timeoutMs: 1000 })).rejects.toThrow(
+      "HTTP 429",
+    );
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not retry a 429 unless asked", async () => {
+    const fetchFn = sequence(429, 200);
+    await expect(fetchOk(fetchFn, URL)).rejects.toThrow("HTTP 429");
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
   it("names the label in place of the URL", async () => {
     const fetchFn = sequence(500);
     const message = await fetchOk(fetchFn, "https://example.com/feed?token=secret", {

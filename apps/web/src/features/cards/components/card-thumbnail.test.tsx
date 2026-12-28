@@ -6,7 +6,7 @@ import type { ArtFallback } from "@openrift/shared/standard";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import type { PropsWithChildren, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -361,6 +361,27 @@ describe("CardThumbnail siblings", () => {
     expect(rotating.parentElement).not.toHaveClass("pointer-events-auto");
   });
 
+  it("dims each layer of a fanned stack with its own overlay", () => {
+    const front = makePrintingWithImage("RB1-001");
+    const sibling = makePrintingWithImage("RB1-001-foil");
+    const { container, getByRole, getAllByTestId } = render(
+      <CardThumbnail
+        printing={front}
+        onClick={() => {}}
+        showImages
+        dimmed
+        siblings={[front, sibling]}
+        display={{ ...baseDisplay, coarsePointer: false }}
+      />,
+    );
+
+    hoverTile(container);
+    expect(getAllByTestId("dim-overlay")).toHaveLength(2);
+    expect(
+      within(getByRole("button", { name: front.card.name })).getByTestId("dim-overlay"),
+    ).toBeInTheDocument();
+  });
+
   it("re-covers mounted sibling faces in black while the fan is closed", () => {
     const front = makePrintingWithImage("RB1-001");
     const sibling = makePrintingWithImage("RB1-001-foil");
@@ -629,7 +650,7 @@ describe("CardThumbnail standard-art fallback", () => {
 
   it("keeps the notice outside the dimmed image layer on unowned cards", () => {
     const printing = stubPrinting({ card: { slug: "RB1-047" }, images: [] });
-    const { container } = render(
+    const { container, getByTestId } = render(
       <CardThumbnail
         printing={printing}
         onClick={() => {}}
@@ -641,7 +662,7 @@ describe("CardThumbnail standard-art fallback", () => {
     );
     const notice = container.querySelector('a, [class*="pointer-events-auto"]');
     expect(notice).not.toBeNull();
-    expect(notice?.closest(".opacity-50")).toBeNull();
+    expect(getByTestId("dim-overlay").parentElement?.contains(notice)).toBe(false);
   });
 
   it("advances from a failed printing image to the fallback art", () => {
@@ -915,7 +936,7 @@ describe("CardThumbnail other side inset", () => {
     expect(await findByText("Buff on both sides")).toBeInTheDocument();
   });
 
-  it("fades the inset with an unowned tile", () => {
+  it("dims the inset with an unowned tile", () => {
     const { container } = render(
       <CardThumbnail
         printing={pair}
@@ -927,7 +948,9 @@ describe("CardThumbnail other side inset", () => {
       />,
       { wrapper: makeWrapper() },
     );
-    expect(insetImage(container)?.closest(".opacity-50")).not.toBeNull();
+    const inset = insetImage(container)?.parentElement;
+    expect(inset).toBeInstanceOf(HTMLElement);
+    expect(within(inset as HTMLElement).getByTestId("dim-overlay")).toBeInTheDocument();
   });
 
   it("draws no inset where the tile stands for a card, such as a deck list", () => {

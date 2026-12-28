@@ -1,3 +1,5 @@
+import { setTimeout as sleep } from "node:timers/promises";
+
 import { todayUtc } from "@openrift/shared/format-date";
 import type { Logger } from "@openrift/shared/logger";
 import { skuKey } from "@openrift/shared/marketplace-sku-key";
@@ -19,6 +21,8 @@ const CT_API_BASE = "https://api.cardtrader.com/api/v2";
 const CT_GAME_ID = 22; // Riftbound
 const CT_SINGLES_CATEGORY = 258;
 const FETCH_TIMEOUT_MS = 30_000;
+// CardTrader allows 10 requests per second per token.
+const CT_REQUEST_SPACING_MS = 110;
 
 interface CtExpansion {
   id: number;
@@ -89,22 +93,38 @@ function normalizeCtLanguage(raw: string | undefined): string {
   return upper;
 }
 
+type CtGet = <T>(url: string) => Promise<T>;
+
 /**
- * Fetch JSON from CardTrader API v2 with auth and timeout, unwrapping the
+ * GET JSON from CardTrader API v2 with auth and timeout, unwrapping the
  * `{"array": [...]}` response wrapping some endpoints use.
  */
-async function ctFetch<T>(
+function createCtGet(
   fetchFn: Fetch,
-  url: string,
   authHeaders: Record<string, string>,
-): Promise<T> {
-  const { data } = await fetchJson<T>(fetchFn, url, {
-    headers: { ...authHeaders, Accept: "application/json" },
-    timeoutMs: FETCH_TIMEOUT_MS,
-    retries: PRICE_FETCH_RETRIES,
-    transform: unwrapArray,
-  });
-  return data;
+  spacingMs: number,
+): CtGet {
+  let lastStartAt = Number.NEGATIVE_INFINITY;
+  let turn: Promise<void> = Promise.resolve();
+  async function waitForTurn(previous: Promise<void>): Promise<void> {
+    await previous;
+    const wait = lastStartAt + spacingMs - Date.now();
+    if (wait > 0) {
+      await sleep(wait);
+    }
+    lastStartAt = Date.now();
+  }
+  return async <T>(url: string) => {
+    turn = waitForTurn(turn);
+    await turn;
+    const { data } = await fetchJson<T>(fetchFn, url, {
+      headers: { ...authHeaders, Accept: "application/json" },
+      timeoutMs: FETCH_TIMEOUT_MS,
+      retries: PRICE_FETCH_RETRIES,
+      transform: unwrapArray,
+    });
+    return data;
+  };
 }
 
 function unwrapArray<T>(json: unknown): T {
@@ -126,25 +146,15 @@ interface CardtraderFetchResult {
   recordedAt: Date;
 }
 
-async function fetchCardtraderData(
-  fetchFn: Fetch,
-  authHeaders: Record<string, string>,
-  log: Logger,
-): Promise<CardtraderFetchResult> {
-  const allExpansions = await ctFetch<CtExpansion[]>(
-    fetchFn,
-    `${CT_API_BASE}/expansions`,
-    authHeaders,
-  );
+async function fetchCardtraderData(ctGet: CtGet, log: Logger): Promise<CardtraderFetchResult> {
+  const allExpansions = await ctGet<CtExpansion[]>(`${CT_API_BASE}/expansions`);
   const expansions = allExpansions.filter((e) => e.game_id === CT_GAME_ID);
   log.info(`${expansions.length} Riftbound expansions`);
 
   const allBlueprints: CtBlueprint[] = [];
   for (const exp of expansions) {
-    const blueprints = await ctFetch<CtBlueprint[]>(
-      fetchFn,
+    const blueprints = await ctGet<CtBlueprint[]>(
       `${CT_API_BASE}/blueprints/export?expansion_id=${exp.id}`,
-      authHeaders,
     );
     allBlueprints.push(...blueprints);
   }
@@ -152,10 +162,8 @@ async function fetchCardtraderData(
 
   const prices = new Map<string, CtPrice>();
   for (const exp of expansions) {
-    const products = await ctFetch<Record<string, CtMarketplaceProduct[]>>(
-      fetchFn,
+    const products = await ctGet<Record<string, CtMarketplaceProduct[]>>(
       `${CT_API_BASE}/marketplace/products?expansion_id=${exp.id}`,
-      authHeaders,
     );
 
     for (const [bpId, allListings] of Object.entries(products)) {
@@ -294,10 +302,15 @@ export function refreshCardtraderPrices(
   repos: Repos,
   log: Logger,
   apiToken: string,
+  requestSpacingMs?: number,
 ): Promise<PriceRefreshResponse> {
-  const authHeaders = { Authorization: `Bearer ${apiToken}` };
+  const ctGet = createCtGet(
+    fetchFn,
+    { Authorization: `Bearer ${apiToken}` },
+    requestSpacingMs ?? CT_REQUEST_SPACING_MS,
+  );
   return refreshFetchedPrices(repos, log, "cardtrader", {
-    fetch: () => fetchCardtraderData(fetchFn, authHeaders, log),
+    fetch: () => fetchCardtraderData(ctGet, log),
     staging: buildCardtraderStaging,
     groups: (fetched) => buildCardtraderGroups(fetched.expansions),
     products: (fetched) =>

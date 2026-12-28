@@ -16,9 +16,12 @@ const MIN_QUERY_LENGTH = 1;
 export function PrintingSearch({
   allPrintings,
   onSelect,
+  label,
 }: {
   allPrintings: Printing[];
   onSelect: (printing: Printing) => void;
+  /** Names the field for what picking a card does there. */
+  label?: string;
 }) {
   const [query, setQuery] = useState("");
 
@@ -27,8 +30,8 @@ export function PrintingSearch({
 
   return (
     <CatalogSearchCombobox<PrintingSearchRow>
-      ariaLabel={m.cards_search_catalog_label()}
-      placeholder={m.cards_search_catalog_placeholder()}
+      ariaLabel={label ?? m.cards_search_catalog_label()}
+      placeholder={label ?? m.cards_search_catalog_placeholder()}
       className="h-7 w-44"
       results={results}
       onQueryChange={setQuery}

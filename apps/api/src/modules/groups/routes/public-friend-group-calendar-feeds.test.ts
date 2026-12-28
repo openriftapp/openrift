@@ -83,7 +83,7 @@ describe("GET /api/v1/calendar-feeds/:token.ics", () => {
 
     expect(res.status).toBe(200);
     const body = await res.text();
-    expect(body).toContain("X-WR-CALNAME:Hexgate Playgroup · Shop events");
+    expect(body).toContain("X-WR-CALNAME:Hexgate Playgroup · Store events");
     expect(body).toContain("UID:openrift-shop-event-9911");
     expect(body).toContain("LOCATION:Piltover Games");
     expect(mockShopsRepo.listFeedEvents).toHaveBeenCalledWith(GROUP_ID, 30);

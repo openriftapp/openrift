@@ -156,6 +156,17 @@ export async function seedTestUser(
   return { id, email };
 }
 
+/**
+ * Above every committed row, unlike `currentSafeXid()`, which an open transaction in a
+ * parallel test file holds back. Use it as the end of a delta window.
+ */
+export async function nextXid(db: Db): Promise<string> {
+  const row = await db
+    .selectNoFrom(sql<string>`pg_snapshot_xmax(pg_current_snapshot())::text`.as("xid"))
+    .executeTakeFirstOrThrow();
+  return row.xid;
+}
+
 /** Refresh again after inserting cards/card_domains, or MV-joined queries won't see them. */
 export async function refreshCardAggregates(db: Db): Promise<void> {
   await sql`REFRESH MATERIALIZED VIEW CONCURRENTLY mv_card_aggregates`.execute(db);

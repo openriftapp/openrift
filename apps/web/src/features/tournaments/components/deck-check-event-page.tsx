@@ -20,6 +20,7 @@ import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
 import { PROSE_MARKUP } from "@/components/message-markup";
+import { SaveError } from "@/components/save-error";
 import { SearchInput } from "@/components/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,7 +50,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { DeckCheckListSkeleton } from "@/features/tournaments/components/deck-check-skeletons";
 import { DeckCheckStateBadge } from "@/features/tournaments/components/deck-check-state-badge";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   useCreateTournamentDeckCheckEntry,
   useDeleteTournamentDeckCheckEntry,

@@ -4,8 +4,7 @@ import type { Hono } from "hono";
 import { badRequest } from "../../../errors.js";
 import { requireAdminSections } from "../../../middleware/require-admin.js";
 import type { Variables } from "../../../types.js";
-import { renderEditedImage } from "../../catalog/services/images/variants.js";
-import { readSubmissionUpload } from "../services/submission-uploads.js";
+import { submissionPhotoPreview } from "../services/submission-photo-preview.js";
 
 export const SUBMISSION_UPLOAD_PREVIEW_PATH = "/api/admin/v1/card-submissions/upload-preview";
 
@@ -21,14 +20,6 @@ export function mountAdminSubmissionUploadPreview(app: Hono<{ Variables: Variabl
       throw badRequest("url must be a contributor photo");
     }
     const upload = await c.get("repos").submissionUploads.getByUrl(url);
-    if (upload === null || (upload.quad === null && upload.rotation === 0)) {
-      return c.redirect(url, 302);
-    }
-    const { buffer } = await readSubmissionUpload(c.get("io"), url);
-    const webp = await renderEditedImage(c.get("io"), buffer, upload.quad, upload.rotation);
-    return new Response(webp, {
-      status: 200,
-      headers: { "Content-Type": "image/webp", "Cache-Control": "private, max-age=3600" },
-    });
+    return submissionPhotoPreview(c.get("io"), url, upload, "private, max-age=3600");
   });
 }

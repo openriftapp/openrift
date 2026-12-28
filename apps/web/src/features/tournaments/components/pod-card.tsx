@@ -9,13 +9,13 @@ import { CheckIcon, PencilIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { SaveError } from "@/components/save-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { formatRank } from "@/features/meta/lib/meta-format";
 import { PlayerChip } from "@/features/tournaments/components/player-chip";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { usePodResultEditor } from "@/features/tournaments/hooks/use-pod-result-editor";
 import { useResultBaseline } from "@/features/tournaments/hooks/use-result-baseline";
 import {

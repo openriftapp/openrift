@@ -12,7 +12,7 @@ describe("calendarFeedName", () => {
       "Hexgate Playgroup · Tournaments",
     );
     expect(calendarFeedName("Hexgate Playgroup", "shop_events")).toBe(
-      "Hexgate Playgroup · Shop events",
+      "Hexgate Playgroup · Store events",
     );
   });
 });

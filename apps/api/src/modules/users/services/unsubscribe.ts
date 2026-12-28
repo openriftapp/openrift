@@ -8,6 +8,7 @@ import {
   isCardSubmissionEmailEnabled,
   isGroupApprovalEmailEnabled,
   isMetaSubmissionEmailEnabled,
+  isStoreClaimEmailEnabled,
   isGroupJoinRequestEmailEnabled,
   isSubmissionAcceptedEmailEnabled,
   isTradeMatchDigestEnabled,
@@ -23,7 +24,7 @@ export interface UnsubscribeResult {
   channelLabel: string;
 }
 
-/** `tradeMatches`, `cardSubmissions` and `metaSubmissions` are opt-in; every other channel is opt-out. */
+/** `tradeMatches`, `cardSubmissions`, `metaSubmissions` and `storeClaims` are opt-in; every other channel is opt-out. */
 function isChannelOff(
   channel: EmailNotificationChannel,
   prefs: EmailNotificationPreference | undefined,
@@ -40,6 +41,9 @@ function isChannelOff(
     }
     case "metaSubmissions": {
       return !isMetaSubmissionEmailEnabled(prefs);
+    }
+    case "storeClaims": {
+      return !isStoreClaimEmailEnabled(prefs);
     }
     case "groupJoinRequests": {
       return !isGroupJoinRequestEmailEnabled(prefs);

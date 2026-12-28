@@ -11,6 +11,7 @@ import { LeaveOrDeletePanel } from "@/features/groups/components/leave-or-delete
 import { ShareableCollectionsPanel } from "@/features/groups/components/shareable-collections-panel";
 import { ShareableListsPanel } from "@/features/groups/components/shareable-lists-panel";
 import { ShopsPanel } from "@/features/groups/components/shops-panel";
+import { StorePagesPanel } from "@/features/groups/components/store-pages-panel";
 import { TradeAutoAcceptPanel } from "@/features/groups/components/trade-auto-accept-panel";
 import { m } from "@/paraglide/messages.js";
 
@@ -51,6 +52,7 @@ export function FriendGroupManagePage({ slug }: FriendGroupManagePageProps) {
                 <AdminSettings data={data} slug={slug} />
                 <DiscordPanel slug={slug} />
                 <ShopsPanel slug={slug} />
+                {data.viewerRole === "owner" && <StorePagesPanel slug={slug} />}
               </SettingsGroup>
             ) : null}
             <SettingsGroup id="sharing" title={m.groups_manage_toc_sharing()}>

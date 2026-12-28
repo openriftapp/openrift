@@ -60,6 +60,7 @@ import {
   syncTopdeckCatalog,
 } from "./modules/meta/services/meta-sync/index.js";
 import { rebuildScanBank } from "./modules/scan/services/scan-bank.js";
+import { isMatchStoresNoop, matchStores } from "./modules/stores/services/match-stores.js";
 import {
   extractWatermark,
   postChangelogToDiscord,
@@ -370,7 +371,7 @@ export function createJobDefinitions(deps: JobDefinitionDeps): AnyJobDefinition[
       kind: META_SOURCE_JOB_KINDS.playriftbound.sync,
       title: "PlayRiftbound: refresh mirror",
       description:
-        "Searches around every known PlayRiftbound store for events from the last week to two weeks ahead.",
+        "Searches around every known PlayRiftbound store for events from the last week on, as far ahead as they are listed.",
       suggestedSchedule: "0 8 * * *",
       skipCronTick: skipMetaTick(META_SOURCE_JOB_KINDS.playriftbound.sync),
       execute: (_runId, jobLog) => syncPlayriftboundCatalog(playriftboundDeps(jobLog)),
@@ -397,6 +398,15 @@ export function createJobDefinitions(deps: JobDefinitionDeps): AnyJobDefinition[
       suggestedSchedule: "30 7 * * *",
       execute: () => inferMetaDeckSlots(repos),
       classifyNoop: isInferSlotsNoop,
+    }),
+    defineJob(log, {
+      kind: JOB_KIND.matchStores,
+      title: "Stores: match platform records",
+      description:
+        "Gives every store record from the event platforms an OpenRift store and joins the records of the same store.",
+      suggestedSchedule: "0 10 * * *",
+      execute: () => matchStores(transact),
+      classifyNoop: isMatchStoresNoop,
     }),
     defineJob(log, {
       kind: JOB_KIND.rebuildScanBank,

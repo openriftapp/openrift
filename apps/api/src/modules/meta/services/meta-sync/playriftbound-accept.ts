@@ -73,6 +73,7 @@ async function sweep(
         name: row.name,
         eventDate: longitudeLocalDay(row.startAt, row.organizerLongitude),
         organizer: row.organizerName,
+        storeId: row.storeId,
       });
       if (twin !== undefined) {
         summary.held++;

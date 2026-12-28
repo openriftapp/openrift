@@ -1,5 +1,3 @@
-import type { GroupShopSource } from "@openrift/shared/group-shops";
-import { groupShopKey } from "@openrift/shared/group-shops";
 import {
   playriftboundEventUrl,
   playriftboundFormatLabel,
@@ -15,10 +13,11 @@ import { isoOrNull } from "../../../lib/iso-date.js";
 import type {
   GroupShopRow,
   ShopEventRow,
+  ShopEventSource,
   ShopSearchRow,
 } from "../repositories/friend-group-shops.js";
 
-export function shopEventUrl(source: GroupShopSource, externalId: string): string {
+export function shopEventUrl(source: ShopEventSource, externalId: string): string {
   return source === "playriftbound"
     ? playriftboundEventUrl(externalId)
     : uvsgamesEventUrl(externalId);
@@ -26,7 +25,7 @@ export function shopEventUrl(source: GroupShopSource, externalId: string): strin
 
 /** uvsgames publishes a format name; playriftbound an enum value, read here as its label. */
 export function shopEventFormat(
-  source: GroupShopSource,
+  source: ShopEventSource,
   eventFormat: string | null,
 ): string | null {
   return source === "playriftbound" ? playriftboundFormatLabel(eventFormat) : eventFormat;
@@ -34,8 +33,8 @@ export function shopEventFormat(
 
 export function presentGroupShop(row: GroupShopRow): FriendGroupShopResponse {
   return {
-    shopKey: groupShopKey(row.source, row.storeId),
-    source: row.source,
+    storeId: row.storeId,
+    storeSlug: row.storeSlug,
     name: row.name,
     location: row.location,
     upcomingCount: row.upcomingCount,
@@ -45,16 +44,14 @@ export function presentGroupShop(row: GroupShopRow): FriendGroupShopResponse {
 
 export function presentShopSearchResult(
   row: ShopSearchRow,
-  linkedShopKeys: ReadonlySet<string>,
+  linkedStoreIds: ReadonlySet<string>,
 ): FriendGroupShopSearchResult {
-  const shopKey = groupShopKey(row.source, row.storeId);
   return {
-    shopKey,
-    source: row.source,
+    storeId: row.storeId,
     name: row.name,
     location: row.location,
     upcomingCount: row.upcomingCount,
-    linked: linkedShopKeys.has(shopKey),
+    linked: linkedStoreIds.has(row.storeId),
   };
 }
 
@@ -63,7 +60,7 @@ export function presentShopEvent(row: ShopEventRow): FriendGroupShopEventRespons
     externalId: row.externalId,
     name: row.name,
     startAt: row.startAt.toISOString(),
-    shopKey: groupShopKey(row.source, row.storeId),
+    storeId: row.storeId,
     storeName: row.storeName,
     eventFormat: shopEventFormat(row.source, row.eventFormat),
     url: shopEventUrl(row.source, row.externalId),

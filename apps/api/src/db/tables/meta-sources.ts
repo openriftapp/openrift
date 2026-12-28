@@ -50,6 +50,16 @@ export interface UvsgamesFormatMappingsTable {
 export interface UvsgamesStoresTable {
   id: number;
   name: string;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  /** ISO 3166-1 alpha-2 */
+  country: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  website: string | null;
+  email: string | null;
+  storeId: string | null;
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
 }
@@ -87,6 +97,7 @@ export interface PlayloltcgShopsTable {
   address: string | null;
   longitude: number | null;
   latitude: number | null;
+  storeId: string | null;
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
 }
@@ -275,6 +286,12 @@ export interface PlayriftboundOrganizersTable {
   address: string | null;
   latitude: number | null;
   longitude: number | null;
+  googlePlaceId: string | null;
+  website: string | null;
+  email: string | null;
+  phone: string | null;
+  contactDueAt: Date | null;
+  storeId: string | null;
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
 }

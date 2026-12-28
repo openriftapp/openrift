@@ -11,6 +11,7 @@ import {
   withdrawCancelledCatalogEvents,
 } from "./accept.js";
 import type { MetaSyncDeps } from "./deps.js";
+import type { SameStoreLiveEvent } from "./same-store-guard.js";
 import type { UvsClient } from "./uvsgames-client.js";
 
 vi.mock("../meta-promote.js", () => ({
@@ -38,6 +39,8 @@ function catalogRow(overrides: Partial<UvsgamesListRow> = {}): UvsgamesListRow {
     storeId: 19_428,
     storeName: "UVS Games Organized Play",
     storeDisplayName: "UVS Games Organized Play",
+    storeCountry: null,
+    openriftStoreId: null,
     location: null,
     timezone: "Europe/Rome",
     eventConfigurationTemplate: null,
@@ -77,7 +80,7 @@ function holdRecorder(holds: HoldWrite[]) {
 
 function fakeDeps(
   options: {
-    live?: { id: string; name: string; eventDate: string; organizer: string | null }[];
+    live?: SameStoreLiveEvent[];
     existing?: { id: string; format: string };
     settings?: {
       autoAcceptMinPlayers: number | null;
@@ -304,6 +307,7 @@ describe("autoAcceptCatalogEvents", () => {
           name: "Riftbound Regional Qualifier Bologna",
           eventDate: "2026-02-20",
           organizer: "UVS Games Organized Play",
+          storeIds: [],
         },
       ],
     });
@@ -313,6 +317,26 @@ describe("autoAcceptCatalogEvents", () => {
     expect(summary).toMatchObject({ accepted: 0, held: 1 });
     expect(rechecks).toHaveLength(0);
     expect(holds).toEqual([{ provider: "uvsgames", keys: ["twin"], held: { twin: "riot-live" } }]);
+  });
+
+  it("holds an event at a store another source lists under a different name", async () => {
+    const { deps } = fakeDeps({
+      settings: { autoAcceptMinPlayers: 64, autoAcceptNotable: false, autoAcceptOfficial: false },
+      unaccepted: [
+        catalogRow({ externalId: "twin", playerCount: 200, openriftStoreId: "store-1" }),
+      ],
+      live: [
+        {
+          id: "riot-live",
+          name: "Riftbound Regional Qualifier Bologna",
+          eventDate: "2026-02-20",
+          organizer: "Shurima Card Hall",
+          storeIds: ["store-1"],
+        },
+      ],
+    });
+
+    expect(await autoAcceptCatalogEvents(deps, ["twin"])).toMatchObject({ accepted: 0, held: 1 });
   });
 
   it("releases the hold on every judged key the guard no longer holds", async () => {
@@ -343,6 +367,7 @@ describe("autoAcceptCatalogEvents", () => {
           name: "Riftbound Regional Qualifier Bologna",
           eventDate: "2026-02-20",
           organizer: "Nexus Games Bologna",
+          storeIds: [],
         },
       ],
     });

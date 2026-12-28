@@ -8,7 +8,7 @@ import {
   PRINTING_3,
   PRINTING_4,
 } from "../../../test/fixtures/constants.js";
-import { createDbContext, seedTestUser } from "../../../test/integration-context.js";
+import { createDbContext, nextXid, seedTestUser } from "../../../test/integration-context.js";
 import { createTradeAnsweredByHand } from "../../../test/manual-trade-answers.js";
 import { disposeCopies } from "../../collections/services/copies.js";
 import { toLoanResponse } from "../lib/loan-presenters.js";
@@ -172,7 +172,7 @@ describe.skipIf(!ctx)("loansRepo (integration)", () => {
     });
 
     const [pinnedCopyId] = await repos.loans.listPinnedCopyIds(loan.id);
-    const afterPin = await repos.copies.currentSafeXid();
+    const afterPin = await nextXid(db);
     const stamped = await repos.copies.listChangedForAccessibleCollections(
       LENDER_ID,
       beforePin,
@@ -187,7 +187,7 @@ describe.skipIf(!ctx)("loansRepo (integration)", () => {
     const released = await repos.copies.listChangedForAccessibleCollections(
       LENDER_ID,
       afterPin,
-      await repos.copies.currentSafeXid(),
+      await nextXid(db),
       100,
     );
     expect(released.map((row) => row.id)).toContain(pinnedCopyId);

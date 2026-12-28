@@ -4,11 +4,11 @@ import { TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
 import { InlineCountStepper } from "@/components/ui/inline-count-stepper";
 import { Input } from "@/components/ui/input";
 import { formatRank } from "@/features/meta/lib/meta-format";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { useResultBaseline } from "@/features/tournaments/hooks/use-result-baseline";
 import { participantName } from "@/features/tournaments/lib/participant-name";
 import { formatScore } from "@/features/tournaments/lib/standings-display";

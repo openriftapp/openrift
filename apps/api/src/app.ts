@@ -34,6 +34,7 @@ import { requireAdmin, sectionsFromRoute } from "./middleware/require-admin.js";
 import { versionHeadersMiddleware } from "./middleware/version-headers.js";
 import { mountAdminSubmissionUploadPreview } from "./modules/candidates/routes/admin-submission-upload-preview.js";
 import { mountCardSubmissionsMiddleware } from "./modules/candidates/routes/authenticated-card-submissions.js";
+import { mountPendingSubmissionPhoto } from "./modules/candidates/routes/pending-submission-photo.js";
 import { mountAdminPrintingPostImage } from "./modules/catalog/routes/admin-printing-post-image.js";
 import { createPublicChatRoute } from "./modules/chat/routes/public-chat.js";
 import { collectionImageRoute } from "./modules/collections/routes/authenticated-collection-image.js";
@@ -45,6 +46,11 @@ import { mountMetaSubmissionsMiddleware } from "./modules/meta/routes/authentica
 import { mountScanReportsMiddleware } from "./modules/scan/routes/authenticated-scan-reports.js";
 import { mountBoardStatesRateLimit } from "./modules/stage/routes/authenticated-board-states-rate-limit.js";
 import { tierListImageRoute } from "./modules/stage/routes/authenticated-tier-list-image.js";
+import { publicStoreCalendarRoute } from "./modules/stores/routes/public-store-calendar.js";
+import {
+  mountStoreClaimsMiddleware,
+  mountStoreLogoMiddleware,
+} from "./modules/stores/routes/store-management.js";
 import { mountAdminSentryTest } from "./modules/system/routes/admin-sentry-test.js";
 import { healthRoute } from "./modules/system/routes/public-health.js";
 import { publicOembedRoute } from "./modules/system/routes/public-oembed.js";
@@ -362,6 +368,7 @@ export function createApp(deps: AppDeps) {
   mountAdminSentryTest(app);
   mountAdminPrintingPostImage(app);
   mountAdminSubmissionUploadPreview(app);
+  mountPendingSubmissionPhoto(app);
   app
     .route("/api", healthRoute)
     .route("/api", swaggerAssetsRoute)
@@ -371,6 +378,7 @@ export function createApp(deps: AppDeps) {
     .route("/api/v1", sentryTunnelRoute)
     .route("/api/v1", unsubscribeOneClickRoute)
     .route("/api/v1", publicFriendGroupCalendarFeedsRoute)
+    .route("/api/v1", publicStoreCalendarRoute)
     .route("/api/v1", listImageRoute)
     .route("/api/v1", collectionImageRoute)
     .route("/api/v1", deckImageRoute)
@@ -388,6 +396,8 @@ export function createApp(deps: AppDeps) {
   mountDeckCheckIngestMiddleware(app);
   mountCardSubmissionsMiddleware(app);
   mountFriendGroupBannerMiddleware(app);
+  mountStoreClaimsMiddleware(app);
+  mountStoreLogoMiddleware(app);
   mountScanReportsMiddleware(app);
   mountBoardStatesRateLimit(app);
   mountMetaSubmissionsMiddleware(app);

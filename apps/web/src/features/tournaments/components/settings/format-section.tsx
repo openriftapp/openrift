@@ -3,10 +3,10 @@ import { useState } from "react";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { SettingsSection } from "@/components/layout/settings-section";
+import { SaveError } from "@/components/save-error";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { GroupCutSettingsFields } from "@/features/tournaments/components/group-cut-settings-fields";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   PlayModeField,
   RoundsField,

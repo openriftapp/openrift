@@ -6,7 +6,7 @@ import { privateSeoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_app/_authenticated/groups/$slug_/shops")({
   ssr: "data-only",
-  head: () => privateSeoHead("Shop events"),
+  head: () => privateSeoHead("Store events"),
   loader: async ({ context, location, params }) => {
     await ensureFriendGroupDetailCanonical({
       queryClient: context.queryClient,

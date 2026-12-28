@@ -14,7 +14,7 @@ openrift/
 │   ├── e2e/              # Playwright end-to-end tests
 │   └── shared/           # Types, oRPC contracts, zod schemas, card logic
 ├── docker-compose.yml    # Dev: just Postgres. Prod: all services.
-└── Dockerfile            # Multi-stage build (api, web, proxy)
+└── Dockerfile            # Multi-stage build (api, web, proxy, bot)
 ```
 
 ## Packages
@@ -39,7 +39,7 @@ In production, the Start server runs on Bun and streams HTML using `<Suspense>` 
 
 ### `apps/api`: Backend
 
-[Hono](https://hono.dev/) server on [Bun](https://bun.sh/) with [Kysely](https://kysely.dev/) as the query builder against [PostgreSQL](https://www.postgresql.org/). Nearly every endpoint is an [oRPC](https://orpc.unnoq.com/) procedure: the contract (input and output zod schemas, HTTP method and path) lives in `packages/shared/src/contracts/`, the API implements it in `src/modules/<domain>/routes/` (files named `public-*`, `authenticated-*` and `admin-*`), and one `OpenAPIHandler` mounted under `/api/v1` serves them all. The same contracts generate the OpenAPI document (`/api/doc`, browsable at `/api/ui`), its developer subset of contracts flagged `developerApi: true` (`/api/developers/doc` and `/api/developers/ui`), and the typed client the web app uses, so a route's wire shape is declared once. A handful of routes that do not speak JSON stay plain Hono: health, the Sentry tunnel, one-click unsubscribe, the chat-bot text endpoint, oEmbed, the group calendar feeds, and the share-image renderers. Every error under `/api`, including an unknown path, uses oRPC's `{ defined, code, status, message, data }` envelope; a rejected input is a `400` whose `data.issues` lists `{ path, message }` per field (`apps/api/src/orpc/app-error-interceptor.ts`).
+[Hono](https://hono.dev/) server on [Bun](https://bun.sh/) with [Kysely](https://kysely.dev/) as the query builder against [PostgreSQL](https://www.postgresql.org/). Nearly every endpoint is an [oRPC](https://orpc.unnoq.com/) procedure: the contract (input and output zod schemas, HTTP method and path) lives in `packages/shared/src/contracts/`, the API implements it in `src/modules/<domain>/routes/` (files named `public-*`, `authenticated-*` and `admin-*`), and one `OpenAPIHandler` serves them all, under `/api/v1` and `/api/admin/v1`. The same contracts generate the OpenAPI document (`/api/doc`, browsable at `/api/ui`), its developer subset of contracts flagged `developerApi: true` (`/api/developers/doc` and `/api/developers/ui`), and the typed client the web app uses, so a route's wire shape is declared once. A handful of routes that do not speak JSON stay plain Hono: health, the Sentry tunnel, one-click unsubscribe, the chat-bot text endpoint, oEmbed, the group calendar feeds, and the share-image renderers. Every error under `/api`, including an unknown path, uses oRPC's `{ defined, code, status, message, data }` envelope; a rejected input is a `400` whose `data.issues` lists `{ path, message }` per field (`apps/api/src/orpc/app-error-interceptor.ts`).
 
 Sessions and accounts are [better-auth](https://www.better-auth.com/); see [Authentication](authentication.md). The API container also runs migrations on startup and the in-process job scheduler.
 
@@ -77,7 +77,7 @@ Both apps are layered, and imports only point down: `lib` < `stores` < `hooks` <
 │  │ TanStack Start (Vite)   │  apps/web (HMR + SSR)    │
 │  │ :5173                   │                           │
 │  └──┬──────────────────────┘                           │
-│     │ /api/auth/* (proxy)                              │
+│     │ /api/* (proxy)                                   │
 │     │ server fns call API internally                   │
 │     ▼                                                  │
 │  ┌─────────────────────────┐                           │
@@ -97,7 +97,7 @@ Both apps are layered, and imports only point down: `lib` < `stores` < `hooks` <
 └────────────────────────────────────────────────────────┘
 ```
 
-Only the database runs in Docker (`docker compose up db`). The API and frontend run natively via `bun dev`. In dev, server functions call the API at `localhost:3000` directly. Only `/api/auth/*` is proxied through Vite (needed for OAuth redirects and cookie setting).
+Only the database runs in Docker (`docker compose up db`). The API and frontend run natively via `bun dev`. In dev, server functions call the API at `localhost:3000` directly. Browser requests to `/api/auth`, `/api/admin`, `/api/v1` and the other API paths are proxied through Vite.
 
 ### Production — Docker Compose (`openrift.app` / `preview.openrift.app`)
 
@@ -126,7 +126,7 @@ Only the database runs in Docker (`docker compose up db`). The API and frontend 
 │  │     │ /*       │ /api/*                                    │  │
 │  │     ▼          ▼                                           │  │
 │  │  ┌────────────────────┐  ┌─────────────────────────┐       │  │
-│  │  │ web (bun:alpine)   │  │ api (bun:alpine)        │       │  │
+│  │  │ web (bun:alpine)   │  │ api (bun:debian)        │       │  │
 │  │  │ :3001 (internal)   │  │ :3000                   │       │  │
 │  │  │ TanStack Start SSR │  │ Hono API + migrations + │       │  │
 │  │  └────────┬───────────┘  │ cron                    │       │  │

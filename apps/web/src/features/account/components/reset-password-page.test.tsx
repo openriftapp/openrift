@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { drainInputOtpTimers } from "@/test/input-otp";
+
 let search: { email: string } = { email: "" };
 
 vi.mock("@tanstack/react-router", () => ({
@@ -27,6 +29,8 @@ const sendVerificationOtp = vi.mocked(authClient.emailOtp.sendVerificationOtp);
 function renderResetPassword() {
   return render(<ResetPasswordPage />);
 }
+
+drainInputOtpTimers();
 
 describe("ResetPasswordPage", () => {
   beforeEach(() => {

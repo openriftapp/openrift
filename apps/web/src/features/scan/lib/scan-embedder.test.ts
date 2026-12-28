@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { EMBED_IMAGE_SIZE } from "@openrift/shared/scan/embed";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type * as ScanEmbedder from "./scan-embedder";
 
@@ -42,6 +42,12 @@ function fakeSession(shape: readonly number[] = [1, 3, 4, 4]): FakeSession {
 async function loadModule(): Promise<typeof ScanEmbedder> {
   return await import("./scan-embedder");
 }
+
+// The first import transforms the module graph. A test that timed out on it would
+// keep running and call the next test's mocks.
+beforeAll(async () => {
+  await loadModule();
+}, 60_000);
 
 let now = 0;
 

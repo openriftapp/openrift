@@ -1,0 +1,24 @@
+name: Auto-assign
+
+# pull_request_target has a write token even for fork PRs.
+# Never check out or run PR code in this workflow.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  assign:
+    if: github.event.sender.login != 'eikowagenknecht'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign the maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$NUMBER/assignees" -f "assignees[]=eikowagenknecht"

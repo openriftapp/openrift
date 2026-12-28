@@ -112,6 +112,22 @@ export interface EmailMessages {
   rejectedNoteIntro: string;
   rejectedResubmit: string;
   resubmitButton: string;
+
+  storeConfirmSubject: (storeName: string) => string;
+  storeConfirmHeading: string;
+  storeConfirmLead: (claimantHtml: string, storeHtml: string) => string;
+  storeConfirmAsk: string;
+  storeConfirmButton: string;
+  storeConfirmFooter: string;
+  storeApprovedSubject: (storeName: string) => string;
+  storeApprovedHeading: string;
+  storeApprovedLead: (storeHtml: string) => string;
+  storeApprovedButton: string;
+  storeRejectedSubject: (storeName: string) => string;
+  storeRejectedHeading: string;
+  storeRejectedLead: (storeHtml: string) => string;
+  storeRejectedButton: string;
+  storeClaimFooter: string;
 }
 
 const numberFormats = new Map<DisplayLocale, Intl.NumberFormat>();

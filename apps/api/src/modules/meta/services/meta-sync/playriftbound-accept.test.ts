@@ -10,6 +10,7 @@ import {
   autoAcceptPlayriftboundEvents,
 } from "./playriftbound-accept.js";
 import type { PlayriftboundSyncDeps } from "./playriftbound-deps.js";
+import type { SameStoreLiveEvent } from "./same-store-guard.js";
 
 vi.mock("../meta-promote.js", () => ({
   promoteNewEvent: vi.fn(() =>
@@ -52,6 +53,7 @@ function row(overrides: Partial<PlayriftboundListRow> = {}): PlayriftboundListRo
     metaEventId: null,
     metaEventSlug: null,
     organizerName: "Piltover Hobbies",
+    storeId: null,
     organizerCity: "Los Angeles",
     organizerAddress: null,
     organizerLongitude: -118.24,
@@ -83,7 +85,7 @@ function fakeDeps(
   options: {
     minPlayers?: number | null;
     rows?: PlayriftboundListRow[];
-    live?: { id: string; name: string; eventDate: string; organizer: string | null }[];
+    live?: SameStoreLiveEvent[];
     holdWriteFails?: boolean;
   } = {},
 ) {
@@ -204,6 +206,7 @@ describe("same-store guard", () => {
           name: "Summoner Skirmish",
           eventDate: "2026-10-17",
           organizer: "Piltover Hobbies",
+          storeIds: [],
         },
       ],
     });
@@ -211,6 +214,25 @@ describe("same-store guard", () => {
     expect(summary).toMatchObject({ accepted: 0, held: 1 });
     expect(promoteNewEvent).not.toHaveBeenCalled();
     expect(holds).toEqual([{ provider: "playriftbound", keys: ["1"], held: { "1": "uvs-live" } }]);
+  });
+
+  it("holds an event at a store another source lists under a different name", async () => {
+    const { deps } = fakeDeps({
+      rows: [row({ tournamentId: "1", name: "Summoner Skirmish", storeId: "store-1" })],
+      live: [
+        {
+          id: "uvs-live",
+          name: "Summoner Skirmish",
+          eventDate: "2026-10-17",
+          organizer: "Shurima Card Hall",
+          storeIds: ["store-1"],
+        },
+      ],
+    });
+    expect(await autoAcceptPlayriftboundEvents(deps, ["1"])).toMatchObject({
+      accepted: 0,
+      held: 1,
+    });
   });
 
   it("releases the holds of judged keys it no longer holds", async () => {

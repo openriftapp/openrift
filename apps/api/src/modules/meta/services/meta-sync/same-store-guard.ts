@@ -14,6 +14,8 @@ export interface SameStoreCandidate {
   /** `YYYY-MM-DD` */
   eventDate: string;
   organizer: string | null;
+  /** Null until the daily store match has seen the platform's record. */
+  storeId: string | null;
 }
 
 export interface SameStoreLiveEvent {
@@ -21,6 +23,22 @@ export interface SameStoreLiveEvent {
   name: string;
   eventDate: string;
   organizer: string | null;
+  storeIds: readonly string[];
+}
+
+/**
+ * A similar name still counts when the ids differ: a store the match could not
+ * join has one per platform, and a wrong hold only waits for an admin.
+ */
+function isSameStore(candidate: SameStoreCandidate, event: SameStoreLiveEvent): boolean {
+  if (candidate.storeId && event.storeIds.includes(candidate.storeId)) {
+    return true;
+  }
+  return (
+    candidate.organizer !== null &&
+    event.organizer !== null &&
+    nameSimilarity(candidate.organizer, event.organizer) >= MIN_STORE_SIMILARITY
+  );
 }
 
 /** One tournament listed on two platforms: the same store, within a day, under a similar name. */
@@ -28,15 +46,10 @@ export function findSameStoreEvent<T extends SameStoreLiveEvent>(
   candidate: SameStoreCandidate,
   live: readonly T[],
 ): T | undefined {
-  const store = candidate.organizer;
-  if (store === null) {
-    return undefined;
-  }
   return live.find(
     (event) =>
-      event.organizer !== null &&
+      isSameStore(candidate, event) &&
       Math.abs(utcDayDiff(candidate.eventDate, event.eventDate) ?? Infinity) <= MAX_DAY_DELTA &&
-      nameSimilarity(store, event.organizer) >= MIN_STORE_SIMILARITY &&
       nameSimilarity(candidate.name, event.name) >= MIN_NAME_SIMILARITY,
   );
 }

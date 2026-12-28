@@ -8,6 +8,7 @@ import {
   isGroupApprovalEmailEnabled,
   isGroupJoinRequestEmailEnabled,
   isMetaSubmissionEmailEnabled,
+  isStoreClaimEmailEnabled,
   isSubmissionAcceptedEmailEnabled,
   isTradeMatchDigestEnabled,
   isTradeRequestEmailEnabled,
@@ -21,6 +22,7 @@ export interface EmailNotificationGates {
   tradeRequestCadence: TradeRequestEmailCadence;
   cardSubmissions: boolean;
   metaSubmissions: boolean;
+  storeClaims: boolean;
   groupJoinRequests: boolean;
   groupApprovals: boolean;
   submissionAccepted: boolean;
@@ -36,6 +38,7 @@ export function resolveEmailNotificationGates(
     tradeRequestCadence: getTradeRequestEmailCadence(prefs),
     cardSubmissions: isCardSubmissionEmailEnabled(prefs),
     metaSubmissions: isMetaSubmissionEmailEnabled(prefs),
+    storeClaims: isStoreClaimEmailEnabled(prefs),
     groupJoinRequests: isGroupJoinRequestEmailEnabled(prefs),
     groupApprovals: isGroupApprovalEmailEnabled(prefs),
     submissionAccepted: isSubmissionAcceptedEmailEnabled(prefs),

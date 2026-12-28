@@ -58,15 +58,9 @@ export interface FriendGroupInvitesTable {
   createdAt: CreatedAt;
 }
 
-export interface FriendGroupUvsgamesShopsTable {
+export interface FriendGroupShopsTable {
   groupId: string;
-  uvsgamesStoreId: number;
-  createdAt: CreatedAt;
-}
-
-export interface FriendGroupPlayriftboundShopsTable {
-  groupId: string;
-  organizerId: string;
+  storeId: string;
   createdAt: CreatedAt;
 }
 

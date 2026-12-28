@@ -22,11 +22,11 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Heading } from "@/components/heading";
+import { SaveError } from "@/components/save-error";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DragChip, DragGrip, SeatActionMenu } from "@/features/tournaments/components/drag-chip";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   useReplaceCutPairing,
   useReplaceTournamentPairing,

@@ -5,10 +5,10 @@ import { CheckIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { PROSE_MARKUP } from "@/components/message-markup";
+import { SaveError } from "@/components/save-error";
 import { SignedOutAuthButtons } from "@/components/signed-out-cta";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MetaItem } from "@/components/ui/meta-item";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   TokenLandingCard,
   TokenLandingPage,

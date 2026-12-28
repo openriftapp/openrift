@@ -1,3 +1,5 @@
+import type * as TimersPromises from "node:timers/promises";
+
 import type { Logger } from "@openrift/shared/logger";
 import type { MockInstance } from "vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +11,17 @@ import { refreshCardtraderPrices } from "./cardtrader.js";
 import * as logMod from "./log.js";
 import type { UpsertCounts } from "./types.js";
 import * as upsertMod from "./upsert.js";
+
+const sleepOvershootMs = vi.hoisted((): number[] => []);
+
+vi.mock("node:timers/promises", async (importOriginal) => {
+  const actual = await importOriginal<typeof TimersPromises>();
+  return {
+    ...actual,
+    setTimeout: (ms?: number, ...rest: unknown[]) =>
+      actual.setTimeout((ms ?? 0) + (sleepOvershootMs.shift() ?? 0), ...rest),
+  };
+});
 
 /** The `globalThis.fetch` spy these tests drive, typed so `mock.calls` indexes. */
 type FetchSpy = MockInstance<typeof globalThis.fetch>;
@@ -221,7 +234,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const urls = fetchSpy.mock.calls.map((call) => requestUrl(call[0]));
       expect(urls.some((url) => url.includes("expansion_id=9999"))).toBe(false);
@@ -232,7 +245,7 @@ describe("refreshCardtraderPrices", () => {
       const { log } = makeMockLogger();
       setupMockFetch(fetchSpy, { expansions: [] });
 
-      const result = await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      const result = await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       expect(result.transformed.groups).toBe(0);
       expect(result.transformed.products).toBe(0);
@@ -272,7 +285,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(2);
@@ -318,7 +331,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(2);
@@ -341,7 +354,7 @@ describe("refreshCardtraderPrices", () => {
         productsByExpansion: new Map([[1001, {}]]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(0);
@@ -380,7 +393,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(1);
@@ -418,7 +431,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(1);
@@ -461,7 +474,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       expect(repos.priceRefresh.batchInsertProductVariants).toHaveBeenCalled();
     });
@@ -500,7 +513,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       expect(repos.priceRefresh.batchInsertProductVariants).toHaveBeenCalled();
     });
@@ -546,7 +559,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       expect(repos.priceRefresh.batchInsertProductVariants).not.toHaveBeenCalled();
     });
@@ -616,7 +629,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const insertCall = (
         repos.priceRefresh.batchInsertProductVariants as unknown as ReturnType<typeof vi.fn>
@@ -638,7 +651,7 @@ describe("refreshCardtraderPrices", () => {
         productsByExpansion: new Map([[1001, {}]]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       expect(repos.priceRefresh.batchInsertProductVariants).not.toHaveBeenCalled();
     });
@@ -697,7 +710,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       expect(repos.priceRefresh.batchInsertProductVariants).toHaveBeenCalled();
       const insertCall = (
@@ -769,7 +782,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const insertCall = (
         repos.priceRefresh.batchInsertProductVariants as unknown as ReturnType<typeof vi.fn>
@@ -826,13 +839,13 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       expect(repos.priceRefresh.batchInsertProductVariants).not.toHaveBeenCalled();
     });
   });
 
-  describe("ctFetch edge cases", () => {
+  describe("ctGet edge cases", () => {
     it("throws when the error response persists through the retries", async () => {
       const { repos } = createMockRepos();
       const { log } = makeMockLogger();
@@ -843,7 +856,7 @@ describe("refreshCardtraderPrices", () => {
       );
 
       await expect(
-        refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token"),
+        refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0),
       ).rejects.toThrow("HTTP 500");
       expect(fetchSpy).toHaveBeenCalledTimes(3);
     });
@@ -855,8 +868,50 @@ describe("refreshCardtraderPrices", () => {
       fetchSpy.mockResolvedValueOnce(new Response("Bad Gateway", { status: 502 }));
 
       await expect(
-        refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token"),
+        refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0),
       ).resolves.toBeDefined();
+    });
+
+    it("starts each request at least the spacing after the previous one, even when a timer fires late", async () => {
+      sleepOvershootMs.push(30);
+      const { repos } = createMockRepos();
+      const { log } = makeMockLogger();
+      setupMockFetch(fetchSpy, {
+        expansions: [EXPANSION_A, EXPANSION_B],
+        blueprintsByExpansion: new Map([[1001, [BLUEPRINT_FLAME]]]),
+      });
+      const startedAt: number[] = [];
+      const inner = fetchSpy.getMockImplementation();
+      fetchSpy.mockImplementation((...args) => {
+        startedAt.push(performance.now());
+        return inner!(...args);
+      });
+
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 50);
+
+      expect(startedAt).toHaveLength(5);
+      for (const [i, at] of startedAt.entries()) {
+        if (i > 0) {
+          expect(at - startedAt[i - 1]!).toBeGreaterThanOrEqual(45);
+        }
+      }
+    });
+
+    it("waits out a 429 and retries", async () => {
+      const { repos } = createMockRepos();
+      const { log } = makeMockLogger();
+      setupMockFetch(fetchSpy, { expansions: [EXPANSION_A] });
+      fetchSpy.mockResolvedValueOnce(
+        new Response('{"error":"Too many requests"}', {
+          status: 429,
+          headers: { "Retry-After": "0" },
+        }),
+      );
+
+      await expect(
+        refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0),
+      ).resolves.toBeDefined();
+      expect(fetchSpy).toHaveBeenCalledTimes(4);
     });
 
     it("unwraps {array: [...]} response format", async () => {
@@ -878,7 +933,7 @@ describe("refreshCardtraderPrices", () => {
         return Response.json([]);
       });
 
-      const result = await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      const result = await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
       expect(result.transformed.groups).toBe(1);
     });
   });
@@ -893,7 +948,7 @@ describe("refreshCardtraderPrices", () => {
         productsByExpansion: new Map([[1001, { "5001": [] }]]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(0);
@@ -930,7 +985,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(1);
@@ -961,7 +1016,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(1);
@@ -992,7 +1047,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(0);
@@ -1030,7 +1085,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(1);
@@ -1072,7 +1127,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(1);
@@ -1120,7 +1175,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(1);
@@ -1153,7 +1208,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       expect(staging).toHaveLength(1);
@@ -1192,7 +1247,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const staging: StagingRow[] = upsertSpy.mock.calls[0][3];
       const foilRow = staging.find((row) => row.finish === "foil");
@@ -1229,7 +1284,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      const result = await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      const result = await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       expect(result.transformed.groups).toBe(2);
       expect(result.transformed.products).toBe(1);
@@ -1263,7 +1318,7 @@ describe("refreshCardtraderPrices", () => {
         ]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       expect(messages.some((msg) => msg.includes("1 Riftbound expansions"))).toBe(true);
       expect(messages.some((msg) => msg.includes("1 blueprints total"))).toBe(true);
@@ -1274,7 +1329,7 @@ describe("refreshCardtraderPrices", () => {
       const { log } = makeMockLogger();
       setupMockFetch(fetchSpy, { expansions: [] });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       expect(logUpsertSpy).toHaveBeenCalledWith(log, ZERO_COUNTS);
     });
@@ -1290,7 +1345,7 @@ describe("refreshCardtraderPrices", () => {
         productsByExpansion: new Map([[1001, {}]]),
       });
 
-      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token");
+      await refreshCardtraderPrices(globalThis.fetch, repos, log, "test-token", 0);
 
       const upsertGroupsSpy = vi.spyOn(upsertMod, "upsertMarketplaceGroups" as any);
       expect(repos.priceRefresh.upsertGroups).toHaveBeenCalled();

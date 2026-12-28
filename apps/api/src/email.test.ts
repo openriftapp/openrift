@@ -1,5 +1,8 @@
+import { createServer } from "node:net";
+import type { AddressInfo } from "node:net";
+
 import type { Logger } from "@openrift/shared/logger";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { bindEmailDeps, createEmailDeps, createEmailSender, sendChannelEmail } from "./email.js";
 import type { EmailDeps } from "./email.js";
@@ -41,6 +44,83 @@ describe("createEmailSender", () => {
   it("builds a real sender when SMTP is configured", () => {
     const sendEmail = createEmailSender(configured, false);
     expect(typeof sendEmail).toBe("function");
+  });
+});
+
+describe("sending over SMTP", () => {
+  const from = "OpenRift <noreply@example.test>";
+  let stop = () => {};
+
+  afterEach(() => stop());
+
+  /** Accepts every command and records what the client sent. */
+  async function startSmtpServer() {
+    const received: string[] = [];
+    const server = createServer((socket) => {
+      let inData = false;
+      socket.on("error", () => {});
+      socket.write("220 smtp.test ESMTP\r\n");
+      socket.on("data", (chunk) => {
+        const text = chunk.toString();
+        received.push(text);
+        if (inData) {
+          if (text.endsWith("\r\n.\r\n")) {
+            inData = false;
+            socket.write("250 queued\r\n");
+          }
+        } else if (text.startsWith("EHLO")) {
+          socket.write("250-smtp.test\r\n250 AUTH PLAIN\r\n");
+        } else if (text.startsWith("AUTH")) {
+          socket.write("235 ok\r\n");
+        } else if (text.startsWith("DATA")) {
+          inData = true;
+          socket.write("354 go\r\n");
+        } else {
+          socket.write("250 ok\r\n");
+        }
+      });
+    });
+    await new Promise<void>((resolve) => {
+      server.listen(0, "127.0.0.1", resolve);
+    });
+    stop = () => server.close();
+    const { port } = server.address() as AddressInfo;
+    const smtp = { ...configured, host: "127.0.0.1", port, secure: false, from };
+    return { sendEmail: createEmailSender(smtp, false), transcript: () => received.join("") };
+  }
+
+  it("delivers with the configured sender and both one-click unsubscribe headers", async () => {
+    const { sendEmail, transcript } = await startSmtpServer();
+
+    const info = await sendEmail({
+      to: "jinx+zaun@example.test",
+      subject: "Hi",
+      html: "<p>hi</p>",
+      listUnsubscribeUrl: "https://example.test/unsubscribe?token=a.b",
+    });
+
+    expect(info?.accepted).toEqual(["jinx+zaun@example.test"]);
+    expect(transcript()).toContain("MAIL FROM:<noreply@example.test>");
+    expect(transcript()).toContain("RCPT TO:<jinx+zaun@example.test>");
+    expect(transcript()).toContain(`From: ${from}`);
+    expect(transcript()).toContain(
+      "List-Unsubscribe: <https://example.test/unsubscribe?token=a.b>",
+    );
+    expect(transcript()).toContain("List-Unsubscribe-Post: List-Unsubscribe=One-Click");
+  });
+
+  it("rejects a malformed recipient without contacting another address", async () => {
+    const { sendEmail, transcript } = await startSmtpServer();
+
+    await expect(
+      sendEmail({
+        to: "jinx@example.test <vi@elsewhere.test>",
+        subject: "Hi",
+        html: "<p>hi</p>",
+      }),
+    ).rejects.toMatchObject({ code: "EENVELOPE" });
+
+    expect(transcript()).not.toContain("RCPT TO");
   });
 });
 

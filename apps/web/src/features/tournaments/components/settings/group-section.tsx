@@ -2,7 +2,7 @@ import type { TournamentDetailResponse } from "@openrift/shared/types/api/tourna
 import { toast } from "sonner";
 
 import { SettingsSection } from "@/components/layout/settings-section";
-import { SaveError } from "@/features/tournaments/components/save-error";
+import { SaveError } from "@/components/save-error";
 import { GroupField } from "@/features/tournaments/components/settings/group-field";
 import { SwitchField } from "@/features/tournaments/components/settings/switch-field";
 import { useUpdateTournament } from "@/features/tournaments/hooks/use-tournament-mutations";

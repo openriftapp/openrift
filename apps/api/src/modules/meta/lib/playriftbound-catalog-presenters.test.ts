@@ -40,6 +40,7 @@ function row(overrides: Partial<PlayriftboundListRow> = {}): PlayriftboundListRo
     metaEventId: "live-1",
     metaEventSlug: "nexus-night",
     organizerName: "Bandle City Games",
+    storeId: null,
     organizerCity: "Bandle City",
     organizerAddress: "1 Yordle Lane",
     organizerLongitude: 9.73,

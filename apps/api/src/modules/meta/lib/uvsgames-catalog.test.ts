@@ -100,6 +100,51 @@ describe("projectCatalogRow", () => {
     ).toBeNull();
   });
 
+  it("reads the store's own address and contact, not the event's venue", () => {
+    const projection = projectCatalogRow(
+      listingRow({
+        store: {
+          id: 19_428,
+          name: "The Rift Room",
+          full_address: "1 Hextech Way, Piltover",
+          city: "Piltover",
+          state: "Valoran",
+          country: "US",
+          latitude: 40.1,
+          longitude: -75.3,
+          website: "riftroom.example",
+          email: "hello@riftroom.example",
+        },
+      }),
+    );
+
+    expect(projection?.location).toBe("Piltover, Valoran");
+    expect(projection?.storeDetails).toEqual({
+      address: "1 Hextech Way, Piltover",
+      city: "Piltover",
+      state: "Valoran",
+      country: "US",
+      latitude: 40.1,
+      longitude: -75.3,
+      website: "https://riftroom.example/",
+      email: "hello@riftroom.example",
+    });
+  });
+
+  it("drops a country that is no two-letter code, and has no details without a store", () => {
+    const named = projectCatalogRow(listingRow({ store: { id: 1, name: "A", country: "Ionia" } }));
+    expect(named?.storeDetails?.country).toBeNull();
+    expect(projectCatalogRow(listingRow({ store: null }))?.storeDetails).toBeNull();
+  });
+
+  it("hashes the event alone, so a store edit leaves the event unchanged", () => {
+    const before = projectCatalogRow(listingRow());
+    const after = projectCatalogRow(
+      listingRow({ store: { id: 19_428, name: "The Rift Room", city: "Zaun" } }),
+    );
+    expect(after?.contentHash).toBe(before?.contentHash);
+  });
+
   it("leaves optional fields null rather than inventing them", () => {
     const projection = projectCatalogRow({
       id: 7,

@@ -312,6 +312,7 @@ describe("toMetaEventSource", () => {
 describe("toMetaEventDetail", () => {
   it("adds the long-form fields and the two attribution lists on top of the summary", () => {
     const detail = toMetaEventDetail(eventRow(), {
+      storeSlug: "lgs-berlin",
       sources: [sourceRow()],
       contributors: [contributorRow()],
     });
@@ -343,16 +344,22 @@ describe("toMetaEventDetail", () => {
         },
       ],
       contributors: ["Nova"],
+      storeSlug: "lgs-berlin",
     });
   });
 
   it("keeps absent notes null", () => {
-    const detail = toMetaEventDetail(eventRow({ notes: null }), { sources: [], contributors: [] });
+    const detail = toMetaEventDetail(eventRow({ notes: null }), {
+      storeSlug: null,
+      sources: [],
+      contributors: [],
+    });
     expect(detail.notes).toBeNull();
   });
 
   it("lists every citation, so two sources both get their credit", () => {
     const detail = toMetaEventDetail(eventRow(), {
+      storeSlug: null,
       sources: [
         sourceRow(),
         sourceRow({
@@ -369,6 +376,7 @@ describe("toMetaEventDetail", () => {
 
   it("prints contributors as plain names, never as user ids", () => {
     const detail = toMetaEventDetail(eventRow(), {
+      storeSlug: null,
       sources: [],
       contributors: [contributorRow(), contributorRow({ userId: "user-2", displayName: "Rell" })],
     });
@@ -376,7 +384,11 @@ describe("toMetaEventDetail", () => {
   });
 
   it("has no source link column left to render", () => {
-    const detail = toMetaEventDetail(eventRow(), { sources: [], contributors: [] });
+    const detail = toMetaEventDetail(eventRow(), {
+      storeSlug: null,
+      sources: [],
+      contributors: [],
+    });
     expect(detail).not.toHaveProperty("sourceUrl");
   });
 });
