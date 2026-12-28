@@ -1,8 +1,10 @@
 import { slugifyName } from "@openrift/shared/strings";
+import type { StoreSource } from "@openrift/shared/types/api/admin-store";
 
 import { countryFromAddress } from "../../../lib/address-country.js";
 import { latitude, longitude } from "../../../lib/json-coerce.js";
-import type { NewStore, StoreFacts, StoreRow, StoreSource } from "../repositories/stores.js";
+import type { NewStore, StoreFacts, StoreRow } from "../repositories/stores.js";
+import { distinctionKey } from "../repositories/stores.js";
 import type { RecordPair, StoreRecord } from "./store-match.js";
 import { foldText } from "./store-names.js";
 
@@ -11,7 +13,7 @@ const SOURCE_ORDER: Record<StoreSource, number> = { playriftbound: 0, uvsgames: 
 
 export interface RecordGroups {
   groups: StoreRecord[][];
-  /** Matches left out because their stores already hold different records of one platform. */
+  /** Matches left out: an admin told the stores apart, or they hold different records of one platform. */
   conflicts: number;
 }
 
@@ -23,6 +25,7 @@ export interface RecordGroups {
 export function groupRecords(
   records: readonly StoreRecord[],
   pairs: readonly RecordPair[],
+  distinctions: ReadonlySet<string>,
 ): RecordGroups {
   const groupOf = new Map<StoreRecord, StoreRecord[]>(records.map((record) => [record, [record]]));
   const join = (into: StoreRecord[], from: StoreRecord[]) => {
@@ -44,8 +47,16 @@ export function groupRecords(
     twins.set(a, (twins.get(a) ?? new Set()).add(b));
     twins.set(b, (twins.get(b) ?? new Set()).add(a));
   }
+  const isToldApart = (a: StoreRecord, b: StoreRecord) =>
+    a.storeId !== null &&
+    b.storeId !== null &&
+    distinctions.has(distinctionKey(a.storeId, b.storeId));
   const fitTogether = (left: readonly StoreRecord[], right: readonly StoreRecord[]) =>
-    left.every((a) => right.every((b) => a.source !== b.source || twins.get(a)?.has(b) === true));
+    left.every((a) =>
+      right.every(
+        (b) => !isToldApart(a, b) && (a.source !== b.source || twins.get(a)?.has(b) === true),
+      ),
+    );
 
   let conflicts = 0;
   const twinsFirst = pairs.toSorted((a, b) => Number(isWithin(b)) - Number(isWithin(a)));

@@ -1,3 +1,4 @@
+import type { StoreSource } from "@openrift/shared/types/api/admin-store";
 import type { Insertable, Kysely, Selectable, SqlBool } from "kysely";
 import { sql } from "kysely";
 
@@ -5,8 +6,7 @@ import type { Database } from "../../../db/tables.js";
 import type { StoresTable } from "../../../db/tables/stores.js";
 import { keyBatches, rowBatches } from "../../../lib/bind-batches.js";
 import { lockKey } from "../../../repositories/query-helpers.js";
-
-export type StoreSource = "playriftbound" | "uvsgames" | "playloltcg";
+import { dropHiddenLocations } from "../../../repositories/store-events.js";
 
 /** One platform's record of a store. */
 export interface StoreSourceRow {
@@ -49,6 +49,11 @@ const PLATFORM_TABLE: Record<StoreSource, string> = {
   playloltcg: "playloltcg_shops",
 };
 
+/** The same for both orders of two stores. */
+export function distinctionKey(storeId: string, otherId: string): string {
+  return storeId < otherId ? `${storeId} ${otherId}` : `${otherId} ${storeId}`;
+}
+
 export function storesRepo(db: Kysely<Database>) {
   return {
     /** Call inside a transaction. */
@@ -56,12 +61,14 @@ export function storesRepo(db: Kysely<Database>) {
       return lockKey(db, "stores:match");
     },
 
-    async sourceRecords(): Promise<StoreSourceRow[]> {
+    /** Every platform's records, or only those of one store. */
+    async sourceRecords(storeId?: string): Promise<StoreSourceRow[]> {
       const [playriftbound, uvsgames, playloltcg] = await Promise.all([
         db
           .selectFrom("playriftboundOrganizers")
           .select(["id", "storeId", "name", "address", "city", "latitude", "longitude"])
           .select(["website", "email"])
+          .$if(storeId !== undefined, (qb) => qb.where("storeId", "=", storeId ?? null))
           .orderBy("id")
           .execute(),
         db
@@ -85,11 +92,13 @@ export function storesRepo(db: Kysely<Database>) {
               )
               .as("address"),
           )
+          .$if(storeId !== undefined, (qb) => qb.where("s.storeId", "=", storeId ?? null))
           .orderBy("s.id")
           .execute(),
         db
           .selectFrom("playloltcgShops")
           .select(["id", "storeId", "name", "address", "city", "latitude", "longitude"])
+          .$if(storeId !== undefined, (qb) => qb.where("storeId", "=", storeId ?? null))
           .orderBy("id")
           .execute(),
       ]);
@@ -120,6 +129,25 @@ export function storesRepo(db: Kysely<Database>) {
       return db
         .selectFrom("stores")
         .select(["id", "slug", "orgId", ...FACT_COLUMNS])
+        .execute();
+    },
+
+    /** Keys as `distinctionKey` builds them. */
+    async distinctions(): Promise<Set<string>> {
+      const rows = await db
+        .selectFrom("storeDistinctions")
+        .select(["firstStoreId", "secondStoreId"])
+        .execute();
+      return new Set(rows.map((row) => distinctionKey(row.firstStoreId, row.secondStoreId)));
+    },
+
+    async addDistinction(storeId: string, otherId: string, adminId: string): Promise<void> {
+      const [firstStoreId, secondStoreId] =
+        storeId < otherId ? [storeId, otherId] : [otherId, storeId];
+      await db
+        .insertInto("storeDistinctions")
+        .values({ firstStoreId, secondStoreId, createdByUserId: adminId })
+        .onConflict((oc) => oc.columns(["firstStoreId", "secondStoreId"]).doNothing())
         .execute();
     },
 
@@ -171,8 +199,8 @@ export function storesRepo(db: Kysely<Database>) {
       }
     },
 
-    /** Moves every record, follower, claim and slug of the merged stores to `intoId`, then deletes them. What one of them hides stays hidden. */
-    async mergeStores(intoId: string, mergedIds: readonly string[]): Promise<void> {
+    /** Moves every record, follower, claim and slug of the merged stores to `intoId`, then deletes them. What one of them hides stays hidden. Returns the logos whose files are left over. */
+    async mergeStores(intoId: string, mergedIds: readonly string[]): Promise<string[]> {
       // Holds back a group following a merged store now, whose row the delete would drop.
       await sql`
         select 1 from stores where id = any (${mergedIds}::uuid[]) order by id for update
@@ -194,6 +222,19 @@ export function storesRepo(db: Kysely<Database>) {
         on conflict do nothing
       `.execute(db);
       await sql`
+        insert into store_distinctions (first_store_id, second_store_id, created_by_user_id, created_at)
+        select least(${intoId}::uuid, other_id), greatest(${intoId}::uuid, other_id),
+               created_by_user_id, created_at
+          from (
+            select case when first_store_id = any (${mergedIds}::uuid[]) then second_store_id
+                        else first_store_id end as other_id, created_by_user_id, created_at
+              from store_distinctions
+             where first_store_id = any (${mergedIds}::uuid[]) or second_store_id = any (${mergedIds}::uuid[])
+          ) d
+         where other_id <> ${intoId}::uuid and other_id <> all (${mergedIds}::uuid[])
+        on conflict do nothing
+      `.execute(db);
+      await sql`
         insert into store_slug_redirects (slug, store_id)
         select slug, ${intoId}::uuid from stores where id = any (${mergedIds}::uuid[])
       `.execute(db);
@@ -204,10 +245,19 @@ export function storesRepo(db: Kysely<Database>) {
                   from stores where id = any (${mergedIds}::uuid[])) m
          where s.id = ${intoId}::uuid and (m.is_hidden or m.is_address_hidden)
       `.execute(db);
+      const logos = await db
+        .selectFrom("storeProfiles")
+        .select("logoUrl")
+        .where(inMerged)
+        .where("logoUrl", "is not", null)
+        .$narrowType<{ logoUrl: string }>()
+        .execute();
       await db
         .deleteFrom("stores")
         .where(sql<SqlBool>`id = any (${mergedIds}::uuid[])`)
         .execute();
+      await dropHiddenLocations(db, intoId);
+      return logos.map((row) => row.logoUrl);
     },
   };
 }

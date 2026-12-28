@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict HMapsfc2zH0QYE7US4RHn04m48IT7OTPEbDeMBmlcKQVbxGi2k98QKGYoBRD4DH
+\restrict 7TNdVK74lsMX5KcjIaFc0ieKT47KusnMYLtOFWJkQ3EiJbcKNZ2jBydukMT4das
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -4494,6 +4494,19 @@ CREATE TABLE public.store_claims (
 
 
 --
+-- Name: store_distinctions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.store_distinctions (
+    first_store_id uuid NOT NULL,
+    second_store_id uuid NOT NULL,
+    created_by_user_id text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT chk_store_distinctions_order CHECK ((first_store_id < second_store_id))
+);
+
+
+--
 -- Name: store_groups; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6395,6 +6408,14 @@ ALTER TABLE ONLY public.store_claims
 
 
 --
+-- Name: store_distinctions pk_store_distinctions; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_distinctions
+    ADD CONSTRAINT pk_store_distinctions PRIMARY KEY (first_store_id, second_store_id);
+
+
+--
 -- Name: store_groups pk_store_groups; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8185,6 +8206,20 @@ CREATE INDEX idx_store_claims_user ON public.store_claims USING btree (user_id);
 
 
 --
+-- Name: idx_store_distinctions_created_by; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_store_distinctions_created_by ON public.store_distinctions USING btree (created_by_user_id);
+
+
+--
+-- Name: idx_store_distinctions_second_store; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_store_distinctions_second_store ON public.store_distinctions USING btree (second_store_id);
+
+
+--
 -- Name: idx_store_groups_group; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -8196,6 +8231,20 @@ CREATE INDEX idx_store_groups_group ON public.store_groups USING btree (group_id
 --
 
 CREATE INDEX idx_store_slug_redirects_store ON public.store_slug_redirects USING btree (store_id);
+
+
+--
+-- Name: idx_stores_latitude; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_stores_latitude ON public.stores USING btree (latitude);
+
+
+--
+-- Name: idx_stores_name_lower; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_stores_name_lower ON public.stores USING btree (lower(name));
 
 
 --
@@ -11830,6 +11879,30 @@ ALTER TABLE ONLY public.store_claims
 
 
 --
+-- Name: store_distinctions fk_store_distinctions_created_by_user_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_distinctions
+    ADD CONSTRAINT fk_store_distinctions_created_by_user_id FOREIGN KEY (created_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: store_distinctions fk_store_distinctions_first_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_distinctions
+    ADD CONSTRAINT fk_store_distinctions_first_store_id FOREIGN KEY (first_store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_distinctions fk_store_distinctions_second_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_distinctions
+    ADD CONSTRAINT fk_store_distinctions_second_store_id FOREIGN KEY (second_store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
 -- Name: store_groups fk_store_groups_group_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12233,5 +12306,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict HMapsfc2zH0QYE7US4RHn04m48IT7OTPEbDeMBmlcKQVbxGi2k98QKGYoBRD4DH
+\unrestrict 7TNdVK74lsMX5KcjIaFc0ieKT47KusnMYLtOFWJkQ3EiJbcKNZ2jBydukMT4das
 

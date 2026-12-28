@@ -1,5 +1,7 @@
-import type { SqlBool } from "kysely";
+import type { Kysely, SqlBool } from "kysely";
 import { sql } from "kysely";
+
+import type { Database } from "../db/tables.js";
 
 /**
  * Whether the uvsgames event `e` of the record `us` is also listed on
@@ -19,3 +21,15 @@ export const HIDES_ADDRESS = sql<SqlBool>`(s.is_hidden or s.is_address_hidden)`;
 export const PUBLIC_LOCATION = sql<
   string | null
 >`case when ${HIDES_ADDRESS} then s.city else s.address end`;
+
+/** Takes the address off a store's archived events when the store keeps it back; promotion keeps it off. */
+export async function dropHiddenLocations(db: Kysely<Database>, storeId: string): Promise<void> {
+  await sql`
+    update meta_events set location = null
+     where location is not null
+       and id in (
+         select ms.meta_event_id from meta_event_stores ms join stores s on s.id = ms.store_id
+          where s.id = ${storeId}::uuid and ${HIDES_ADDRESS}
+       )
+  `.execute(db);
+}

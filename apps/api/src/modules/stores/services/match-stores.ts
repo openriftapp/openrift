@@ -1,9 +1,10 @@
+import type { StoreSource } from "@openrift/shared/types/api/admin-store";
+
 import type { Transact } from "../../../deps.js";
 import { createEventLoopYielder } from "../../../lib/event-loop-yield.js";
 import type { StoreRecord } from "../lib/store-match.js";
 import { matchStoreRecords } from "../lib/store-match.js";
 import { groupRecords, planStores } from "../lib/store-plan.js";
-import type { StoreSource } from "../repositories/stores.js";
 
 export interface MatchStoresResult {
   records: number;
@@ -30,7 +31,7 @@ export async function matchStores(transact: Transact): Promise<MatchStoresResult
       // No other platform covers its region, so only its double registrations are looked for.
       ...(await matchStoreRecords(from("playloltcg"), [], yieldNow)),
     ];
-    const { groups, conflicts } = groupRecords(records, pairs);
+    const { groups, conflicts } = groupRecords(records, pairs, await repo.distinctions());
     const plan = await planStores(
       groups,
       await repo.listStores(),

@@ -1,8 +1,8 @@
 import type { Repos, Transact } from "../../../deps.js";
 import { badRequest, conflict, forbidden, notFound } from "../../../errors.js";
 import { assertFound } from "../../../lib/assertions.js";
-import { storeSlug } from "../lib/store-plan.js";
 import type { StoreClaim } from "../repositories/store-claims.js";
+import { createStoreWithSlug } from "./store-admin.js";
 
 const MAX_PENDING_CLAIMS = 10;
 
@@ -119,16 +119,7 @@ async function claimedStore(repos: Repos, claim: StoreClaim): Promise<StoreIdent
     longitude: null,
     website: claim.proposedWebsite,
   };
-  const [stores, redirected] = await Promise.all([
-    repos.stores.listStores(),
-    repos.stores.redirectedSlugs(),
-  ]);
-  const slug = storeSlug(facts, new Set([...stores.map((store) => store.slug), ...redirected]));
-  const created = await repos.stores.createStores([{ ...facts, slug }]);
-  const id = created.get(slug);
-  if (id === undefined) {
-    throw new Error(`The new store "${slug}" was not returned`);
-  }
+  const { id, slug } = await createStoreWithSlug(repos, facts);
   return { id, slug, name: facts.name };
 }
 

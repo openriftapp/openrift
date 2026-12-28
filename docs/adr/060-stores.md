@@ -35,7 +35,7 @@ We implement option 1.
 
 **Matching.** Name and place are compared together: name similarity, distance between coordinates, and the postal code, house number and street in the address. A link is made automatically only when there is a single clear candidate on both sides. Names alone are not enough, because unrelated shops share names. In a trial on production data the rule linked 87% of the older platform's stores. The rest keep separate stores and need no review. New platform records run through the same rule every day. Two stores that both have an owner are never merged, and an unclaimed one is merged into the claimed one. A match never puts two records of one platform into one store unless they are a double registration, so a record that arrives later cannot pull two shops together.
 
-**Manual decisions.** An admin can link, split, or mark two stores as different. The link records who made it, and the matcher never changes an admin's decision.
+**Manual decisions.** An admin can link, split, or mark two stores as different. The admin page suggests pairs with a similar name within 150 metres. The link records who made it, and the matcher never changes an admin's decision.
 
 **Stores on no platform.** A store can be created without any platform record, by an admin or by approving a claim for a shop that is not listed. When a platform record later matches such a store, it is suggested to an admin and never linked automatically if the store is claimed.
 

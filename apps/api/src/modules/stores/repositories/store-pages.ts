@@ -7,6 +7,7 @@ import { containsPattern } from "../../../lib/like-pattern.js";
 import { inTransaction } from "../../../repositories/query-helpers.js";
 import {
   ALSO_ON_PLAYRIFTBOUND,
+  dropHiddenLocations,
   HIDES_ADDRESS,
   PUBLIC_LOCATION,
 } from "../../../repositories/store-events.js";
@@ -248,7 +249,29 @@ export function storePagesRepo(db: Kysely<Database>) {
       return rows.map((row) => ({ slug: row.slug, updatedAt: row.updatedAt.toISOString() }));
     },
 
-    /** Hiding also takes the address off the store's archived events; promotion keeps it off. */
+    /** Its current slug, and every one that leads to it. */
+    async slugsOf(storeId: string): Promise<string[]> {
+      const { rows } = await sql<{ slug: string }>`
+        select slug from stores where id = ${storeId}::uuid
+        union select slug from store_slug_redirects where store_id = ${storeId}::uuid
+      `.execute(db);
+      return rows.map((row) => row.slug);
+    },
+
+    archivedEvents(storeId: string): Promise<{ id: string; slug: string }[]> {
+      return db
+        .selectFrom("metaEvents")
+        .select(["id", "slug"])
+        .where("id", "in", (eb) =>
+          eb
+            .selectFrom("metaEventStores as ms")
+            .select("ms.metaEventId")
+            .where("ms.storeId", "=", storeId),
+        )
+        .execute();
+    },
+
+    /** Hiding also takes the address off the store's archived events. */
     updateVisibility(
       slug: string,
       patch: { isHidden?: boolean; isAddressHidden?: boolean },
@@ -258,22 +281,13 @@ export function storePagesRepo(db: Kysely<Database>) {
           .updateTable("stores")
           .set(patch)
           .where("slug", "=", slug)
-          .returning(["id", "isHidden", "isAddressHidden"])
+          .returning("id")
           .executeTakeFirst();
-        if (store !== undefined && (store.isHidden || store.isAddressHidden)) {
-          await trx
-            .updateTable("metaEvents")
-            .set({ location: null })
-            .where("location", "is not", null)
-            .where("id", "in", (eb) =>
-              eb
-                .selectFrom("metaEventStores as ms")
-                .select("ms.metaEventId")
-                .where("ms.storeId", "=", store.id),
-            )
-            .execute();
+        if (store === undefined) {
+          return false;
         }
-        return store !== undefined;
+        await dropHiddenLocations(trx, store.id);
+        return true;
       });
     },
   };

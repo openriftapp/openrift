@@ -33,6 +33,14 @@ export interface MetaEventStoresView {
   storeId: string;
 }
 
+/** Two stores an admin declared different; `firstStoreId` is the smaller id. */
+export interface StoreDistinctionsTable {
+  firstStoreId: string;
+  secondStoreId: string;
+  createdByUserId: string | null;
+  createdAt: CreatedAt;
+}
+
 export interface StoreProfilesTable {
   storeId: string;
   description: string | null;

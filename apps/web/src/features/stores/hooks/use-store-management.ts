@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
+import { adminStoresKeys } from "@/features/admin/lib/admin-stores-queries";
 import {
   adminStoreClaimsQueryOptions,
   claimConfirmationQueryOptions,
@@ -314,7 +315,7 @@ export function useSendClaimConfirmation() {
 export function useApproveClaim() {
   return useMutationWithInvalidation({
     mutationFn: (id: string) => approveClaimFn({ data: { id } }),
-    invalidates: [storeManagementKeys.adminClaims],
+    invalidates: [storeManagementKeys.adminClaims, adminStoresKeys.all],
   });
 }
 
@@ -329,6 +330,6 @@ export function useRejectClaim() {
 export function useRemoveStoreOwner() {
   return useMutationWithInvalidation({
     mutationFn: (slug: string) => removeOwnerFn({ data: { slug } }),
-    invalidates: [storeManagementKeys.adminClaims],
+    invalidates: [storeManagementKeys.adminClaims, adminStoresKeys.all],
   });
 }

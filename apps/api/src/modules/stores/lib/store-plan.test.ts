@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { distinctionKey } from "../repositories/stores.js";
 import type { StoreRow } from "../repositories/stores.js";
 import type { StoreRecord } from "./store-match.js";
 import { groupRecords, planStores, storeFacts, storeSlug } from "./store-plan.js";
@@ -33,23 +34,38 @@ function storeRow(
   return { id, slug, orgId, ...storeFacts(records) };
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 describe("groupRecords", () => {
+  it("never joins two stores an admin told apart", () => {
+    const a = record("a", { storeId: OLD_STORE });
+    const b = record("b", { source: "uvsgames", storeId: NEW_STORE });
+    const distinct = new Set([distinctionKey(NEW_STORE, OLD_STORE)]);
+    expect(groupRecords([a, b], [[b, a]], distinct)).toEqual({
+      groups: [[a], [b]],
+      conflicts: 1,
+    });
+  });
+
   it("joins matched records and leaves the rest alone", () => {
     const [a, b, c] = [record("a"), record("b", { source: "uvsgames" }), record("c")];
-    expect(groupRecords([a, b, c], [[b, a]])).toEqual({ groups: [[b, a], [c]], conflicts: 0 });
+    expect(groupRecords([a, b, c], [[b, a]], NONE)).toEqual({
+      groups: [[b, a], [c]],
+      conflicts: 0,
+    });
   });
 
   it("keeps the records of a store together when they no longer match", () => {
     const a = record("a", { storeId: OLD_STORE });
     const b = record("b", { source: "uvsgames", storeId: OLD_STORE, name: "Renamed" });
-    expect(groupRecords([a, b], [])).toEqual({ groups: [[a, b]], conflicts: 0 });
+    expect(groupRecords([a, b], [], NONE)).toEqual({ groups: [[a, b]], conflicts: 0 });
   });
 
   it("keeps a better match that arrives later out of a store that already has one", () => {
     const linked = record("a", { storeId: OLD_STORE });
     const older = record("b", { source: "uvsgames", storeId: OLD_STORE });
     const later = record("c");
-    expect(groupRecords([linked, older, later], [[older, later]])).toEqual({
+    expect(groupRecords([linked, older, later], [[older, later]], NONE)).toEqual({
       groups: [[linked, older], [later]],
       conflicts: 1,
     });
@@ -59,7 +75,7 @@ describe("groupRecords", () => {
     const linked = record("a", { storeId: OLD_STORE });
     const older = record("b", { source: "uvsgames", storeId: OLD_STORE });
     const own = record("c", { storeId: NEW_STORE });
-    const { groups, conflicts } = groupRecords([linked, older, own], [[older, own]]);
+    const { groups, conflicts } = groupRecords([linked, older, own], [[older, own]], NONE);
     expect(groups).toHaveLength(2);
     expect(conflicts).toBe(1);
   });
@@ -74,6 +90,7 @@ describe("groupRecords", () => {
         [older, twin],
         [linked, twin],
       ],
+      NONE,
     );
     expect(groups).toHaveLength(1);
     expect(conflicts).toBe(0);

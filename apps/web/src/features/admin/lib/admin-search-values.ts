@@ -45,3 +45,5 @@ export function isCardSection(value: unknown): value is CardSection {
 }
 
 export const POST_DATE_NONE = "none";
+
+export const ADMIN_STORE_FILTERS = ["all", "hidden", "manual", "managed"] as const;
