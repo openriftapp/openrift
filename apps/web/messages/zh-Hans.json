@@ -3258,6 +3258,7 @@
   "decks_compare_open": "打开",
   "decks_compare_open_aria": "打开{name}",
   "decks_compare_save_pasted_aria": "把粘贴的清单保存为卡组",
+  "decks_compare_swap": "交换卡组",
   "decks_compare_clear_aria": "清空{side}侧的卡组",
   "decks_compare_pasted_list": "粘贴的清单",
   "decks_compare_shared": [
