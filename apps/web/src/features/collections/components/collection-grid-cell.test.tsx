@@ -23,8 +23,6 @@ const copiesByPrinting: Record<string, string[]> = {
 };
 
 const proxyCopyIds = new Set<string>();
-// All cards leaves proxies out of the counts; a single collection counts them.
-let countsIncludeProxies = true;
 const reservedCopyIds = new Set<string>();
 const loanedCopyIds = new Set<string>();
 let liveAnnotations: CardTradeLiveAnnotation[] = [];
@@ -49,13 +47,14 @@ vi.mock("@/features/collections/hooks/use-owned-count", () => ({
   }),
   useTileOwnedCounts: (printingId: string, siblingIds: readonly string[] | undefined) => {
     const counted = (ids: readonly string[]) =>
-      copiesFor(ids).filter((id) => countsIncludeProxies || !proxyCopyIds.has(id)).length;
+      copiesFor(ids).filter((id) => !proxyCopyIds.has(id)).length;
     const total = counted(siblingIds ?? [printingId]);
     return {
       count: counted([printingId]),
       total,
       totalCount: siblingIds !== undefined && siblingIds.length > 1 ? total : undefined,
       allTotal: total,
+      removable: copiesFor([printingId]).length,
     };
   },
 }));
@@ -66,6 +65,8 @@ vi.mock("@/features/groups/hooks/use-card-trades", () => ({
 
 interface StripProbeProps {
   extras?: ReactNode;
+  count?: number;
+  decrement?: object;
   tradeAnnotation?: CardTradeLiveAnnotation | null;
 }
 
@@ -99,6 +100,8 @@ vi.mock("@/features/cards/components/card-cell", () => ({
         <div
           data-testid="cell-strip"
           data-strip-kind={typeof strip.type === "function" ? strip.type.name : String(strip.type)}
+          data-count={strip.props.count}
+          data-removable={strip.props.decrement !== undefined}
           data-trade-phase={strip.props.tradeAnnotation?.phase ?? ""}
         >
           {strip.props.extras}
@@ -280,7 +283,7 @@ describe("CollectionGridCell copy dimming", () => {
     expect(screen.getByTestId("collection-cell")).toHaveAttribute("data-dimmed", "false");
   });
 
-  it("dims a stack of only proxies though the collection counts them", () => {
+  it("dims a stack of only proxies", () => {
     proxyCopyIds.add("cx2");
     renderStripCell({ stacked: true, mode: "browse" });
 
@@ -288,17 +291,23 @@ describe("CollectionGridCell copy dimming", () => {
   });
 });
 
-describe("CollectionGridCell proxy-only printing in All cards", () => {
+describe("CollectionGridCell proxy-only printing", () => {
   beforeEach(() => {
     resetSelection();
-    countsIncludeProxies = false;
     proxyCopyIds.add("cx1");
     proxyCopyIds.add("cx2");
   });
   afterEach(() => {
-    countsIncludeProxies = true;
     proxyCopyIds.clear();
     resetSelection();
+  });
+
+  it("counts none as owned but keeps the remove button on a stack", () => {
+    renderStripCell({ stacked: true, mode: "browse" });
+
+    const strip = screen.getByTestId("cell-strip");
+    expect(strip.dataset.count).toBe("0");
+    expect(strip.dataset.removable).toBe("true");
   });
 
   it("keeps the copy menu and the select checkbox on a stack", () => {

@@ -45,6 +45,7 @@ export function PrintingCountActions({
     collectionId,
   );
   const ownedCount = count ?? queried.count;
+  const removable = count ?? queried.removable;
   const widerTotal = count === undefined ? queried.totalCount : totalCount;
   const cardName = legendDisplayName(printing.card);
   const breakdownSiblings = siblings && siblings.length > 1 ? siblings : undefined;
@@ -68,7 +69,7 @@ export function PrintingCountActions({
         ) : undefined
       }
       decrement={
-        ownedCount > 0
+        removable > 0
           ? {
               onClick: (event) => onDecrement(printing, event.currentTarget),
               ariaLabel: m.card_detail_remove_card({ card: cardName }),

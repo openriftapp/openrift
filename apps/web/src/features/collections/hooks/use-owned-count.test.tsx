@@ -232,6 +232,7 @@ describe("aggregateScopedTotals", () => {
       total: 3,
       allTotals: { p1: 1, p2: 2 },
       allTotal: 3,
+      removable: { p1: 1, p2: 2 },
     });
   });
 
@@ -248,6 +249,7 @@ describe("aggregateScopedTotals", () => {
       total: 3,
       allTotals: { p1: 2, p2: 3 },
       allTotal: 5,
+      removable: { p1: 1, p2: 2 },
     });
   });
 

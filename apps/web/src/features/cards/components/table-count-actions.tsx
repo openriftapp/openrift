@@ -10,7 +10,7 @@ interface TableCountActionsProps {
 }
 
 export function TableCountActions({ printing, collectionId, siblingIds }: TableCountActionsProps) {
-  const { count, totalCount } = useTileOwnedCounts(
+  const { count, totalCount, removable } = useTileOwnedCounts(
     printing.printingId,
     siblingIds,
     true,
@@ -18,6 +18,11 @@ export function TableCountActions({ printing, collectionId, siblingIds }: TableC
   );
 
   return (
-    <CountWithAddControls printing={printing} ownedCount={count} totalOwnedCount={totalCount} />
+    <CountWithAddControls
+      printing={printing}
+      ownedCount={count}
+      totalOwnedCount={totalCount}
+      removable={removable}
+    />
   );
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29
+
+### Other
+
+- feat(Collection): **Proxies labelled in the copies view** — a proxy copy says "Proxy" above the card, where it had only an icon.
+- fix(Collection): **Same count for a card everywhere** — the number on a stack inside a collection counts only real copies, as All cards does, and leaves proxies out.
+
 ## 2026-12-28
 
 ### Highlights

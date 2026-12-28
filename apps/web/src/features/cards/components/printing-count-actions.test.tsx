@@ -9,6 +9,7 @@ const printingX = stubPrinting({ printingId: "p-x", cardId, card: { name: "Chaos
 const printingY = stubPrinting({ printingId: "p-y", cardId, card: { name: "Chaos Rune" } });
 
 let ownedByPrinting: Record<string, number> = {};
+let proxies = 0;
 let scopedCollectionId: string | undefined;
 
 const onIncrement = vi.fn();
@@ -44,6 +45,7 @@ vi.mock("@/features/collections/hooks/use-owned-count", () => ({
       total,
       totalCount: siblingIds !== undefined && siblingIds.length > 1 ? total : undefined,
       allTotal: total,
+      removable: (ownedByPrinting[printingId] ?? 0) + proxies,
     };
   },
 }));
@@ -53,6 +55,7 @@ const { PrintingCountActions } = await import("./printing-count-actions");
 describe("PrintingCountActions", () => {
   beforeEach(() => {
     ownedByPrinting = {};
+    proxies = 0;
     scopedCollectionId = undefined;
     onIncrement.mockClear();
     onDecrement.mockClear();
@@ -64,6 +67,14 @@ describe("PrintingCountActions", () => {
     expect(screen.getByText("0")).toBeInTheDocument();
     expect(screen.getByLabelText("Add Chaos Rune")).toBeInTheDocument();
     expect(screen.queryByLabelText("Remove Chaos Rune")).not.toBeInTheDocument();
+  });
+
+  it("keeps the remove control for a card held only as proxies", () => {
+    proxies = 1;
+    render(<PrintingCountActions {...handlers} printing={printingX} collectionId="c-1" />);
+
+    expect(screen.getByText("0")).toBeInTheDocument();
+    expect(screen.getByLabelText("Remove Chaos Rune")).toBeInTheDocument();
   });
 
   it("drops the tile strip's bottom margin so it centers beside inline controls", () => {

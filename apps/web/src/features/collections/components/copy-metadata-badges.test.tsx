@@ -5,6 +5,10 @@ import type {
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  CardRowActionsStoreContext,
+  createCardRowActionsStore,
+} from "@/features/cards/stores/card-row-actions-store";
 import { stubCopy } from "@/test/factories";
 
 vi.mock("@/hooks/use-enums", () => ({
@@ -82,5 +86,21 @@ describe("CopyMetadataStrip live-trade marker", () => {
 
     expect(screen.getByLabelText("On loan")).toBeInTheDocument();
     expect(screen.getByLabelText("Reserved (outgoing)")).toBeInTheDocument();
+  });
+});
+
+describe("CopyMetadataStrip proxy marker", () => {
+  it("spells out that a copy is a proxy", () => {
+    render(
+      <CardRowActionsStoreContext value={createCardRowActionsStore()}>
+        <CopyMetadataStrip copy={stubCopy({ isProxy: true })} />
+      </CardRowActionsStoreContext>,
+    );
+    expect(screen.getByText("Proxy")).toBeVisible();
+  });
+
+  it("does not label a real copy", () => {
+    render(<CopyMetadataStrip copy={stubCopy({ isProxy: false })} />);
+    expect(screen.queryByText("Proxy")).not.toBeInTheDocument();
   });
 });

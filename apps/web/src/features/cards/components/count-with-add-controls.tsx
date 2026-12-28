@@ -10,6 +10,7 @@ interface CountWithAddControlsProps {
   printing: Printing;
   ownedCount: number;
   totalOwnedCount?: number;
+  removable?: number;
 }
 
 /**
@@ -20,6 +21,7 @@ export function CountWithAddControls({
   printing,
   ownedCount,
   totalOwnedCount,
+  removable = ownedCount,
 }: CountWithAddControlsProps) {
   const { dispatchDecrement, dispatchIncrement } = useCardRowDispatch();
   return (
@@ -35,7 +37,7 @@ export function CountWithAddControls({
           event.stopPropagation();
           dispatchDecrement(printing, event.currentTarget, { shift: event.shiftKey });
         }}
-        disabled={!ownedCount}
+        disabled={removable === 0}
         aria-label={m.cards_count_remove_one()}
       >
         <MinusIcon className="size-3.5" />

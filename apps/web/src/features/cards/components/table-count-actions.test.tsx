@@ -8,6 +8,7 @@ const cardId = "card-chaos-rune";
 const printingX = stubPrinting({ printingId: "p-x", cardId, card: { name: "Chaos Rune" } });
 
 let ownedByPrinting: Record<string, number> = {};
+let proxies = 0;
 
 vi.mock("@/features/collections/hooks/use-owned-count", () => ({
   useTileOwnedCounts: (printingId: string, siblingIds: readonly string[] | undefined) => {
@@ -21,6 +22,7 @@ vi.mock("@/features/collections/hooks/use-owned-count", () => ({
       total,
       totalCount: siblingIds !== undefined && siblingIds.length > 1 ? total : undefined,
       allTotal: total,
+      removable: (ownedByPrinting[printingId] ?? 0) + proxies,
     };
   },
 }));
@@ -30,6 +32,7 @@ const { TableCountActions } = await import("./table-count-actions");
 describe("TableCountActions", () => {
   beforeEach(() => {
     ownedByPrinting = {};
+    proxies = 0;
   });
 
   it("offers the add control on a card with no copies", () => {
@@ -45,6 +48,14 @@ describe("TableCountActions", () => {
     render(<TableCountActions printing={printingX} />, { wrapper: rowActionsWrapper() });
 
     expect(screen.getByText("2")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove one" })).toBeEnabled();
+  });
+
+  it("keeps the remove control for a card held only as proxies", () => {
+    proxies = 1;
+    render(<TableCountActions printing={printingX} />, { wrapper: rowActionsWrapper() });
+
+    expect(screen.getByText("0")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remove one" })).toBeEnabled();
   });
 

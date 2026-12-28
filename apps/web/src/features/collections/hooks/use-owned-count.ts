@@ -46,7 +46,7 @@ export function aggregateScopedCount(
   }
   let count = 0;
   for (const copy of copies) {
-    if (copy.collectionId === collectionId) {
+    if (copy.collectionId === collectionId && !copy.isProxy) {
       count += 1;
     }
   }
@@ -62,6 +62,7 @@ export function aggregateScopedTotals(
   total: number;
   allTotals: Record<string, number>;
   allTotal: number;
+  removable: Record<string, number>;
 } {
   const allTotals = aggregateTotals(copies);
   let allTotal = 0;
@@ -69,11 +70,16 @@ export function aggregateScopedTotals(
     allTotal += allTotals[id] ?? 0;
   }
   if (collectionId === undefined) {
-    return { totals: allTotals, total: allTotal, allTotals, allTotal };
+    return { totals: allTotals, total: allTotal, allTotals, allTotal, removable: allTotals };
   }
   const totals: Record<string, number> = {};
+  const removable: Record<string, number> = {};
   for (const copy of copies) {
-    if (copy.collectionId === collectionId) {
+    if (copy.collectionId !== collectionId) {
+      continue;
+    }
+    removable[copy.printingId] = (removable[copy.printingId] ?? 0) + 1;
+    if (!copy.isProxy) {
       totals[copy.printingId] = (totals[copy.printingId] ?? 0) + 1;
     }
   }
@@ -81,7 +87,7 @@ export function aggregateScopedTotals(
   for (const id of new Set(printingIds)) {
     total += totals[id] ?? 0;
   }
-  return { totals, total, allTotals, allTotal };
+  return { totals, total, allTotals, allTotal, removable };
 }
 
 export function useOwnedCount(enabled: boolean): {
@@ -126,14 +132,7 @@ export function useOwnedCountsForPrintings(
   enabled: boolean,
   collectionId?: string,
 ): {
-  data:
-    | {
-        totals: Record<string, number>;
-        total: number;
-        allTotals: Record<string, number>;
-        allTotal: number;
-      }
-    | undefined;
+  data: ReturnType<typeof aggregateScopedTotals> | undefined;
 } {
   const copiesCollection = useCopiesCollection();
 
@@ -157,10 +156,18 @@ export interface TileOwnedCounts {
   total: number;
   totalCount: number | undefined;
   allTotal: number;
+  removable: number;
 }
 
 export function tileOwnedCounts(
-  data: { totals: Record<string, number>; total: number; allTotal: number } | undefined,
+  data:
+    | {
+        totals: Record<string, number>;
+        total: number;
+        allTotal: number;
+        removable: Record<string, number>;
+      }
+    | undefined,
   printingId: string,
   siblingIds: readonly string[] | undefined,
 ): TileOwnedCounts {
@@ -171,6 +178,7 @@ export function tileOwnedCounts(
     total,
     totalCount: data && widens ? total : undefined,
     allTotal: data?.allTotal ?? 0,
+    removable: data?.removable[printingId] ?? 0,
   };
 }
 

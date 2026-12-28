@@ -92,13 +92,14 @@ describe("proxy copies", () => {
   const proxy = (printingId: string, collectionId: string) =>
     stubCopy({ printingId, collectionId, isProxy: true });
 
-  it("counts proxies in their own collection but not in the owned totals", () => {
+  it("counts only originals in a collection but keeps its proxies removable", () => {
     const copies = [copy("garen", "deck-box", null), proxy("garen", "deck-box")];
 
-    expect(aggregateScopedCount(copies, "deck-box")).toEqual({ count: 2, totalCount: 1 });
+    expect(aggregateScopedCount(copies, "deck-box")).toEqual({ count: 1, totalCount: 1 });
     expect(aggregateScopedTotals(copies, ["garen"], "deck-box")).toMatchObject({
-      totals: { garen: 2 },
+      totals: { garen: 1 },
       allTotals: { garen: 1 },
+      removable: { garen: 2 },
     });
   });
 
@@ -234,7 +235,12 @@ describe("countExcludedAsAvailable", () => {
 });
 
 describe("tileOwnedCounts", () => {
-  const data = { totals: { "p-x": 0, "p-y": 2 }, total: 2, allTotal: 5 };
+  const data = {
+    totals: { "p-x": 0, "p-y": 2 },
+    total: 2,
+    allTotal: 5,
+    removable: { "p-x": 1, "p-y": 2 },
+  };
 
   it("keeps the sibling total on a printing the viewer owns none of", () => {
     expect(tileOwnedCounts(data, "p-x", ["p-x", "p-y"])).toEqual({
@@ -242,6 +248,7 @@ describe("tileOwnedCounts", () => {
       total: 2,
       totalCount: 2,
       allTotal: 5,
+      removable: 1,
     });
   });
 
@@ -266,6 +273,7 @@ describe("tileOwnedCounts", () => {
       total: 0,
       totalCount: undefined,
       allTotal: 0,
+      removable: 0,
     });
   });
 });

@@ -101,6 +101,7 @@ export const CollectionGridCell = memo(function CollectionGridCell({
     count: ownedCount,
     total: cardTotalInCollection,
     totalCount: totalInCollection,
+    removable,
   } = useTileOwnedCounts(displayPrinting.printingId, siblingIds, true, collectionId);
 
   const { data: cardCopies } = useCopyRowsForPrintings(siblingIds, true, collectionId);
@@ -198,7 +199,7 @@ export const CollectionGridCell = memo(function CollectionGridCell({
         count={ownedCount}
         totalCount={totalInCollection}
         decrement={
-          ownedCount > 0
+          removable > 0
             ? {
                 onClick: (event) => dispatchDecrement(displayPrinting, event.currentTarget),
                 ariaLabel: m.collections_cell_remove({
