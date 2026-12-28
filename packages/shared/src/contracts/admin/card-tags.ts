@@ -54,7 +54,7 @@ export const tagTranslationDiscoveryResponseSchema = z.object({
 });
 
 const createTagCategoryInput = z.object({
-  slug: z.string().min(1).regex(slugRegex, "Slug must be kebab-case (e.g. species)"),
+  slug: z.string().min(1).regex(slugRegex, "Slug must be kebab-case (e.g. trait)"),
   label: z.string().min(1),
   description: z.string().min(1).nullable().optional(),
 });

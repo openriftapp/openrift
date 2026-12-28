@@ -163,14 +163,16 @@ export const metaRouter = {
       throw errors.NOT_FOUND({ message: "Event not found" });
     }
 
-    const [standings, field, bestPerLegend, phases, sources, contributors] = await Promise.all([
-      meta.standingsPage(event.id, {}, { limit: STANDINGS_PAGE_SIZE, offset: 0 }),
-      meta.fieldSummaryForEvent(event.id),
-      meta.bestPerLegendForEvent(event.id),
-      meta.phasesForEvent(event.id),
-      meta.sourcesForEvent(event.id),
-      meta.contributorsForEvent(event.id),
-    ]);
+    const [standings, field, bestPerLegend, phases, sources, contributors, storeSlug] =
+      await Promise.all([
+        meta.standingsPage(event.id, {}, { limit: STANDINGS_PAGE_SIZE, offset: 0 }),
+        meta.fieldSummaryForEvent(event.id),
+        meta.bestPerLegendForEvent(event.id),
+        meta.phasesForEvent(event.id),
+        meta.sourcesForEvent(event.id),
+        meta.contributorsForEvent(event.id),
+        meta.storeSlugForEvent(event.id),
+      ]);
     const cutPhases = cutPhaseOrders(phases);
     const cutSize = cutSizeOf(phases);
     const shown = [...standings.rows, ...bestPerLegend];
@@ -192,7 +194,7 @@ export const metaRouter = {
       .map((player) => toMetaEventFinish(player, images));
 
     return {
-      event: toMetaEventDetail(event, { sources, contributors, topFinishes }),
+      event: toMetaEventDetail(event, { sources, contributors, storeSlug, topFinishes }),
       standings: { players: standings.rows.map((player) => row(player)), total: standings.total },
       field: toMetaEventField(field, cutLine),
       bestPerLegend: bestPerLegend.map((player) => row(player)),

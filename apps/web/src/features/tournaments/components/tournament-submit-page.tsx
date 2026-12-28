@@ -4,11 +4,11 @@ import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { SaveError } from "@/components/save-error";
 import { SignedOutAuthButtons } from "@/components/signed-out-cta";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MetaItem } from "@/components/ui/meta-item";
 import { PlayerSubmitDeckSection } from "@/features/tournaments/components/player-submit-page";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   TokenLandingCard,
   TokenLandingPage,

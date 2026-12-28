@@ -90,6 +90,7 @@ export const metaEventDetailSchema = metaEventSummarySchema.extend({
   sourceCheckedAt: z.string().nullable(),
   sources: z.array(metaEventSourceSchema),
   contributors: z.array(z.string()),
+  storeSlug: z.string().nullable(),
 });
 
 const metaDeckEventSchema = z.object({

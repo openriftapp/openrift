@@ -11,6 +11,7 @@ describe("resolveEmailNotificationGates", () => {
       tradeRequestCadence: "5min", // default cadence
       cardSubmissions: false, // admin alert is opt-in
       metaSubmissions: false, // admin alert is opt-in
+      storeClaims: false,
       groupJoinRequests: true, // group join alert is opt-out
       groupApprovals: true, // group welcome is opt-out
       submissionAccepted: true, // thank-you email is opt-out
@@ -22,6 +23,7 @@ describe("resolveEmailNotificationGates", () => {
       tradeRequestCadence: "5min",
       cardSubmissions: false,
       metaSubmissions: false,
+      storeClaims: false,
       groupJoinRequests: true,
       groupApprovals: true,
       submissionAccepted: true,

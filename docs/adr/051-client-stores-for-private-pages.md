@@ -1,11 +1,9 @@
 ---
-status: rejected
-date: 2026-11-06
+status: accepted
+date: 2026-12-23
 ---
 
 # ADR-051: Client Stores for Private Deck and Collection Pages
-
-> **Rejected 2026-11-06.** The sync engine was dropped. The stores described below are still in the code until it is removed.
 
 ## Context and Problem Statement
 
@@ -32,7 +30,7 @@ How do we let private pages read from the browser, give each entity one write pa
 
 ## Decision Outcome
 
-We implement option 1. Copies, collections, decks, deck cards and deck folders are query collections created per `(queryClient, userId)`. Route loaders preload them, private deck and collection routes drop to `ssr: false`, and pages read through `useLiveQuery` / `useLiveSuspenseQuery`. Every write goes through one module per entity that maps a transaction's mutations onto the bulk endpoints and returns `{ refetch: false }`, because the handler has already written the store. Creates carry a client-generated UUIDv7, and the API treats a repeated id from the same owner as the original create instead of a conflict.
+We implement option 1. Copies, collections, decks, deck cards and deck folders are query collections created per `(queryClient, userId)`. Route loaders preload them, private deck and collection routes drop to `ssr: false`, and pages read through `useLiveQuery` / `useLiveSuspenseQuery`. Every write goes through one module per entity that maps a transaction's mutations onto the bulk endpoints. Creates carry a client-generated UUIDv7, and the API treats a repeated id from the same owner as the original create instead of a conflict.
 
 Option 2 is where the code already was. It spreads the same reconciliation over every call site and still leaves temporary ids and refetch races to each site's own care. Option 3 was rejected on the project's standing no-service-worker position, and it would cache responses rather than give the page a queryable local store.
 
@@ -81,9 +79,9 @@ Every collection carries a ten minute `staleTime` and the same `gcTime`. Without
 
 ### Who writes synced state
 
-The adapter's own model is one writer: a handler persists, the collection refetches, and the fetch result is the only thing that writes synced rows. Direct writes (`writeUpsert` and friends with `{ refetch: false }`) are a documented escape hatch "for large datasets where refetching everything is too expensive", and they add a second writer, so we take them only where the read is expensive.
+The adapter's own model is one writer: a handler persists, the collection refetches, and the fetch result is the only thing that writes synced rows. Direct writes (`writeUpsert` and friends) are a documented escape hatch "for large datasets where refetching everything is too expensive", and they add a second writer, so we take them only where the read is expensive.
 
-Collections and deck folders are one small request each. They use the adapter's model unchanged: the handlers return nothing and the awaited refetch is the only writer. Copies and deck cards keep direct writes, because refetching either after every edit is the cost those writes exist to avoid. A direct write needs a sync session, so a write path starts the store's sync first when nothing has subscribed it yet; a mutation alone does not.
+Collections and deck folders are one small request each. They use the adapter's model unchanged: the handlers await `utils.refetch()`, and that refetch is the only writer. Copies, decks and deck cards use direct writes, because refetching them after every edit is the cost those writes exist to avoid. The library starts the store's sync session itself when a direct write lands on an idle store.
 
 On both paths, a completed transaction's rows stay visible until a sync commit touches their keys, so a read right after an awaited write sees the written value. Only the refetch or the direct write moves the server's row into the synced store.
 
@@ -99,7 +97,7 @@ The watermark is the server's, taken before the read so a write landing mid-read
 
 ### One write path
 
-Each entity has a `*-write.ts` module holding the only code that talks to its endpoints. A collection's `onInsert`, `onUpdate` and `onDelete` all call it, so a transaction that mixes kinds is one call. The handlers return `{ refetch: false }`: the handler has already written the store, and a refetch would only re-fetch what it just wrote. Writes that touch many rows are chunked, and a chunk that fails rolls its own rows back.
+Each entity has a `*-write.ts` module holding the only code that talks to its endpoints. A collection's `onInsert`, `onUpdate` and `onDelete` all call it, so a transaction that mixes kinds is one call. Writes that touch many rows are chunked, and a chunk that fails rolls its own rows back.
 
 ### Client ids and replay
 

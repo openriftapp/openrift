@@ -11,7 +11,10 @@ const initKey = ["init"] as const;
 const promosKey = ["promos"] as const;
 
 function makeClient() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    // Suspense floors staleTime at 1 s, so a slow run would refetch on mount.
+    defaultOptions: { queries: { retry: false, staleTime: "static" } },
+  });
   const invalidateSpy = vi.spyOn(client, "invalidateQueries");
   return { client, invalidateSpy };
 }

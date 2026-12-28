@@ -6,7 +6,7 @@ import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 
 import { keysetPage } from "../../../lib/keyset-cursor.js";
-import { perUserHourlyLimit } from "../../../middleware/user-rate-limit.js";
+import { mountPerUserHourlyLimit } from "../../../middleware/user-rate-limit.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
 import { orpcErrorResponse } from "../../../orpc/error-body.js";
@@ -155,11 +155,10 @@ export function mountMetaSubmissionsMiddleware(app: Hono<{ Variables: Variables 
   });
   app.use("/api/v1/meta/submissions", guard);
   app.use("/api/v1/meta/submissions/event-corrections", guard);
-  app.use(
+  mountPerUserHourlyLimit(
+    app,
     "/api/v1/meta/event-suggestions",
-    perUserHourlyLimit(
-      EVENT_SUGGESTIONS_PER_HOUR,
-      `You can suggest up to ${EVENT_SUGGESTIONS_PER_HOUR} events per hour. Please try again later.`,
-    ),
+    EVENT_SUGGESTIONS_PER_HOUR,
+    `You can suggest up to ${EVENT_SUGGESTIONS_PER_HOUR} events per hour. Please try again later.`,
   );
 }

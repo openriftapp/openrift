@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  classifyMetaEventTier,
-  countryFromAddress,
-  suggestTierForTemplateName,
-} from "./meta-event-classify.js";
+import { classifyMetaEventTier, suggestTierForTemplateName } from "./meta-event-classify.js";
 
 const FLOOR = 128;
 
@@ -84,45 +80,5 @@ describe("suggestTierForTemplateName", () => {
   it("suggests nothing for a name the rules do not recognize, or no name at all", () => {
     expect(suggestTierForTemplateName("Full Box Sealed")).toBeNull();
     expect(suggestTierForTemplateName(null)).toBeNull();
-  });
-});
-
-describe("countryFromAddress", () => {
-  it("reads a structured trailing ISO code", () => {
-    expect(countryFromAddress("General Luna Street, Dipolog City, IX, 7100, PH")).toBe("PH");
-    expect(countryFromAddress("199b, Jln PSK 5, Alor Setar, Kedah, 05400, MY")).toBe("MY");
-  });
-
-  it("rejects a bare state or province tail that collides with a country code", () => {
-    expect(countryFromAddress("123 Main St, Springfield, IL")).toBeNull();
-    expect(countryFromAddress("1500 J Street, Sacramento, CA")).toBeNull();
-    expect(countryFromAddress("801 16th Street, Denver, CO")).toBeNull();
-    expect(countryFromAddress("1500 J Street, Sacramento, CA 95814")).toBeNull();
-  });
-
-  it("rejects a two-letter tail that is not an assigned country code", () => {
-    expect(countryFromAddress("123 Main St, Springfield, 62704, ZZ")).toBeNull();
-  });
-
-  it("reads a trailing country name in the store's own language", () => {
-    expect(countryFromAddress("Bahnhofstraße 4, 23795 Bad Segeberg, Germany")).toBe("DE");
-    expect(countryFromAddress("Hauptplatz 1, 8010 Graz, Österreich")).toBe("AT");
-    expect(countryFromAddress("Rua Alegre 10, São Paulo, Brasil")).toBe("BR");
-    expect(countryFromAddress("Via Roma 1, 16121 Genova, Italia")).toBe("IT");
-  });
-
-  it("strips trailing postal digits before matching the name", () => {
-    expect(countryFromAddress("865 Mountbatten Rd, Singapore 437844")).toBe("SG");
-    expect(countryFromAddress("33F Triton Drive, Rosedale, Auckland 0632, New Zealand")).toBe("NZ");
-  });
-
-  it("requires a word boundary before the matched name", () => {
-    expect(countryFromAddress("Via Giardini 5, Ragusa")).toBeNull();
-  });
-
-  it("returns null for a null or unparseable address", () => {
-    expect(countryFromAddress(null)).toBeNull();
-    expect(countryFromAddress("Somewhere on Runeterra")).toBeNull();
-    expect(countryFromAddress("")).toBeNull();
   });
 });

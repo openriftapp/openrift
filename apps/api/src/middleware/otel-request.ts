@@ -14,8 +14,8 @@ import {
   ATTR_URL_PATH,
 } from "@opentelemetry/semantic-conventions";
 import type { MiddlewareHandler } from "hono";
-import { routePath } from "hono/route";
 
+import { matchedRoutePath } from "../lib/matched-route-path.js";
 import type { Variables } from "../types.js";
 
 const tracer = trace.getTracer("openrift-api/http");
@@ -31,9 +31,9 @@ export const otelRequestMiddleware: MiddlewareHandler<{ Variables: Variables }> 
 ) => {
   // A route containing "*" is a wildcard mount, not a real match, except
   // better-auth's, whose bounded and stable endpoint set is kept as-is.
-  const matched = routePath(c, -1);
+  const matched = matchedRoutePath(c);
   let route: string;
-  if (matched && !matched.includes("*")) {
+  if (!matched.includes("*")) {
     route = matched;
   } else if (c.req.path.startsWith("/api/auth/")) {
     route = c.req.path;

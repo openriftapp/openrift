@@ -156,6 +156,44 @@ describe.skipIf(!ctx)("playriftboundEventsRepo", () => {
     expect(stored).toEqual({ city: "Bandle City", latitude: 52.37, longitude: 9.73 });
   });
 
+  it("queues an organizer until its contact is stored, and keeps that contact later", async () => {
+    const now = new Date("2026-10-18T12:00:00Z");
+    const later = new Date("2026-10-18T13:00:00Z");
+    const contact = {
+      googlePlaceId: "place-1",
+      website: "https://bandle.example/",
+      email: "info@bandle.example",
+      phone: "+49 511 1",
+    };
+    const stored = () =>
+      db
+        .selectFrom("playriftboundOrganizers")
+        .select(["googlePlaceId", "website", "email", "phone"])
+        .where("id", "=", ORGANIZER_ID)
+        .executeTakeFirstOrThrow();
+    expect(await repo.organizersDueForContact(now, 100_000)).toContain(ORGANIZER_ID);
+
+    await repo.setOrganizerContact(ORGANIZER_ID, contact, later);
+    expect(await stored()).toEqual(contact);
+    expect(await repo.organizersDueForContact(now, 100_000)).not.toContain(ORGANIZER_ID);
+    expect(await repo.organizersDueForContact(later, 100_000)).toContain(ORGANIZER_ID);
+
+    await repo.deferOrganizerContact(ORGANIZER_ID, new Date("2026-10-25T12:00:00Z"));
+    await repo.upsertOrganizers([
+      {
+        id: ORGANIZER_ID,
+        name: "PRI Bandle City Games",
+        city: "Bandle City",
+        adminArea: "BC",
+        address: "2 Yordle Lane",
+        latitude: 52.37,
+        longitude: 9.73,
+      },
+    ]);
+    expect(await stored()).toEqual(contact);
+    expect(await repo.organizersDueForContact(later, 100_000)).not.toContain(ORGANIZER_ID);
+  });
+
   it("inserts a new row, then costs an unchanged one only a last-seen write", async () => {
     const first = await repo.upsertBatch([row()], SEEN);
     const later = new Date(SEEN.getTime() + 60_000);

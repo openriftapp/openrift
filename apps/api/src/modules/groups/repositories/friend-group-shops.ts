@@ -1,30 +1,30 @@
-import type { GroupShopSource } from "@openrift/shared/group-shops";
 import type { Kysely, SqlBool } from "kysely";
-import { expressionBuilder, sql } from "kysely";
+import { sql } from "kysely";
 
 import type { Database } from "../../../db/tables.js";
 import { containsPattern } from "../../../lib/like-pattern.js";
 import { lockKey } from "../../../repositories/query-helpers.js";
+import {
+  ALSO_ON_PLAYRIFTBOUND,
+  HIDES_ADDRESS,
+  PUBLIC_LOCATION,
+} from "../../../repositories/store-events.js";
+
+export type ShopEventSource = "uvsgames" | "playriftbound";
 
 export interface GroupShopRow {
-  source: GroupShopSource;
   storeId: string;
+  storeSlug: string | null;
   name: string;
   location: string | null;
   upcomingCount: number;
   nextEventAt: Date | null;
 }
 
-export interface ShopSearchRow {
-  source: GroupShopSource;
-  storeId: string;
-  name: string;
-  location: string | null;
-  upcomingCount: number;
-}
+export type ShopSearchRow = Omit<GroupShopRow, "nextEventAt" | "storeSlug">;
 
 export interface ShopEventRow {
-  source: GroupShopSource;
+  source: ShopEventSource;
   externalId: string;
   name: string;
   startAt: Date;
@@ -35,7 +35,7 @@ export interface ShopEventRow {
 }
 
 export interface ShopFeedEventRow {
-  source: GroupShopSource;
+  source: ShopEventSource;
   externalId: string;
   name: string;
   startAt: Date;
@@ -47,180 +47,23 @@ export interface ShopFeedEventRow {
 
 const SEARCH_LIMIT = 20;
 
-function byName<T extends { name: string }>(a: T, b: T): number {
-  return a.name.localeCompare(b.name);
-}
-
 function byStart<T extends { startAt: Date; externalId: string }>(a: T, b: T): number {
   return a.startAt.getTime() - b.startAt.getTime() || a.externalId.localeCompare(b.externalId);
 }
 
-function storeSubqueries() {
-  return expressionBuilder<Database, never>();
-}
-
-/**
- * The uvsgames store record carries no address, only each event row does, so
- * a uvsgames shop's address is read off its newest listing.
- */
-function latestUvsgamesLocation() {
-  return storeSubqueries()
-    .selectFrom("uvsgamesEvents as le")
-    .select("le.location")
-    .where("le.storeId", "=", sql<number>`${sql.ref("s.id")}`)
-    .where("le.location", "is not", null)
-    .orderBy("le.startAt", "desc")
-    .limit(1)
-    .as("location");
-}
-
-function upcomingUvsgamesCount() {
-  return storeSubqueries()
-    .selectFrom("uvsgamesEvents as ce")
-    .select((inner) => inner.fn.countAll<string>().as("value"))
-    .where("ce.storeId", "=", sql<number>`${sql.ref("s.id")}`)
-    .where(sql<SqlBool>`ce.start_at >= now() and ce.missing_since is null`)
-    .as("upcomingCount");
-}
-
-function upcomingPlayriftboundCount() {
-  return storeSubqueries()
-    .selectFrom("playriftboundEvents as ce")
-    .select((inner) => inner.fn.countAll<string>().as("value"))
-    .where("ce.organizerId", "=", sql<string>`${sql.ref("o.id")}`)
-    .where(sql<SqlBool>`ce.start_at >= now() and ce.missing_since is null`)
-    .as("upcomingCount");
-}
+/** Every listed event ahead, with its store, on every platform. */
+const UPCOMING = sql<{ storeId: string; startAt: Date }>`(
+  select us.store_id, e.start_at
+    from uvsgames_events e join uvsgames_stores us on us.id = e.store_id
+   where e.start_at >= now() and e.missing_since is null and not ${ALSO_ON_PLAYRIFTBOUND}
+  union all
+  select o.store_id, e.start_at
+    from playriftbound_events e join playriftbound_organizers o on o.id = e.organizer_id
+   where e.start_at >= now() and e.missing_since is null and e.is_listed
+)`;
 
 export function friendGroupShopsRepo(db: Kysely<Database>) {
-  async function listUvsgamesShops(groupId: string): Promise<GroupShopRow[]> {
-    const rows = await db
-      .selectFrom("friendGroupUvsgamesShops as fgs")
-      .innerJoin("uvsgamesStores as s", "s.id", "fgs.uvsgamesStoreId")
-      .select((eb) => [
-        "s.id as storeId",
-        "s.name as name",
-        latestUvsgamesLocation(),
-        upcomingUvsgamesCount(),
-        eb
-          .selectFrom("uvsgamesEvents as ne")
-          .select((inner) => inner.fn.min<Date | null>("ne.startAt").as("value"))
-          .whereRef("ne.storeId", "=", "s.id")
-          .where(sql<SqlBool>`ne.start_at >= now() and ne.missing_since is null`)
-          .as("nextEventAt"),
-      ])
-      .where("fgs.groupId", "=", groupId)
-      .execute();
-    return rows.map((row) => ({
-      source: "uvsgames" as const,
-      storeId: String(row.storeId),
-      name: row.name,
-      location: row.location ?? null,
-      upcomingCount: Number(row.upcomingCount ?? 0),
-      nextEventAt: row.nextEventAt ?? null,
-    }));
-  }
-
-  async function listPlayriftboundShops(groupId: string): Promise<GroupShopRow[]> {
-    const rows = await db
-      .selectFrom("friendGroupPlayriftboundShops as fgs")
-      .innerJoin("playriftboundOrganizers as o", "o.id", "fgs.organizerId")
-      .select((eb) => [
-        "o.id as storeId",
-        "o.name as name",
-        "o.address as location",
-        upcomingPlayriftboundCount(),
-        eb
-          .selectFrom("playriftboundEvents as ne")
-          .select((inner) => inner.fn.min<Date | null>("ne.startAt").as("value"))
-          .whereRef("ne.organizerId", "=", "o.id")
-          .where(sql<SqlBool>`ne.start_at >= now() and ne.missing_since is null`)
-          .as("nextEventAt"),
-      ])
-      .where("fgs.groupId", "=", groupId)
-      .execute();
-    return rows.map((row) => ({
-      source: "playriftbound" as const,
-      storeId: row.storeId,
-      name: row.name,
-      location: row.location,
-      upcomingCount: Number(row.upcomingCount ?? 0),
-      nextEventAt: row.nextEventAt ?? null,
-    }));
-  }
-
-  /** Returns only shops with an upcoming Riftbound event listed. */
-  async function searchUvsgamesShops(pattern: string): Promise<ShopSearchRow[]> {
-    const rows = await db
-      .selectFrom("uvsgamesStores as s")
-      .select([
-        "s.id as storeId",
-        "s.name as name",
-        latestUvsgamesLocation(),
-        upcomingUvsgamesCount(),
-      ])
-      .where((eb) =>
-        eb.exists(
-          eb
-            .selectFrom("uvsgamesEvents as me")
-            .select("me.externalId")
-            .whereRef("me.storeId", "=", "s.id")
-            .where(sql<SqlBool>`me.start_at >= now() and me.missing_since is null`)
-            .where((inner) =>
-              inner.or([inner("s.name", "ilike", pattern), inner("me.location", "ilike", pattern)]),
-            ),
-        ),
-      )
-      .orderBy("s.name", "asc")
-      .limit(SEARCH_LIMIT)
-      .execute();
-    return rows.map((row) => ({
-      source: "uvsgames" as const,
-      storeId: String(row.storeId),
-      name: row.name,
-      location: row.location ?? null,
-      upcomingCount: Number(row.upcomingCount ?? 0),
-    }));
-  }
-
-  async function searchPlayriftboundShops(pattern: string): Promise<ShopSearchRow[]> {
-    const rows = await db
-      .selectFrom("playriftboundOrganizers as o")
-      .select([
-        "o.id as storeId",
-        "o.name as name",
-        "o.address as location",
-        upcomingPlayriftboundCount(),
-      ])
-      .where((eb) =>
-        eb.or([
-          eb("o.name", "ilike", pattern),
-          eb("o.city", "ilike", pattern),
-          eb("o.address", "ilike", pattern),
-        ]),
-      )
-      .where((eb) =>
-        eb.exists(
-          eb
-            .selectFrom("playriftboundEvents as me")
-            .select("me.tournamentId")
-            .whereRef("me.organizerId", "=", "o.id")
-            .where(sql<SqlBool>`me.start_at >= now() and me.missing_since is null`),
-        ),
-      )
-      .orderBy("o.name", "asc")
-      .limit(SEARCH_LIMIT)
-      .execute();
-    return rows.map((row) => ({
-      source: "playriftbound" as const,
-      storeId: row.storeId,
-      name: row.name,
-      location: row.location,
-      upcomingCount: Number(row.upcomingCount ?? 0),
-    }));
-  }
-
-  /** Both sources' events from `pastDays` back; `horizonDays` bounds the future, if given. */
+  /** Both platforms' events from `pastDays` back; `horizonDays` bounds the future, if given. */
   async function listGroupEvents(
     groupId: string,
     pastDays: number,
@@ -232,9 +75,10 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
         : sql<SqlBool>`e.start_at < now() + make_interval(days => ${horizonDays})`;
     const [uvsgames, playriftbound] = await Promise.all([
       db
-        .selectFrom("friendGroupUvsgamesShops as fgs")
-        .innerJoin("uvsgamesStores as s", "s.id", "fgs.uvsgamesStoreId")
-        .innerJoin("uvsgamesEvents as e", "e.storeId", "s.id")
+        .selectFrom("friendGroupShops as fgs")
+        .innerJoin("stores as s", "s.id", "fgs.storeId")
+        .innerJoin("uvsgamesStores as us", "us.storeId", "s.id")
+        .innerJoin("uvsgamesEvents as e", "e.storeId", "us.id")
         .select([
           "e.externalId as externalId",
           "e.name as name",
@@ -242,39 +86,42 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
           "e.endAtEstimate as endAtEstimate",
           "s.id as storeId",
           "s.name as storeName",
-          "e.location as location",
+          sql<string | null>`case when ${HIDES_ADDRESS} then s.city else e.location end`.as(
+            "location",
+          ),
           "e.eventFormat as eventFormat",
         ])
         .where("fgs.groupId", "=", groupId)
         .where("e.missingSince", "is", null)
+        .where(sql<SqlBool>`not ${ALSO_ON_PLAYRIFTBOUND}`)
         .where(sql<SqlBool>`e.start_at >= now() - make_interval(days => ${pastDays})`)
         .where(future)
         .execute(),
       db
-        .selectFrom("friendGroupPlayriftboundShops as fgs")
-        .innerJoin("playriftboundOrganizers as o", "o.id", "fgs.organizerId")
+        .selectFrom("friendGroupShops as fgs")
+        .innerJoin("stores as s", "s.id", "fgs.storeId")
+        .innerJoin("playriftboundOrganizers as o", "o.storeId", "s.id")
         .innerJoin("playriftboundEvents as e", "e.organizerId", "o.id")
         .select([
           "e.tournamentId as externalId",
           "e.name as name",
           "e.startAt as startAt",
-          "o.id as storeId",
-          "o.name as storeName",
-          "o.address as location",
+          "s.id as storeId",
+          "s.name as storeName",
+          sql<string | null>`case when ${HIDES_ADDRESS} then s.city else o.address end`.as(
+            "location",
+          ),
           "e.format as eventFormat",
         ])
         .where("fgs.groupId", "=", groupId)
         .where("e.missingSince", "is", null)
+        .where("e.isListed", "=", true)
         .where(sql<SqlBool>`e.start_at >= now() - make_interval(days => ${pastDays})`)
         .where(future)
         .execute(),
     ]);
     return [
-      ...uvsgames.map((row) => ({
-        ...row,
-        source: "uvsgames" as const,
-        storeId: String(row.storeId),
-      })),
+      ...uvsgames.map((row) => ({ ...row, source: "uvsgames" as const })),
       ...playriftbound.map((row) => ({
         ...row,
         source: "playriftbound" as const,
@@ -284,12 +131,24 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
   }
 
   return {
-    async listShops(groupId: string): Promise<GroupShopRow[]> {
-      const [uvsgames, playriftbound] = await Promise.all([
-        listUvsgamesShops(groupId),
-        listPlayriftboundShops(groupId),
-      ]);
-      return [...uvsgames, ...playriftbound].toSorted(byName);
+    listShops(groupId: string): Promise<GroupShopRow[]> {
+      return db
+        .selectFrom("friendGroupShops as fgs")
+        .innerJoin("stores as s", "s.id", "fgs.storeId")
+        .leftJoin(UPCOMING.as("u"), "u.storeId", "s.id")
+        .select((eb) => [
+          "s.id as storeId",
+          sql<string | null>`case when s.is_hidden then null else s.slug end`.as("storeSlug"),
+          "s.name as name",
+          PUBLIC_LOCATION.as("location"),
+          sql<number>`count(u.start_at)::int`.as("upcomingCount"),
+          eb.fn.min<Date | null>("u.startAt").as("nextEventAt"),
+        ])
+        .where("fgs.groupId", "=", groupId)
+        .groupBy("s.id")
+        .orderBy(sql`lower(s.name)`)
+        .orderBy("s.id")
+        .execute();
     },
 
     /** Call inside a transaction. */
@@ -298,85 +157,81 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
     },
 
     async countShops(groupId: string): Promise<number> {
-      const [uvsgames, playriftbound] = await Promise.all([
-        db
-          .selectFrom("friendGroupUvsgamesShops")
-          .select((eb) => eb.fn.countAll<string>().as("total"))
-          .where("groupId", "=", groupId)
-          .executeTakeFirstOrThrow(),
-        db
-          .selectFrom("friendGroupPlayriftboundShops")
-          .select((eb) => eb.fn.countAll<string>().as("total"))
-          .where("groupId", "=", groupId)
-          .executeTakeFirstOrThrow(),
-      ]);
-      return Number(uvsgames.total) + Number(playriftbound.total);
+      const row = await db
+        .selectFrom("friendGroupShops")
+        .select((eb) => eb.fn.countAll<string>().as("total"))
+        .where("groupId", "=", groupId)
+        .executeTakeFirstOrThrow();
+      return Number(row.total);
     },
 
-    async searchShops(term: string): Promise<ShopSearchRow[]> {
+    /** Only shops with an upcoming Riftbound event listed, by the name either platform gives them. */
+    searchShops(term: string): Promise<ShopSearchRow[]> {
       const pattern = containsPattern(term.trim());
-      const [uvsgames, playriftbound] = await Promise.all([
-        searchUvsgamesShops(pattern),
-        searchPlayriftboundShops(pattern),
-      ]);
-      return [...uvsgames, ...playriftbound].toSorted(byName).slice(0, SEARCH_LIMIT);
-    },
-
-    async linkShop(values: {
-      groupId: string;
-      source: GroupShopSource;
-      storeId: string;
-    }): Promise<void> {
-      if (values.source === "playriftbound") {
-        await db
-          .insertInto("friendGroupPlayriftboundShops")
-          .values({
-            groupId: values.groupId,
-            organizerId: values.storeId,
-          })
-          .onConflict((oc) => oc.columns(["groupId", "organizerId"]).doNothing())
-          .execute();
-        return;
-      }
-      await db
-        .insertInto("friendGroupUvsgamesShops")
-        .values({
-          groupId: values.groupId,
-          uvsgamesStoreId: Number(values.storeId),
-        })
-        .onConflict((oc) => oc.columns(["groupId", "uvsgamesStoreId"]).doNothing())
+      return db
+        .selectFrom("stores as s")
+        .innerJoin(UPCOMING.as("u"), "u.storeId", "s.id")
+        .select([
+          "s.id as storeId",
+          "s.name as name",
+          PUBLIC_LOCATION.as("location"),
+          sql<number>`count(*)::int`.as("upcomingCount"),
+        ])
+        .where("s.isHidden", "=", false)
+        .where((eb) =>
+          eb.or([
+            eb("s.name", "ilike", pattern),
+            eb("s.city", "ilike", pattern),
+            eb.and([eb("s.isAddressHidden", "=", false), eb("s.address", "ilike", pattern)]),
+            eb(
+              "s.id",
+              "in",
+              eb
+                .selectFrom("uvsgamesStores as r")
+                .select("r.storeId")
+                .where("r.name", "ilike", pattern),
+            ),
+            eb(
+              "s.id",
+              "in",
+              eb
+                .selectFrom("playriftboundOrganizers as r")
+                .select("r.storeId")
+                .where("r.name", "ilike", pattern),
+            ),
+          ]),
+        )
+        .groupBy("s.id")
+        .orderBy(sql`lower(s.name)`)
+        .orderBy("s.id")
+        .limit(SEARCH_LIMIT)
         .execute();
     },
 
-    async unlinkShop(groupId: string, source: GroupShopSource, storeId: string): Promise<boolean> {
-      const result =
-        source === "playriftbound"
-          ? await db
-              .deleteFrom("friendGroupPlayriftboundShops")
-              .where("groupId", "=", groupId)
-              .where("organizerId", "=", storeId)
-              .executeTakeFirst()
-          : await db
-              .deleteFrom("friendGroupUvsgamesShops")
-              .where("groupId", "=", groupId)
-              .where("uvsgamesStoreId", "=", Number(storeId))
-              .executeTakeFirst();
+    async linkShop(values: { groupId: string; storeId: string }): Promise<void> {
+      await db
+        .insertInto("friendGroupShops")
+        .values(values)
+        .onConflict((oc) => oc.columns(["groupId", "storeId"]).doNothing())
+        .execute();
+    },
+
+    async unlinkShop(groupId: string, storeId: string): Promise<boolean> {
+      const result = await db
+        .deleteFrom("friendGroupShops")
+        .where("groupId", "=", groupId)
+        .where("storeId", "=", storeId)
+        .executeTakeFirst();
       return result.numDeletedRows > 0n;
     },
 
-    async storeExists(source: GroupShopSource, storeId: string): Promise<boolean> {
-      const row =
-        source === "playriftbound"
-          ? await db
-              .selectFrom("playriftboundOrganizers")
-              .select("id")
-              .where("id", "=", storeId)
-              .executeTakeFirst()
-          : await db
-              .selectFrom("uvsgamesStores")
-              .select("id")
-              .where("id", "=", Number(storeId))
-              .executeTakeFirst();
+    async storeExists(storeId: string): Promise<boolean> {
+      const row = await db
+        .selectFrom("stores")
+        .select("id")
+        .where("id", "=", storeId)
+        .where("isHidden", "=", false)
+        .executeTakeFirst();
       return row !== undefined;
     },
 
@@ -395,9 +250,10 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
     /** uvsgames only: it feeds the suggestions for linking a tournament to its uvsgames event. */
     async listEventsBetween(groupId: string, from: Date, to: Date): Promise<ShopEventRow[]> {
       const rows = await db
-        .selectFrom("friendGroupUvsgamesShops as fgs")
-        .innerJoin("uvsgamesStores as s", "s.id", "fgs.uvsgamesStoreId")
-        .innerJoin("uvsgamesEvents as e", "e.storeId", "s.id")
+        .selectFrom("friendGroupShops as fgs")
+        .innerJoin("stores as s", "s.id", "fgs.storeId")
+        .innerJoin("uvsgamesStores as us", "us.storeId", "s.id")
+        .innerJoin("uvsgamesEvents as e", "e.storeId", "us.id")
         .select([
           "e.externalId as externalId",
           "e.name as name",
@@ -412,11 +268,7 @@ export function friendGroupShopsRepo(db: Kysely<Database>) {
         .orderBy("e.startAt", "asc")
         .orderBy("e.externalId", "asc")
         .execute();
-      return rows.map((row) => ({
-        ...row,
-        source: "uvsgames" as const,
-        storeId: String(row.storeId),
-      }));
+      return rows.map((row) => ({ ...row, source: "uvsgames" as const }));
     },
   };
 }

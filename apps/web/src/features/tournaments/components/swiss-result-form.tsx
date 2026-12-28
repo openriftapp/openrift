@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
 import { ChangedRemotelyNotice } from "@/features/tournaments/components/pod-result-form";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { useResultBaseline } from "@/features/tournaments/hooks/use-result-baseline";
 import { participantName } from "@/features/tournaments/lib/participant-name";
 import type {

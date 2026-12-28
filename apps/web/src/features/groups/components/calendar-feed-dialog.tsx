@@ -1,11 +1,11 @@
 import type { FriendGroupCalendarFeedKind } from "@openrift/shared/types/api/friend-group";
-import { CalendarPlusIcon, ExternalLinkIcon } from "lucide-react";
+import { CalendarPlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { CalendarSubscribeLinks } from "@/components/calendar-subscribe-links";
 import { PageTopBarButton } from "@/components/layout/page-top-bar";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { CopyField } from "@/components/ui/copy-field";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogCancel,
@@ -15,18 +15,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ExternalAnchor } from "@/components/ui/external-anchor";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useDisableFriendGroupCalendarFeed,
   useEnableFriendGroupCalendarFeed,
   useFriendGroupCalendarFeeds,
 } from "@/features/groups/hooks/use-friend-group-calendar-feeds";
-import {
-  calendarFeedUrl,
-  googleCalendarSubscribeUrl,
-  webcalUrl,
-} from "@/features/groups/lib/calendar-feed-links";
+import { calendarFeedUrl } from "@/features/groups/lib/calendar-feed-links";
 import { getSiteUrl } from "@/lib/site-config";
 import { m } from "@/paraglide/messages.js";
 
@@ -65,7 +60,12 @@ function CalendarFeedDialogBody({ slug, kind }: CalendarFeedProps) {
   } else if (feedUrl === null) {
     content = <p className="text-muted-foreground">{m.groups_calendar_feed_off_note()}</p>;
   } else {
-    content = <CalendarFeedLink feedUrl={feedUrl} />;
+    content = (
+      <div className="flex flex-col gap-3">
+        <CalendarSubscribeLinks feedUrl={feedUrl} />
+        <p className="text-muted-foreground">{m.groups_calendar_feed_on_note()}</p>
+      </div>
+    );
   }
 
   return (
@@ -104,27 +104,5 @@ function CalendarFeedDialogBody({ slug, kind }: CalendarFeedProps) {
         )}
       </DialogFooter>
     </>
-  );
-}
-
-function CalendarFeedLink({ feedUrl }: { feedUrl: string }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <CopyField value={feedUrl} aria-label={m.groups_calendar_feed_url_label()} mono />
-      <div className="flex flex-wrap gap-2">
-        <a href={webcalUrl(feedUrl)} className={buttonVariants({ variant: "outline" })}>
-          <CalendarPlusIcon />
-          {m.groups_calendar_feed_open_app()}
-        </a>
-        <ExternalAnchor
-          href={googleCalendarSubscribeUrl(feedUrl)}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          <ExternalLinkIcon />
-          {m.groups_calendar_feed_google()}
-        </ExternalAnchor>
-      </div>
-      <p className="text-muted-foreground">{m.groups_calendar_feed_on_note()}</p>
-    </div>
   );
 }

@@ -104,14 +104,19 @@ function createCtGet(
   authHeaders: Record<string, string>,
   spacingMs: number,
 ): CtGet {
-  let nextStartAt = 0;
-  return async <T>(url: string) => {
-    const now = Date.now();
-    const startAt = Math.max(now, nextStartAt);
-    nextStartAt = startAt + spacingMs;
-    if (startAt > now) {
-      await sleep(startAt - now);
+  let lastStartAt = Number.NEGATIVE_INFINITY;
+  let turn: Promise<void> = Promise.resolve();
+  async function waitForTurn(previous: Promise<void>): Promise<void> {
+    await previous;
+    const wait = lastStartAt + spacingMs - Date.now();
+    if (wait > 0) {
+      await sleep(wait);
     }
+    lastStartAt = Date.now();
+  }
+  return async <T>(url: string) => {
+    turn = waitForTurn(turn);
+    await turn;
     const { data } = await fetchJson<T>(fetchFn, url, {
       headers: { ...authHeaders, Accept: "application/json" },
       timeoutMs: FETCH_TIMEOUT_MS,

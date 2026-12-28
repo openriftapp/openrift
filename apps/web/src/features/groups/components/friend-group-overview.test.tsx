@@ -232,12 +232,12 @@ describe("OverviewContent shop rail", () => {
     externalId: "9911",
     name: "Nexus Night",
     startAt: "2026-09-11T15:00:00.000Z",
-    shopKey: "uvsgames:42",
+    storeId: "uvsgames:42",
     storeName: "FUNtainment Berlin",
     eventFormat: "Constructed",
     url: "https://locator.riftbound.uvsgames.com/events/9911",
   };
-  const shops = [{ shopKey: "uvsgames:42", name: "FUNtainment Berlin" }];
+  const shops = [{ storeId: "uvsgames:42", name: "FUNtainment Berlin" }];
 
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -271,18 +271,18 @@ describe("OverviewContent shop rail", () => {
     };
     renderOverview("member");
     expect(screen.queryByText("Last Week Night")).toBeNull();
-    expect(screen.getByText(/Nothing listed at your shops in the next 14 days/u)).toBeVisible();
+    expect(screen.getByText(/Nothing listed at your stores in the next 14 days/u)).toBeVisible();
   });
 
   it("says so when the linked shops have nothing coming up", () => {
     currentShopEvents = { items: [], shops, horizonDays: 14, pastDays: 30 };
     renderOverview("member");
-    expect(screen.getByText(/Nothing listed at your shops in the next 14 days/u)).toBeVisible();
+    expect(screen.getByText(/Nothing listed at your stores in the next 14 days/u)).toBeVisible();
   });
 
   it("nudges an admin to link the first shop", () => {
     renderOverview("owner");
-    expect(screen.getByRole("link", { name: /Link a shop/u })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Link a store/u })).toHaveAttribute(
       "href",
       "/groups/bothfeld/manage",
     );
@@ -290,8 +290,8 @@ describe("OverviewContent shop rail", () => {
 
   it("hides the rail from a member while no shop is linked", () => {
     renderOverview("member");
-    expect(screen.queryByText(/No shop linked yet/u)).toBeNull();
-    expect(screen.queryByText(/Next at your shops/u)).toBeNull();
+    expect(screen.queryByText(/No store linked yet/u)).toBeNull();
+    expect(screen.queryByText(/Next at your stores/u)).toBeNull();
   });
 });
 

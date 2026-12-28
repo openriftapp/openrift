@@ -1,3 +1,5 @@
+import type * as TimersPromises from "node:timers/promises";
+
 import type { Logger } from "@openrift/shared/logger";
 import type { MockInstance } from "vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +11,17 @@ import { refreshCardtraderPrices } from "./cardtrader.js";
 import * as logMod from "./log.js";
 import type { UpsertCounts } from "./types.js";
 import * as upsertMod from "./upsert.js";
+
+const sleepOvershootMs = vi.hoisted((): number[] => []);
+
+vi.mock("node:timers/promises", async (importOriginal) => {
+  const actual = await importOriginal<typeof TimersPromises>();
+  return {
+    ...actual,
+    setTimeout: (ms?: number, ...rest: unknown[]) =>
+      actual.setTimeout((ms ?? 0) + (sleepOvershootMs.shift() ?? 0), ...rest),
+  };
+});
 
 /** The `globalThis.fetch` spy these tests drive, typed so `mock.calls` indexes. */
 type FetchSpy = MockInstance<typeof globalThis.fetch>;
@@ -859,7 +872,8 @@ describe("refreshCardtraderPrices", () => {
       ).resolves.toBeDefined();
     });
 
-    it("starts consecutive requests at least the spacing apart", async () => {
+    it("starts each request at least the spacing after the previous one, even when a timer fires late", async () => {
+      sleepOvershootMs.push(30);
       const { repos } = createMockRepos();
       const { log } = makeMockLogger();
       setupMockFetch(fetchSpy, {

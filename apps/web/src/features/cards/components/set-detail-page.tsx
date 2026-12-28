@@ -1,4 +1,5 @@
 import { imageUrl } from "@openrift/shared/image-url";
+import { EMPTY_PRICE_LOOKUP } from "@openrift/shared/price-lookup";
 import { deduplicateByCard } from "@openrift/shared/printing-select";
 import { countPrintings, sideKey } from "@openrift/shared/printing-side";
 import type { Printing } from "@openrift/shared/types/catalog";
@@ -16,11 +17,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TextLink } from "@/components/ui/text-link";
 import { CardGridSkeleton } from "@/features/cards/components/card-grid-skeleton";
 import { CardThumbnail } from "@/features/cards/components/card-thumbnail";
-import { useCardThumbnailDisplay } from "@/features/cards/hooks/use-card-thumbnail-display";
+import { useCardThumbnailDisplayWith } from "@/features/cards/hooks/use-card-thumbnail-display";
+import { usePricesOnDemand } from "@/features/cards/hooks/use-prices";
 import { publicSetDetailQueryOptions } from "@/features/cards/lib/public-sets-queries";
 import { setReleaseSentence } from "@/features/cards/lib/set-hero-copy";
 import { useEffectiveLanguageOrder } from "@/hooks/use-effective-language-order";
 import { useLanguageLabels } from "@/hooks/use-enums";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { cn, PAGE_PADDING_NO_TOP } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 import { useDisplayStore } from "@/stores/display-store";
@@ -40,7 +43,9 @@ export function SetDetailPage() {
   const navigate = useNavigate();
   const router = useRouter();
   const showImages = useDisplayStore((s) => s.showImages);
-  const display = useCardThumbnailDisplay();
+  const hydrated = useHydrated();
+  // Read after hydration so the price map stays out of the server-rendered HTML.
+  const display = useCardThumbnailDisplayWith(usePricesOnDemand(hydrated) ?? EMPTY_PRICE_LOOKUP);
   const effectiveLanguageOrder = useEffectiveLanguageOrder();
   const languageLabels = useLanguageLabels();
 

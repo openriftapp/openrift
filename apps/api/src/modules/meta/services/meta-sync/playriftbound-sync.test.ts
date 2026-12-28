@@ -15,6 +15,7 @@ import {
   PlayriftboundRefusedError,
   PlayriftboundUnavailableError,
 } from "./playriftbound-client.js";
+import { readOrganizerContacts } from "./playriftbound-contacts.js";
 import type { PlayriftboundDeepFetchResult } from "./playriftbound-deep-fetch.js";
 import {
   playriftboundDeepFetch,
@@ -34,6 +35,10 @@ vi.mock("./playriftbound-accept.js", () => ({
   autoAcceptPlayriftboundEvents: vi.fn(() =>
     Promise.resolve({ considered: 0, accepted: 0, held: 0, failed: 0, errors: [] }),
   ),
+}));
+
+vi.mock("./playriftbound-contacts.js", () => ({
+  readOrganizerContacts: vi.fn(() => Promise.resolve({ read: 0, block: null })),
 }));
 
 vi.mock("./playriftbound-deep-fetch.js", () => ({
@@ -263,7 +268,7 @@ describe("syncPlayriftboundCatalog", () => {
           };
         }
         return {
-          nodes: [node("3", "2026-10-25T15:00:00Z"), node("4", "2027-03-01T15:00:00Z")],
+          nodes: [node("3", "2027-01-20T15:00:00Z"), node("4", "2027-03-01T15:00:00Z")],
           next: "c2",
         };
       },
@@ -289,7 +294,7 @@ describe("syncPlayriftboundCatalog", () => {
     expect(clean.missing).toEqual([
       {
         from: new Date(NOW.getTime() - 7 * DAY_MS),
-        to: new Date(NOW.getTime() + 14 * DAY_MS),
+        to: new Date(NOW.getTime() + 120 * DAY_MS),
         seenBefore: NOW,
         at: NOW,
       },
@@ -349,6 +354,53 @@ describe("syncPlayriftboundCatalog", () => {
     expect(readPlayriftboundDeckSubmission).toHaveBeenCalledTimes(1);
     expect(result.blocked).toBe(true);
     expect(result.blockedUntil).toBe(new Date(NOW.getTime() + 6 * HOUR_MS).toISOString());
+  });
+
+  it("cools down when the contact reads hit a block", async () => {
+    vi.mocked(readPlayriftboundDeckSubmission).mockReset().mockResolvedValue(true);
+    vi.mocked(readOrganizerContacts).mockResolvedValueOnce({
+      read: 3,
+      block: new PlayriftboundBlockedError("https://source.invalid/api/gql", "HTTP 403"),
+    });
+    const { deps } = fakeDeps({ organizers: [HANNOVER] });
+    const result = await syncPlayriftboundCatalog(deps);
+    expect(result.contactsRead).toBe(3);
+    expect(result.blockedUntil).toBe(new Date(NOW.getTime() + 6 * HOUR_MS).toISOString());
+  });
+
+  it("lets the contact reads run until the request budget is spent", async () => {
+    let allowed: boolean[] = [];
+    const { deps } = fakeDeps({ organizers: [HANNOVER] });
+    vi.mocked(readOrganizerContacts).mockImplementationOnce((given, _errors, mayContinue) => {
+      const before = mayContinue();
+      Object.defineProperty(given.client, "requests", { value: 6000 });
+      allowed = [before, mayContinue()];
+      return Promise.resolve({ read: 1, block: null });
+    });
+    const result = await syncPlayriftboundCatalog(deps);
+    expect(allowed).toEqual([true, false]);
+    expect(isPlayriftboundSyncNoop(result)).toBe(false);
+  });
+
+  it("skips the contact reads while the source is unavailable", async () => {
+    vi.mocked(readOrganizerContacts).mockClear();
+    vi.mocked(readPlayriftboundDeckSubmission)
+      .mockReset()
+      .mockRejectedValue(new PlayriftboundUnavailableError("HTTP 503"));
+    const { deps } = fakeDeps({ organizers: [HANNOVER], upcoming: ["1"] });
+    const result = await syncPlayriftboundCatalog(deps);
+    expect(result.pausedUntil).not.toBeNull();
+    expect(readOrganizerContacts).not.toHaveBeenCalled();
+  });
+
+  it("skips the contact reads when the crawl was stopped", async () => {
+    vi.mocked(readOrganizerContacts).mockClear();
+    const { deps } = fakeDeps({
+      organizers: [HANNOVER],
+      pages: () => new PlayriftboundBlockedError("https://source.invalid/api/gql", "HTTP 403"),
+    });
+    await syncPlayriftboundCatalog(deps);
+    expect(readOrganizerContacts).not.toHaveBeenCalled();
   });
 
   it("skips the deck policy reads when the crawl was stopped", async () => {
@@ -581,6 +633,7 @@ function dueRow(overrides: Partial<PlayriftboundRecheckRow> = {}): Playriftbound
     metaEventId: "live-1",
     metaEventSlug: "summoner-skirmish",
     organizerName: "Bandle City Games",
+    storeId: null,
     organizerCity: "Bandle City",
     organizerAddress: null,
     organizerLongitude: 9.73,

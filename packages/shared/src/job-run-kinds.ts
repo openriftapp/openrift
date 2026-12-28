@@ -33,6 +33,7 @@ export const JOB_KIND = {
   metaInferSlots: "meta.infer_slots",
   metaRetier: "meta.retier",
   metaRepromote: "meta.repromote",
+  matchStores: "stores.match",
 } as const;
 
 export const PRICE_REFRESH_JOB_KIND = {

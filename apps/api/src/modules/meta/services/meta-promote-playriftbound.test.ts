@@ -56,6 +56,7 @@ function listing(overrides: Partial<PlayriftboundListRow> = {}): PlayriftboundLi
     metaEventId: "live-1",
     metaEventSlug: "summoner-skirmish",
     organizerName: "Piltover Hobbies",
+    storeId: null,
     organizerCity: "Los Angeles",
     organizerAddress: "1 Hextech Way, Los Angeles, CA 90012, USA",
     organizerLongitude: -118.24,

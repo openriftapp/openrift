@@ -9,12 +9,12 @@ import { useState } from "react";
 import { SettingsGroup } from "@/components/layout/settings-group";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { TopBarBreadcrumbBar } from "@/components/layout/top-bar-breadcrumb";
+import { SaveError } from "@/components/save-error";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { useFriendGroups } from "@/features/groups/hooks/use-friend-groups";
 import type { GroupCutSettings } from "@/features/tournaments/components/group-cut-settings-fields";
 import { GroupCutSettingsFields } from "@/features/tournaments/components/group-cut-settings-fields";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import {
   AllowDeckEditsField,
   DeckDeadlineField,

@@ -1,8 +1,8 @@
 import type { TournamentDetailResponse } from "@openrift/shared/types/api/tournament";
 
 import { SettingsSection } from "@/components/layout/settings-section";
+import { SaveError } from "@/components/save-error";
 import { Field, FieldTitle } from "@/components/ui/field";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { SwitchField } from "@/features/tournaments/components/settings/switch-field";
 import { TokenLinkControl } from "@/features/tournaments/components/settings/token-link-control";
 import {

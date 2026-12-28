@@ -2,8 +2,8 @@ import type { TournamentDetailResponse } from "@openrift/shared/types/api/tourna
 import { useState } from "react";
 
 import { SettingsSection } from "@/components/layout/settings-section";
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { ScheduleFields } from "@/features/tournaments/components/settings/schedule-fields";
 import { useUpdateTournament } from "@/features/tournaments/hooks/use-tournament-mutations";
 import { parseScheduleInput } from "@/features/tournaments/lib/tournament-display";

@@ -99,7 +99,12 @@ export function initClientSentry(router: TanstackRouter): void {
     // PROD is true for both preview and production builds, so environment is
     // sourced separately to tell them apart in Sentry.
     environment: parseAppEnv(globalThis.__OPENRIFT_CONFIG__?.appEnv),
-    integrations: [tanstackRouterBrowserTracingIntegration(router)],
+    integrations: [
+      tanstackRouterBrowserTracingIntegration(router, {
+        // One span per preloaded JS chunk: about 200 per page load, which drains the span quota.
+        ignoreResourceSpans: ["resource.other"],
+      }),
+    ],
     tracesSampleRate: 0.1,
     attachStacktrace: true,
     dataCollection: SENTRY_DATA_COLLECTION,

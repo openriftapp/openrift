@@ -9,6 +9,7 @@ import { useState } from "react";
 import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
+import { SaveError } from "@/components/save-error";
 import { SearchInput } from "@/components/search-input";
 import { TextFieldDialog } from "@/components/text-field-dialog";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,6 @@ import {
   ParticipantRow,
   participantMissesRegion,
 } from "@/features/tournaments/components/participant-row";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { TeamsSection } from "@/features/tournaments/components/teams-section";
 import { useTournamentDeckCheckEntries } from "@/features/tournaments/hooks/use-tournament-deck-check";
 import {

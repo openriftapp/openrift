@@ -8,6 +8,7 @@ import type {
   MetaEventPhase,
   MetaStandingsRow,
 } from "@openrift/shared/types/api/meta";
+import { Link } from "@tanstack/react-router";
 import { ExternalLinkIcon } from "lucide-react";
 import { Fragment } from "react";
 
@@ -132,9 +133,11 @@ export function MetaEventHeader({
       : formatStandingsRecord(field.cutLine.wins, field.cutLine.losses, field.cutLine.draws);
   const championHasRun = champion !== null && champion.rounds.length > 0;
 
+  const organizedBy =
+    event.organizer === null ? null : m.meta_event_organized_by({ organizer: event.organizer });
   const byline: string[] = [];
-  if (event.organizer !== null) {
-    byline.push(m.meta_event_organized_by({ organizer: event.organizer }));
+  if (organizedBy !== null && event.storeSlug === null) {
+    byline.push(organizedBy);
   }
   byline.push(enumLabel(formatLabels, event.format));
   if (structure.sentence !== null) {
@@ -185,7 +188,20 @@ export function MetaEventHeader({
                   {event.location}
                 </p>
               )}
-              <p className="text-muted-foreground text-sm">{byline.join(" · ")}</p>
+              <p className="text-muted-foreground text-sm">
+                {organizedBy !== null && event.storeSlug !== null && (
+                  <>
+                    <TextLink
+                      variant="muted"
+                      render={<Link to="/stores/$slug" params={{ slug: event.storeSlug }} />}
+                    >
+                      {organizedBy}
+                    </TextLink>
+                    {" · "}
+                  </>
+                )}
+                {byline.join(" · ")}
+              </p>
               {liveLine.length > 0 && (
                 <p className="text-foreground text-sm font-medium">{liveLine.join(" · ")}</p>
               )}

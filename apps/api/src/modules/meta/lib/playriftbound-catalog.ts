@@ -2,7 +2,17 @@ import { DAY_MS, HOUR_MS } from "@openrift/shared/format-date";
 import { WellKnown } from "@openrift/shared/well-known";
 
 import { stableKey } from "../../../lib/hash.js";
-import { coord, count, fraction, instant, record, text } from "../../../lib/json-coerce.js";
+import {
+  count,
+  email,
+  fraction,
+  instant,
+  latitude,
+  longitude,
+  record,
+  text,
+  webUrl,
+} from "../../../lib/json-coerce.js";
 import {
   META_NAME_MAX,
   META_PLAYER_NAME_MAX,
@@ -81,16 +91,6 @@ function playriftboundContentHash(
   return stableKey(parts, 32);
 }
 
-function latitude(value: unknown): number | null {
-  const n = coord(value);
-  return n !== null && n >= -90 && n <= 90 ? n : null;
-}
-
-function longitude(value: unknown): number | null {
-  const n = coord(value);
-  return n !== null && n >= -180 && n <= 180 ? n : null;
-}
-
 /** The search's organizer carries no address; the tournament's venue stands in for the store's. */
 function projectOrganizer(
   raw: unknown,
@@ -111,6 +111,36 @@ function projectOrganizer(
     address: text(address?.formattedAddress),
     latitude: latitude(address?.latitude),
     longitude: longitude(address?.longitude),
+  };
+}
+
+export interface PlayriftboundOrganizerContact {
+  googlePlaceId: string | null;
+  website: string | null;
+  email: string | null;
+  phone: string | null;
+}
+
+/** Null unless the answer is this organizer's record, so an empty answer never reads as no contact. */
+export function projectOrganizerContact(
+  raw: unknown,
+  id: string,
+): PlayriftboundOrganizerContact | null {
+  const row = record(raw);
+  if (row === null || text(row.id) !== id) {
+    return null;
+  }
+  const phone = record(row.phone);
+  const number = text(phone?.number);
+  const dialingCode = text(phone?.countryDialingCode)?.replace(/^\+/u, "");
+  return {
+    googlePlaceId: text(record(row.physicalAddress)?.googlePlaceId),
+    website: webUrl(row.website),
+    email: email(row.email),
+    phone:
+      number === null || number.startsWith("+") || !dialingCode
+        ? number
+        : `+${dialingCode} ${number}`,
   };
 }
 

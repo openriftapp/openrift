@@ -113,6 +113,19 @@ export function organizationsRepo(db: Kysely<Database>) {
       }));
     },
 
+    async oldestOwnedBy(userId: string): Promise<string | undefined> {
+      const row = await db
+        .selectFrom("organizationMembers")
+        .select("orgId")
+        .where("userId", "=", userId)
+        .where("role", "=", "owner")
+        .orderBy("joinedAt")
+        .orderBy("orgId")
+        .limit(1)
+        .executeTakeFirst();
+      return row?.orgId;
+    },
+
     async listIdsForUser(userId: string): Promise<string[]> {
       const rows = await db
         .selectFrom("organizationMembers")

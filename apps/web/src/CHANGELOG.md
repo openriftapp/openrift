@@ -1,15 +1,39 @@
 # Changelog
 
+## 2026-12-28
+
+### Other
+
+- feat(App): **Buying and selling lists for stores** — the people who manage a store keep a list of the cards it sells and the cards it buys, with quantities and prices. Players do not see these lists yet.
+- feat(App): **Colleagues on your store page** — owners and managers of a store add the people who may edit its page and run its tournaments.
+- feat(Decks): **Swap decks in a comparison** — a button between the two decks turns the comparison around.
+- fix(App): **Current store names** — a store registered more than once on PlayRiftbound now shows the name and address from its newest registration.
+
+## 2026-12-27
+
+### Highlights
+
+- feat(App): **Stores run their own page** — claim your store's page and add a logo, a description, opening hours, links and player groups, or add a store that no event platform lists. Every claim is confirmed with the store first.
+- feat(App): **Stores near you** — the new Stores page finds the closest stores with their next event and shows them on a map, or searches by name and town.
+- feat(App): **A page for every store** — see a store's address, upcoming Riftbound events and past results on one page, and add its events to your calendar without an account. Archived events link to the store that ran them.
+- feat(Groups): **One entry per store** — a group follows a store once and sees its events from UVS Games and PlayRiftbound together.
+- feat(Groups): **Store events months ahead** — a subscribed store calendar shows every PlayRiftbound event a store has listed, where it used to stop after two weeks.
+
+### Other
+
+- fix(Meta): **Missing event countries** — about 3,700 events without a country, many of them in the UK and Croatia, now show one and appear in the country filter.
+
+## 2026-12-23
+
+### Other
+
+- fix(Cards): **Complete tag filter groups** — every card tag is now sorted under Region, Champion or Trait, and the API calls those groups `region`, `champion` and `trait`.
+
 ## 2026-12-20
 
 ### Other
 
-- feat(Decks): **Swap decks in a comparison** — use the swap button next to Open to reverse the comparison.
-
-## 2026-12-20
-
-### Other
-
+- feat(Contribute): **Pending submission details** — check what you sent on My submissions, or delete it before review starts.
 - fix(Cards): **Dimmed printing fan** — a card's other printings no longer show through each other when the card is dimmed.
 
 ## 2026-12-18

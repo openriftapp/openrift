@@ -16,6 +16,7 @@ export const sitemapDataResponseSchema = z.object({
   metaDecks: z.array(sitemapEntrySchema),
   metaLegends: z.array(sitemapEntrySchema),
   metaPlayers: z.array(sitemapEntrySchema),
+  stores: z.array(sitemapEntrySchema),
   rules: z.array(
     z.object({
       kind: ruleKindSchema,

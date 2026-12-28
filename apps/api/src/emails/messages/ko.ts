@@ -189,4 +189,24 @@ export const ko: EmailMessages = {
   rejectedNoteIntro: "검토 메모:",
   rejectedResubmit: "위에 적힌 문제를 고칠 수 있다면 다시 보내 주세요.",
   resubmitButton: "다시 보내기",
+
+  storeConfirmSubject: (storeName) => `OpenRift에서 ${storeName}을(를) 누가 관리하나요?`,
+  storeConfirmHeading: "확인 부탁드립니다",
+  storeConfirmLead: (claimantHtml, storeHtml) =>
+    `${claimantHtml} 님이 트레이딩 카드 게임 Riftbound 웹사이트 OpenRift에서 ${storeHtml} 페이지를 관리하고 싶다고 요청했습니다. 메시지:`,
+  storeConfirmAsk:
+    "이 사람이 매장 관계자인가요? 버튼을 눌러 열리는 페이지에서 답해 주세요. 답하지 않으면 아무것도 바뀌지 않습니다.",
+  storeConfirmButton: "답하기",
+  storeConfirmFooter:
+    "누군가 OpenRift에서 매장 페이지를 관리하고 싶다고 요청하여 보내드리는 메일입니다.",
+  storeApprovedSubject: (storeName) => `이제 ${storeName} 페이지를 관리할 수 있습니다`,
+  storeApprovedHeading: "매장이 확인되었습니다",
+  storeApprovedLead: (storeHtml) =>
+    `이제 ${storeHtml} 페이지의 로고, 소개, 영업시간, 링크, 플레이어 그룹을 편집할 수 있습니다.`,
+  storeApprovedButton: "페이지 편집",
+  storeRejectedSubject: (storeName) => `${storeName} 관리 요청`,
+  storeRejectedHeading: "요청을 확인하지 못했습니다",
+  storeRejectedLead: (storeHtml) => `${storeHtml} 관리 요청을 확인하지 못했습니다.`,
+  storeRejectedButton: "내 요청 보기",
+  storeClaimFooter: "OpenRift에서 매장 관리를 요청하셨기 때문에 보내드리는 메일입니다.",
 };

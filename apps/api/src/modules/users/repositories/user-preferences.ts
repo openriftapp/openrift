@@ -133,6 +133,18 @@ export function userPreferencesRepo(db: Kysely<Database>) {
       return rows;
     },
 
+    async listStoreClaimRecipients(): Promise<MetaSubmissionRecipient[]> {
+      const rows = await db
+        .selectFrom("userPreferences as up")
+        .innerJoin("users as u", "u.id", "up.userId")
+        .innerJoin("admins as a", "a.userId", "u.id")
+        .select(["u.id as userId", "u.email as email", "u.name as name"])
+        .where("u.emailVerified", "=", true)
+        .where(sql<boolean>`(up.data -> 'emailNotifications' ->> 'storeClaims') = 'true'`)
+        .execute();
+      return rows;
+    },
+
     /**
      * Opt-out: the join to preferences is LEFT so a member with no
      * preferences row (never opened the profile page) still gets mailed.

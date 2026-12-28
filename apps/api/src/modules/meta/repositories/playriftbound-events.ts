@@ -13,6 +13,7 @@ import type {
   PlayriftboundDeckSubmission,
   PlayriftboundDetailFacts,
   PlayriftboundEventProjection,
+  PlayriftboundOrganizerContact,
   PlayriftboundOrganizerProjection,
 } from "../lib/playriftbound-catalog.js";
 import { dueBefore } from "./meta-shared.js";
@@ -44,7 +45,7 @@ import {
   triageCountSelections,
 } from "./meta-sync-buckets.js";
 import type { MirrorUpsertResult } from "./mirror-upsert.js";
-import { upsertMirrorRows } from "./mirror-upsert.js";
+import { compareKeys, upsertMirrorRows } from "./mirror-upsert.js";
 
 type PlayriftboundEventRow = Selectable<PlayriftboundEventsTable>;
 
@@ -61,6 +62,7 @@ export interface PlayriftboundListRow extends PlayriftboundEventRow {
   metaEventId: string | null;
   metaEventSlug: string | null;
   organizerName: string | null;
+  storeId: string | null;
   organizerCity: string | null;
   organizerAddress: string | null;
   organizerLongitude: number | null;
@@ -113,6 +115,7 @@ export function playriftboundEventsRepo(db: Kysely<Database>) {
 
   const joinedColumns = [
     sql<string | null>`o.name`.as("organizerName"),
+    sql<string | null>`o.store_id`.as("storeId"),
     sql<string | null>`o.city`.as("organizerCity"),
     sql<string | null>`o.address`.as("organizerAddress"),
     sql<number | null>`o.longitude`.as("organizerLongitude"),
@@ -197,7 +200,8 @@ export function playriftboundEventsRepo(db: Kysely<Database>) {
           byId.set(row.id, row);
         }
       }
-      for (const batch of rowBatches([...byId.values()])) {
+      const ordered = [...byId.values()].toSorted((a, b) => compareKeys(a.id, b.id));
+      for (const batch of rowBatches(ordered)) {
         await db
           .insertInto("playriftboundOrganizers")
           .values(batch)
@@ -226,6 +230,40 @@ export function playriftboundEventsRepo(db: Kysely<Database>) {
           )
           .execute();
       }
+    },
+
+    /** Never-read organizers first, then the longest overdue. */
+    async organizersDueForContact(now: Date, limit: number): Promise<string[]> {
+      const rows = await db
+        .selectFrom("playriftboundOrganizers")
+        .select("id")
+        .where((eb) => eb.or([eb("contactDueAt", "is", null), eb("contactDueAt", "<=", now)]))
+        .orderBy("contactDueAt", (ob) => ob.asc().nullsFirst())
+        .orderBy("id", "asc")
+        .limit(limit)
+        .execute();
+      return rows.map((row) => row.id);
+    },
+
+    async setOrganizerContact(
+      id: string,
+      contact: PlayriftboundOrganizerContact,
+      dueAt: Date,
+    ): Promise<void> {
+      await db
+        .updateTable("playriftboundOrganizers")
+        .set({ ...contact, contactDueAt: dueAt })
+        .where("id", "=", id)
+        .execute();
+    },
+
+    /** Keeps the stored contact. */
+    async deferOrganizerContact(id: string, dueAt: Date): Promise<void> {
+      await db
+        .updateTable("playriftboundOrganizers")
+        .set({ contactDueAt: dueAt })
+        .where("id", "=", id)
+        .execute();
     },
 
     /** Where the stores we know of are; the crawl searches around each of them. */

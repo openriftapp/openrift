@@ -281,6 +281,15 @@ export function shiftUtcDay(day: string, days: number): string {
   return date === null ? "" : new Date(date.getTime() + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** `Thursday` of a calendar day fixed globally. */
+export function formatWeekdayUtc(
+  input: Date | string,
+  words: DateWords = ENGLISH_DATE_WORDS,
+): string {
+  const date = toDate(input);
+  return date === null ? "" : words.weekdayName(date.getUTCDay());
+}
+
 /** `Thursday` on the viewer's clock. Same SSR constraint as the other `…Local` functions. */
 export function formatWeekdayLocal(
   input: Date | string,

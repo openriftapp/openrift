@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { LayoutGridIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 
+import { SaveError } from "@/components/save-error";
 import { ActionBand } from "@/components/ui/action-band";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -15,7 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { useUpdateTournament } from "@/features/tournaments/hooks/use-tournament-mutations";
 import { useGenerateTournamentRound } from "@/features/tournaments/hooks/use-tournament-run";
 import { useTournamentParticipants } from "@/features/tournaments/hooks/use-tournaments";

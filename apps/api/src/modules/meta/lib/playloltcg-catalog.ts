@@ -2,7 +2,15 @@ import { WellKnown } from "@openrift/shared/well-known";
 import { inferZone } from "@openrift/shared/zone-inference";
 
 import { stableKey } from "../../../lib/hash.js";
-import { coord, count, record, sourceId, text } from "../../../lib/json-coerce.js";
+import {
+  coord,
+  count,
+  latitude,
+  longitude,
+  record,
+  sourceId,
+  text,
+} from "../../../lib/json-coerce.js";
 import { META_NAME_MAX, MIRROR_NAME_MAX } from "../../../lib/meta-name-limits.js";
 import { PLAYLOLTCG_STATUS_FINISHED } from "../../../lib/meta-providers.js";
 import type {
@@ -60,8 +68,8 @@ export function projectShopRow(raw: unknown): PlayloltcgShopInput | null {
     city: text(row.city),
     area: text(row.area),
     address: text(row.address),
-    longitude: coord(row.longitude),
-    latitude: coord(row.latitude),
+    longitude: longitude(row.longitude),
+    latitude: latitude(row.latitude),
   };
 }
 

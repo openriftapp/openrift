@@ -44,6 +44,9 @@ interface PricingStats {
   sources: PricingSourceStats[];
 }
 
+/** For tables with a `user_id` column: leaves out what the accounts of stores own. */
+const NOT_OF_STORE = sql`NOT EXISTS (SELECT 1 FROM users u WHERE u.id = user_id AND u.is_store)`;
+
 export function statusRepo(db: Kysely<Database>) {
   return {
     async getDatabaseStatus(): Promise<DbStatus> {
@@ -118,12 +121,12 @@ export function statusRepo(db: Kysely<Database>) {
 
       const [users, collections, userDecks, metaDecks, wishlists, tradelists, friendGroups] =
         await Promise.all([
-          createdSeries("users"),
-          createdSeries("collections"),
+          createdSeries("users", sql`NOT is_store`),
+          createdSeries("collections", NOT_OF_STORE),
           createdSeries("decks", sql`user_id <> ${META_ARCHIVE_USER_ID}`),
           createdSeries("decks", sql`user_id = ${META_ARCHIVE_USER_ID}`),
-          createdSeries("lists", sql`intent = 'wish'`),
-          createdSeries("lists", sql`intent = 'trade'`),
+          createdSeries("lists", sql`intent = 'wish' AND ${NOT_OF_STORE}`),
+          createdSeries("lists", sql`intent = 'trade' AND ${NOT_OF_STORE}`),
           createdSeries("friend_groups"),
         ]);
 
@@ -136,6 +139,7 @@ export function statusRepo(db: Kysely<Database>) {
           count(*)::int AS total,
           count(*) FILTER (WHERE created_at > now() - interval '7 days')::int AS recent
         FROM users
+        WHERE NOT is_store
       `
         .execute(db)
         .then((r) => r.rows);
@@ -144,9 +148,9 @@ export function statusRepo(db: Kysely<Database>) {
         throw new Error("app stats user query returned no rows");
       }
 
-      const countFrom = async (table: string): Promise<number> => {
+      const countFrom = async (table: string, where = sql`TRUE`): Promise<number> => {
         const [row] = await sql<{ count: number }>`
-          SELECT count(*)::int AS count FROM ${sql.ref(table)}
+          SELECT count(*)::int AS count FROM ${sql.ref(table)} WHERE ${where}
         `
           .execute(db)
           .then((r) => r.rows);
@@ -169,7 +173,7 @@ export function statusRepo(db: Kysely<Database>) {
         countFrom("cards"),
         countFrom("printings"),
         countFrom("sets"),
-        countFrom("collections"),
+        countFrom("collections", NOT_OF_STORE),
         countFrom("friend_groups"),
         countFrom("copies"),
         db
@@ -199,6 +203,7 @@ export function statusRepo(db: Kysely<Database>) {
               .cast<number>(eb.fn.count("id").filterWhere("intent", "=", "trade"), "integer")
               .as("trade"),
           ])
+          .where(sql<boolean>`${NOT_OF_STORE}`)
           .executeTakeFirstOrThrow(),
       ]);
 

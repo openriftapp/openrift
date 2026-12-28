@@ -1,7 +1,11 @@
 import { USER_SUBMISSION_PROVIDER } from "@openrift/shared/contracts/card-submissions";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { createDbContext, seedTestUser } from "../../../test/integration-context.js";
+import {
+  createDbContext,
+  createTestContext,
+  seedTestUser,
+} from "../../../test/integration-context.js";
 import { candidateCardsRepo } from "./candidate-cards.js";
 import { cardSubmissionsRepo } from "./card-submissions.js";
 import { ingestRepo } from "./ingest.js";
@@ -25,14 +29,14 @@ describe.skipIf(!ctx)("paired sides of a submission (integration)", () => {
   let ownPrintingId = "";
   let pairedPrintingId = "";
 
-  async function card(name: string): Promise<string> {
+  async function card(name: string, submittedByUserId: string | null = userId): Promise<string> {
     const id = await ingest.insertCandidateCard({
       provider: USER_SUBMISSION_PROVIDER,
       externalId: `pairs-${crypto.randomUUID()}`,
       name,
       normName: name.toLowerCase(),
       domains: [],
-      submittedByUserId: userId,
+      submittedByUserId,
     });
     candidateCardIds.push(id);
     return id;
@@ -62,6 +66,107 @@ describe.skipIf(!ctx)("paired sides of a submission (integration)", () => {
     await db.deleteFrom("cardSubmissions").where("id", "in", submissionIds).execute();
     await db.deleteFrom("candidateCards").where("id", "in", candidateCardIds).execute();
     await db.deleteFrom("users").where("id", "=", userId).execute();
+  });
+
+  it("shows a pending contribution and its paired side only to the contributor", async () => {
+    const uploadUrl = `/media/submissions/${crypto.randomUUID()}.jpg`;
+    const detailCardId = await card("Gold");
+    const detailPairId = crypto.randomUUID();
+    const detailPrintingId = await printing(detailCardId, uploadUrl, detailPairId);
+    const otherSideUrl = `https://example.test/pending/${crypto.randomUUID()}.png`;
+    const detailOtherSideId = await printing(await card("Glory"), otherSideUrl, detailPairId);
+    const id = await submissions.insert({
+      userId,
+      provider: USER_SUBMISSION_PROVIDER,
+      externalId: `pairs-${crypto.randomUUID()}`,
+      candidateCardId: detailCardId,
+      kind: "new_card",
+      cardName: "Gold",
+      cardSlug: null,
+      note: null,
+      proposedDiff: [],
+    });
+    submissionIds.push(id);
+
+    const path = `/api/v1/card-submissions/${id}/pending`;
+    const owner = createTestContext(userId)!;
+    const visitor = createTestContext(crypto.randomUUID())!;
+    const response = await owner.app.request(path);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      card: { name: "Gold" },
+      printings: [
+        {
+          id: detailPrintingId,
+          shortCode: "PRS-001",
+          photo: "upload",
+          otherSide: {
+            id: detailOtherSideId,
+            photo: "link",
+            card: { name: "Glory" },
+          },
+        },
+      ],
+    });
+    const visitorResponse = await visitor.app.request(path);
+    expect(visitorResponse.status).toBe(404);
+
+    const photoPath = `/api/v1/card-submissions/${id}/pending-photo/${detailPrintingId}`;
+    const photo = await owner.app.request(photoPath);
+    expect(photo.status).toBe(302);
+    expect(photo.headers.get("Location")).toBe(uploadUrl);
+    const linkedPhoto = await owner.app.request(
+      `/api/v1/card-submissions/${id}/pending-photo/${detailOtherSideId}`,
+    );
+    expect(linkedPhoto.headers.get("Location")).toBe(otherSideUrl);
+    const visitorPhoto = await visitor.app.request(photoPath);
+    expect(visitorPhoto.status).toBe(404);
+
+    await db
+      .updateTable("cardSubmissions")
+      .set({ status: "accepted", resolvedAt: new Date() })
+      .where("id", "=", id)
+      .execute();
+    const resolvedDetail = await owner.app.request(path);
+    expect(resolvedDetail.status).toBe(404);
+    const resolvedPhoto = await owner.app.request(photoPath);
+    expect(resolvedPhoto.status).toBe(404);
+  });
+
+  it("leaves out a paired side someone else submitted", async () => {
+    const strangerPairId = crypto.randomUUID();
+    const ownCard = await card("Gold");
+    await printing(
+      ownCard,
+      `https://example.test/pending/${crypto.randomUUID()}.png`,
+      strangerPairId,
+    );
+    const strangerSideId = await printing(
+      await card("Glory", null),
+      `https://example.test/pending/${crypto.randomUUID()}.png`,
+      strangerPairId,
+    );
+    const id = await submissions.insert({
+      userId,
+      provider: USER_SUBMISSION_PROVIDER,
+      externalId: `pairs-${crypto.randomUUID()}`,
+      candidateCardId: ownCard,
+      kind: "new_card",
+      cardName: "Gold",
+      cardSlug: null,
+      note: null,
+      proposedDiff: [],
+    });
+    submissionIds.push(id);
+    const owner = createTestContext(userId)!;
+
+    const response = await owner.app.request(`/api/v1/card-submissions/${id}/pending`);
+    expect(await response.json()).toMatchObject({ printings: [{ otherSide: null }] });
+    const photo = await owner.app.request(
+      `/api/v1/card-submissions/${id}/pending-photo/${strangerSideId}`,
+    );
+    expect(photo.status).toBe(404);
   });
 
   it("collects the photos of both sides of a submission's pairs", async () => {

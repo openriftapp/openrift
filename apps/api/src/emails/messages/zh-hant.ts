@@ -191,4 +191,23 @@ export const zhHant: EmailMessages = {
   rejectedNoteIntro: "審核備註：",
   rejectedResubmit: "如果您能解決上面說明的問題，歡迎再次送出。",
   resubmitButton: "再次送出",
+
+  storeConfirmSubject: (storeName) => `誰在 OpenRift 上管理 ${storeName}？`,
+  storeConfirmHeading: "請確認",
+  storeConfirmLead: (claimantHtml, storeHtml) =>
+    `${claimantHtml} 申請在 OpenRift（集換式卡牌遊戲 Riftbound 的網站）上管理 ${storeHtml} 的頁面。留言如下：`,
+  storeConfirmAsk:
+    "此人是否為貴店工作？請點選按鈕，在開啟的頁面上回答。如不回答，則不會有任何變更。",
+  storeConfirmButton: "回答",
+  storeConfirmFooter: "您收到這封信是因為有人申請在 OpenRift 上管理貴店的頁面。",
+  storeApprovedSubject: (storeName) => `您現在可以管理 ${storeName}`,
+  storeApprovedHeading: "您的店家已確認",
+  storeApprovedLead: (storeHtml) =>
+    `您現在可以編輯 ${storeHtml} 的頁面：標誌、簡介、營業時間、連結和玩家社團。`,
+  storeApprovedButton: "編輯頁面",
+  storeRejectedSubject: (storeName) => `您對 ${storeName} 的申請`,
+  storeRejectedHeading: "申請未獲確認",
+  storeRejectedLead: (storeHtml) => `我們無法確認您對 ${storeHtml} 的申請。`,
+  storeRejectedButton: "查看您的申請",
+  storeClaimFooter: "您收到這封信是因為您在 OpenRift 上認領了店家。",
 };

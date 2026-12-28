@@ -18,6 +18,7 @@ import { displayLocaleFromRequest } from "./lib/display-locale.js";
 import { collectionsRepo } from "./modules/collections/repositories/collections.js";
 import { dropLiveSpotsOfUser } from "./modules/tournaments/services/participant-drops.js";
 import { userPreferencesRepo } from "./modules/users/repositories/user-preferences.js";
+import { usersRepo } from "./modules/users/repositories/users.js";
 
 export function createAuth(deps: {
   config: ReturnType<typeof createConfig>;
@@ -219,6 +220,18 @@ export function createAuth(deps: {
       modelName: "verifications",
     },
     databaseHooks: {
+      session: {
+        create: {
+          async before(session) {
+            if (await usersRepo(db).isStoreAccount(session.userId)) {
+              throw new APIError("FORBIDDEN", {
+                code: "STORE_ACCOUNT",
+                message: "Nobody can sign in to a store's account",
+              });
+            }
+          },
+        },
+      },
       user: {
         create: {
           // oxlint-disable-next-line typescript/require-await -- better-auth hook signature requires Promise return

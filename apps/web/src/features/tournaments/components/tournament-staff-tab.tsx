@@ -18,6 +18,7 @@ import { useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
 import { PageTopBarPrimaryButton } from "@/components/layout/page-top-bar";
+import { SaveError } from "@/components/save-error";
 import { ActionBand } from "@/components/ui/action-band";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,6 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { TextLink } from "@/components/ui/text-link";
 import { PlayerChip } from "@/features/tournaments/components/player-chip";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { TokenLinkControl } from "@/features/tournaments/components/settings/token-link-control";
 import {
   useAddTournamentStaff,

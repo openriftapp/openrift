@@ -1,9 +1,9 @@
 import { trace } from "@opentelemetry/api";
 import type { Context, MiddlewareHandler } from "hono";
-import { createMiddleware } from "hono/factory";
-import { routePath } from "hono/route";
+import { defineMiddleware } from "hono/handler";
 import { collectDefaultMetrics, Counter, Gauge, Histogram, Registry } from "prom-client";
 
+import { matchedRoutePath } from "../lib/matched-route-path.js";
 import type { Variables } from "../types.js";
 
 const HISTOGRAM_BUCKETS = [
@@ -108,7 +108,7 @@ export const createMetricsMiddleware = (options: MetricsOptions = {}): Metrics =
     renderGauge("render_pool_workers", "Configured render worker count", (s) => s.workers);
   }
 
-  const registerMetrics = createMiddleware<{ Variables: Pick<Variables, "apiRoute"> }>(
+  const registerMetrics = defineMiddleware<{ Variables: Pick<Variables, "apiRoute"> }>(
     async (c, next) => {
       const start = process.hrtime.bigint();
       const delaySec = upstreamDelaySeconds(c.req.header("x-request-start"), Date.now());
@@ -117,7 +117,7 @@ export const createMetricsMiddleware = (options: MetricsOptions = {}): Metrics =
       } finally {
         const labels = {
           method: c.req.method,
-          route: c.get("apiRoute") ?? routePath(c),
+          route: c.get("apiRoute") ?? matchedRoutePath(c),
           status: c.res.status.toString(),
           ok: String(c.res.ok),
         };

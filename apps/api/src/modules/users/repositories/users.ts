@@ -28,6 +28,15 @@ export function usersRepo(db: Kysely<Database>) {
       return row !== undefined;
     },
 
+    async isStoreAccount(userId: string): Promise<boolean> {
+      const row = await db
+        .selectFrom("users")
+        .select("isStore")
+        .where("id", "=", userId)
+        .executeTakeFirst();
+      return row?.isStore ?? false;
+    },
+
     async listWithCounts(): Promise<UserWithCounts[]> {
       const usersQuery = db
         .selectFrom("users as u")
@@ -69,6 +78,7 @@ export function usersRepo(db: Kysely<Database>) {
             .whereRef("sessions.userId", "=", "u.id")
             .as("lastActiveAt"),
         ])
+        .where("u.isStore", "=", false)
         .orderBy("u.createdAt", "desc")
         .execute();
       const membershipsQuery = db
@@ -111,6 +121,7 @@ export function usersRepo(db: Kysely<Database>) {
         .selectFrom("users")
         .select(["id", "name", "image"])
         .where("email", "=", email)
+        .where("isStore", "=", false)
         .executeTakeFirst();
     },
 
@@ -119,6 +130,7 @@ export function usersRepo(db: Kysely<Database>) {
         .selectFrom("users")
         .select(["id"])
         .where((eb) => eb(eb.fn("lower", ["email"]), "=", email.toLowerCase()))
+        .where("isStore", "=", false)
         .executeTakeFirst();
     },
   };

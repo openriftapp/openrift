@@ -13,11 +13,11 @@ import type { GroupStageView } from "@openrift/shared/types/api/pod-tournament";
 import { useState } from "react";
 
 import { Heading } from "@/components/heading";
+import { SaveError } from "@/components/save-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DragChip, SeatActionMenu } from "@/features/tournaments/components/drag-chip";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { useReplaceGroupSeats } from "@/features/tournaments/hooks/use-tournament-run";
 import type { SeatGroup } from "@/features/tournaments/lib/group-seat-editor";
 import { swapSeats } from "@/features/tournaments/lib/group-seat-editor";

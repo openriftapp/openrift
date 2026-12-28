@@ -26,6 +26,10 @@ const mockMetaRepo = {
   ),
 };
 
+const mockStorePagesRepo = {
+  sitemapEntries: vi.fn(() => Promise.resolve([] as object[])),
+};
+
 const mockRulesRepo = {
   listAllVersions: vi.fn(() => Promise.resolve([] as object[])),
 };
@@ -37,6 +41,7 @@ app.use("*", async (c, next) => {
     products: mockProductsRepo,
     meta: mockMetaRepo,
     rules: mockRulesRepo,
+    storePages: mockStorePagesRepo,
   } as any);
   await next();
 });
@@ -53,6 +58,9 @@ describe("GET /api/v1/sitemap-data", () => {
     ]);
     mockCatalogRepo.allSetSitemapEntries.mockResolvedValue([
       { slug: "origins", updatedAt: "2026-03-01T12:00:00.000Z" },
+    ]);
+    mockStorePagesRepo.sitemapEntries.mockResolvedValue([
+      { slug: "bandle-cards", updatedAt: "2026-01-05T12:00:00.000Z" },
     ]);
     mockProductsRepo.allSitemapEntries.mockResolvedValue([
       { slug: "origins-proving-grounds", updatedAt: "2026-02-01T12:00:00.000Z" },
@@ -97,6 +105,7 @@ describe("GET /api/v1/sitemap-data", () => {
       { slug: "kennen-heart-of-the-tempest", updatedAt: "2026-01-03T12:00:00.000Z" },
     ]);
     expect(json.metaPlayers).toEqual([{ slug: "u347713", updatedAt: "2026-01-04T12:00:00.000Z" }]);
+    expect(json.stores).toEqual([{ slug: "bandle-cards", updatedAt: "2026-01-05T12:00:00.000Z" }]);
     expect(json.rules).toEqual([
       {
         kind: "core",
@@ -127,6 +136,7 @@ describe("GET /api/v1/sitemap-data", () => {
       players: [],
     });
     mockRulesRepo.listAllVersions.mockResolvedValue([]);
+    mockStorePagesRepo.sitemapEntries.mockResolvedValue([]);
 
     const res = await app.request("/api/v1/sitemap-data");
     expect(res.status).toBe(200);
@@ -138,6 +148,7 @@ describe("GET /api/v1/sitemap-data", () => {
     expect(json.metaDecks).toEqual([]);
     expect(json.metaLegends).toEqual([]);
     expect(json.metaPlayers).toEqual([]);
+    expect(json.stores).toEqual([]);
     expect(json.rules).toEqual([]);
   });
 });

@@ -3,12 +3,16 @@ import { describe, expect, it } from "vitest";
 import {
   coord,
   count,
+  email,
   fraction,
   instant,
+  latitude,
+  longitude,
   record,
   recordCapped,
   sourceId,
   text,
+  webUrl,
 } from "./json-coerce.js";
 
 describe("record", () => {
@@ -30,10 +34,50 @@ describe("text", () => {
     expect(text(42)).toBe("42");
   });
 
+  it("drops NUL characters", () => {
+    expect(text("Rift\0 Room")).toBe("Rift Room");
+    expect(text("\0")).toBeNull();
+  });
+
   it("rejects blank strings, non-finite numbers and other types", () => {
     expect(text("   ")).toBeNull();
     expect(text(Number.NaN)).toBeNull();
     expect(text(true)).toBeNull();
+  });
+});
+
+describe("webUrl", () => {
+  it("keeps http(s) addresses and completes one without a scheme", () => {
+    expect(webUrl("https://shop.example/riftbound")).toBe("https://shop.example/riftbound");
+    expect(webUrl(" www.shop.example ")).toBe("https://www.shop.example/");
+  });
+
+  it("rejects other schemes, prose and bare words", () => {
+    expect(webUrl("data:text/html,hi")).toBeNull();
+    expect(webUrl("ftp://shop.example")).toBeNull();
+    expect(webUrl("ask in store")).toBeNull();
+    expect(webUrl("info@shop.example")).toBeNull();
+    expect(webUrl("mailto:info@shop.example")).toBeNull();
+    expect(webUrl("none")).toBeNull();
+    expect(webUrl(null)).toBeNull();
+  });
+});
+
+describe("email", () => {
+  it("keeps an address and rejects anything else", () => {
+    expect(email(" info@shop.example ")).toBe("info@shop.example");
+    expect(email("info at shop.example")).toBeNull();
+    expect(email("a@b")).toBeNull();
+    expect(email(undefined)).toBeNull();
+  });
+});
+
+describe("latitude and longitude", () => {
+  it("reject values outside their range", () => {
+    expect(latitude(52.37)).toBe(52.37);
+    expect(latitude(91)).toBeNull();
+    expect(longitude(-181)).toBeNull();
+    expect(longitude(179)).toBe(179);
   });
 });
 

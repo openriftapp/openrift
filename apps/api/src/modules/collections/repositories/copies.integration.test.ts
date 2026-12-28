@@ -14,6 +14,7 @@ import {
   insertCard,
   insertImageFile,
   insertPrinting,
+  nextXid,
   seedTestUser,
 } from "../../../test/integration-context.js";
 import { friendGroupsRepo } from "../../groups/repositories/friend-groups.js";
@@ -114,8 +115,8 @@ describe.skipIf(!ctx)("copiesRepo (integration)", () => {
 
     await copies.deleteBatchById([copy!.id]);
 
-    const safe = await copies.currentSafeXid();
-    const deletions = await copies.deletionsSince(userId, before, safe, 100);
+    const end = await nextXid(db);
+    const deletions = await copies.deletionsSince(userId, before, end, 100);
     expect(deletions.map((row) => row.copyId)).toContain(copy!.id);
   });
 
@@ -143,8 +144,8 @@ describe.skipIf(!ctx)("copiesRepo (integration)", () => {
     await copies.deleteBatchById([copy!.id]);
     await db.deleteFrom("collections").where("id", "=", doomed.id).execute();
 
-    const safe = await copies.currentSafeXid();
-    const deletions = await copies.deletionsSince(userId, before, safe, 100);
+    const end = await nextXid(db);
+    const deletions = await copies.deletionsSince(userId, before, end, 100);
 
     expect(deletions.map((row) => row.copyId)).toContain(copy!.id);
     await db.deleteFrom("copyDeletions").where("copyId", "=", copy!.id).execute();
@@ -174,8 +175,8 @@ describe.skipIf(!ctx)("copiesRepo (integration)", () => {
 
     await db.deleteFrom("collections").where("id", "=", pool.id).execute();
 
-    const safe = await copies.currentSafeXid();
-    const deletions = await copies.deletionsSince(userId, before, safe, 100);
+    const end = await nextXid(db);
+    const deletions = await copies.deletionsSince(userId, before, end, 100);
     expect(deletions.map((row) => row.copyId)).toContain(copy!.id);
 
     await db.deleteFrom("copyDeletions").where("copyId", "=", copy!.id).execute();
@@ -224,8 +225,8 @@ describe.skipIf(!ctx)("copiesRepo (integration)", () => {
       expect(row.userId).toBeNull();
     }
 
-    const safe = await copies.currentSafeXid();
-    const deletions = await copies.deletionsSince(userId, before, safe, 100);
+    const end = await nextXid(db);
+    const deletions = await copies.deletionsSince(userId, before, end, 100);
     expect(deletions.filter((row) => copyIds.includes(row.copyId))).toHaveLength(2);
 
     await db.deleteFrom("copyDeletions").where("copyId", "in", copyIds).execute();
@@ -256,8 +257,8 @@ describe.skipIf(!ctx)("copiesRepo (integration)", () => {
 
     await copies.moveBatchById([copy!.id], collectionId);
 
-    const safe = await copies.currentSafeXid();
-    const deletions = await copies.deletionsSince(userId, before, safe, 100);
+    const end = await nextXid(db);
+    const deletions = await copies.deletionsSince(userId, before, end, 100);
     expect(deletions.map((row) => row.copyId)).toContain(copy!.id);
 
     await db.deleteFrom("copies").where("id", "=", copy!.id).execute();
@@ -282,9 +283,9 @@ describe.skipIf(!ctx)("copiesRepo (integration)", () => {
     ]);
     await copies.deleteBatchById([theirs!.id]);
 
-    const safe = await copies.currentSafeXid();
-    const mine = await copies.deletionsSince(userId, before, safe, 100);
-    const theirOwn = await copies.deletionsSince(stranger.id, before, safe, 100);
+    const end = await nextXid(db);
+    const mine = await copies.deletionsSince(userId, before, end, 100);
+    const theirOwn = await copies.deletionsSince(stranger.id, before, end, 100);
 
     expect(mine.map((row) => row.copyId)).not.toContain(theirs!.id);
     expect(theirOwn.map((row) => row.copyId)).toContain(theirs!.id);
@@ -318,9 +319,9 @@ describe.skipIf(!ctx)("copiesRepo (integration)", () => {
     const [copy] = await copies.insertBatch([{ printingId: printingId1, collectionId: pool.id }]);
     await copies.deleteBatchById([copy!.id]);
 
-    const safe = await copies.currentSafeXid();
-    const member = await copies.deletionsSince(userId, before, safe, 100);
-    const nonMember = await copies.deletionsSince(outsider.id, before, safe, 100);
+    const end = await nextXid(db);
+    const member = await copies.deletionsSince(userId, before, end, 100);
+    const nonMember = await copies.deletionsSince(outsider.id, before, end, 100);
 
     expect(member.map((row) => row.copyId)).toContain(copy!.id);
     expect(nonMember.map((row) => row.copyId)).not.toContain(copy!.id);
@@ -345,7 +346,7 @@ describe.skipIf(!ctx)("copiesRepo (integration)", () => {
 
     expect(deleted).toBeGreaterThanOrEqual(1);
     expect(BigInt(await copies.prunedThroughXid())).toBeGreaterThan(BigInt(prunedBefore));
-    const remaining = await copies.deletionsSince(userId, "1", await copies.currentSafeXid(), 100);
+    const remaining = await copies.deletionsSince(userId, "1", await nextXid(db), 100);
     expect(remaining.map((row) => row.copyId)).not.toContain(copy!.id);
   });
 
@@ -359,7 +360,7 @@ describe.skipIf(!ctx)("copiesRepo (integration)", () => {
     const changed = await copies.listChangedForAccessibleCollections(
       userId,
       before,
-      await copies.currentSafeXid(),
+      await nextXid(db),
       100,
     );
     expect(changed.map((row) => row.id)).toContain(copy!.id);

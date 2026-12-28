@@ -7,6 +7,7 @@ import { ConfirmActionButton } from "@/components/confirm-action-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { MintedKeyDialog } from "@/components/minted-key-dialog";
+import { SaveError } from "@/components/save-error";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Code } from "@/components/ui/code";
@@ -21,7 +22,6 @@ import { InstantCell, TextCell } from "@/features/admin/components/admin-crud-sh
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
 import type { AdminCellSlotProps } from "@/features/admin/components/admin-table";
 import { AdminTable } from "@/features/admin/components/admin-table";
-import { SaveError } from "@/features/tournaments/components/save-error";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 
 function RevokeKeyCell({ row: apiKey }: AdminCellSlotProps<ApiKeyResponse>) {

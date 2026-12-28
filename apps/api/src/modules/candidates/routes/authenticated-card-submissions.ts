@@ -10,7 +10,7 @@ import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
 import { orpcErrorResponse } from "../../../orpc/error-body.js";
 import type { Variables } from "../../../types.js";
-import { toCardSubmissionStatus } from "../lib/card-submission-presenters.js";
+import { presentPendingDetail, toCardSubmissionStatus } from "../lib/card-submission-presenters.js";
 import { allowanceFreesAt, submitterLimits } from "../lib/submission-limits.js";
 import {
   buildUserSubmissionCard,
@@ -18,6 +18,7 @@ import {
   ingestUserSubmission,
 } from "../services/ingest-user-submission.js";
 import { uploadSubmissionPhoto } from "../services/submission-uploads.js";
+import { withdrawPendingSubmission } from "../services/withdraw-pending-submission.js";
 
 const MAX_BODY_BYTES = 256 * 1024;
 
@@ -122,6 +123,33 @@ export const cardSubmissionsRouter = {
     });
 
     return { ok: true };
+  }),
+
+  withdrawPending: os.withdrawPending.handler(async ({ input, context, errors }) => {
+    const result = await withdrawPendingSubmission(
+      context.transact,
+      context.userId,
+      input.id,
+      new Date(),
+    );
+    if (result.status === "missing") {
+      throw errors.NOT_FOUND();
+    }
+    if (result.status === "unavailable") {
+      throw errors.CONFLICT();
+    }
+    return { ok: true };
+  }),
+
+  pendingDetail: os.pendingDetail.handler(async ({ input, context, errors }) => {
+    const detail = await context.repos.cardSubmissions.pendingDetailForUser(
+      context.userId,
+      input.id,
+    );
+    if (!detail) {
+      throw errors.NOT_FOUND();
+    }
+    return presentPendingDetail(detail);
   }),
 
   list: os.list.handler(async ({ input, context }) => {

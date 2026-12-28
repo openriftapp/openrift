@@ -17,7 +17,7 @@
     "@orpc/client": "1.17.4",
     "@orpc/contract": "1.17.4",
     "@orpc/openapi-client": "1.17.4",
-    "discord.js": "14.28.1"
+    "discord.js": "14.29.0"
   },
   "devDependencies": {
     "@types/bun": "1.5.0",

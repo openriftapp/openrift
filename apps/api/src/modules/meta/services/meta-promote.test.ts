@@ -44,11 +44,14 @@ const lockedMeta = {
   createEventIfSlugFree: vi.fn(),
   insertEventSource: vi.fn(),
   updateEvent: vi.fn(),
+  hidesAddress: vi.fn(),
 };
+
+const acceptedEventOverlays = vi.fn(() => Promise.resolve([] as object[]));
 
 const locked = {
   meta: lockedMeta,
-  metaOverlays: { acceptedEventOverlays: vi.fn(() => Promise.resolve([])) },
+  metaOverlays: { acceptedEventOverlays },
   ingest: {},
 } as unknown as Repos;
 
@@ -75,6 +78,29 @@ describe("promoteMetaEvent", () => {
     expect(poolLock).toHaveBeenCalledWith(`event:${EVENT_ID}`, expect.any(Function));
     expect(lockedMeta.eventRowById).toHaveBeenCalledWith(EVENT_ID);
     expect(vi.mocked(promoteStandings).mock.calls[0]![0]).toBe(locked);
+  });
+});
+
+describe("an event at a store that hides its address", () => {
+  beforeEach(() => {
+    acceptedEventOverlays.mockResolvedValueOnce([
+      { claimedFields: ["location"], location: "1 Yordle Lane, Hannover" },
+    ]);
+  });
+
+  it("is archived without its location", async () => {
+    lockedMeta.hidesAddress.mockResolvedValue(true);
+    await promoteMetaEvent(pool, EVENT_ID);
+    expect(lockedMeta.updateEvent).not.toHaveBeenCalled();
+  });
+
+  it("gets it back once the store shows it again", async () => {
+    lockedMeta.hidesAddress.mockResolvedValue(false);
+    await promoteMetaEvent(pool, EVENT_ID);
+    expect(lockedMeta.updateEvent).toHaveBeenCalledWith(
+      EVENT_ID,
+      expect.objectContaining({ location: "1 Yordle Lane, Hannover" }),
+    );
   });
 });
 
