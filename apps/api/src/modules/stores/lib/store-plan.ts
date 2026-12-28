@@ -74,12 +74,16 @@ export function groupRecords(
   return { groups: [...new Set(groupOf.values())], conflicts };
 }
 
+/** Ids are uuidv7 or counting numbers, so of one platform's ids the longer, then the later one is newer. */
+function newestFirst(a: string, b: string): number {
+  return b.length - a.length || (a < b ? 1 : -1);
+}
+
 /** The preferred record gives the name; the place comes whole from one record, never mixed. */
 export function storeFacts(records: readonly StoreRecord[]): StoreFacts {
   const ordered = records.toSorted(
     (a, b) =>
-      SOURCE_ORDER[a.source] - SOURCE_ORDER[b.source] ||
-      b.sourceId.localeCompare(a.sourceId, "en", { numeric: true }),
+      SOURCE_ORDER[a.source] - SOURCE_ORDER[b.source] || newestFirst(a.sourceId, b.sourceId),
   );
   const [preferred] = ordered;
   if (preferred === undefined) {

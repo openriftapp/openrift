@@ -6,6 +6,7 @@
 
 - feat(App): **Buying and selling lists for stores** — the people who manage a store keep a list of the cards it sells and the cards it buys, with quantities and prices. Players do not see these lists yet.
 - feat(App): **Colleagues on your store page** — owners and managers of a store add the people who may edit its page and run its tournaments.
+- fix(App): **Current store names** — a store registered more than once on PlayRiftbound now shows the name and address from its newest registration.
 
 ## 2026-12-27
 

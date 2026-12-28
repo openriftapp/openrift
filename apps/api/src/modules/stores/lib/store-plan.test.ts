@@ -119,6 +119,21 @@ describe("storeFacts", () => {
     });
   });
 
+  it.each([
+    [
+      "playriftbound",
+      "019fb060-8de9-7c7e-a0d4-035ab607fdf7",
+      "01a02803-fdae-757c-b279-14a0465fa914",
+    ],
+    ["uvsgames", "9871", "10234"],
+  ] as const)("takes the newest of several %s records", (source, older, newer) => {
+    const facts = storeFacts([
+      record(older, { source, name: "Old Name" }),
+      record(newer, { source, name: "New Name" }),
+    ]);
+    expect(facts.name).toBe("New Name");
+  });
+
   it("drops coordinates no place has", () => {
     const facts = storeFacts([record("1", { latitude: 116.4, longitude: 39.9 })]);
     expect(facts).toMatchObject({ latitude: null, longitude: 39.9 });
