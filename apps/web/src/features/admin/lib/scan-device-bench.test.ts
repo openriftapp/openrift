@@ -206,6 +206,7 @@ describe("replayClip", () => {
   it("processes disturbed frames when told not to skip them", async () => {
     const result = await replayClip(
       deps({
+        pacing: everyNthFrame(1),
         watch: () => signal({ disturbed: true }),
         behaviour: { skipDisturbed: false },
       }),
@@ -311,6 +312,7 @@ describe("replayClip", () => {
     const result = await replayClip(
       deps({
         frameCount: 40,
+        pacing: everyNthFrame(1),
         process: async (_frame, index) =>
           index === 1 || index === 30 ? outcome(AHRI_LOCK) : outcome(),
       }),
@@ -514,6 +516,7 @@ describe("replayClip", () => {
       const result = await replayClip(
         deps({
           frameCount: 60,
+          pacing: everyNthFrame(1),
           watch: signalsAt({ 1: { placed: true } }),
           process: stillFrames,
         }),
