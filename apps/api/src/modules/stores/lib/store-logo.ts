@@ -7,6 +7,6 @@ export function isStoreLogoUrl(url: string): boolean {
 }
 
 /** Pixels, of the longer side. */
-export const STORE_LOGO_SIZE = 400;
+export const STORE_LOGO_SIZE = 1200;
 
 export const STORE_LOGO_MAX_BYTES = 10 * 1024 * 1024;
