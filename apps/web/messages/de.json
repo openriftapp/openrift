@@ -11301,7 +11301,75 @@
   "stores_people_remove_description": "{name} entfernen? Danach ist kein Zugriff mehr auf die Laden-Seite und die Turniere möglich. Auch die Rechte in den Spielergruppen des Ladens enden.",
   "stores_people_other_stores": "Sie haben denselben Zugriff auf deine anderen Läden: {stores}.",
   "stores_cards_title": "An- und Verkauf",
-  "stores_cards_description": "Die Karten, die dein Laden verkauft und ankauft. Vorerst sehen sie nur die Personen, die den Laden verwalten.",
+  "stores_cards_edit": "Listen bearbeiten",
+  "stores_cards_visibility": "Wer diese Liste sieht",
+  "stores_cards_visibility_private": "Nur wir",
+  "stores_cards_visibility_groups": "Mitglieder unserer Gruppen",
+  "stores_cards_visibility_public": "Alle",
+  "stores_cards_nothing_shown": "Keine Karten zu sehen",
+  "stores_cards_nothing_shown_description": "Der Laden hat nichts gelistet oder zeigt seine Listen nur Mitgliedern seiner Gruppen.",
+  "stores_cards_nothing_shown_manager": "Eure Listen sind leer, oder Gruppenmitglieder und andere Besucher können sie nicht sehen. Beides ändert ihr unter „Listen bearbeiten“.",
+  "stores_cards_languages_loading": "Karten in weiteren Sprachen werden geladen…",
+  "stores_cards_languages_failed": "Karten in einigen Sprachen konnten nicht geladen werden und fehlen hier.",
+  "stores_cards_match_wishlist": "Auf deiner Wunschliste",
+  "stores_cards_match_tradelist": "Auf deiner Tauschliste",
+  "stores_cards_price_ask": "Im Laden erfragen",
+  "stores_cards_on_wishlist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} auf deiner Wunschliste",
+        "countPlural=*": "{countFormatted} auf deiner Wunschliste"
+      }
+    }
+  ],
+  "stores_cards_on_tradelist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} auf deiner Tauschliste",
+        "countPlural=*": "{countFormatted} auf deiner Tauschliste"
+      }
+    }
+  ],
+  "stores_cards_available": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} verfügbar",
+        "countPlural=*": "{countFormatted} verfügbar"
+      }
+    }
+  ],
+  "stores_cards_wanted": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} gesucht",
+        "countPlural=*": "{countFormatted} gesucht"
+      }
+    }
+  ],
   "stores_cards_currency": "Währung",
   "stores_cards_selling": "Karten im Verkauf",
   "stores_cards_buying": "Karten im Ankauf",
@@ -11391,7 +11459,7 @@
   "help_stores_add_links_desc": "Einige Links, etwa zu deinem Discord-Server, Social Media oder Onlineshop.",
   "help_stores_add_people_desc": "Füge Kolleginnen und Kollegen über die E-Mail-Adresse ihres OpenRift-Kontos hinzu. Inhaber und Manager bearbeiten die Seite und leiten die Turniere des Ladens. Nur ein Inhaber kann einen weiteren Inhaber hinzufügen.",
   "help_stores_add_groups_desc": "Erstelle eine Gruppe für deine Spieler oder übernimm eine, die sie schon führen. Spieler treten über die Seite des Ladens bei, und Mitglieder teilen in der Gruppe Wunschlisten und Tauschlisten.",
-  "help_stores_add_cards_desc": "Eine Liste der Karten, die du verkaufst, und eine der Karten, die du ankaufst, mit Anzahl, Zustand und Preis. Spieler sehen diese Listen noch nicht.",
+  "help_stores_add_cards_desc": "Eine Liste der Karten, die du verkaufst, und eine der Karten, die du ankaufst, mit Anzahl, Zustand und Preis. Für jede Liste legst du fest, wer sie sieht: nur ihr, die Mitglieder eurer Gruppen oder alle.",
   "help_stores_cards_note_title": "Die Listen werden von Hand gefüllt",
   "help_stores_cards_note_p": "Du fügst Karten einzeln hinzu. Die Listen sind mit keiner Kasse und keinem Onlineshop verbunden, daher änderst du die Anzahl nach einem Verkauf selbst.",
   "help_stores_platform_heading": "Was von den Event-Plattformen kommt",

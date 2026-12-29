@@ -34,6 +34,8 @@ export const storeCardsRouter = {
     return {
       storeName: store.name,
       currency: currency === "USD" ? "USD" : "EUR",
+      sellingVisibility: account.sellingVisibility,
+      buyingVisibility: account.buyingVisibility,
       selling: selling.map((row) => ({ ...row, listedAt: row.listedAt.toISOString() })),
       buying: buying.map((row) => ({ ...row, listedAt: row.listedAt.toISOString() })),
     };
@@ -42,6 +44,11 @@ export const storeCardsRouter = {
   setCurrency: os.setCurrency.handler(async ({ input, context }): Promise<void> => {
     const account = await accountFor(context, input.slug);
     await context.repos.storeAccounts.setCurrency(account, input.currency);
+  }),
+
+  setVisibility: os.setVisibility.handler(async ({ input, context }): Promise<void> => {
+    const account = await accountFor(context, input.slug);
+    await context.repos.storeAccounts.setVisibility(account.storeId, input.list, input.visibility);
   }),
 
   sell: os.sell.handler(async ({ input, context }): Promise<void> => {

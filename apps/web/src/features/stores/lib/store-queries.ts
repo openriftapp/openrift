@@ -11,6 +11,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { orNotFound } from "@/lib/server-fns/api-error";
 import { apiOrpcClient } from "@/lib/server-fns/orpc-client";
 
+/** Every store's card lists, for all viewers. */
+export const STORE_CARD_LISTS_KEY = ["store-card-lists"] as const;
+
 export const storeKeys = {
   all: ["stores"] as const,
   store: (slug: string) => ["stores", slug] as const,

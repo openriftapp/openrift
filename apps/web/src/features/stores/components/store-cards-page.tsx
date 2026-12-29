@@ -1,64 +1,45 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
-import {
-  STORE_CARD_QUANTITY_MAX,
-  STORE_CARD_STOCK_MAX,
-  storeCurrencySchema,
-} from "@openrift/shared/contracts/store-cards";
-import { formatDay } from "@openrift/shared/format-date";
-import type {
-  StoreBuying,
-  StoreCardsResponse,
-  StoreCurrency,
-  StoreSelling,
-} from "@openrift/shared/types/api/store-cards";
+import type { StoreCardListsResponse } from "@openrift/shared/types/api/store-cards";
 import type { Printing } from "@openrift/shared/types/catalog";
-import { Link } from "@tanstack/react-router";
-import { Trash2Icon } from "lucide-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link, useLocation } from "@tanstack/react-router";
+import { SearchXIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Suspense, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
-import {
-  PageDescription,
-  PageTopBar,
-  PageTopBarActions,
-  PageTopBarSticky,
-} from "@/components/layout/page-top-bar";
+import { PageTopBar, PageTopBarActions, PageTopBarSticky } from "@/components/layout/page-top-bar";
 import { TopBarBreadcrumbTrail } from "@/components/layout/top-bar-breadcrumb";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { ShowMoreButton } from "@/components/show-more-button";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { SimpleSelect } from "@/components/ui/simple-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CatalogTailNote } from "@/features/cards/components/catalog-tail-note";
 import { ImportPrintingLabel } from "@/features/cards/components/printing-label";
 import {
   PreferredPrintingThumbnail,
   PrintingThumbnail,
 } from "@/features/cards/components/printing-option-content";
-import { PrintingSearch } from "@/features/cards/components/printing-search";
-import { useFullCatalog } from "@/features/cards/hooks/use-cards";
-import { BuyCardDialog, SellCardDialog } from "@/features/stores/components/store-card-add-dialog";
-import {
-  useSellCard,
-  useSetSellingPrice,
-  useSetStoreCurrency,
-  useStopBuying,
-  useStopSelling,
-  useStoreCards,
-  useUpdateBuying,
-} from "@/features/stores/hooks/use-store-cards";
-import { parsePriceInput, priceInputText } from "@/features/stores/lib/price-input";
+import { useCatalogTailStatus, useFullCatalog } from "@/features/cards/hooks/use-cards";
+import { useStoreCardLists } from "@/features/stores/hooks/use-store-card-lists";
+import { useMyStores } from "@/features/stores/hooks/use-store-management";
+import { countCards, matchesFirst } from "@/features/stores/lib/store-card-lists";
+import { storeQueryOptions } from "@/features/stores/lib/store-queries";
 import { useConditionList } from "@/hooks/use-enums";
-import { useHydrated } from "@/hooks/use-hydrated";
+import { useScopeEffect } from "@/hooks/use-scope-effect";
+import { formatCentsInLocale } from "@/lib/format";
 import { cn, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
+const PREVIEW_ROWS = 50;
+
 export function StoreCardsPage({ slug }: { slug: string }) {
-  const { data } = useStoreCards(slug);
-  const setCurrency = useSetStoreCurrency();
-  const hydrated = useHydrated();
+  const { data: detail } = useSuspenseQuery(storeQueryOptions(slug));
+  const { data: mine } = useMyStores();
+  const { data, isError } = useStoreCardLists(slug);
+  const isManager = mine?.stores.some((own) => own.slug === slug) ?? false;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -67,371 +48,202 @@ export function StoreCardsPage({ slug }: { slug: string }) {
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <TopBarBreadcrumbTrail
               segments={[
-                { label: data.storeName, link: <Link to="/stores/$slug" params={{ slug }} /> },
+                { label: detail.store.name, link: <Link to="/stores/$slug" params={{ slug }} /> },
                 { label: m.stores_cards_title() },
               ]}
             />
           </div>
-          <PageTopBarActions>
-            <SimpleSelect<StoreCurrency>
-              label={m.stores_cards_currency()}
-              size="sm"
-              items={storeCurrencySchema.options.map((value) => ({ value, label: value }))}
-              value={data.currency}
-              disabled={setCurrency.isPending}
-              onChange={(currency) => setCurrency.mutate({ slug, currency })}
-            />
-          </PageTopBarActions>
+          {isManager && (
+            <PageTopBarActions>
+              <Link
+                to="/stores/$slug/cards/edit"
+                params={{ slug }}
+                className={buttonVariants({ size: "sm" })}
+              >
+                {m.stores_cards_edit()}
+              </Link>
+            </PageTopBarActions>
+          )}
         </PageTopBar>
       </PageTopBarSticky>
       <div className={cn(PAGE_WIDTH.capped, "px-safe flex flex-col gap-10 pt-3 pb-10")}>
-        <PageDescription>{m.stores_cards_description()}</PageDescription>
-        {hydrated ? (
-          <Suspense fallback={<Skeleton className="h-64 w-full" />}>
-            <CardSections slug={slug} data={data} />
-          </Suspense>
+        {data === undefined ? (
+          isError ? (
+            <EmptyState icon={SearchXIcon} title={m.common_error_generic()} />
+          ) : (
+            <Skeleton className="h-64 w-full" />
+          )
         ) : (
-          <Skeleton className="h-64 w-full" />
+          <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+            <CardLists data={data} isManager={isManager} />
+          </Suspense>
         )}
       </div>
     </div>
   );
 }
 
-function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }) {
-  const { allPrintings, printingsById, printingsByCardId } = useFullCatalog();
-  const [adding, setAdding] = useState<{ side: "sell" | "buy"; printing: Printing } | null>(null);
-  const close = () => setAdding(null);
-  const copiesByPrinting = new Map<string, number>();
-  for (const { printingId, copyIds } of data.selling) {
-    copiesByPrinting.set(printingId, (copiesByPrinting.get(printingId) ?? 0) + copyIds.length);
-  }
+function CardLists({ data, isManager }: { data: StoreCardListsResponse; isManager: boolean }) {
+  const { printingsById, printingsByCardId } = useFullCatalog();
+  const conditions = useConditionList();
+  const catalogTail = useCatalogTailStatus();
+  const { hash } = useLocation();
+  const { currency, selling, buying } = data;
 
+  // The router looks for the section before the lists have loaded.
+  useScopeEffect(hash, () => {
+    if (hash === "selling" || hash === "buying") {
+      document.querySelector(`#${hash}`)?.scrollIntoView({ block: "start" });
+    }
+  });
+
+  if (!selling?.length && !buying?.length) {
+    return (
+      <EmptyState
+        title={m.stores_cards_nothing_shown()}
+        description={
+          isManager
+            ? m.stores_cards_nothing_shown_manager()
+            : m.stores_cards_nothing_shown_description()
+        }
+      />
+    );
+  }
   return (
     <>
-      <CardSection
-        title={m.stores_cards_selling()}
-        count={data.selling.reduce((sum, row) => sum + row.copyIds.length, 0)}
-        emptyText={m.stores_cards_selling_empty()}
-        search={
-          <PrintingSearch
-            key={`sell-${data.selling.length}`}
-            label={m.stores_cards_sell_search()}
-            allPrintings={allPrintings}
-            onSelect={(printing) => setAdding({ side: "sell", printing })}
-          />
-        }
-      >
-        {data.selling.map((row) => (
-          <SellingItem
-            key={row.copyIds[0]}
-            slug={slug}
-            row={row}
-            spare={STORE_CARD_STOCK_MAX - (copiesByPrinting.get(row.printingId) ?? 0)}
-            printing={printingsById[row.printingId]}
-            currency={data.currency}
-          />
-        ))}
-      </CardSection>
-      <CardSection
-        title={m.stores_cards_buying()}
-        count={data.buying.reduce((sum, row) => sum + row.quantity, 0)}
-        emptyText={m.stores_cards_buying_empty()}
-        search={
-          <PrintingSearch
-            key={`buy-${data.buying.length}`}
-            label={m.stores_cards_buy_search()}
-            allPrintings={allPrintings}
-            onSelect={(printing) => setAdding({ side: "buy", printing })}
-          />
-        }
-      >
-        {data.buying.map((row) => (
-          <BuyingItem
-            key={row.id}
-            slug={slug}
-            row={row}
-            printing={
-              row.printingId === null
-                ? printingsByCardId.get(row.cardId)?.[0]
-                : printingsById[row.printingId]
-            }
-            currency={data.currency}
-          />
-        ))}
-      </CardSection>
-      {adding?.side === "sell" && (
-        <SellCardDialog
-          slug={slug}
-          printing={adding.printing}
-          currency={data.currency}
-          onClose={close}
+      {catalogTail.status !== "complete" && (
+        <CatalogTailNote
+          status={catalogTail.status}
+          retry={catalogTail.retry}
+          loadingText={m.stores_cards_languages_loading()}
+          failedText={m.stores_cards_languages_failed()}
+          className="text-muted-foreground text-sm"
         />
       )}
-      {adding?.side === "buy" && (
-        <BuyCardDialog
-          slug={slug}
-          printing={adding.printing}
-          currency={data.currency}
-          onClose={close}
-        />
+      {selling !== null && selling.length > 0 && (
+        <CardList id="selling" title={m.stores_cards_selling()} count={countCards(selling)}>
+          {matchesFirst(selling).map((row) => {
+            const condition = conditions.find((option) => option.slug === row.condition)?.label;
+            return (
+              <CardRow
+                key={`${row.printingId}-${row.condition}-${row.priceCents}`}
+                printing={printingsById[row.printingId]}
+                quantity={m.stores_cards_available({ count: row.quantity })}
+                condition={condition}
+                match={row.isMatch ? m.stores_cards_match_wishlist() : null}
+                priceCents={row.priceCents}
+                currency={currency}
+              />
+            );
+          })}
+        </CardList>
+      )}
+      {buying !== null && buying.length > 0 && (
+        <CardList id="buying" title={m.stores_cards_buying()} count={countCards(buying)}>
+          {matchesFirst(buying).map((row) => (
+            <CardRow
+              key={row.printingId ?? row.cardId}
+              printing={
+                row.printingId === null
+                  ? printingsByCardId.get(row.cardId)?.[0]
+                  : printingsById[row.printingId]
+              }
+              anyVersionOf={row.printingId === null ? row.cardId : undefined}
+              quantity={m.stores_cards_wanted({ count: row.quantity })}
+              match={row.isMatch ? m.stores_cards_match_tradelist() : null}
+              priceCents={row.priceCents}
+              currency={currency}
+            />
+          ))}
+        </CardList>
       )}
     </>
   );
 }
 
-function CardSection({
+function CardList({
+  id,
   title,
   count,
-  emptyText,
-  search,
   children,
 }: {
+  id: string;
   title: string;
   count: number;
-  emptyText: string;
-  search: ReactNode;
   children: ReactNode[];
 }) {
+  const [isExpanded, setIsExpanded] = useState(false);
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionHeading count={count}>{title}</SectionHeading>
-        {search}
-      </div>
-      {children.length === 0 ? (
-        <EmptyState title={emptyText} />
-      ) : (
-        <RowList variant="divided">{children}</RowList>
+    <section id={id} className="flex scroll-mt-28 flex-col gap-3">
+      <SectionHeading count={count}>{title}</SectionHeading>
+      <RowList variant="divided">{isExpanded ? children : children.slice(0, PREVIEW_ROWS)}</RowList>
+      {children.length > PREVIEW_ROWS && (
+        <ShowMoreButton
+          count={children.length}
+          expanded={isExpanded}
+          onClick={() => setIsExpanded((value) => !value)}
+        />
       )}
     </section>
   );
 }
 
-function SellingItem({
-  slug,
-  row,
-  spare,
-  printing,
-  currency,
-}: {
-  slug: string;
-  row: StoreSelling;
-  /** Copies of the printing the store can still add. */
-  spare: number;
-  printing: Printing | undefined;
-  currency: StoreCurrency;
-}) {
-  const sell = useSellCard();
-  const stop = useStopSelling();
-  const setPrice = useSetSellingPrice();
-  const [savingPrice, setSavingPrice] = useState<{ cents: number | null } | null>(null);
-  const conditions = useConditionList();
-  const { copyIds, condition, priceCents, printingId } = row;
-  const quantity = copyIds.length;
-  // Leaving the price field for a button saves the price first, so the click still has to count.
-  const latestPrice = savingPrice === null ? priceCents : savingPrice.cents;
-
-  function changeQuantity(next: number) {
-    if (next > quantity) {
-      sell.mutate({
-        slug,
-        printingId,
-        condition,
-        priceCents: latestPrice,
-        quantity: next - quantity,
-      });
-    } else if (next < quantity) {
-      stop.mutate({ slug, copyIds: copyIds.slice(next) });
-    }
-  }
-
-  function changePrice(cents: number | null) {
-    setSavingPrice({ cents });
-    setPrice.mutate(
-      { slug, copyIds, priceCents: cents },
-      { onSettled: () => setSavingPrice(null) },
-    );
-  }
-
-  return (
-    <CardRow
-      name={printing && legendDisplayName(printing.card)}
-      thumbnail={printing && <PrintingThumbnail printing={printing} className="h-10" />}
-      detail={printing && <ImportPrintingLabel printing={printing} />}
-      facts={[
-        conditions.find((option) => option.slug === condition)?.label,
-        m.stores_cards_listed_since({ day: formatDay(row.listedAt) }),
-      ]}
-      quantity={quantity}
-      maxQuantity={quantity + spare}
-      priceCents={priceCents}
-      currency={currency}
-      isBusy={sell.isPending || stop.isPending}
-      priceKey={failureKey(setPrice)}
-      onQuantity={changeQuantity}
-      onPrice={changePrice}
-      onRemove={() => stop.mutate({ slug, copyIds })}
-    />
-  );
-}
-
-function BuyingItem({
-  slug,
-  row,
-  printing,
-  currency,
-}: {
-  slug: string;
-  row: StoreBuying;
-  printing: Printing | undefined;
-  currency: StoreCurrency;
-}) {
-  const setQuantity = useUpdateBuying();
-  const setPrice = useUpdateBuying();
-  const stop = useStopBuying();
-  const { id, cardId, printingId, quantity, priceCents } = row;
-
-  return (
-    <CardRow
-      name={printing && legendDisplayName(printing.card)}
-      thumbnail={
-        printingId === null ? (
-          <PreferredPrintingThumbnail cardId={cardId} className="h-10" />
-        ) : (
-          printing && <PrintingThumbnail printing={printing} className="h-10" />
-        )
-      }
-      detail={
-        printingId === null
-          ? m.stores_cards_version_any()
-          : printing && <ImportPrintingLabel printing={printing} />
-      }
-      facts={[]}
-      quantity={quantity}
-      maxQuantity={STORE_CARD_QUANTITY_MAX}
-      priceCents={priceCents}
-      currency={currency}
-      isBusy={setQuantity.isPending || stop.isPending}
-      priceKey={failureKey(setPrice)}
-      onQuantity={(next) => setQuantity.mutate({ slug, id, quantity: next })}
-      onPrice={(cents) => setPrice.mutate({ slug, id, priceCents: cents })}
-      onRemove={() => stop.mutate({ slug, id })}
-    />
-  );
-}
-
-/** Changes with each failed save, which puts the saved price back in the field. */
-function failureKey(save: { isError: boolean; submittedAt: number }): number {
-  return save.isError ? save.submittedAt : 0;
-}
-
 function CardRow({
-  name = "",
-  thumbnail,
-  detail,
-  facts,
+  printing,
+  anyVersionOf,
   quantity,
-  maxQuantity,
+  condition,
+  match,
   priceCents,
   currency,
-  isBusy,
-  priceKey,
-  onQuantity,
-  onPrice,
-  onRemove,
 }: {
-  name?: string;
-  thumbnail: ReactNode;
-  detail: ReactNode;
-  facts: (string | undefined)[];
-  quantity: number;
-  maxQuantity: number;
+  printing: Printing | undefined;
+  /** The card, when the store takes any version of it. */
+  anyVersionOf?: string;
+  quantity: string;
+  condition?: string;
+  match: string | null;
   priceCents: number | null;
-  currency: StoreCurrency;
-  isBusy: boolean;
-  priceKey: number;
-  onQuantity: (quantity: number) => void;
-  onPrice: (cents: number | null) => void;
-  onRemove: () => void;
+  currency: string;
 }) {
-  const extra = facts.filter((fact) => fact !== undefined).join(" · ");
+  if (printing === undefined) {
+    return null;
+  }
   return (
-    <RowListItem className="flex-wrap justify-between gap-x-6 gap-y-3">
+    <RowListItem className="justify-between gap-4">
       <span className="flex min-w-0 items-center gap-3">
-        {thumbnail}
-        <span className="flex min-w-0 flex-col">
-          <span className="font-medium">{name}</span>
-          <span className="text-muted-foreground text-sm">{detail}</span>
-          {extra !== "" && <span className="text-muted-foreground text-sm">{extra}</span>}
+        {anyVersionOf === undefined ? (
+          <PrintingThumbnail printing={printing} className="h-10" />
+        ) : (
+          <PreferredPrintingThumbnail cardId={anyVersionOf} className="h-10" />
+        )}
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">{legendDisplayName(printing.card)}</span>
+            {match !== null && <Badge variant="success">{match}</Badge>}
+          </span>
+          <span className="text-muted-foreground text-sm">
+            {anyVersionOf === undefined ? (
+              <ImportPrintingLabel printing={printing} />
+            ) : (
+              m.stores_cards_version_any()
+            )}
+          </span>
+          <span className="text-muted-foreground text-sm">
+            {[condition, quantity].filter(Boolean).join(" · ")}
+          </span>
         </span>
       </span>
-      <span className="flex items-center gap-3">
-        <QuantityStepper
-          value={quantity}
-          max={maxQuantity}
-          disabled={isBusy}
-          onValueChange={onQuantity}
-        />
-        <PriceField
-          key={`${priceCents}-${priceKey}`}
-          label={m.stores_cards_price_for({ card: name, currency })}
-          priceCents={priceCents}
-          currency={currency}
-          onCommit={onPrice}
-        />
-        <Button
-          variant="ghost"
-          size="icon"
-          disabled={isBusy}
-          aria-label={m.stores_cards_remove({ card: name })}
-          onClick={onRemove}
-        >
-          <Trash2Icon />
-        </Button>
+      <span
+        className={cn(
+          "shrink-0 text-right tabular-nums",
+          priceCents === null ? "text-muted-foreground text-sm" : "font-medium",
+        )}
+      >
+        {priceCents === null
+          ? m.stores_cards_price_ask()
+          : formatCentsInLocale(priceCents, currency)}
       </span>
     </RowListItem>
-  );
-}
-
-function PriceField({
-  label,
-  priceCents,
-  currency,
-  onCommit,
-}: {
-  label: string;
-  priceCents: number | null;
-  currency: StoreCurrency;
-  onCommit: (cents: number | null) => void;
-}) {
-  const [text, setText] = useState(priceInputText(priceCents));
-  const cents = parsePriceInput(text);
-
-  function commit() {
-    if (cents !== undefined && cents !== priceCents) {
-      onCommit(cents);
-    }
-  }
-
-  return (
-    <span className="flex items-center gap-1.5">
-      <Input
-        inputMode="decimal"
-        className="w-24 text-right tabular-nums"
-        aria-label={label}
-        aria-invalid={cents === undefined}
-        placeholder={m.stores_cards_price_none()}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            commit();
-          }
-        }}
-      />
-      <span className="text-muted-foreground text-sm">{currency}</span>
-    </span>
   );
 }

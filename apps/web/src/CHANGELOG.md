@@ -2,6 +2,10 @@
 
 ## 2026-12-29
 
+### Highlights
+
+- feat(Groups): **See what a store sells and buys** — a store's cards for sale and the cards it buys appear in its groups, with prices and with everything that matches your own wishlists and tradelists first. The store decides for each list whether only its groups or everyone sees it.
+
 ### Other
 
 - feat(Collection): **Proxies labelled in the copies view** — a proxy copy says "Proxy" above the card, where it had only an icon.

@@ -49,6 +49,7 @@ const VIEWER_DEPENDENT_FAMILIES: ReadonlySet<unknown> = new Set([
   "friend-groups",
   "meta-pending-submissions",
   "share-text",
+  "store-card-lists",
   "tournament-decks",
   "tournaments",
   "user-share",

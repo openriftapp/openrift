@@ -61,4 +61,4 @@ We implement option 1.
 
 ## More Information
 
-Stock and singles are not part of the first version. ADR-059 covers the demand view for a store's group and builds on the claim described here.
+A store can show its cards for sale and the cards it buys on its page (ADR-059). ADR-059 covers the demand view for a store's group and builds on the claim described here.

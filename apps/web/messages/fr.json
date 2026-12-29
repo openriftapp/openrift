@@ -11300,7 +11300,75 @@
   "stores_people_remove_description": "Retirer {name} ? Cette personne ne pourra plus modifier la boutique ni gérer ses tournois. Elle perd aussi ses droits dans les groupes de joueurs de la boutique.",
   "stores_people_other_stores": "Elles ont le même accès à vos autres boutiques : {stores}.",
   "stores_cards_title": "Achat et vente",
-  "stores_cards_description": "Les cartes que votre boutique vend et achète. Pour l'instant, seules les personnes qui gèrent la boutique les voient.",
+  "stores_cards_edit": "Modifier les listes",
+  "stores_cards_visibility": "Qui voit cette liste",
+  "stores_cards_visibility_private": "Nous uniquement",
+  "stores_cards_visibility_groups": "Membres de nos groupes",
+  "stores_cards_visibility_public": "Tout le monde",
+  "stores_cards_nothing_shown": "Aucune carte à afficher",
+  "stores_cards_nothing_shown_description": "La boutique n'a rien listé, ou réserve ses listes aux membres de ses groupes.",
+  "stores_cards_nothing_shown_manager": "Vos listes sont vides, ou les membres de vos groupes et les autres visiteurs ne peuvent pas les voir. Les deux se changent dans « Modifier les listes ».",
+  "stores_cards_languages_loading": "Chargement des cartes dans d'autres langues…",
+  "stores_cards_languages_failed": "Les cartes de certaines langues n'ont pas pu être chargées et manquent ici.",
+  "stores_cards_match_wishlist": "Dans votre liste de souhaits",
+  "stores_cards_match_tradelist": "Dans votre liste d'échange",
+  "stores_cards_price_ask": "Demander en boutique",
+  "stores_cards_on_wishlist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} dans votre liste de souhaits",
+        "countPlural=*": "{countFormatted} dans votre liste de souhaits"
+      }
+    }
+  ],
+  "stores_cards_on_tradelist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} dans votre liste d'échange",
+        "countPlural=*": "{countFormatted} dans votre liste d'échange"
+      }
+    }
+  ],
+  "stores_cards_available": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} disponible",
+        "countPlural=*": "{countFormatted} disponibles"
+      }
+    }
+  ],
+  "stores_cards_wanted": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} recherchée",
+        "countPlural=*": "{countFormatted} recherchées"
+      }
+    }
+  ],
   "stores_cards_currency": "Devise",
   "stores_cards_selling": "Cartes en vente",
   "stores_cards_buying": "Cartes que nous achetons",
@@ -11390,7 +11458,7 @@
   "help_stores_add_links_desc": "Quelques liens, par exemple vers votre serveur Discord, vos réseaux sociaux ou votre boutique en ligne.",
   "help_stores_add_people_desc": "Ajoutez vos collègues avec l'adresse e-mail de leur compte OpenRift. Les propriétaires et les gestionnaires modifient la page et gèrent les tournois de la boutique. Seul un propriétaire peut ajouter un autre propriétaire.",
   "help_stores_add_groups_desc": "Créez un groupe pour vos joueurs ou reprenez un groupe qu'ils animent déjà. Les joueurs le rejoignent depuis la page de la boutique, et les membres y partagent leurs listes de souhaits et d'échange.",
-  "help_stores_add_cards_desc": "Une liste des cartes que vous vendez et une liste des cartes que vous achetez, avec quantité, état et prix. Les joueurs ne voient pas encore ces listes.",
+  "help_stores_add_cards_desc": "Une liste des cartes que vous vendez et une liste des cartes que vous achetez, avec quantité, état et prix. Pour chaque liste, vous choisissez qui la voit : vous uniquement, les membres de vos groupes ou tout le monde.",
   "help_stores_cards_note_title": "Les listes sont remplies à la main",
   "help_stores_cards_note_p": "Vous ajoutez les cartes une par une. Les listes ne sont reliées à aucune caisse ni boutique en ligne, vous modifiez donc vous-même la quantité après une vente.",
   "help_stores_platform_heading": "Ce qui vient des plateformes d'événements",

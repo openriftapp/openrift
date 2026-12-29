@@ -11293,7 +11293,75 @@
   "stores_people_remove_description": "{name} 님을 삭제할까요? 삭제하면 매장 편집과 대회 운영을 할 수 없습니다. 매장의 플레이어 그룹에서 가진 권한도 사라집니다.",
   "stores_people_other_stores": "다른 매장에도 같은 권한이 있습니다: {stores}",
   "stores_cards_title": "매입 및 판매",
-  "stores_cards_description": "매장에서 판매하고 매입하는 카드입니다. 지금은 매장을 관리하는 사람만 볼 수 있습니다.",
+  "stores_cards_edit": "목록 편집",
+  "stores_cards_visibility": "이 목록을 볼 수 있는 사람",
+  "stores_cards_visibility_private": "우리만",
+  "stores_cards_visibility_groups": "우리 그룹의 멤버",
+  "stores_cards_visibility_public": "누구나",
+  "stores_cards_nothing_shown": "표시할 카드가 없습니다",
+  "stores_cards_nothing_shown_description": "매장이 등록한 카드가 없거나, 매장 그룹의 멤버에게만 목록을 공개합니다.",
+  "stores_cards_nothing_shown_manager": "목록이 비어 있거나, 그룹 멤버와 다른 방문자가 볼 수 없게 되어 있습니다. '목록 편집'에서 바꿀 수 있습니다.",
+  "stores_cards_languages_loading": "다른 언어의 카드를 불러오는 중…",
+  "stores_cards_languages_failed": "일부 언어의 카드를 불러오지 못해 여기에 표시되지 않습니다.",
+  "stores_cards_match_wishlist": "내 위시리스트에 있음",
+  "stores_cards_match_tradelist": "내 교환 목록에 있음",
+  "stores_cards_price_ask": "매장에 문의",
+  "stores_cards_on_wishlist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "내 위시리스트에 {countFormatted}장",
+        "countPlural=*": "내 위시리스트에 {countFormatted}장"
+      }
+    }
+  ],
+  "stores_cards_on_tradelist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "내 교환 목록에 {countFormatted}장",
+        "countPlural=*": "내 교환 목록에 {countFormatted}장"
+      }
+    }
+  ],
+  "stores_cards_available": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted}장 판매 중",
+        "countPlural=*": "{countFormatted}장 판매 중"
+      }
+    }
+  ],
+  "stores_cards_wanted": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted}장 매입",
+        "countPlural=*": "{countFormatted}장 매입"
+      }
+    }
+  ],
   "stores_cards_currency": "통화",
   "stores_cards_selling": "판매 중인 카드",
   "stores_cards_buying": "매입하는 카드",
@@ -11383,7 +11451,7 @@
   "help_stores_add_links_desc": "Discord 서버, 소셜 미디어, 온라인 숍 등의 링크 몇 개.",
   "help_stores_add_people_desc": "동료를 OpenRift 계정의 이메일 주소로 추가하세요. 소유자와 관리자는 페이지를 편집하고 매장의 대회를 운영합니다. 소유자만 다른 소유자를 추가할 수 있습니다.",
   "help_stores_add_groups_desc": "플레이어를 위한 그룹을 만들거나 플레이어가 이미 운영 중인 그룹을 넘겨받으세요. 플레이어는 매장 페이지에서 가입하고, 멤버는 그룹 안에서 위시리스트와 교환 목록를 공유합니다.",
-  "help_stores_add_cards_desc": "판매하는 카드 목록과 매입하는 카드 목록을 수량, 상태, 가격과 함께 관리합니다. 플레이어에게는 아직 이 목록이 보이지 않습니다.",
+  "help_stores_add_cards_desc": "판매하는 카드 목록과 매입하는 카드 목록을 수량, 상태, 가격과 함께 관리합니다. 목록마다 볼 수 있는 사람을 정합니다. 매장만, 매장 그룹의 멤버, 또는 누구나 중에서 고를 수 있습니다.",
   "help_stores_cards_note_title": "목록은 직접 입력합니다",
   "help_stores_cards_note_p": "카드는 한 장씩 추가합니다. 목록은 계산대나 온라인 숍과 연결되어 있지 않으므로 판매 후 수량은 직접 수정해야 합니다.",
   "help_stores_platform_heading": "이벤트 플랫폼에서 가져오는 정보",

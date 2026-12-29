@@ -1,13 +1,20 @@
 import { storeCardsContract } from "@openrift/shared/contracts/store-cards";
-import type { StoreCurrency } from "@openrift/shared/types/api/store-cards";
+import type { StoreCurrency, StoreListVisibility } from "@openrift/shared/types/api/store-cards";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
+import { storeCardListsQueryOptions } from "@/features/stores/lib/store-card-lists-queries";
 import { storeCardsQueryOptions } from "@/features/stores/lib/store-cards-queries";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { useRequiredUserId } from "@/hooks/use-session";
 import { withCookies } from "@/lib/server-fns/middleware";
 import { apiOrpcClient } from "@/lib/server-fns/orpc-client";
+
+interface VisibilityInput {
+  slug: string;
+  list: "selling" | "buying";
+  visibility: StoreListVisibility;
+}
 
 interface SellInput {
   slug: string;
@@ -42,6 +49,13 @@ const setCurrencyFn = createServerFn({ method: "POST" })
   .middleware([withCookies])
   .handler(async ({ context, data }) => {
     await apiOrpcClient(storeCardsContract, context.cookie).setCurrency(data);
+  });
+
+const setVisibilityFn = createServerFn({ method: "POST" })
+  .validator((input: VisibilityInput) => input)
+  .middleware([withCookies])
+  .handler(async ({ context, data }) => {
+    await apiOrpcClient(storeCardsContract, context.cookie).setVisibility(data);
   });
 
 const sellFn = createServerFn({ method: "POST" })
@@ -100,7 +114,10 @@ function useStoreCardsMutation<TInput extends { slug: string }>(
   return useMutationWithInvalidation({
     mutationFn: (data: TInput) => mutationFn(data),
     meta: { inlineError: options?.inlineError === true },
-    invalidates: ({ slug }) => [storeCardsQueryOptions(userId, slug).queryKey],
+    invalidates: ({ slug }) => [
+      storeCardsQueryOptions(userId, slug).queryKey,
+      storeCardListsQueryOptions(slug, userId).queryKey,
+    ],
     onSettled: (_data, error, { slug }) => {
       if (error !== null) {
         void queryClient.invalidateQueries({
@@ -115,6 +132,10 @@ export function useSetStoreCurrency() {
   return useStoreCardsMutation((data: { slug: string; currency: StoreCurrency }) =>
     setCurrencyFn({ data }),
   );
+}
+
+export function useSetStoreListVisibility() {
+  return useStoreCardsMutation((data: VisibilityInput) => setVisibilityFn({ data }));
 }
 
 export function useSellCard(options?: { inlineError?: boolean }) {

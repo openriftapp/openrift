@@ -5,6 +5,7 @@ import { createRepos, createTransact } from "../../../deps.js";
 import { PRINTING_1 } from "../../../test/fixtures/constants.js";
 import { createDbContext, seedTestUser } from "../../../test/integration-context.js";
 import type { StoreAccount } from "../repositories/store-accounts.js";
+import { loadStoreCardLists } from "./store-card-lists.js";
 import { sellCards, stopSelling, storeAccount } from "./store-cards.js";
 
 const ownerId = crypto.randomUUID();
@@ -130,6 +131,65 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
     await repos.storeAccounts.updateWanted(account, wanted!.id, { quantity: 3 });
     const [updated] = await repos.storeAccounts.buying(account);
     expect(updated).toMatchObject({ quantity: 3, priceCents: 500 });
+  });
+
+  it("shows each list to the people the store chose, with their own matches", async () => {
+    const lists = (viewerId: string | null) => loadStoreCardLists(repos, store, viewerId);
+    expect(await lists(ownerId)).toMatchObject({ selling: null, buying: null });
+
+    const group = await repos.storeGroups.create(store.id, {
+      slug: `sca-${ownerId.slice(0, 8)}`,
+      name: store.name,
+      description: null,
+      code: null,
+      isOpen: false,
+    });
+    const wishlist = await repos.lists.create({
+      userId: ownerId,
+      name: "Wants",
+      intent: "wish",
+      kind: "card",
+      currency: "EUR",
+      defaultTradeType: null,
+    });
+    const before = await lists(ownerId);
+    expect(before.selling?.map((row) => [row.quantity, row.isMatch])).toEqual([
+      [1, false],
+      [1, false],
+    ]);
+    await repos.lists.createEntry({
+      listId: wishlist.id,
+      userId: ownerId,
+      kind: "card",
+      cardId,
+      printingId: null,
+      copyId: null,
+      quantity: 1,
+      pricePref: null,
+      priceAbsoluteCents: null,
+      tradeType: null,
+    });
+    const after = await lists(ownerId);
+    expect(after.selling?.every((row) => row.isMatch)).toBe(true);
+    expect(after.buying?.some((row) => row.isMatch)).toBe(false);
+
+    expect(await lists(null)).toMatchObject({ selling: null, buying: null });
+    const outsider = crypto.randomUUID();
+    await seedTestUser(db, { id: outsider });
+    await repos.friendGroups.addMember(group.id, outsider, "member");
+    const joined = await lists(outsider);
+    expect(joined.selling).toHaveLength(2);
+    await repos.friendGroups.removeMember(group.id, outsider);
+    expect(await lists(outsider)).toMatchObject({ selling: null, buying: null });
+    await db.deleteFrom("users").where("id", "=", outsider).execute();
+    await repos.storeAccounts.setVisibility(store.id, "selling", "public");
+    const anonymous = await lists(null);
+    expect(anonymous.selling).toHaveLength(2);
+    expect(anonymous.selling?.some((row) => row.isMatch)).toBe(false);
+    expect(anonymous.buying).toBeNull();
+    await repos.storeAccounts.setVisibility(store.id, "selling", "private");
+    expect(await lists(ownerId)).toMatchObject({ selling: null });
+    await repos.friendGroups.deleteById(group.id);
   });
 
   it("deletes the account and its cards when the store loses its owner", async () => {

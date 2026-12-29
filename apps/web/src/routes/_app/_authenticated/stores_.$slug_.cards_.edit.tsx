@@ -6,7 +6,7 @@ import { initQueryOptions } from "@/lib/init-queries";
 import { privateSeoHead } from "@/lib/seo";
 import { notFoundOnSentinel } from "@/lib/server-fns/api-error";
 
-export const Route = createFileRoute("/_app/_authenticated/stores_/$slug_/cards")({
+export const Route = createFileRoute("/_app/_authenticated/stores_/$slug_/cards_/edit")({
   ssr: "data-only",
   head: () => privateSeoHead("Buying and selling"),
   loader: async ({ context, params }) => {

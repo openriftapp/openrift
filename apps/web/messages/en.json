@@ -11307,7 +11307,75 @@
   "stores_people_remove_description": "Remove {name}? They can then no longer edit the store or run its tournaments. They also lose their rights in the store's player groups.",
   "stores_people_other_stores": "They have the same access to your other stores: {stores}.",
   "stores_cards_title": "Buying and selling",
-  "stores_cards_description": "The cards your store sells and buys. For now only the people who manage the store see them.",
+  "stores_cards_edit": "Edit lists",
+  "stores_cards_visibility": "Who sees this list",
+  "stores_cards_visibility_private": "Only us",
+  "stores_cards_visibility_groups": "Members of our groups",
+  "stores_cards_visibility_public": "Everyone",
+  "stores_cards_nothing_shown": "No cards to show",
+  "stores_cards_nothing_shown_description": "The store has listed nothing, or shows its lists only to members of its groups.",
+  "stores_cards_nothing_shown_manager": "Your lists are empty, or members of your groups and other visitors cannot see them. You can change both under Edit lists.",
+  "stores_cards_languages_loading": "Loading cards in other languages…",
+  "stores_cards_languages_failed": "Cards in some languages could not be loaded and are missing here.",
+  "stores_cards_match_wishlist": "On your wishlist",
+  "stores_cards_match_tradelist": "On your tradelist",
+  "stores_cards_price_ask": "Ask in store",
+  "stores_cards_on_wishlist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} is on your wishlist",
+        "countPlural=*": "{countFormatted} are on your wishlist"
+      }
+    }
+  ],
+  "stores_cards_on_tradelist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} is on your tradelist",
+        "countPlural=*": "{countFormatted} are on your tradelist"
+      }
+    }
+  ],
+  "stores_cards_available": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} available",
+        "countPlural=*": "{countFormatted} available"
+      }
+    }
+  ],
+  "stores_cards_wanted": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} wanted",
+        "countPlural=*": "{countFormatted} wanted"
+      }
+    }
+  ],
   "stores_cards_currency": "Currency",
   "stores_cards_selling": "Cards for sale",
   "stores_cards_buying": "Cards we buy",
@@ -11397,7 +11465,7 @@
   "help_stores_add_links_desc": "Up to a handful of links, such as your Discord server, social media or online shop.",
   "help_stores_add_people_desc": "Add colleagues by the email address of their OpenRift account. Owners and managers edit the page and run the store's tournaments. Only an owner can add another owner.",
   "help_stores_add_groups_desc": "Create a group for your players or take over one they already run. Players join from the store's page, and members share wishlists and tradelists inside the group.",
-  "help_stores_add_cards_desc": "A list of the cards you sell and a list of the cards you buy, with quantity, condition and price. Players do not see these lists yet.",
+  "help_stores_add_cards_desc": "A list of the cards you sell and a list of the cards you buy, with quantity, condition and price. For each list you choose who sees it: only you, the members of your groups, or everyone.",
   "help_stores_cards_note_title": "The lists are filled by hand",
   "help_stores_cards_note_p": "You add cards one at a time. The lists are not connected to a till or an online shop, so you change a quantity yourself after a sale.",
   "help_stores_platform_heading": "What comes from the event platforms",

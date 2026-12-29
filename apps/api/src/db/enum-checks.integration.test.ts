@@ -23,6 +23,7 @@ import {
 import { LOAN_STATUSES } from "@openrift/shared/contracts/loans";
 import { organizationRoleSchema } from "@openrift/shared/contracts/organizations";
 import { RULE_CHANGE_TYPES, RULE_KINDS, RULE_TYPES } from "@openrift/shared/contracts/rules";
+import { storeListVisibilitySchema } from "@openrift/shared/contracts/store-cards";
 import {
   storeClaimAnswerSchema,
   storeClaimStatusSchema,
@@ -137,6 +138,8 @@ const ENUM_CHECKS: Record<string, readonly string[]> = {
   chk_meta_submissions_reason: metaSubmissionReasonSchema.options,
   chk_meta_submissions_status: metaSubmissionStatusSchema.options,
   chk_organization_members_role: organizationRoleSchema.options,
+  chk_store_accounts_buying_visibility: storeListVisibilitySchema.options,
+  chk_store_accounts_selling_visibility: storeListVisibilitySchema.options,
   chk_store_claims_status: storeClaimStatusSchema.options,
   chk_store_claims_store_answer: storeClaimAnswerSchema.options,
   chk_playloltcg_decklists_fetch_status: META_SOURCE_FETCH_STATUSES,

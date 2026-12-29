@@ -29,6 +29,7 @@ import { useCollections } from "@/features/collections/hooks/use-collections";
 import { useFriendGroupShopEvents } from "@/features/groups/hooks/use-friend-group-shops";
 import { useGroupBoxWants } from "@/features/groups/hooks/use-friend-groups";
 import { filterShopEventsByRange } from "@/features/groups/lib/shop-events";
+import { StoreCardTiles } from "@/features/stores/components/store-card-tiles";
 import { useGroupTournaments } from "@/features/tournaments/hooks/use-tournaments";
 import {
   compareTournamentsForList,
@@ -52,7 +53,12 @@ export function OverviewContent({ slug, data }: { slug: string; data: FriendGrou
       {isGroupAdminRole(data.viewerRole) && data.pendingRequests.length > 0 ? (
         <PendingRequestsBand slug={slug} requests={data.pendingRequests} />
       ) : null}
-      {data.store !== null && <GroupStoreCard store={data.store} />}
+      {data.store !== null && (
+        <div className="flex flex-col gap-4">
+          <GroupStoreCard store={data.store} />
+          {data.store.slug !== null && <StoreCardTiles slug={data.store.slug} />}
+        </div>
+      )}
       <GroupSetupNudges slug={slug} data={data} />
       <TradesHubBand slug={slug} data={data} />
       <ActionTiles slug={slug} data={data} />

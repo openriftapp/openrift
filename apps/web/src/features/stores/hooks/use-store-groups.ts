@@ -4,7 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { friendGroupsKeys } from "@/features/groups/lib/groups-query-keys";
 import { storeGroupsQueryOptions } from "@/features/stores/lib/store-groups-queries";
-import { storeKeys } from "@/features/stores/lib/store-queries";
+import { STORE_CARD_LISTS_KEY, storeKeys } from "@/features/stores/lib/store-queries";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { useRequiredUserId } from "@/hooks/use-session";
 import { withCookies } from "@/lib/server-fns/middleware";
@@ -57,6 +57,7 @@ function groupKeys(userId: string, slug: string) {
   return [
     storeGroupsQueryOptions(userId, slug).queryKey,
     storeKeys.store(slug),
+    STORE_CARD_LISTS_KEY,
     friendGroupsKeys.all(userId),
   ];
 }

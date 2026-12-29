@@ -23,6 +23,7 @@ import { RowList, RowListItem, RowListLink } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import { StoreCalendarButton } from "@/features/stores/components/store-calendar-dialog";
+import { StoreCardTiles } from "@/features/stores/components/store-card-tiles";
 import { StoreClaimBox } from "@/features/stores/components/store-claim-box";
 import { StoreProfileAside } from "@/features/stores/components/store-profile-aside";
 import { useMyStores } from "@/features/stores/hooks/use-store-management";
@@ -82,7 +83,7 @@ export function StorePage({ slug }: { slug: string }) {
               {m.stores_edit_page()}
             </Link>
             <Link
-              to="/stores/$slug/cards"
+              to="/stores/$slug/cards/edit"
               params={{ slug }}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
@@ -107,6 +108,7 @@ export function StorePage({ slug }: { slug: string }) {
         )}
       >
         <div className="flex min-w-0 flex-col gap-8">
+          {profile !== null && <StoreCardTiles slug={slug} />}
           <UpcomingEvents store={store} events={upcoming} />
           {past.total > 0 && <PastEvents slug={slug} firstPage={past} />}
         </div>

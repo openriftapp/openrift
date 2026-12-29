@@ -11293,7 +11293,75 @@
   "stores_people_remove_description": "移除 {name}？之后对方将无法编辑店铺或管理其赛事。对方在店铺玩家小组中的权限也会取消。",
   "stores_people_other_stores": "他们对你的其他店铺拥有相同权限：{stores}。",
   "stores_cards_title": "收购与出售",
-  "stores_cards_description": "你的店铺出售和收购的卡牌。目前只有店铺管理人员可以看到。",
+  "stores_cards_edit": "编辑清单",
+  "stores_cards_visibility": "谁可以看到此清单",
+  "stores_cards_visibility_private": "仅我们",
+  "stores_cards_visibility_groups": "我们小组的成员",
+  "stores_cards_visibility_public": "所有人",
+  "stores_cards_nothing_shown": "没有可显示的卡牌",
+  "stores_cards_nothing_shown_description": "店铺尚未列出卡牌，或仅向其小组成员显示清单。",
+  "stores_cards_nothing_shown_manager": "你们的清单为空，或者小组成员和其他访客无法看到。两者都可在“编辑清单”中更改。",
+  "stores_cards_languages_loading": "正在加载其他语言的卡牌…",
+  "stores_cards_languages_failed": "部分语言的卡牌未能加载，此处未显示。",
+  "stores_cards_match_wishlist": "在你的心愿单中",
+  "stores_cards_match_tradelist": "在你的交换清单中",
+  "stores_cards_price_ask": "到店询问",
+  "stores_cards_on_wishlist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} 张在你的心愿单中",
+        "countPlural=*": "{countFormatted} 张在你的心愿单中"
+      }
+    }
+  ],
+  "stores_cards_on_tradelist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} 张在你的交换清单中",
+        "countPlural=*": "{countFormatted} 张在你的交换清单中"
+      }
+    }
+  ],
+  "stores_cards_available": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "可售 {countFormatted} 张",
+        "countPlural=*": "可售 {countFormatted} 张"
+      }
+    }
+  ],
+  "stores_cards_wanted": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "收购 {countFormatted} 张",
+        "countPlural=*": "收购 {countFormatted} 张"
+      }
+    }
+  ],
   "stores_cards_currency": "货币",
   "stores_cards_selling": "出售的卡牌",
   "stores_cards_buying": "收购的卡牌",
@@ -11383,7 +11451,7 @@
   "help_stores_add_links_desc": "若干链接，例如你的 Discord 服务器、社交媒体或网店。",
   "help_stores_add_people_desc": "通过同事的 OpenRift 账号电子邮件地址添加他们。所有者和管理员可以编辑页面并管理店铺的赛事。只有所有者可以添加其他所有者。",
   "help_stores_add_groups_desc": "为你的玩家创建一个小组，或接手他们已在运营的小组。玩家从店铺页面加入，成员在小组内分享心愿单和交换清单。",
-  "help_stores_add_cards_desc": "一份出售卡牌的清单和一份收购卡牌的清单，包含数量、品相和价格。玩家目前还看不到这些清单。",
+  "help_stores_add_cards_desc": "一份出售卡牌的清单和一份收购卡牌的清单，包含数量、品相和价格。你可以为每份清单选择谁能看到：仅你们自己、你们小组的成员或所有人。",
   "help_stores_cards_note_title": "清单需手动填写",
   "help_stores_cards_note_p": "卡牌需要逐张添加。清单没有与收银系统或网店连接，所以售出后需要你自己修改数量。",
   "help_stores_platform_heading": "来自活动平台的内容",

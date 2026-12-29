@@ -1,3 +1,4 @@
+import { oc } from "@orpc/contract";
 import { z } from "zod";
 
 import { authedRoute } from "./_base.js";
@@ -17,6 +18,9 @@ const copyIdsSchema = z.array(z.uuid()).min(1).max(STORE_CARD_STOCK_MAX);
 const NOT_FOUND = { NOT_FOUND: { message: "Store or card not found" } };
 
 export const storeCurrencySchema = z.enum(["EUR", "USD"]);
+
+/** `groups`: the members of every group the store runs. */
+export const storeListVisibilitySchema = z.enum(["private", "groups", "public"]);
 
 export const storeSellingSchema = z.object({
   printingId: z.string(),
@@ -40,9 +44,40 @@ export const storeBuyingSchema = z.object({
 export const storeCardsResponseSchema = z.object({
   storeName: z.string(),
   currency: storeCurrencySchema,
+  sellingVisibility: storeListVisibilitySchema,
+  buyingVisibility: storeListVisibilitySchema,
   selling: z.array(storeSellingSchema),
   buying: z.array(storeBuyingSchema),
 });
+
+const shownCardSchema = z.object({
+  quantity: z.number().int(),
+  priceCents: z.number().int().nullable(),
+  /** On one of the viewer's own wishlists or tradelists, shared or not. Only the viewer sees this. */
+  isMatch: z.boolean(),
+});
+
+export const storeCardListsResponseSchema = z.object({
+  storeName: z.string(),
+  currency: storeCurrencySchema,
+  /** Null when the viewer may not see the list. */
+  selling: z
+    .array(shownCardSchema.extend({ printingId: z.string(), condition: z.string().nullable() }))
+    .nullable(),
+  buying: z
+    .array(shownCardSchema.extend({ cardId: z.string(), printingId: z.string().nullable() }))
+    .nullable(),
+});
+
+/** Not cached: what it returns depends on the viewer. */
+export const publicStoreCardsContract = {
+  lists: oc
+    .route({ method: "GET", path: "/api/v1/stores/{slug}/card-lists", tags: ["Stores"] })
+    .meta({ auth: "public" })
+    .errors({ NOT_FOUND: { message: "Store not found" } })
+    .input(slugParam)
+    .output(storeCardListsResponseSchema),
+};
 
 export const storeCardsContract = {
   get: authedRoute
@@ -55,6 +90,16 @@ export const storeCardsContract = {
     .route({ method: "PUT", path: `${BASE}/currency`, tags: [TAG], successStatus: 204 })
     .errors(NOT_FOUND)
     .input(slugParam.extend({ currency: storeCurrencySchema })),
+
+  setVisibility: authedRoute
+    .route({ method: "PUT", path: `${BASE}/visibility`, tags: [TAG], successStatus: 204 })
+    .errors(NOT_FOUND)
+    .input(
+      slugParam.extend({
+        list: z.enum(["selling", "buying"]),
+        visibility: storeListVisibilitySchema,
+      }),
+    ),
 
   sell: authedRoute
     .route({ method: "POST", path: `${BASE}/selling`, tags: [TAG], successStatus: 204 })

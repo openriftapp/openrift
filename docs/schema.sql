@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict VQfRsyVYHI068yAQRqloOBealaZq2bynfdZapGmppXxROjwx1NpDMogqBf1PFaM
+\restrict XKUyLVHed3iCXNLS8OOgU99No2DDK9abGRodRmsoPfeNpJdZ01ecUji0Vis0jNw
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -4646,7 +4646,11 @@ CREATE TABLE public.store_accounts (
     sell_list_id uuid NOT NULL,
     buy_card_list_id uuid NOT NULL,
     buy_printing_list_id uuid NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    selling_visibility text DEFAULT 'groups'::text NOT NULL,
+    buying_visibility text DEFAULT 'groups'::text NOT NULL,
+    CONSTRAINT chk_store_accounts_buying_visibility CHECK ((buying_visibility = ANY (ARRAY['private'::text, 'groups'::text, 'public'::text]))),
+    CONSTRAINT chk_store_accounts_selling_visibility CHECK ((selling_visibility = ANY (ARRAY['private'::text, 'groups'::text, 'public'::text])))
 );
 
 
@@ -12645,5 +12649,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict VQfRsyVYHI068yAQRqloOBealaZq2bynfdZapGmppXxROjwx1NpDMogqBf1PFaM
+\unrestrict XKUyLVHed3iCXNLS8OOgU99No2DDK9abGRodRmsoPfeNpJdZ01ecUji0Vis0jNw
 

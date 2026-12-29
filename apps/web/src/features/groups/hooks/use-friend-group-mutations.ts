@@ -6,7 +6,7 @@ import type {
 import { createServerFn } from "@tanstack/react-start";
 
 import { badgesKeys, friendGroupsKeys } from "@/features/groups/lib/groups-query-keys";
-import { storeKeys } from "@/features/stores/lib/store-queries";
+import { STORE_CARD_LISTS_KEY, storeKeys } from "@/features/stores/lib/store-queries";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { useRequiredUserId } from "@/hooks/use-session";
 import { withCookies } from "@/lib/server-fns/middleware";
@@ -204,7 +204,7 @@ export function useDeleteFriendGroup() {
   const userId = useRequiredUserId();
   return useMutationWithInvalidation({
     mutationFn: (slug: string) => deleteGroupFn({ data: slug }),
-    invalidates: () => [friendGroupsKeys.all(userId), storeKeys.all],
+    invalidates: () => [friendGroupsKeys.all(userId), storeKeys.all, STORE_CARD_LISTS_KEY],
   });
 }
 
@@ -228,7 +228,7 @@ export function useJoinFriendGroupByCode() {
   const userId = useRequiredUserId();
   return useMutationWithInvalidation({
     mutationFn: (code: string) => joinByCodeFn({ data: code }),
-    invalidates: () => [friendGroupsKeys.all(userId)],
+    invalidates: () => [friendGroupsKeys.all(userId), STORE_CARD_LISTS_KEY],
   });
 }
 
@@ -260,7 +260,7 @@ export function useLeaveFriendGroup() {
   const userId = useRequiredUserId();
   return useMutationWithInvalidation({
     mutationFn: (slug: string) => leaveFn({ data: slug }),
-    invalidates: () => [friendGroupsKeys.all(userId)],
+    invalidates: () => [friendGroupsKeys.all(userId), STORE_CARD_LISTS_KEY],
   });
 }
 
@@ -284,7 +284,11 @@ export function useTransferFriendGroupOwnership() {
   const userId = useRequiredUserId();
   return useMutationWithInvalidation<unknown, { slug: string; userId: string }>({
     mutationFn: (data) => transferOwnershipFn({ data }),
-    invalidates: (variables) => [friendGroupsKeys.detail(userId, variables.slug), storeKeys.all],
+    invalidates: (variables) => [
+      friendGroupsKeys.detail(userId, variables.slug),
+      storeKeys.all,
+      STORE_CARD_LISTS_KEY,
+    ],
   });
 }
 

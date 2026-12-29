@@ -1,4 +1,5 @@
 import type { StoreOpeningHours } from "@openrift/shared/contracts/stores";
+import type { StoreListVisibility } from "@openrift/shared/types/api/store-cards";
 import type { ColumnType, Generated } from "kysely";
 
 import type { CreatedAt, UpdatedAt } from "./columns.js";
@@ -84,5 +85,7 @@ export interface StoreAccountsTable {
   sellListId: string;
   buyCardListId: string;
   buyPrintingListId: string;
+  sellingVisibility: Generated<StoreListVisibility>;
+  buyingVisibility: Generated<StoreListVisibility>;
   createdAt: CreatedAt;
 }

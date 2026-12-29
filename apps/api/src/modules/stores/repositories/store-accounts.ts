@@ -1,5 +1,5 @@
 import { STORE_CARD_QUANTITY_MAX } from "@openrift/shared/contracts/store-cards";
-import type { StoreCurrency } from "@openrift/shared/types/api/store-cards";
+import type { StoreCurrency, StoreListVisibility } from "@openrift/shared/types/api/store-cards";
 import type { Kysely, Selectable } from "kysely";
 import { sql } from "kysely";
 
@@ -7,6 +7,11 @@ import type { Database } from "../../../db/tables.js";
 import type { StoreAccountsTable } from "../../../db/tables/stores.js";
 
 export type StoreAccount = Selectable<StoreAccountsTable>;
+
+export type NewStoreAccount = Omit<
+  StoreAccount,
+  "createdAt" | "sellingVisibility" | "buyingVisibility"
+>;
 
 export interface SellingRow {
   printingId: string;
@@ -55,7 +60,7 @@ export function storeAccountsRepo(db: Kysely<Database>) {
       return id;
     },
 
-    async insert(account: Omit<StoreAccount, "createdAt">): Promise<StoreAccount> {
+    async insert(account: NewStoreAccount): Promise<StoreAccount> {
       return await db
         .insertInto("storeAccounts")
         .values(account)
@@ -78,6 +83,33 @@ export function storeAccountsRepo(db: Kysely<Database>) {
         .set({ currency })
         .where("id", "in", [account.sellListId, account.buyCardListId, account.buyPrintingListId])
         .execute();
+    },
+
+    async setVisibility(
+      storeId: string,
+      list: "selling" | "buying",
+      visibility: StoreListVisibility,
+    ): Promise<void> {
+      await db
+        .updateTable("storeAccounts")
+        .set(
+          list === "selling" ? { sellingVisibility: visibility } : { buyingVisibility: visibility },
+        )
+        .where("storeId", "=", storeId)
+        .execute();
+    },
+
+    /** Whether the user is in one of the groups the store runs. */
+    async isGroupMember(storeId: string, userId: string): Promise<boolean> {
+      const row = await db
+        .selectFrom("friendGroups as g")
+        .innerJoin("friendGroupMembers as m", "m.groupId", "g.id")
+        .select("g.id")
+        .where("g.storeId", "=", storeId)
+        .where("m.userId", "=", userId)
+        .limit(1)
+        .executeTakeFirst();
+      return row !== undefined;
     },
 
     /** One row for each printing, condition and price, those listed longest first. */

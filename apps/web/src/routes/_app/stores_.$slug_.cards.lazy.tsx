@@ -2,7 +2,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 
 import { StoreCardsPage } from "@/features/stores/components/store-cards-page";
 
-export const Route = createLazyFileRoute("/_app/_authenticated/stores_/$slug_/cards")({
+export const Route = createLazyFileRoute("/_app/stores_/$slug_/cards")({
   component: StoreCardsRoute,
 });
 
