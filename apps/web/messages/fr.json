@@ -11367,5 +11367,32 @@
         "countPlural=*": "{countFormatted} membres"
       }
     }
-  ]
+  ],
+  "help_article_stores_title": "Pour les boutiques",
+  "help_article_stores_description": "Revendiquez la page de votre boutique, ajoutez un logo, des horaires et des liens, animez des groupes de joueurs et listez les cartes que vous vendez et achetez.",
+  "help_stores_intro": "Chaque boutique qui organise des événements Riftbound sur les plateformes d'événements officielles a une page sur OpenRift avec son adresse, ses événements à venir et ses résultats passés. Les personnes qui gèrent la boutique peuvent revendiquer cette page et la compléter. Revendiquer et gérer la page est gratuit.",
+  "help_stores_claim_heading": "Revendiquer votre page",
+  "help_stores_claim_step_1_title": "Trouver votre boutique",
+  "help_stores_claim_step_1_desc": "Ouvrez {#link}Boutiques{/link} et cherchez par boutique ou par ville.",
+  "help_stores_claim_step_2_title": "Envoyer une demande",
+  "help_stores_claim_step_2_desc": "Sur la page de la boutique, choisissez {#strong}{action}{/strong}, indiquez votre rôle dans la boutique et envoyez la demande. Il vous faut un compte OpenRift.",
+  "help_stores_claim_step_3_title": "La boutique confirme",
+  "help_stores_claim_step_3_desc": "Nous demandons à la boutique si vous pouvez gérer sa page, et nous vous écrivons par e-mail dès qu'elle a confirmé.",
+  "help_stores_claim_step_4_title": "Modifier la page",
+  "help_stores_claim_step_4_desc": "La page affiche maintenant {#strong}{action}{/strong} pour vous, et la boutique apparaît sous {#strong}{mine}{/strong} sur la page Boutiques.",
+  "help_stores_missing_heading": "Votre boutique n'a pas de page",
+  "help_stores_missing_p": "Une boutique absente de toutes les plateformes d'événements peut être ajoutée. Dans {#link}Boutiques{/link}, choisissez {#strong}{action}{/strong} et saisissez son nom, son adresse et son pays. La page apparaît une fois l'entrée confirmée par nos soins.",
+  "help_stores_add_heading": "Ce que vous pouvez ajouter",
+  "help_stores_add_intro": "Tout ce qui suit est modifié par les propriétaires et les gestionnaires de la boutique.",
+  "help_stores_add_about_title": "Logo et description",
+  "help_stores_add_about_desc": "Un logo, un texte sur la boutique et son site web.",
+  "help_stores_add_hours_desc": "Les horaires pour chaque jour de la semaine, avec une note pour les jours fériés.",
+  "help_stores_add_links_desc": "Quelques liens, par exemple vers votre serveur Discord, vos réseaux sociaux ou votre boutique en ligne.",
+  "help_stores_add_people_desc": "Ajoutez vos collègues avec l'adresse e-mail de leur compte OpenRift. Les propriétaires et les gestionnaires modifient la page et gèrent les tournois de la boutique. Seul un propriétaire peut ajouter un autre propriétaire.",
+  "help_stores_add_groups_desc": "Créez un groupe pour vos joueurs ou reprenez un groupe qu'ils animent déjà. Les joueurs le rejoignent depuis la page de la boutique, et les membres y partagent leurs listes de souhaits et d'échange.",
+  "help_stores_add_cards_desc": "Une liste des cartes que vous vendez et une liste des cartes que vous achetez, avec quantité, état et prix. Les joueurs ne voient pas encore ces listes.",
+  "help_stores_cards_note_title": "Les listes sont remplies à la main",
+  "help_stores_cards_note_p": "Vous ajoutez les cartes une par une. Les listes ne sont reliées à aucune caisse ni boutique en ligne, vous modifiez donc vous-même la quantité après une vente.",
+  "help_stores_platform_heading": "Ce qui vient des plateformes d'événements",
+  "help_stores_platform_p": "Le nom, l'adresse et les événements de la boutique viennent des plateformes d'événements officielles. Modifiez-les là-bas et la page suit dans la journée. Pour une boutique que vous avez ajoutée vous-même, écrivez-nous pour changer le nom ou l'adresse."
 }

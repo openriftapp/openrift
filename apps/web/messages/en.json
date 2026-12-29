@@ -11374,5 +11374,32 @@
         "countPlural=*": "{countFormatted} members"
       }
     }
-  ]
+  ],
+  "help_article_stores_title": "For stores",
+  "help_article_stores_description": "Claim your store's page, add a logo, opening hours and links, run player groups, and list the cards you sell and buy.",
+  "help_stores_intro": "Every store that runs Riftbound events on the official event platforms has a page on OpenRift with its address, upcoming events and past results. The people who run the store can claim that page and add to it. Claiming and running the page is free.",
+  "help_stores_claim_heading": "Claim your page",
+  "help_stores_claim_step_1_title": "Find your store",
+  "help_stores_claim_step_1_desc": "Open {#link}Stores{/link} and search by store or town.",
+  "help_stores_claim_step_2_title": "Send a claim",
+  "help_stores_claim_step_2_desc": "On the store's page, choose {#strong}{action}{/strong}, tell us your role at the store and send the claim. You need an OpenRift account.",
+  "help_stores_claim_step_3_title": "The store confirms",
+  "help_stores_claim_step_3_desc": "We ask the store whether you may manage its page, and email you once it has confirmed.",
+  "help_stores_claim_step_4_title": "Edit the page",
+  "help_stores_claim_step_4_desc": "The page now shows {#strong}{action}{/strong} for you, and the store appears under {#strong}{mine}{/strong} on the Stores page.",
+  "help_stores_missing_heading": "Your store has no page",
+  "help_stores_missing_p": "A store that is on none of the event platforms can be added. On {#link}Stores{/link}, choose {#strong}{action}{/strong} and enter its name, address and country. The page appears once we have confirmed the entry.",
+  "help_stores_add_heading": "What you can add",
+  "help_stores_add_intro": "Everything here is edited by the store's owners and managers.",
+  "help_stores_add_about_title": "Logo and description",
+  "help_stores_add_about_desc": "A logo, a text about the store and its website.",
+  "help_stores_add_hours_desc": "The hours for each day of the week, with a note for holidays.",
+  "help_stores_add_links_desc": "Up to a handful of links, such as your Discord server, social media or online shop.",
+  "help_stores_add_people_desc": "Add colleagues by the email address of their OpenRift account. Owners and managers edit the page and run the store's tournaments. Only an owner can add another owner.",
+  "help_stores_add_groups_desc": "Create a group for your players or take over one they already run. Players join from the store's page, and members share wishlists and tradelists inside the group.",
+  "help_stores_add_cards_desc": "A list of the cards you sell and a list of the cards you buy, with quantity, condition and price. Players do not see these lists yet.",
+  "help_stores_cards_note_title": "The lists are filled by hand",
+  "help_stores_cards_note_p": "You add cards one at a time. The lists are not connected to a till or an online shop, so you change a quantity yourself after a sale.",
+  "help_stores_platform_heading": "What comes from the event platforms",
+  "help_stores_platform_p": "The store's name, address and events come from the official event platforms. Change them there and the page follows within a day. For a store you added yourself, write to us to change the name or address."
 }

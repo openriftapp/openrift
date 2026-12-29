@@ -11368,5 +11368,32 @@
         "countPlural=*": "{countFormatted} Mitglieder"
       }
     }
-  ]
+  ],
+  "help_article_stores_title": "Für Läden",
+  "help_article_stores_description": "Übernimm die Seite deines Ladens, ergänze Logo, Öffnungszeiten und Links, führe Spielergruppen und liste die Karten, die du verkaufst und ankaufst.",
+  "help_stores_intro": "Jeder Laden, der Riftbound-Events auf den offiziellen Event-Plattformen veranstaltet, hat bei OpenRift eine Seite mit Adresse, kommenden Events und vergangenen Ergebnissen. Wer den Laden führt, kann diese Seite übernehmen und ergänzen. Das Übernehmen und Führen der Seite ist kostenlos.",
+  "help_stores_claim_heading": "Seite übernehmen",
+  "help_stores_claim_step_1_title": "Laden finden",
+  "help_stores_claim_step_1_desc": "Öffne {#link}Läden{/link} und suche nach Laden oder Ort.",
+  "help_stores_claim_step_2_title": "Anfrage senden",
+  "help_stores_claim_step_2_desc": "Wähle auf der Seite des Ladens {#strong}{action}{/strong}, nenne deine Rolle im Laden und sende die Anfrage. Du brauchst ein OpenRift-Konto.",
+  "help_stores_claim_step_3_title": "Der Laden bestätigt",
+  "help_stores_claim_step_3_desc": "Wir fragen den Laden, ob du seine Seite verwalten darfst, und schreiben dir eine E-Mail, sobald er bestätigt hat.",
+  "help_stores_claim_step_4_title": "Seite bearbeiten",
+  "help_stores_claim_step_4_desc": "Die Seite zeigt dir jetzt {#strong}{action}{/strong}, und der Laden erscheint auf der Läden-Seite unter {#strong}{mine}{/strong}.",
+  "help_stores_missing_heading": "Dein Laden hat keine Seite",
+  "help_stores_missing_p": "Ein Laden, der auf keiner der Event-Plattformen steht, lässt sich eintragen. Wähle unter {#link}Läden{/link} {#strong}{action}{/strong} und gib Name, Adresse und Land an. Die Seite erscheint, sobald wir den Eintrag bestätigt haben.",
+  "help_stores_add_heading": "Was du ergänzen kannst",
+  "help_stores_add_intro": "Alles hier bearbeiten die Inhaber und Manager des Ladens.",
+  "help_stores_add_about_title": "Logo und Beschreibung",
+  "help_stores_add_about_desc": "Ein Logo, ein Text über den Laden und seine Website.",
+  "help_stores_add_hours_desc": "Die Zeiten für jeden Wochentag, mit einem Hinweis für Feiertage.",
+  "help_stores_add_links_desc": "Einige Links, etwa zu deinem Discord-Server, Social Media oder Onlineshop.",
+  "help_stores_add_people_desc": "Füge Kolleginnen und Kollegen über die E-Mail-Adresse ihres OpenRift-Kontos hinzu. Inhaber und Manager bearbeiten die Seite und leiten die Turniere des Ladens. Nur ein Inhaber kann einen weiteren Inhaber hinzufügen.",
+  "help_stores_add_groups_desc": "Erstelle eine Gruppe für deine Spieler oder übernimm eine, die sie schon führen. Spieler treten über die Seite des Ladens bei, und Mitglieder teilen in der Gruppe Wunschlisten und Tauschlisten.",
+  "help_stores_add_cards_desc": "Eine Liste der Karten, die du verkaufst, und eine der Karten, die du ankaufst, mit Anzahl, Zustand und Preis. Spieler sehen diese Listen noch nicht.",
+  "help_stores_cards_note_title": "Die Listen werden von Hand gefüllt",
+  "help_stores_cards_note_p": "Du fügst Karten einzeln hinzu. Die Listen sind mit keiner Kasse und keinem Onlineshop verbunden, daher änderst du die Anzahl nach einem Verkauf selbst.",
+  "help_stores_platform_heading": "Was von den Event-Plattformen kommt",
+  "help_stores_platform_p": "Name, Adresse und Events des Ladens kommen von den offiziellen Event-Plattformen. Ändere sie dort, und die Seite folgt innerhalb eines Tages. Bei einem Laden, den du selbst eingetragen hast, schreib uns, um Name oder Adresse zu ändern."
 }

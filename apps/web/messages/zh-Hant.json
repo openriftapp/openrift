@@ -11360,5 +11360,32 @@
         "countPlural=*": "{countFormatted} 名成員"
       }
     }
-  ]
+  ],
+  "help_article_stores_title": "店家指南",
+  "help_article_stores_description": "認領你的店家頁面，加入標誌、營業時間和連結，管理玩家社團，並列出你出售和收購的卡牌。",
+  "help_stores_intro": "每間在官方活動平台上舉辦 Riftbound 活動的店家，在 OpenRift 上都有一個頁面，顯示地址、即將舉行的活動和過往成績。經營店家的人可以認領這個頁面並補充內容。認領和管理頁面是免費的。",
+  "help_stores_claim_heading": "認領你的頁面",
+  "help_stores_claim_step_1_title": "找到你的店家",
+  "help_stores_claim_step_1_desc": "開啟{#link}店家{/link}，依店家名稱或城鎮搜尋。",
+  "help_stores_claim_step_2_title": "送出申請",
+  "help_stores_claim_step_2_desc": "在店家頁面上選擇{#strong}{action}{/strong}，說明你在店家的職務，然後送出申請。你需要一個 OpenRift 帳號。",
+  "help_stores_claim_step_3_title": "店家確認",
+  "help_stores_claim_step_3_desc": "我們會詢問店家是否同意由你管理其頁面，確認後會以電子郵件通知你。",
+  "help_stores_claim_step_4_title": "編輯頁面",
+  "help_stores_claim_step_4_desc": "頁面現在會為你顯示{#strong}{action}{/strong}，店家也會出現在店家頁面的{#strong}{mine}{/strong}下。",
+  "help_stores_missing_heading": "你的店家沒有頁面",
+  "help_stores_missing_p": "不在任何活動平台上的店家可以自行新增。在{#link}店家{/link}中選擇{#strong}{action}{/strong}，填寫名稱、地址和國家。我們確認後頁面就會出現。",
+  "help_stores_add_heading": "你可以加入的內容",
+  "help_stores_add_intro": "以下內容都由店家的擁有者和管理員編輯。",
+  "help_stores_add_about_title": "標誌和簡介",
+  "help_stores_add_about_desc": "標誌、店家介紹文字和網站。",
+  "help_stores_add_hours_desc": "一週中每天的營業時間，以及假日說明。",
+  "help_stores_add_links_desc": "數個連結，例如你的 Discord 伺服器、社群媒體或網路商店。",
+  "help_stores_add_people_desc": "透過同事的 OpenRift 帳號電子郵件地址加入他們。擁有者和管理員可以編輯頁面並管理店家的賽事。只有擁有者可以加入其他擁有者。",
+  "help_stores_add_groups_desc": "為你的玩家建立一個社團，或接手他們已在經營的社團。玩家從店家頁面加入，成員在社團內分享願望清單和交換清單。",
+  "help_stores_add_cards_desc": "一份出售卡牌的清單和一份收購卡牌的清單，包含數量、品相和價格。玩家目前還看不到這些清單。",
+  "help_stores_cards_note_title": "清單需手動填寫",
+  "help_stores_cards_note_p": "卡牌需要逐張加入。清單沒有與收銀系統或網路商店連接，所以售出後需要你自己修改數量。",
+  "help_stores_platform_heading": "來自活動平台的內容",
+  "help_stores_platform_p": "店家的名稱、地址和活動來自官方活動平台。在那裡修改後，頁面會在一天內更新。對於你自己新增的店家，如需更改名稱或地址，請聯絡我們。"
 }

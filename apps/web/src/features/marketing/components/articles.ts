@@ -12,6 +12,7 @@ import {
   PuzzleIcon,
   ScaleIcon,
   SearchIcon,
+  StoreIcon,
   SwordsIcon,
   UsersIcon,
   WebhookIcon,
@@ -131,6 +132,18 @@ export const helpArticles = new Map<string, HelpArticle>([
       }),
       icon: UsersIcon,
       component: () => import("@/features/marketing/components/articles/groups"),
+    },
+  ],
+  [
+    "stores",
+    {
+      slug: "stores",
+      labels: (options) => ({
+        title: m.help_article_stores_title({}, options),
+        description: m.help_article_stores_description({}, options),
+      }),
+      icon: StoreIcon,
+      component: () => import("@/features/marketing/components/articles/stores"),
     },
   ],
   [

@@ -11360,5 +11360,32 @@
         "countPlural=*": "{countFormatted} 名成员"
       }
     }
-  ]
+  ],
+  "help_article_stores_title": "店铺指南",
+  "help_article_stores_description": "认领你的店铺页面，添加标志、营业时间和链接，管理玩家小组，并列出你出售和收购的卡牌。",
+  "help_stores_intro": "每家在官方活动平台上举办 Riftbound 活动的店铺，在 OpenRift 上都有一个页面，显示地址、即将举行的活动和过往成绩。经营店铺的人可以认领这个页面并补充内容。认领和管理页面是免费的。",
+  "help_stores_claim_heading": "认领你的页面",
+  "help_stores_claim_step_1_title": "找到你的店铺",
+  "help_stores_claim_step_1_desc": "打开{#link}店铺{/link}，按店铺名称或城镇搜索。",
+  "help_stores_claim_step_2_title": "提交申请",
+  "help_stores_claim_step_2_desc": "在店铺页面上选择{#strong}{action}{/strong}，说明你在店铺的职务，然后提交申请。你需要一个 OpenRift 账号。",
+  "help_stores_claim_step_3_title": "店铺确认",
+  "help_stores_claim_step_3_desc": "我们会询问店铺是否同意由你管理其页面，确认后会通过电子邮件通知你。",
+  "help_stores_claim_step_4_title": "编辑页面",
+  "help_stores_claim_step_4_desc": "页面现在会为你显示{#strong}{action}{/strong}，店铺也会出现在店铺页面的{#strong}{mine}{/strong}下。",
+  "help_stores_missing_heading": "你的店铺没有页面",
+  "help_stores_missing_p": "不在任何活动平台上的店铺可以自行添加。在{#link}店铺{/link}中选择{#strong}{action}{/strong}，填写名称、地址和国家。我们确认后页面就会出现。",
+  "help_stores_add_heading": "你可以添加的内容",
+  "help_stores_add_intro": "以下内容都由店铺的所有者和管理员编辑。",
+  "help_stores_add_about_title": "标志和简介",
+  "help_stores_add_about_desc": "标志、店铺介绍文字和网站。",
+  "help_stores_add_hours_desc": "一周中每天的营业时间，以及节假日说明。",
+  "help_stores_add_links_desc": "若干链接，例如你的 Discord 服务器、社交媒体或网店。",
+  "help_stores_add_people_desc": "通过同事的 OpenRift 账号电子邮件地址添加他们。所有者和管理员可以编辑页面并管理店铺的赛事。只有所有者可以添加其他所有者。",
+  "help_stores_add_groups_desc": "为你的玩家创建一个小组，或接手他们已在运营的小组。玩家从店铺页面加入，成员在小组内分享心愿单和交换清单。",
+  "help_stores_add_cards_desc": "一份出售卡牌的清单和一份收购卡牌的清单，包含数量、品相和价格。玩家目前还看不到这些清单。",
+  "help_stores_cards_note_title": "清单需手动填写",
+  "help_stores_cards_note_p": "卡牌需要逐张添加。清单没有与收银系统或网店连接，所以售出后需要你自己修改数量。",
+  "help_stores_platform_heading": "来自活动平台的内容",
+  "help_stores_platform_p": "店铺的名称、地址和活动来自官方活动平台。在那里修改后，页面会在一天内更新。对于你自己添加的店铺，如需更改名称或地址，请联系我们。"
 }
