@@ -1,14 +1,22 @@
 import { storeCardsContract } from "@openrift/shared/contracts/store-cards";
+import type { StoreImportResult } from "@openrift/shared/contracts/store-cards";
 import type { StoreCardsResponse } from "@openrift/shared/types/api/store-cards";
 import { implement } from "@orpc/server";
 
-import { badRequest, notFound } from "../../../errors.js";
+import type { Repos } from "../../../deps.js";
+import { badRequest } from "../../../errors.js";
 import { assertExisted } from "../../../lib/assertions.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
 import { loadManagedStore } from "../lib/managed-store.js";
 import type { StoreAccount } from "../repositories/store-accounts.js";
-import { sellCards, stopSelling, storeAccount } from "../services/store-cards.js";
+import {
+  importBuying,
+  importSelling,
+  sellCards,
+  stopSelling,
+  storeAccount,
+} from "../services/store-cards.js";
 
 const os = implement(storeCardsContract).$context<ApiContext>().use(requireAuthedUser);
 
@@ -19,6 +27,33 @@ async function accountFor(
 ): Promise<StoreAccount> {
   const store = await loadManagedStore(context, slug);
   return await storeAccount(context.repos, context.transact, store);
+}
+
+/** One change to a store's lists at a time, so that an upload never meets half of another. */
+async function withStoreLock<T>(
+  context: ApiContext,
+  account: StoreAccount,
+  change: (storeAccounts: Repos["storeAccounts"]) => Promise<T>,
+): Promise<T> {
+  return await context.transact(async ({ storeAccounts }) => {
+    await storeAccounts.lockStore(account.storeId);
+    return await change(storeAccounts);
+  });
+}
+
+async function assertConditions(
+  repos: Repos,
+  conditions: readonly (string | null)[],
+): Promise<void> {
+  const given = new Set(conditions.filter((condition) => condition !== null));
+  if (given.size === 0) {
+    return;
+  }
+  const { conditions: known } = await repos.enums.all();
+  const slugs = new Set(known.map((row) => row.slug));
+  if (![...given].every((condition) => slugs.has(condition))) {
+    throw badRequest("Unknown condition");
+  }
 }
 
 export const storeCardsRouter = {
@@ -54,62 +89,65 @@ export const storeCardsRouter = {
   sell: os.sell.handler(async ({ input, context }): Promise<void> => {
     const { slug, ...item } = input;
     const account = await accountFor(context, slug);
-    if (item.condition !== null) {
-      const { conditions } = await context.repos.enums.all();
-      if (!conditions.some((row) => row.slug === item.condition)) {
-        throw badRequest("Unknown condition");
-      }
-    }
+    await assertConditions(context.repos, [item.condition]);
     await sellCards(context.transact, account, item);
   }),
 
+  importSelling: os.importSelling.handler(
+    async ({ input, context }): Promise<StoreImportResult> => {
+      const account = await accountFor(context, input.slug);
+      await assertConditions(
+        context.repos,
+        input.lines.map((line) => line.condition),
+      );
+      return await importSelling(
+        context.transact,
+        account,
+        input.mode,
+        input.lines,
+        input.expected,
+      );
+    },
+  ),
+
   setSellingPrice: os.setSellingPrice.handler(async ({ input, context }): Promise<void> => {
     const account = await accountFor(context, input.slug);
-    const updated = await context.repos.storeAccounts.priceCopies(
-      account,
-      input.copyIds,
-      input.priceCents,
+    const updated = await withStoreLock(context, account, (accounts) =>
+      accounts.priceCopies(account, input.copyIds, input.priceCents),
     );
     assertExisted(updated > 0, "Card not found");
   }),
 
   stopSelling: os.stopSelling.handler(async ({ input, context }): Promise<void> => {
     const account = await accountFor(context, input.slug);
-    await stopSelling(context.repos, context.transact, account, input.copyIds);
+    await stopSelling(context.transact, account, input.copyIds);
   }),
 
   buy: os.buy.handler(async ({ input, context }): Promise<void> => {
+    const { slug, ...line } = input;
+    const account = await accountFor(context, slug);
+    await importBuying(context.transact, account, "add", [line]);
+  }),
+
+  importBuying: os.importBuying.handler(async ({ input, context }): Promise<StoreImportResult> => {
     const account = await accountFor(context, input.slug);
-    const { lists, storeAccounts } = context.repos;
-    const { target } = input;
-    let isKnown: boolean;
-    if (target.kind === "card") {
-      isKnown = await storeAccounts.cardExists(target.cardId);
-    } else {
-      const printings = await lists.printingCardIds([target.printingId]);
-      isKnown = printings.length > 0;
-    }
-    if (!isKnown) {
-      throw notFound("Card not found");
-    }
-    await storeAccounts.addWanted(
-      account,
-      target.kind === "card" ? { cardId: target.cardId } : { printingId: target.printingId },
-      input.quantity,
-      input.priceCents,
-    );
+    return await importBuying(context.transact, account, input.mode, input.lines, input.expected);
   }),
 
   updateBuying: os.updateBuying.handler(async ({ input, context }): Promise<void> => {
     const { slug, id, ...changes } = input;
     const account = await accountFor(context, slug);
-    const updated = await context.repos.storeAccounts.updateWanted(account, id, changes);
+    const updated = await withStoreLock(context, account, (accounts) =>
+      accounts.updateWanted(account, id, changes),
+    );
     assertExisted(updated, "Card not found");
   }),
 
   stopBuying: os.stopBuying.handler(async ({ input, context }): Promise<void> => {
     const account = await accountFor(context, input.slug);
-    const deleted = await context.repos.storeAccounts.deleteWanted(account, input.id);
-    assertExisted(deleted, "Card not found");
+    const deleted = await withStoreLock(context, account, (accounts) =>
+      accounts.deleteWanted(account, [input.id]),
+    );
+    assertExisted(deleted > 0, "Card not found");
   }),
 };

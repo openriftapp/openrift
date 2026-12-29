@@ -1,6 +1,8 @@
 import { ApiError } from "./api-error";
 
 export const API_TIMEOUT_MS = 8000;
+/** For the few writes that handle thousands of rows. Below the 30 s nginx waits for a page. */
+export const API_LONG_WRITE_TIMEOUT_MS = 28_000;
 export const API_RETRY_BUDGET_MS = 3000;
 const RETRY_BACKOFF_MS = [100, 200, 400, 800] as const;
 
@@ -43,6 +45,7 @@ export async function fetchWithDeadline(
   input: string | Request,
   init: RequestInit,
   message: string,
+  timeoutMs: number = API_TIMEOUT_MS,
 ): Promise<Response> {
   const url = typeof input === "string" ? input : input.url;
   const method = (init.method ?? (typeof input === "string" ? "GET" : input.method)).toUpperCase();
@@ -52,7 +55,7 @@ export async function fetchWithDeadline(
   const timer = setTimeout(() => {
     timedOut = true;
     controller.abort();
-  }, API_TIMEOUT_MS);
+  }, timeoutMs);
   const callerSignal = init.signal ?? (typeof input === "string" ? undefined : input.signal);
   const forwardAbort = () => controller.abort(callerSignal?.reason);
   if (callerSignal?.aborted) {
@@ -83,8 +86,8 @@ export async function fetchWithDeadline(
     if (!timedOut) {
       throw error;
     }
-    const diagnostic = `${method} ${url} → no response after ${API_TIMEOUT_MS} ms`;
-    console.error(`[${message || "API request"}]`, { url, method, timeoutMs: API_TIMEOUT_MS });
+    const diagnostic = `${method} ${url} → no response after ${timeoutMs} ms`;
+    console.error(`[${message || "API request"}]`, { url, method, timeoutMs });
     throw new ApiError(message, { status: 504, diagnostic });
   } finally {
     clearTimeout(timer);

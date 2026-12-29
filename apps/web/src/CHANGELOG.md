@@ -8,6 +8,8 @@
 
 ### Other
 
+- feat(App): **Upload a store's card lists** — a store fills its lists of cards for sale and cards it buys from a CSV file, adds to them or replaces them, and downloads them to edit in a spreadsheet.
+- feat(Collection): **Imports read more spreadsheets** — CSV files with semicolons, pasted cells and files in the older Windows encoding work, and a line without a readable quantity is reported.
 - feat(Collection): **Proxies labelled in the copies view** — a proxy copy says "Proxy" above the card, where it had only an icon.
 - fix(Collection): **Same count for a card everywhere** — the number on a stack inside a collection counts only real copies, as All cards does, and leaves proxies out.
 

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict XKUyLVHed3iCXNLS8OOgU99No2DDK9abGRodRmsoPfeNpJdZ01ecUji0Vis0jNw
+\restrict IkxHaUnCBeM8eXE0JrrO6qatSPC4N6SD1OrY8MYVExDbRRvaiyAzYzpxgRfgCus
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -936,12 +936,12 @@ CREATE FUNCTION public.sync_store_groups_of_organization() RETURNS trigger
 CREATE FUNCTION public.touch_list_on_entry_change() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
-    BEGIN
-      UPDATE lists SET updated_at = now()
-      WHERE id = COALESCE(NEW.list_id, OLD.list_id);
-      RETURN NULL;
-    END;
-    $$;
+      BEGIN
+        UPDATE lists SET updated_at = now()
+         WHERE id IN (SELECT list_id FROM changed_entries);
+        RETURN NULL;
+      END;
+      $$;
 
 
 --
@@ -10319,10 +10319,24 @@ CREATE CONSTRAINT TRIGGER trg_tag_definitions_catalog_version AFTER INSERT OR DE
 
 
 --
--- Name: list_entries trg_touch_list_on_entry_change; Type: TRIGGER; Schema: public; Owner: -
+-- Name: list_entries trg_touch_list_on_entry_delete; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER trg_touch_list_on_entry_change AFTER INSERT OR DELETE OR UPDATE ON public.list_entries FOR EACH ROW EXECUTE FUNCTION public.touch_list_on_entry_change();
+CREATE TRIGGER trg_touch_list_on_entry_delete AFTER DELETE ON public.list_entries REFERENCING OLD TABLE AS changed_entries FOR EACH STATEMENT EXECUTE FUNCTION public.touch_list_on_entry_change();
+
+
+--
+-- Name: list_entries trg_touch_list_on_entry_insert; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_touch_list_on_entry_insert AFTER INSERT ON public.list_entries REFERENCING NEW TABLE AS changed_entries FOR EACH STATEMENT EXECUTE FUNCTION public.touch_list_on_entry_change();
+
+
+--
+-- Name: list_entries trg_touch_list_on_entry_update; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_touch_list_on_entry_update AFTER UPDATE ON public.list_entries REFERENCING NEW TABLE AS changed_entries FOR EACH STATEMENT EXECUTE FUNCTION public.touch_list_on_entry_change();
 
 
 --
@@ -12649,5 +12663,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict XKUyLVHed3iCXNLS8OOgU99No2DDK9abGRodRmsoPfeNpJdZ01ecUji0Vis0jNw
+\unrestrict IkxHaUnCBeM8eXE0JrrO6qatSPC4N6SD1OrY8MYVExDbRRvaiyAzYzpxgRfgCus
 

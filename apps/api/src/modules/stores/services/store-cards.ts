@@ -1,10 +1,29 @@
-import { STORE_CARD_STOCK_MAX } from "@openrift/shared/contracts/store-cards";
+import { chunk } from "@openrift/shared/collections";
+import { MAX_COPIES_PER_REQUEST } from "@openrift/shared/contracts/copies";
+import {
+  STORE_CARD_QUANTITY_MAX,
+  STORE_CARD_STOCK_MAX,
+  STORE_IMPORT_COPIES_MAX,
+} from "@openrift/shared/contracts/store-cards";
+import type {
+  StoreBuyTarget,
+  StoreImportMode,
+  StoreImportResult,
+} from "@openrift/shared/contracts/store-cards";
+import type { BuyLine, SellLine } from "@openrift/shared/store-list-plan";
+import {
+  buyKey,
+  mergeBuyLines,
+  mergeSellLines,
+  planSellReplace,
+} from "@openrift/shared/store-list-plan";
 import type { StoreCurrency } from "@openrift/shared/types/api/store-cards";
 
 import type { Repos, Transact } from "../../../deps.js";
-import { badRequest } from "../../../errors.js";
-import { assertExisted, assertFound } from "../../../lib/assertions.js";
-import { addCopies, disposeCopies } from "../../collections/services/copies.js";
+import { badRequest, conflict } from "../../../errors.js";
+import { assertExisted } from "../../../lib/assertions.js";
+import { keyBatches } from "../../../lib/bind-batches.js";
+import { addCopies, disposeCopiesInTransaction } from "../../collections/services/copies.js";
 import { consentedTradeCancels } from "../../groups/services/trade-supply.js";
 import type { StoreAccount } from "../repositories/store-accounts.js";
 
@@ -67,60 +86,213 @@ export async function storeAccount(
   });
 }
 
-export async function sellCards(
-  transact: Transact,
+const COPIES_PER_STATEMENT = 2000;
+
+/** Runs in the caller's transaction, which holds the lock on the store. */
+async function addForSale(
+  repos: Repos,
   account: StoreAccount,
-  item: {
-    printingId: string;
-    quantity: number;
-    condition: string | null;
-    priceCents: number | null;
-  },
+  lines: readonly SellLine[],
 ): Promise<void> {
-  await transact(async (repos) => {
-    const [printing] = await repos.lists.printingCardIds([item.printingId]);
-    assertFound(printing, "Card not found");
-    await repos.storeAccounts.lockStore(account.storeId);
-    const forSale = await repos.storeAccounts.countForSale(account, item.printingId);
-    if (forSale + item.quantity > STORE_CARD_STOCK_MAX) {
-      throw badRequest(`A store can list ${STORE_CARD_STOCK_MAX} copies of one printing`);
-    }
+  const units = lines.flatMap((line) => Array.from({ length: line.quantity }, () => line));
+  for (const batch of chunk(units, COPIES_PER_STATEMENT)) {
     const copies = await addCopies(
       repos,
       (run) => run(repos),
       account.userId,
-      Array.from({ length: item.quantity }, () => ({
-        printingId: item.printingId,
+      batch.map(({ printingId, condition }) => ({
+        printingId,
+        condition,
         collectionId: account.stockCollectionId,
-        condition: item.condition,
       })),
     );
     await repos.lists.bulkCreateEntries(
       "copy",
-      copies.map((copy) => ({
-        listId: account.sellListId,
-        userId: account.userId,
-        kind: "copy" as const,
-        cardId: null,
-        printingId: null,
-        copyId: copy.id,
-        quantity: 1,
-        pricePref: item.priceCents === null ? null : ("absolute" as const),
-        priceAbsoluteCents: item.priceCents,
-        tradeType: null,
-      })),
+      copies.map((copy, index) => {
+        const priceCents = batch[index]?.priceCents ?? null;
+        return {
+          listId: account.sellListId,
+          userId: account.userId,
+          kind: "copy" as const,
+          cardId: null,
+          printingId: null,
+          copyId: copy.id,
+          quantity: 1,
+          pricePref: priceCents === null ? null : ("absolute" as const),
+          priceAbsoluteCents: priceCents,
+          tradeType: null,
+        };
+      }),
     );
+  }
+}
+
+async function assertPrintingsExist(repos: Repos, printingIds: readonly string[]): Promise<void> {
+  const wanted = [...new Set(printingIds)];
+  for (const ids of keyBatches(wanted)) {
+    const known = await repos.lists.printingCardIds(ids);
+    assertExisted(known.length === ids.length, "Card not found");
+  }
+}
+
+function assertWithinStock(copiesByPrinting: Iterable<number>): void {
+  for (const count of copiesByPrinting) {
+    if (count > STORE_CARD_STOCK_MAX) {
+      throw badRequest(`A store can list ${STORE_CARD_STOCK_MAX} copies of one printing`);
+    }
+  }
+}
+
+export async function sellCards(
+  transact: Transact,
+  account: StoreAccount,
+  line: SellLine,
+): Promise<void> {
+  await importSelling(transact, account, "add", [line]);
+}
+
+/** A colleague may have edited the list after the preview was drawn. */
+function assertAsPreviewed(result: StoreImportResult, expected?: StoreImportResult): void {
+  if (
+    expected !== undefined &&
+    (result.added !== expected.added ||
+      result.changed !== expected.changed ||
+      result.removed !== expected.removed)
+  ) {
+    throw conflict("The list has changed since the preview. Check the new numbers and try again.");
+  }
+}
+
+export async function importSelling(
+  transact: Transact,
+  account: StoreAccount,
+  mode: StoreImportMode,
+  lines: readonly SellLine[],
+  expected?: StoreImportResult,
+): Promise<StoreImportResult> {
+  const wanted = mergeSellLines(lines);
+  if (wanted.reduce((sum, line) => sum + line.quantity, 0) > STORE_IMPORT_COPIES_MAX) {
+    throw badRequest(`One upload can hold ${STORE_IMPORT_COPIES_MAX} copies`);
+  }
+  return await transact(async (repos) => {
+    await repos.storeAccounts.lockStore(account.storeId);
+    await assertPrintingsExist(
+      repos,
+      wanted.map((line) => line.printingId),
+    );
+    const listed = await repos.storeAccounts.selling(account);
+    const counts = new Map<string, number>();
+    const count = (printingId: string, copies: number) =>
+      counts.set(printingId, (counts.get(printingId) ?? 0) + copies);
+    if (mode === "add") {
+      for (const row of listed) {
+        count(row.printingId, row.copyIds.length);
+      }
+    }
+    for (const line of wanted) {
+      count(line.printingId, line.quantity);
+    }
+    assertWithinStock(counts.values());
+
+    const plan =
+      mode === "replace"
+        ? planSellReplace(listed, wanted)
+        : { add: wanted, reprice: [], removeCopyIds: [] };
+    const result = {
+      added: plan.add.reduce((sum, line) => sum + line.quantity, 0),
+      changed: plan.reprice.reduce((sum, change) => sum + change.copyIds.length, 0),
+      removed: plan.removeCopyIds.length,
+    };
+    assertAsPreviewed(result, expected);
+    await repos.storeAccounts.deleteForSale(account, plan.removeCopyIds);
+    for (const copyIds of chunk(plan.removeCopyIds, MAX_COPIES_PER_REQUEST)) {
+      await disposeCopiesInTransaction(repos, account.userId, copyIds, consentedTradeCancels());
+    }
+    await repos.storeAccounts.repriceCopies(account, plan.reprice);
+    await addForSale(repos, account, plan.add);
+    return result;
+  });
+}
+
+export interface BuyImportLine {
+  target: StoreBuyTarget;
+  quantity: number;
+  priceCents: number | null;
+}
+
+export async function importBuying(
+  transact: Transact,
+  account: StoreAccount,
+  mode: StoreImportMode,
+  lines: readonly BuyImportLine[],
+  expected?: StoreImportResult,
+): Promise<StoreImportResult> {
+  const wanted = mergeBuyLines(
+    lines.map(({ target, ...line }) => ({
+      ...line,
+      cardId: target.kind === "card" ? target.cardId : "",
+      printingId: target.kind === "printing" ? target.printingId : null,
+    })),
+    STORE_CARD_QUANTITY_MAX,
+  );
+  return await transact(async (repos) => {
+    const { storeAccounts } = repos;
+    await storeAccounts.lockStore(account.storeId);
+    const cardIds = wanted.filter((line) => line.printingId === null).map((line) => line.cardId);
+    const known = await storeAccounts.knownCards(cardIds);
+    assertExisted(known.size === cardIds.length, "Card not found");
+    await assertPrintingsExist(
+      repos,
+      wanted.flatMap((line) => line.printingId ?? []),
+    );
+
+    const rows = await storeAccounts.buying(account);
+    const listed = new Map(rows.map((row) => [buyKey(row), row]));
+    const isChanged = (line: BuyLine) => {
+      const row = listed.get(buyKey(line));
+      if (row === undefined) {
+        return false;
+      }
+      return mode === "add"
+        ? true
+        : row.quantity !== line.quantity || row.priceCents !== line.priceCents;
+    };
+    const wantedKeys = new Set(wanted.map((line) => buyKey(line)));
+    const gone = mode === "replace" ? [...listed].filter(([key]) => !wantedKeys.has(key)) : [];
+    const added = wanted.filter((line) => !listed.has(buyKey(line)));
+    const changed = wanted.filter((line) => isChanged(line));
+
+    assertAsPreviewed(
+      { added: added.length, changed: changed.length, removed: gone.length },
+      expected,
+    );
+    const removed = await storeAccounts.deleteWanted(
+      account,
+      gone.map(([, row]) => row.id),
+    );
+    await storeAccounts.putWanted(
+      account,
+      [...added, ...changed].map(({ cardId, printingId, quantity, priceCents }) => ({
+        target: printingId === null ? { cardId } : { printingId },
+        quantity,
+        priceCents,
+      })),
+      mode,
+    );
+    return { added: added.length, changed: changed.length, removed };
   });
 }
 
 /** Deletes the copies, which takes them off the sell list too. */
 export async function stopSelling(
-  repos: Repos,
   transact: Transact,
   account: StoreAccount,
   copyIds: string[],
 ): Promise<void> {
-  // The account can also write to the shared collections of its groups.
-  assertExisted(await repos.storeAccounts.areForSale(account, copyIds), "Card not found");
-  await disposeCopies(transact, account.userId, copyIds, consentedTradeCancels());
+  await transact(async (repos) => {
+    await repos.storeAccounts.lockStore(account.storeId);
+    // The account can also write to the shared collections of its groups.
+    assertExisted(await repos.storeAccounts.areForSale(account, copyIds), "Card not found");
+    await disposeCopiesInTransaction(repos, account.userId, copyIds, consentedTradeCancels());
+  });
 }

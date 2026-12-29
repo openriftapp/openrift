@@ -1,4 +1,6 @@
-export function parseCSV(text: string): string[][] {
+type CsvDelimiter = "," | ";" | "\t";
+
+export function parseCSV(text: string, delimiter: CsvDelimiter = ","): string[][] {
   const rows: string[][] = [];
   const length = text.length;
   let position = 0;
@@ -29,7 +31,7 @@ export function parseCSV(text: string): string[][] {
         const start = position;
         while (
           position < length &&
-          text[position] !== "," &&
+          text[position] !== delimiter &&
           text[position] !== "\n" &&
           text[position] !== "\r"
         ) {
@@ -38,7 +40,7 @@ export function parseCSV(text: string): string[][] {
         row.push(text.slice(start, position));
       }
 
-      if (position < length && text[position] === ",") {
+      if (position < length && text[position] === delimiter) {
         position++;
       } else {
         break;
@@ -79,4 +81,27 @@ export function parseCSVWithHeaders(text: string): Record<string, string>[] {
   }
 
   return records;
+}
+
+/**
+ * Spreadsheets write semicolons where the comma is the decimal sign, and tabs when cells are
+ * pasted. Some start the file with a `sep=;` line.
+ */
+export function toCommaSeparated(text: string): string {
+  const body = text.trimStart().replace(/^sep=.\r?\n/iu, "");
+  const [header = ""] = body.split("\n", 1);
+  const delimiters: CsvDelimiter[] = [",", ";", "\t"];
+  const [delimiter = ","] = delimiters.toSorted(
+    (a, b) => header.split(b).length - header.split(a).length,
+  );
+  if (delimiter === ",") {
+    return body === text.trimStart() ? text : body;
+  }
+  return parseCSV(body.trimEnd(), delimiter)
+    .map((row) => row.map((field) => quoteCsvField(field)).join(","))
+    .join("\n");
+}
+
+function quoteCsvField(field: string): string {
+  return /[",\r\n]/u.test(field) ? `"${field.replaceAll('"', '""')}"` : field;
 }

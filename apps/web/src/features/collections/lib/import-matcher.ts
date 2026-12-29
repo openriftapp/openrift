@@ -120,7 +120,32 @@ export function matchEntries(
   fallbackLanguage?: string,
 ): MatchedEntry[] {
   const index = buildPrintingIndex(allPrintings);
-  return entries.map((entry) => matchSingleEntry(entry, index, fallbackLanguage));
+  const named = new Map(
+    entries.some((entry) => entry.printingId !== undefined)
+      ? allPrintings.toReversed().map((printing) => [printing.printingId, printing])
+      : [],
+  );
+  return entries.map((entry) => {
+    const printing = entry.printingId === undefined ? undefined : named.get(entry.printingId);
+    return printing !== undefined && fitsNamedPrinting(entry, printing)
+      ? { entry, status: "exact", resolvedPrinting: printing, candidates: [printing] }
+      : matchSingleEntry(entry, index, fallbackLanguage);
+  });
+}
+
+/** A line copied and changed by hand may still carry the id of the printing it came from. */
+function fitsNamedPrinting(entry: ImportEntry, printing: Printing): boolean {
+  const markers = new Set(printing.markers.map((marker) => marker.slug));
+  const promo = new Set(entry.promoSlug?.split("+"));
+  return (
+    printing.shortCode.toLowerCase() === entry.sourceCode.toLowerCase() &&
+    printing.finish === entry.finish &&
+    printing.artVariant === entry.artVariant &&
+    markers.size === promo.size &&
+    [...promo].every((slug) => markers.has(slug)) &&
+    (entry.isOvernumbered === undefined || entry.isOvernumbered === printing.isOvernumbered) &&
+    (entry.language === undefined || entry.language === printing.language)
+  );
 }
 
 function sameName(written: string, name: string): boolean {

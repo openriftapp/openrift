@@ -14,7 +14,7 @@ import type {
 } from "@openrift/shared/types/api/store-cards";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { Link } from "@tanstack/react-router";
-import { Trash2Icon } from "lucide-react";
+import { DownloadIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Suspense, useState } from "react";
 
@@ -35,8 +35,10 @@ import {
   PrintingThumbnail,
 } from "@/features/cards/components/printing-option-content";
 import { PrintingSearch } from "@/features/cards/components/printing-search";
-import { useFullCatalog } from "@/features/cards/hooks/use-cards";
+import { useCatalogTailStatus, useFullCatalog } from "@/features/cards/hooks/use-cards";
 import { BuyCardDialog, SellCardDialog } from "@/features/stores/components/store-card-add-dialog";
+import { StoreImportDialog } from "@/features/stores/components/store-import-dialog";
+import type { StoreListSide } from "@/features/stores/components/store-import-dialog";
 import {
   useSellCard,
   useSetSellingPrice,
@@ -48,10 +50,13 @@ import {
   useUpdateBuying,
 } from "@/features/stores/hooks/use-store-cards";
 import { parsePriceInput, priceInputText } from "@/features/stores/lib/price-input";
+import { buyingCsv, decimalSignOf, sellingCsv } from "@/features/stores/lib/store-list-csv";
 import { useConditionList } from "@/hooks/use-enums";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { downloadCsv } from "@/lib/download";
 import { cn, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 
 export function StoreCardsEditPage({ slug }: { slug: string }) {
   const { data } = useStoreCards(slug);
@@ -102,7 +107,11 @@ export function StoreCardsEditPage({ slug }: { slug: string }) {
 function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }) {
   const { allPrintings, printingsById, printingsByCardId } = useFullCatalog();
   const [adding, setAdding] = useState<{ side: "sell" | "buy"; printing: Printing } | null>(null);
+  const [importing, setImporting] = useState<StoreListSide | null>(null);
   const close = () => setAdding(null);
+  const decimalSign = decimalSignOf(getLocale());
+  const canDownload = useCatalogTailStatus().status === "complete";
+  const saveCsv = (csv: string, name: string) => downloadCsv(`\uFEFF${csv}`, `${slug}-${name}.csv`);
   const copiesByPrinting = new Map<string, number>();
   for (const { printingId, copyIds } of data.selling) {
     copiesByPrinting.set(printingId, (copiesByPrinting.get(printingId) ?? 0) + copyIds.length);
@@ -111,6 +120,9 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
   return (
     <>
       <CardSection
+        onUpload={() => setImporting("sell")}
+        canDownload={canDownload}
+        onDownload={() => saveCsv(sellingCsv(data.selling, printingsById, decimalSign), "for-sale")}
         title={m.stores_cards_selling()}
         count={data.selling.reduce((sum, row) => sum + row.copyIds.length, 0)}
         emptyText={m.stores_cards_selling_empty()}
@@ -138,6 +150,11 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
         ))}
       </CardSection>
       <CardSection
+        onUpload={() => setImporting("buy")}
+        canDownload={canDownload}
+        onDownload={() =>
+          saveCsv(buyingCsv(data.buying, printingsById, printingsByCardId, decimalSign), "wanted")
+        }
         title={m.stores_cards_buying()}
         count={data.buying.reduce((sum, row) => sum + row.quantity, 0)}
         emptyText={m.stores_cards_buying_empty()}
@@ -165,6 +182,14 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
           />
         ))}
       </CardSection>
+      {importing !== null && (
+        <StoreImportDialog
+          slug={slug}
+          side={importing}
+          data={data}
+          onClose={() => setImporting(null)}
+        />
+      )}
       {adding?.side === "sell" && (
         <SellCardDialog
           slug={slug}
@@ -221,6 +246,9 @@ function CardSection({
   emptyText,
   audience,
   search,
+  onUpload,
+  onDownload,
+  canDownload,
   children,
 }: {
   title: string;
@@ -228,6 +256,10 @@ function CardSection({
   emptyText: string;
   audience: ReactNode;
   search: ReactNode;
+  onUpload: () => void;
+  onDownload: () => void;
+  /** False until every language is loaded; the file would lack those cards. */
+  canDownload: boolean;
   children: ReactNode[];
 }) {
   return (
@@ -236,7 +268,19 @@ function CardSection({
         <SectionHeading count={count}>{title}</SectionHeading>
         {search}
       </div>
-      {audience}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {audience}
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={onUpload}>
+            <UploadIcon />
+            {m.stores_import_open()}
+          </Button>
+          <Button variant="outline" size="sm" disabled={!canDownload} onClick={onDownload}>
+            <DownloadIcon />
+            {children.length === 0 ? m.stores_import_template() : m.stores_import_download()}
+          </Button>
+        </div>
+      </div>
       {children.length === 0 ? (
         <EmptyState title={emptyText} />
       ) : (

@@ -1758,6 +1758,7 @@
   "collections_import_error_missing_column": "Erforderliche Spalte fehlt: \"{column}\".",
   "collections_import_error_missing_riftcore_columns": "Erforderliche Spalten fehlen: \"Card ID\" und/oder \"Card Name\".",
   "collections_import_error_no_header_row": "Keine Kopfzeile mit der Spalte \"Card ID\" gefunden.",
+  "collections_import_error_bad_quantity": "Keine ganze Zahl als Anzahl bei „{card}“, die Zeile wird weggelassen.",
   "collections_import_error_bad_card_id": "Card ID konnte nicht gelesen werden: \"{value}\"",
   "collections_import_toast_file_read_failed": "Diese Datei konnte nicht gelesen werden.",
   "collections_import_toast_select_target": "Bitte wähle ein Ziel.",
@@ -11311,6 +11312,97 @@
   "stores_cards_nothing_shown_manager": "Eure Listen sind leer, oder Gruppenmitglieder und andere Besucher können sie nicht sehen. Beides ändert ihr unter „Listen bearbeiten“.",
   "stores_cards_languages_loading": "Karten in weiteren Sprachen werden geladen…",
   "stores_cards_languages_failed": "Karten in einigen Sprachen konnten nicht geladen werden und fehlen hier.",
+  "stores_import_open": "Datei hochladen",
+  "stores_import_download": "Liste herunterladen",
+  "stores_import_template": "Vorlage herunterladen",
+  "stores_import_sell_title": "Karten für den Verkauf hochladen",
+  "stores_import_buy_title": "Karten für den Ankauf hochladen",
+  "stores_import_description": "Nutze eine CSV-Datei mit den Spalten der heruntergeladenen Liste, einen Sammlungsexport oder einfache Zeilen wie „2 Jinx, Rebel“. Preise enthält nur die erste Variante.",
+  "stores_import_languages_failed": "Nicht alle Karten konnten geladen werden, daher lässt sich gerade keine Datei prüfen.",
+  "stores_import_mode": "Was passiert mit den bereits gelisteten Karten?",
+  "stores_import_add": "Zur Liste hinzufügen",
+  "stores_import_add_sell_detail": "Gelistete Karten bleiben unverändert. Die Karten aus der Datei kommen dazu.",
+  "stores_import_add_buy_detail": "Anzahlen werden addiert, und ein Preis aus der Datei ersetzt den gelisteten.",
+  "stores_import_replace": "Ganze Liste ersetzen",
+  "stores_import_replace_detail": "Danach entspricht die Liste der Datei: {added} neu, {changed} geändert, {removed} entfernt.",
+  "stores_import_replace_button": "Liste ersetzen",
+  "stores_import_left_out": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Eine Zeile ist nicht zugeordnet oder übersprungen. Ist ihre Karte schon gelistet, wird sie entfernt.",
+        "countPlural=*": "{countFormatted} Zeilen sind nicht zugeordnet oder übersprungen. Sind ihre Karten schon gelistet, werden sie entfernt."
+      }
+    }
+  ],
+  "stores_import_bad_prices": [
+    {
+      "declarations": [
+        "input count",
+        "input example",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ein Preis war nicht lesbar („{example}“). Die Karte wird ohne Preis übernommen.",
+        "countPlural=*": "{countFormatted} Preise waren nicht lesbar, zum Beispiel „{example}“. Diese Karten werden ohne Preis übernommen."
+      }
+    }
+  ],
+  "stores_import_bad_conditions": [
+    {
+      "declarations": [
+        "input count",
+        "input example",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ein Zustand ist unbekannt („{example}“). Die Karte wird ohne Zustand übernommen.",
+        "countPlural=*": "{countFormatted} Zustände sind unbekannt, zum Beispiel „{example}“. Diese Karten werden ohne Zustand übernommen."
+      }
+    }
+  ],
+  "stores_import_proxies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Eine Zeile ist ein Proxy und wird weggelassen.",
+        "countPlural=*": "{countFormatted} Zeilen sind Proxys und werden weggelassen."
+      }
+    }
+  ],
+  "stores_import_too_many_cards": "Ein Upload kann {limit} Karten enthalten. Teile die Datei auf und füge die Teile nacheinander hinzu.",
+  "stores_import_cut_quantities": [
+    {
+      "declarations": [
+        "input count",
+        "input limit",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Eine Anzahl wird auf {limit} gekürzt, das Maximum pro Karte.",
+        "countPlural=*": "{countFormatted} Anzahlen werden auf {limit} gekürzt, das Maximum pro Karte."
+      }
+    }
+  ],
+  "stores_import_too_long": "Eine Datei kann {limit} Zeilen enthalten. Teile sie auf mehrere Dateien auf und füge sie nacheinander hinzu.",
+  "stores_import_too_many": "Ein Laden kann {limit} Exemplare einer Version listen. „{card}“ läge darüber.",
+  "stores_import_done": "Liste aktualisiert",
   "stores_cards_match_wishlist": "Auf deiner Wunschliste",
   "stores_cards_match_tradelist": "Auf deiner Tauschliste",
   "stores_cards_price_ask": "Im Laden erfragen",
@@ -11460,8 +11552,8 @@
   "help_stores_add_people_desc": "Füge Kolleginnen und Kollegen über die E-Mail-Adresse ihres OpenRift-Kontos hinzu. Inhaber und Manager bearbeiten die Seite und leiten die Turniere des Ladens. Nur ein Inhaber kann einen weiteren Inhaber hinzufügen.",
   "help_stores_add_groups_desc": "Erstelle eine Gruppe für deine Spieler oder übernimm eine, die sie schon führen. Spieler treten über die Seite des Ladens bei, und Mitglieder teilen in der Gruppe Wunschlisten und Tauschlisten.",
   "help_stores_add_cards_desc": "Eine Liste der Karten, die du verkaufst, und eine der Karten, die du ankaufst, mit Anzahl, Zustand und Preis. Für jede Liste legst du fest, wer sie sieht: nur ihr, die Mitglieder eurer Gruppen oder alle.",
-  "help_stores_cards_note_title": "Die Listen werden von Hand gefüllt",
-  "help_stores_cards_note_p": "Du fügst Karten einzeln hinzu. Die Listen sind mit keiner Kasse und keinem Onlineshop verbunden, daher änderst du die Anzahl nach einem Verkauf selbst.",
+  "help_stores_cards_note_title": "Du füllst die Listen von Hand oder per Datei",
+  "help_stores_cards_note_p": "Du fügst einzelne Karten hinzu oder lädst eine CSV-Datei hoch, zum Beispiel einen Export aus deiner eigenen Software. Die Listen sind nicht mit einer Kasse oder einem Onlineshop verbunden, deshalb änderst du Anzahlen selbst oder lädst eine neue Datei hoch.",
   "help_stores_platform_heading": "Was von den Event-Plattformen kommt",
   "help_stores_platform_p": "Name, Adresse und Events des Ladens kommen von den offiziellen Event-Plattformen. Ändere sie dort, und die Seite folgt innerhalb eines Tages. Bei einem Laden, den du selbst eingetragen hast, schreib uns, um Name oder Adresse zu ändern."
 }

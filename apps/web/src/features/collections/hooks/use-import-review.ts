@@ -11,6 +11,7 @@ import {
 } from "@/features/collections/lib/import-flow-shared";
 import type { MatchedEntry } from "@/features/collections/lib/import-matcher";
 import { matchEntries, promoteToExact } from "@/features/collections/lib/import-matcher";
+import type { ImportEntry } from "@/features/collections/lib/import-parsers";
 import { knownPrintingCode } from "@/features/lists/lib/list-import-parser";
 import { useDisplayLanguages } from "@/hooks/use-display-languages";
 import { useEnumOrders, useLanguageLabels } from "@/hooks/use-enums";
@@ -19,7 +20,8 @@ export function useImportReview({
   promoteSingleCard,
   tieBreak,
 }: {
-  promoteSingleCard: boolean;
+  /** Whether an entry that fits several versions of one card may stand for any of them. */
+  promoteSingleCard: boolean | ((entry: ImportEntry) => boolean);
   tieBreak: "sourceCode" | "cardName";
 }) {
   const { allPrintings } = useCards();
@@ -57,7 +59,13 @@ export function useImportReview({
       importLabels,
       (entries) => {
         const matched = matchEntries(entries, allPrintings, preferredLanguages[0]).map((entry) =>
-          promoteSingleCard ? promoteToExact(entry) : entry,
+          (
+            typeof promoteSingleCard === "function"
+              ? promoteSingleCard(entry.entry)
+              : promoteSingleCard
+          )
+            ? promoteToExact(entry)
+            : entry,
         );
         return matched.toSorted((entryA, entryB) => {
           const statusDiff = STATUS_SORT_ORDER[entryA.status] - STATUS_SORT_ORDER[entryB.status];

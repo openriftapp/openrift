@@ -1758,6 +1758,7 @@
   "collections_import_error_missing_column": "缺少必要欄位：「{column}」。",
   "collections_import_error_missing_riftcore_columns": "缺少必要欄位：「Card ID」與／或「Card Name」。",
   "collections_import_error_no_header_row": "找不到含有「Card ID」欄位的標題列。",
+  "collections_import_error_bad_quantity": "「{card}」的數量不是整數，該行將被略過。",
   "collections_import_error_bad_card_id": "無法解析 Card ID：「{value}」",
   "collections_import_toast_file_read_failed": "無法讀取這個檔案。",
   "collections_import_toast_select_target": "請選擇目標。",
@@ -11303,6 +11304,97 @@
   "stores_cards_nothing_shown_manager": "你們的清單為空，或者社團成員和其他訪客無法看到。兩者都可在「編輯清單」中更改。",
   "stores_cards_languages_loading": "正在載入其他語言的卡牌…",
   "stores_cards_languages_failed": "部分語言的卡牌未能載入，此處未顯示。",
+  "stores_import_open": "上傳檔案",
+  "stores_import_download": "下載清單",
+  "stores_import_template": "下載範本",
+  "stores_import_sell_title": "上傳出售的卡牌",
+  "stores_import_buy_title": "上傳收購的卡牌",
+  "stores_import_description": "可使用與下載清單相同欄位的 CSV 檔案、收藏匯出檔案，或「2 Jinx, Rebel」這樣的文字行。只有第一種包含價格。",
+  "stores_import_languages_failed": "部分卡牌未能載入，目前無法檢查檔案。",
+  "stores_import_mode": "已列出的卡牌如何處理？",
+  "stores_import_add": "新增到清單",
+  "stores_import_add_sell_detail": "已列出的卡牌保持不變，檔案中的卡牌會另外新增。",
+  "stores_import_add_buy_detail": "數量會累加，檔案中的價格會取代已列出的價格。",
+  "stores_import_replace": "取代整份清單",
+  "stores_import_replace_detail": "清單將與檔案一致：新增 {added}，變更 {changed}，移除 {removed}。",
+  "stores_import_replace_button": "取代清單",
+  "stores_import_left_out": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "有 {countFormatted} 行未配對或已略過。如果對應卡牌已列出，將被移除。",
+        "countPlural=*": "有 {countFormatted} 行未配對或已略過。如果對應卡牌已列出，將被移除。"
+      }
+    }
+  ],
+  "stores_import_bad_prices": [
+    {
+      "declarations": [
+        "input count",
+        "input example",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "有 {countFormatted} 個價格無法辨識，例如「{example}」。這些卡牌將不帶價格新增。",
+        "countPlural=*": "有 {countFormatted} 個價格無法辨識，例如「{example}」。這些卡牌將不帶價格新增。"
+      }
+    }
+  ],
+  "stores_import_bad_conditions": [
+    {
+      "declarations": [
+        "input count",
+        "input example",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "有 {countFormatted} 個品相無法辨識，例如「{example}」。這些卡牌將不註明品相。",
+        "countPlural=*": "有 {countFormatted} 個品相無法辨識，例如「{example}」。這些卡牌將不註明品相。"
+      }
+    }
+  ],
+  "stores_import_proxies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "有 {countFormatted} 行是代理卡，將被略過。",
+        "countPlural=*": "有 {countFormatted} 行是代理卡，將被略過。"
+      }
+    }
+  ],
+  "stores_import_too_many_cards": "一次最多上傳 {limit} 張。請拆分檔案並依次新增。",
+  "stores_import_cut_quantities": [
+    {
+      "declarations": [
+        "input count",
+        "input limit",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "有 {countFormatted} 個數量將減為每張卡的上限 {limit}。",
+        "countPlural=*": "有 {countFormatted} 個數量將減為每張卡的上限 {limit}。"
+      }
+    }
+  ],
+  "stores_import_too_long": "一個檔案最多 {limit} 行。請拆分為多個檔案並依次新增。",
+  "stores_import_too_many": "每個版本最多可列出 {limit} 張。「{card}」會超出上限。",
+  "stores_import_done": "清單已更新",
   "stores_cards_match_wishlist": "在你的願望清單中",
   "stores_cards_match_tradelist": "在你的交換清單中",
   "stores_cards_price_ask": "到店詢問",
@@ -11452,8 +11544,8 @@
   "help_stores_add_people_desc": "透過同事的 OpenRift 帳號電子郵件地址加入他們。擁有者和管理員可以編輯頁面並管理店家的賽事。只有擁有者可以加入其他擁有者。",
   "help_stores_add_groups_desc": "為你的玩家建立一個社團，或接手他們已在經營的社團。玩家從店家頁面加入，成員在社團內分享願望清單和交換清單。",
   "help_stores_add_cards_desc": "一份出售卡牌的清單和一份收購卡牌的清單，包含數量、品相和價格。你可以為每份清單選擇誰能看到：僅你們自己、你們社團的成員或所有人。",
-  "help_stores_cards_note_title": "清單需手動填寫",
-  "help_stores_cards_note_p": "卡牌需要逐張加入。清單沒有與收銀系統或網路商店連接，所以售出後需要你自己修改數量。",
+  "help_stores_cards_note_title": "手動或用檔案填寫清單",
+  "help_stores_cards_note_p": "你可以逐張新增卡牌，或上傳 CSV 檔案，例如從自己的軟體匯出的檔案。清單不與收銀系統或網路商店連接，因此需要自行修改數量或上傳新檔案。",
   "help_stores_platform_heading": "來自活動平台的內容",
   "help_stores_platform_p": "店家的名稱、地址和活動來自官方活動平台。在那裡修改後，頁面會在一天內更新。對於你自己新增的店家，如需更改名稱或地址，請聯絡我們。"
 }

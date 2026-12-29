@@ -123,6 +123,16 @@ describe("parseImportData — OpenRift format", () => {
     expect(result.entries[0]!.quantity).toBe(1);
   });
 
+  it("reads headers and set codes in any case, and reports an unreadable quantity", () => {
+    const result = parseImportData(
+      "card id,card name,quantity\nogn-030,Jinx,2\nOGN-031,Ahri,\nOGN-032,Yasuo,1.000\nOGN-033,Viktor,0",
+    );
+    expect(result.entries.map((entry) => [entry.sourceCode, entry.quantity])).toEqual([
+      ["OGN-030", 2],
+    ]);
+    expect(result.errors).toHaveLength(2);
+  });
+
   it("parses multiple rows", () => {
     const csv = [
       header,

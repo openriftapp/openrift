@@ -6,6 +6,7 @@ import { squashForSearch } from "@openrift/shared/search-fold";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { WellKnown } from "@openrift/shared/well-known";
 
+import { toCommaSeparated } from "@/features/collections/lib/csv";
 import type { ImportEntry } from "@/features/collections/lib/import-parsers";
 import { detectImportFormat, parseImportData } from "@/features/collections/lib/import-parsers";
 import { isListShareHeader } from "@/features/lists/lib/list-export";
@@ -41,7 +42,9 @@ interface ListImportParseResult {
   rowCount: number;
 }
 
-export function parseListImport(text: string, labels: ListImportLabels): ListImportParseResult {
+export function parseListImport(source: string, labels: ListImportLabels): ListImportParseResult {
+  const converted = toCommaSeparated(source);
+  const text = detectImportFormat(converted) === null ? source : converted;
   if (detectImportFormat(text) !== null) {
     const { entries, errors, rowCount } = parseImportData(text);
     return { entries, errors, issues: [], rowCount };

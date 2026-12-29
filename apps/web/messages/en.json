@@ -1758,6 +1758,7 @@
   "collections_import_error_missing_column": "Missing required column: \"{column}\".",
   "collections_import_error_missing_riftcore_columns": "Missing required columns: \"Card ID\" and/or \"Card Name\".",
   "collections_import_error_no_header_row": "Could not find header row with \"Card ID\" column.",
+  "collections_import_error_bad_quantity": "No whole number as quantity for “{card}”, so the line is left out.",
   "collections_import_error_bad_card_id": "Could not parse Card ID: \"{value}\"",
   "collections_import_toast_file_read_failed": "Could not read that file.",
   "collections_import_toast_select_target": "Please select a target.",
@@ -11317,6 +11318,97 @@
   "stores_cards_nothing_shown_manager": "Your lists are empty, or members of your groups and other visitors cannot see them. You can change both under Edit lists.",
   "stores_cards_languages_loading": "Loading cards in other languages…",
   "stores_cards_languages_failed": "Cards in some languages could not be loaded and are missing here.",
+  "stores_import_open": "Upload a file",
+  "stores_import_download": "Download list",
+  "stores_import_template": "Download template",
+  "stores_import_sell_title": "Upload cards for sale",
+  "stores_import_buy_title": "Upload cards you buy",
+  "stores_import_description": "Use a CSV file with the columns of the downloaded list, a collection export, or plain lines such as “2 Jinx, Rebel”. Only the first kind carries prices.",
+  "stores_import_languages_failed": "Not all cards could be loaded, so a file cannot be checked right now.",
+  "stores_import_mode": "What happens to the cards already listed?",
+  "stores_import_add": "Add to the list",
+  "stores_import_add_sell_detail": "Listed cards stay as they are. Copies in the file come on top.",
+  "stores_import_add_buy_detail": "Quantities add up, and a price in the file replaces the listed one.",
+  "stores_import_replace": "Replace the whole list",
+  "stores_import_replace_detail": "The list then matches the file: {added} added, {changed} changed, {removed} removed.",
+  "stores_import_replace_button": "Replace the list",
+  "stores_import_left_out": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "One line is unmatched or skipped. If its card is listed now, it will be removed.",
+        "countPlural=*": "{countFormatted} lines are unmatched or skipped. If their cards are listed now, they will be removed."
+      }
+    }
+  ],
+  "stores_import_bad_prices": [
+    {
+      "declarations": [
+        "input count",
+        "input example",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "One price could not be read (“{example}”). The card is added without a price.",
+        "countPlural=*": "{countFormatted} prices could not be read, for example “{example}”. These cards are added without a price."
+      }
+    }
+  ],
+  "stores_import_bad_conditions": [
+    {
+      "declarations": [
+        "input count",
+        "input example",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "One condition is unknown (“{example}”). The card is added without a condition.",
+        "countPlural=*": "{countFormatted} conditions are unknown, for example “{example}”. These cards are added without a condition."
+      }
+    }
+  ],
+  "stores_import_proxies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "One line is a proxy and is left out.",
+        "countPlural=*": "{countFormatted} lines are proxies and are left out."
+      }
+    }
+  ],
+  "stores_import_too_many_cards": "One upload can hold {limit} cards. Split the file and add the parts one after another.",
+  "stores_import_cut_quantities": [
+    {
+      "declarations": [
+        "input count",
+        "input limit",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "One quantity is reduced to {limit}, the most you can ask for.",
+        "countPlural=*": "{countFormatted} quantities are reduced to {limit}, the most you can ask for."
+      }
+    }
+  ],
+  "stores_import_too_long": "A file can hold {limit} lines. Split it into several files and add them one after another.",
+  "stores_import_too_many": "A store can list {limit} copies of one version. “{card}” would have more.",
+  "stores_import_done": "List updated",
   "stores_cards_match_wishlist": "On your wishlist",
   "stores_cards_match_tradelist": "On your tradelist",
   "stores_cards_price_ask": "Ask in store",
@@ -11466,8 +11558,8 @@
   "help_stores_add_people_desc": "Add colleagues by the email address of their OpenRift account. Owners and managers edit the page and run the store's tournaments. Only an owner can add another owner.",
   "help_stores_add_groups_desc": "Create a group for your players or take over one they already run. Players join from the store's page, and members share wishlists and tradelists inside the group.",
   "help_stores_add_cards_desc": "A list of the cards you sell and a list of the cards you buy, with quantity, condition and price. For each list you choose who sees it: only you, the members of your groups, or everyone.",
-  "help_stores_cards_note_title": "The lists are filled by hand",
-  "help_stores_cards_note_p": "You add cards one at a time. The lists are not connected to a till or an online shop, so you change a quantity yourself after a sale.",
+  "help_stores_cards_note_title": "You fill the lists by hand or from a file",
+  "help_stores_cards_note_p": "You add single cards, or upload a CSV file, for example an export from your own software. The lists are not connected to a till or an online shop, so you change a quantity yourself or upload a fresh file.",
   "help_stores_platform_heading": "What comes from the event platforms",
   "help_stores_platform_p": "The store's name, address and events come from the official event platforms. Change them there and the page follows within a day. For a store you added yourself, write to us to change the name or address."
 }

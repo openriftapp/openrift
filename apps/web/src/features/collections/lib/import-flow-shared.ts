@@ -71,6 +71,15 @@ export function runImportParse(
   setters.setStep("preview");
 }
 
+/** Older spreadsheets save in the Windows encoding, which is not valid UTF-8 past plain letters. */
+export function decodeFile(bytes: ArrayBuffer): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
 export async function handleImportFileUpload(
   event: React.ChangeEvent<HTMLInputElement>,
   fileRef: RefObject<HTMLInputElement | null>,
@@ -83,7 +92,7 @@ export async function handleImportFileUpload(
   }
   let text: string;
   try {
-    text = await file.text();
+    text = decodeFile(await file.arrayBuffer());
   } catch {
     toast.error(m.collections_import_toast_file_read_failed());
     return;

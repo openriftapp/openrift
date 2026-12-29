@@ -6,7 +6,13 @@ import { PRINTING_1 } from "../../../test/fixtures/constants.js";
 import { createDbContext, seedTestUser } from "../../../test/integration-context.js";
 import type { StoreAccount } from "../repositories/store-accounts.js";
 import { loadStoreCardLists } from "./store-card-lists.js";
-import { sellCards, stopSelling, storeAccount } from "./store-cards.js";
+import {
+  importBuying,
+  importSelling,
+  sellCards,
+  stopSelling,
+  storeAccount,
+} from "./store-cards.js";
 
 const ownerId = crypto.randomUUID();
 const ctx = createDbContext(ownerId);
@@ -90,7 +96,7 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
     ]);
 
     const [cheap] = await repos.storeAccounts.selling(account);
-    await stopSelling(repos, transact, account, cheap!.copyIds.slice(1));
+    await stopSelling(transact, account, cheap!.copyIds.slice(1));
     expect(await selling()).toEqual([
       [1, 250],
       [1, 300],
@@ -110,15 +116,21 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
     const [other] = await repos.copies.insertBatch([
       { ...emptyCopy, printingId, collectionId: inboxId },
     ]);
-    await expect(stopSelling(repos, transact, account, [other!.id])).rejects.toMatchObject({
+    await expect(stopSelling(transact, account, [other!.id])).rejects.toMatchObject({
       status: 404,
     });
   });
 
+  const want = (
+    target: { cardId: string } | { printingId: string },
+    quantity: number,
+    priceCents: number | null,
+  ) => repos.storeAccounts.putWanted(account, [{ target, quantity, priceCents }], "add");
+
   it("adds to a wanted card, and keeps any version apart from one version", async () => {
-    await repos.storeAccounts.addWanted(account, { cardId }, 4, 500);
-    await repos.storeAccounts.addWanted(account, { cardId }, 2, null);
-    await repos.storeAccounts.addWanted(account, { printingId }, 1, 100);
+    await want({ cardId }, 4, 500);
+    await want({ cardId }, 2, null);
+    await want({ printingId }, 1, 100);
     const rows = await repos.storeAccounts.buying(account);
     expect(rows).toMatchObject([
       { cardId, printingId: null, quantity: 6, priceCents: 500 },
@@ -131,6 +143,56 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
     await repos.storeAccounts.updateWanted(account, wanted!.id, { quantity: 3 });
     const [updated] = await repos.storeAccounts.buying(account);
     expect(updated).toMatchObject({ quantity: 3, priceCents: 500 });
+  });
+
+  it("replaces a list with an upload, and touches only what differs", async () => {
+    const before = await repos.storeAccounts.selling(account);
+    const kept = before[0]!.copyIds[0];
+    const result = await importSelling(transact, account, "replace", [item(2, 999)]);
+    expect(result).toEqual({ added: 0, changed: 2, removed: 0 });
+    expect(await selling()).toEqual([[2, 999]]);
+    const after = await repos.storeAccounts.selling(account);
+    expect(after[0]!.copyIds).toContain(kept);
+
+    expect(await importSelling(transact, account, "add", [item(1, 999), item(1, 300)])).toEqual({
+      added: 2,
+      changed: 0,
+      removed: 0,
+    });
+    expect(await selling()).toEqual([
+      [3, 999],
+      [1, 300],
+    ]);
+    const again = [item(1, 250), item(1, 300)];
+    await importSelling(transact, account, "replace", again);
+    expect(await importSelling(transact, account, "replace", again)).toEqual({
+      added: 0,
+      changed: 0,
+      removed: 0,
+    });
+  });
+
+  it("refuses an upload whose preview no longer holds", async () => {
+    const expected = { added: 9, changed: 0, removed: 0 };
+    const before = await selling();
+    await expect(
+      importSelling(transact, account, "replace", [item(1, 5)], expected),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(await selling()).toEqual(before);
+  });
+
+  it("replaces the cards it buys, prices included", async () => {
+    const version = { kind: "printing" as const, printingId };
+    const any = { kind: "card" as const, cardId };
+    const result = await importBuying(transact, account, "replace", [
+      { target: any, quantity: 5, priceCents: null },
+    ]);
+    expect(result).toEqual({ added: 0, changed: 1, removed: 1 });
+    expect(await repos.storeAccounts.buying(account)).toMatchObject([
+      { cardId, printingId: null, quantity: 5, priceCents: null },
+    ]);
+    await importBuying(transact, account, "add", [{ target: version, quantity: 1, priceCents: 1 }]);
+    expect(await repos.storeAccounts.buying(account)).toHaveLength(2);
   });
 
   it("shows each list to the people the store chose, with their own matches", async () => {

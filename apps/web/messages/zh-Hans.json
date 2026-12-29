@@ -1758,6 +1758,7 @@
   "collections_import_error_missing_column": "缺少必需的列：“{column}”。",
   "collections_import_error_missing_riftcore_columns": "缺少必需的列：“Card ID”和／或“Card Name”。",
   "collections_import_error_no_header_row": "找不到包含“Card ID”列的表头行。",
+  "collections_import_error_bad_quantity": "“{card}”的数量不是整数，该行将被忽略。",
   "collections_import_error_bad_card_id": "无法解析 Card ID：“{value}”",
   "collections_import_toast_file_read_failed": "无法读取该文件。",
   "collections_import_toast_select_target": "请选择一个目标。",
@@ -11303,6 +11304,97 @@
   "stores_cards_nothing_shown_manager": "你们的清单为空，或者小组成员和其他访客无法看到。两者都可在“编辑清单”中更改。",
   "stores_cards_languages_loading": "正在加载其他语言的卡牌…",
   "stores_cards_languages_failed": "部分语言的卡牌未能加载，此处未显示。",
+  "stores_import_open": "上传文件",
+  "stores_import_download": "下载清单",
+  "stores_import_template": "下载模板",
+  "stores_import_sell_title": "上传出售的卡牌",
+  "stores_import_buy_title": "上传收购的卡牌",
+  "stores_import_description": "可使用与下载清单相同列的 CSV 文件、收藏导出文件，或“2 Jinx, Rebel”这样的文本行。只有第一种包含价格。",
+  "stores_import_languages_failed": "部分卡牌未能加载，目前无法检查文件。",
+  "stores_import_mode": "已列出的卡牌如何处理？",
+  "stores_import_add": "添加到清单",
+  "stores_import_add_sell_detail": "已列出的卡牌保持不变，文件中的卡牌会另外添加。",
+  "stores_import_add_buy_detail": "数量会累加，文件中的价格会替换已列出的价格。",
+  "stores_import_replace": "替换整份清单",
+  "stores_import_replace_detail": "清单将与文件一致：新增 {added}，更改 {changed}，移除 {removed}。",
+  "stores_import_replace_button": "替换清单",
+  "stores_import_left_out": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "有 {countFormatted} 行未匹配或已跳过。如果对应卡牌已列出，将被移除。",
+        "countPlural=*": "有 {countFormatted} 行未匹配或已跳过。如果对应卡牌已列出，将被移除。"
+      }
+    }
+  ],
+  "stores_import_bad_prices": [
+    {
+      "declarations": [
+        "input count",
+        "input example",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "有 {countFormatted} 个价格无法识别，例如“{example}”。这些卡牌将不带价格添加。",
+        "countPlural=*": "有 {countFormatted} 个价格无法识别，例如“{example}”。这些卡牌将不带价格添加。"
+      }
+    }
+  ],
+  "stores_import_bad_conditions": [
+    {
+      "declarations": [
+        "input count",
+        "input example",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "有 {countFormatted} 个品相无法识别，例如“{example}”。这些卡牌将不注明品相。",
+        "countPlural=*": "有 {countFormatted} 个品相无法识别，例如“{example}”。这些卡牌将不注明品相。"
+      }
+    }
+  ],
+  "stores_import_proxies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "有 {countFormatted} 行是代理卡，将被忽略。",
+        "countPlural=*": "有 {countFormatted} 行是代理卡，将被忽略。"
+      }
+    }
+  ],
+  "stores_import_too_many_cards": "一次最多上传 {limit} 张。请拆分文件并依次添加。",
+  "stores_import_cut_quantities": [
+    {
+      "declarations": [
+        "input count",
+        "input limit",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "有 {countFormatted} 个数量将减为每张卡的上限 {limit}。",
+        "countPlural=*": "有 {countFormatted} 个数量将减为每张卡的上限 {limit}。"
+      }
+    }
+  ],
+  "stores_import_too_long": "一个文件最多 {limit} 行。请拆分为多个文件并依次添加。",
+  "stores_import_too_many": "每个版本最多可列出 {limit} 张。“{card}”会超出上限。",
+  "stores_import_done": "清单已更新",
   "stores_cards_match_wishlist": "在你的心愿单中",
   "stores_cards_match_tradelist": "在你的交换清单中",
   "stores_cards_price_ask": "到店询问",
@@ -11452,8 +11544,8 @@
   "help_stores_add_people_desc": "通过同事的 OpenRift 账号电子邮件地址添加他们。所有者和管理员可以编辑页面并管理店铺的赛事。只有所有者可以添加其他所有者。",
   "help_stores_add_groups_desc": "为你的玩家创建一个小组，或接手他们已在运营的小组。玩家从店铺页面加入，成员在小组内分享心愿单和交换清单。",
   "help_stores_add_cards_desc": "一份出售卡牌的清单和一份收购卡牌的清单，包含数量、品相和价格。你可以为每份清单选择谁能看到：仅你们自己、你们小组的成员或所有人。",
-  "help_stores_cards_note_title": "清单需手动填写",
-  "help_stores_cards_note_p": "卡牌需要逐张添加。清单没有与收银系统或网店连接，所以售出后需要你自己修改数量。",
+  "help_stores_cards_note_title": "手动或用文件填写清单",
+  "help_stores_cards_note_p": "你可以逐张添加卡牌，或上传 CSV 文件，例如从自己的软件导出的文件。清单不与收银系统或网店连接，因此需要自行修改数量或上传新文件。",
   "help_stores_platform_heading": "来自活动平台的内容",
   "help_stores_platform_p": "店铺的名称、地址和活动来自官方活动平台。在那里修改后，页面会在一天内更新。对于你自己添加的店铺，如需更改名称或地址，请联系我们。"
 }

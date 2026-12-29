@@ -32,11 +32,12 @@ function withProcedureTag<TContext extends ClientContext>(
 export function apiOrpcClient<TContract extends AnyContractRouter>(
   contract: TContract,
   cookie?: string,
+  options?: { timeoutMs?: number },
 ): ContractRouterClient<TContract> {
   const link = new OpenAPILink(contract, {
     url: getApiUrl(),
     headers: () => apiRequestHeaders(cookie),
-    fetch: (request, init) => fetchWithDeadline(request, init, ""),
+    fetch: (request, init) => fetchWithDeadline(request, init, "", options?.timeoutMs),
   });
   return createORPCClient(withProcedureTag(link));
 }

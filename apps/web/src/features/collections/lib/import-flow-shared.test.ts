@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { listImportIssueText } from "./import-flow-shared";
+import { decodeFile, listImportIssueText } from "./import-flow-shared";
 
 describe("listImportIssueText", () => {
   it("names the line and the unreadable text", () => {
@@ -16,5 +16,13 @@ describe("listImportIssueText", () => {
     expect(listImportIssueText({ line: 2, code: "missingName", text: "3" })).toBe(
       "Line 2: missing card name.",
     );
+  });
+});
+
+describe("decodeFile", () => {
+  it("reads UTF-8, and the Windows encoding of older spreadsheets", () => {
+    expect(decodeFile(new TextEncoder().encode("Doré;2,50 €").buffer)).toBe("Doré;2,50 €");
+    const windows = Uint8Array.from([0x44, 0x6f, 0x72, 0xe9, 0x20, 0x80]);
+    expect(decodeFile(windows.buffer)).toBe("Doré €");
   });
 });

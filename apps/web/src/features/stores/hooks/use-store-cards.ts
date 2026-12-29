@@ -1,12 +1,16 @@
 import { storeCardsContract } from "@openrift/shared/contracts/store-cards";
+import type { StoreImportMode, StoreImportResult } from "@openrift/shared/contracts/store-cards";
+import type { SellLine } from "@openrift/shared/store-list-plan";
 import type { StoreCurrency, StoreListVisibility } from "@openrift/shared/types/api/store-cards";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
 import { storeCardListsQueryOptions } from "@/features/stores/lib/store-card-lists-queries";
 import { storeCardsQueryOptions } from "@/features/stores/lib/store-cards-queries";
+import type { BuyUploadLine } from "@/features/stores/lib/store-import";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { useRequiredUserId } from "@/hooks/use-session";
+import { API_LONG_WRITE_TIMEOUT_MS } from "@/lib/server-fns/api-deadline";
 import { withCookies } from "@/lib/server-fns/middleware";
 import { apiOrpcClient } from "@/lib/server-fns/orpc-client";
 
@@ -29,6 +33,20 @@ interface BuyInput {
   target: { kind: "card"; cardId: string } | { kind: "printing"; printingId: string };
   quantity: number;
   priceCents: number | null;
+}
+
+interface ImportSellingInput {
+  slug: string;
+  mode: StoreImportMode;
+  expected?: StoreImportResult;
+  lines: SellLine[];
+}
+
+interface ImportBuyingInput {
+  slug: string;
+  mode: StoreImportMode;
+  expected?: StoreImportResult;
+  lines: BuyUploadLine[];
 }
 
 interface UpdateBuyingInput {
@@ -64,6 +82,24 @@ const sellFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await apiOrpcClient(storeCardsContract, context.cookie).sell(data);
   });
+
+const importSellingFn = createServerFn({ method: "POST" })
+  .validator((input: ImportSellingInput) => input)
+  .middleware([withCookies])
+  .handler(({ context, data }): Promise<StoreImportResult> =>
+    apiOrpcClient(storeCardsContract, context.cookie, {
+      timeoutMs: API_LONG_WRITE_TIMEOUT_MS,
+    }).importSelling(data),
+  );
+
+const importBuyingFn = createServerFn({ method: "POST" })
+  .validator((input: ImportBuyingInput) => input)
+  .middleware([withCookies])
+  .handler(({ context, data }): Promise<StoreImportResult> =>
+    apiOrpcClient(storeCardsContract, context.cookie, {
+      timeoutMs: API_LONG_WRITE_TIMEOUT_MS,
+    }).importBuying(data),
+  );
 
 const setSellingPriceFn = createServerFn({ method: "POST" })
   .validator((input: SellingPriceInput) => input)
@@ -105,8 +141,8 @@ export function useStoreCards(slug: string) {
 }
 
 /** Refetches after a failure too, which is often a colleague's change this page has not seen. */
-function useStoreCardsMutation<TInput extends { slug: string }>(
-  mutationFn: (data: TInput) => Promise<void>,
+function useStoreCardsMutation<TInput extends { slug: string }, TResult = void>(
+  mutationFn: (data: TInput) => Promise<TResult>,
   options?: { inlineError?: boolean },
 ) {
   const userId = useRequiredUserId();
@@ -140,6 +176,14 @@ export function useSetStoreListVisibility() {
 
 export function useSellCard(options?: { inlineError?: boolean }) {
   return useStoreCardsMutation((data: SellInput) => sellFn({ data }), options);
+}
+
+export function useImportSelling() {
+  return useStoreCardsMutation((data: ImportSellingInput) => importSellingFn({ data }));
+}
+
+export function useImportBuying() {
+  return useStoreCardsMutation((data: ImportBuyingInput) => importBuyingFn({ data }));
 }
 
 export function useSetSellingPrice() {

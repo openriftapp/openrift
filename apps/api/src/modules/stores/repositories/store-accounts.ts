@@ -5,6 +5,7 @@ import { sql } from "kysely";
 
 import type { Database } from "../../../db/tables.js";
 import type { StoreAccountsTable } from "../../../db/tables/stores.js";
+import { keyBatches, rowBatches } from "../../../lib/bind-batches.js";
 
 export type StoreAccount = Selectable<StoreAccountsTable>;
 
@@ -19,6 +20,12 @@ export interface SellingRow {
   priceCents: number | null;
   copyIds: string[];
   listedAt: Date;
+}
+
+export interface WantedLine {
+  target: { cardId: string } | { printingId: string };
+  quantity: number;
+  priceCents: number | null;
 }
 
 export interface BuyingRow {
@@ -141,17 +148,6 @@ export function storeAccountsRepo(db: Kysely<Database>) {
       return rows;
     },
 
-    async countForSale(account: StoreAccount, printingId: string): Promise<number> {
-      const row = await db
-        .selectFrom("listEntries as e")
-        .innerJoin("copies as cp", "cp.id", "e.copyId")
-        .select((eb) => eb.cast<number>(eb.fn.countAll(), "integer").as("count"))
-        .where("e.listId", "=", account.sellListId)
-        .where("cp.printingId", "=", printingId)
-        .executeTakeFirstOrThrow();
-      return row.count;
-    },
-
     async areForSale(account: StoreAccount, copyIds: readonly string[]): Promise<boolean> {
       const wanted = [...new Set(copyIds)];
       const rows = await db
@@ -161,6 +157,39 @@ export function storeAccountsRepo(db: Kysely<Database>) {
         .where("copyId", "in", wanted)
         .execute();
       return rows.length === wanted.length;
+    },
+
+    /** Every copy at its own price, in one statement for each batch. */
+    async repriceCopies(
+      account: StoreAccount,
+      changes: readonly { copyIds: readonly string[]; priceCents: number | null }[],
+    ): Promise<void> {
+      const copies = changes.flatMap(({ copyIds, priceCents }) =>
+        copyIds.map((copyId) => ({ copyId, priceCents })),
+      );
+      for (const batch of keyBatches(copies)) {
+        await sql`
+          update list_entries e
+             set price_pref = case when c.cents is null then null else 'absolute' end,
+                 price_absolute_cents = c.cents
+            from unnest(
+                   ${batch.map((copy) => copy.copyId)}::uuid[],
+                   ${batch.map((copy) => copy.priceCents)}::int[]
+                 ) as c(copy_id, cents)
+           where e.list_id = ${account.sellListId}::uuid and e.copy_id = c.copy_id
+        `.execute(db);
+      }
+    },
+
+    /** Leaves the copies; deleting those first would remove the entries one statement at a time. */
+    async deleteForSale(account: StoreAccount, copyIds: readonly string[]): Promise<void> {
+      for (const ids of keyBatches(copyIds)) {
+        await db
+          .deleteFrom("listEntries")
+          .where("listId", "=", account.sellListId)
+          .where("copyId", "in", ids)
+          .execute();
+      }
     },
 
     async priceCopies(
@@ -180,39 +209,56 @@ export function storeAccountsRepo(db: Kysely<Database>) {
       return Number(result.numUpdatedRows);
     },
 
-    /** Adds to the quantity when the store wants the card already; a null price keeps the price it has. */
-    async addWanted(
+    /**
+     * `add` adds to the quantity of a card the store wants already, and a null price keeps the
+     * price it has; `replace` sets both. Every card or version may appear only once.
+     */
+    async putWanted(
       account: StoreAccount,
-      target: { cardId: string } | { printingId: string },
-      quantity: number,
-      priceCents: number | null,
+      lines: readonly WantedLine[],
+      mode: "add" | "replace",
     ): Promise<void> {
-      const isCard = "cardId" in target;
-      const column = isCard ? "cardId" : "printingId";
-      const price =
-        priceCents === null
-          ? {}
-          : { pricePref: "absolute" as const, priceAbsoluteCents: priceCents };
-      await db
-        .insertInto("listEntries")
-        .values({
-          listId: isCard ? account.buyCardListId : account.buyPrintingListId,
-          userId: account.userId,
-          kind: isCard ? "card" : "printing",
-          ...target,
-          quantity,
-          ...price,
-        })
-        .onConflict((oc) =>
-          oc
-            .columns(["listId", column])
-            .where(column, "is not", null)
-            .doUpdateSet({
-              quantity: sql<number>`least(list_entries.quantity + excluded.quantity, ${STORE_CARD_QUANTITY_MAX})`,
-              ...price,
-            }),
-        )
-        .execute();
+      const sum = sql<number>`least(list_entries.quantity + excluded.quantity, ${STORE_CARD_QUANTITY_MAX})`;
+      for (const column of ["cardId", "printingId"] as const) {
+        const rows = lines
+          .filter((line) => column in line.target)
+          .map(({ target, quantity, priceCents }) => ({
+            listId: column === "cardId" ? account.buyCardListId : account.buyPrintingListId,
+            userId: account.userId,
+            kind: column === "cardId" ? ("card" as const) : ("printing" as const),
+            ...target,
+            quantity,
+            pricePref: priceCents === null ? null : ("absolute" as const),
+            priceAbsoluteCents: priceCents,
+          }));
+        for (const batch of rowBatches(rows)) {
+          await db
+            .insertInto("listEntries")
+            .values(batch)
+            .onConflict((oc) =>
+              oc
+                .columns(["listId", column])
+                .where(column, "is not", null)
+                .doUpdateSet((eb) =>
+                  mode === "replace"
+                    ? {
+                        quantity: eb.ref("excluded.quantity"),
+                        pricePref: eb.ref("excluded.pricePref"),
+                        priceAbsoluteCents: eb.ref("excluded.priceAbsoluteCents"),
+                      }
+                    : {
+                        quantity: sum,
+                        pricePref: eb.fn.coalesce("excluded.pricePref", "listEntries.pricePref"),
+                        priceAbsoluteCents: eb.fn.coalesce(
+                          "excluded.priceAbsoluteCents",
+                          "listEntries.priceAbsoluteCents",
+                        ),
+                      },
+                ),
+            )
+            .execute();
+        }
+      }
     },
 
     async updateWanted(
@@ -236,22 +282,28 @@ export function storeAccountsRepo(db: Kysely<Database>) {
       return result.numUpdatedRows > 0n;
     },
 
-    async deleteWanted(account: StoreAccount, entryId: string): Promise<boolean> {
-      const result = await db
-        .deleteFrom("listEntries")
-        .where("id", "=", entryId)
-        .where("listId", "in", [account.buyCardListId, account.buyPrintingListId])
-        .executeTakeFirst();
-      return result.numDeletedRows > 0n;
+    async deleteWanted(account: StoreAccount, entryIds: readonly string[]): Promise<number> {
+      let deleted = 0;
+      for (const ids of keyBatches(entryIds)) {
+        const result = await db
+          .deleteFrom("listEntries")
+          .where("id", "in", ids)
+          .where("listId", "in", [account.buyCardListId, account.buyPrintingListId])
+          .executeTakeFirst();
+        deleted += Number(result.numDeletedRows);
+      }
+      return deleted;
     },
 
-    async cardExists(cardId: string): Promise<boolean> {
-      const row = await db
-        .selectFrom("cards")
-        .select("id")
-        .where("id", "=", cardId)
-        .executeTakeFirst();
-      return row !== undefined;
+    async knownCards(cardIds: readonly string[]): Promise<Set<string>> {
+      const known = new Set<string>();
+      for (const ids of keyBatches([...new Set(cardIds)])) {
+        const rows = await db.selectFrom("cards").select("id").where("id", "in", ids).execute();
+        for (const row of rows) {
+          known.add(row.id);
+        }
+      }
+      return known;
     },
   };
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { ROUND_TRIP_CELLS } from "@/test/csv-cells";
 
-import { parseCSV, parseCSVWithHeaders } from "./csv";
+import { parseCSV, parseCSVWithHeaders, toCommaSeparated } from "./csv";
 
 describe("parseCSV", () => {
   it("parses a simple unquoted row", () => {
@@ -110,5 +110,25 @@ describe("escapeCsvField and parseCSV round trip", () => {
       row.map((cell) => unescapeCsvField(cell)),
     );
     expect(rows).toEqual([cells, cells]);
+  });
+});
+
+describe("toCommaSeparated", () => {
+  it("converts semicolon files and quotes what now needs it", () => {
+    expect(toCommaSeparated("Card ID;Card Name;Price\r\nOGN-1;Jinx, Rebel;2,50")).toBe(
+      'Card ID,Card Name,Price\nOGN-1,"Jinx, Rebel","2,50"',
+    );
+  });
+
+  it("reads pasted cells and skips a separator line", () => {
+    expect(toCommaSeparated("Card ID\tPrice\nOGN-1\t2,50")).toBe('Card ID,Price\nOGN-1,"2,50"');
+    expect(toCommaSeparated("sep=;\r\nCard ID;Price\r\nOGN-1;3")).toBe("Card ID,Price\nOGN-1,3");
+    expect(toCommaSeparated("sep=,\nCard ID,Price")).toBe("Card ID,Price");
+  });
+
+  it("leaves other text alone", () => {
+    for (const text of ["a,b;c\n1,2;3", "2 Jinx, Rebel\n1 Ahri", ""]) {
+      expect(toCommaSeparated(text)).toBe(text);
+    }
   });
 });

@@ -38,6 +38,10 @@ export interface ImportEntry {
   isPromo?: boolean;
   language?: string;
   metadata?: ImportCopyMetadata;
+  /** Names the printing outright, where the other columns fit several. */
+  printingId?: string;
+  /** As written in the file; only the OpenRift format has a price. */
+  priceText?: string;
   rawFields: Record<string, string>;
 }
 
@@ -77,7 +81,7 @@ export function detectImportFormat(text: string): ImportFormat | null {
   if (firstLine.includes("Normal Qty")) {
     return "riftmana";
   }
-  if (firstLine.includes("Art Variant")) {
+  if (/Art Variant/iu.test(firstLine) || /(?:^|,)"?Card ID"?(?:,|\s*$)/iu.test(firstLine)) {
     return "openrift";
   }
   return null;
@@ -347,9 +351,50 @@ function parseOpenRiftMetadata(record: Record<string, string>): ImportCopyMetada
   return Object.keys(metadata).length > 0 ? metadata : undefined;
 }
 
+const OPENRIFT_HEADERS = new Map(
+  [
+    "Card ID",
+    "Card Name",
+    "Rarity",
+    "Type",
+    "Domain",
+    "Finish",
+    "Art Variant",
+    "Overnumbered",
+    "Promo",
+    "Language",
+    "Quantity",
+    "Condition",
+    "Grader",
+    "Grade",
+    "Altered",
+    "Proxy",
+    "Public Notes",
+    "Private Notes",
+    "Links",
+    "Price",
+    "OpenRift ID",
+  ].map((header) => [header.toLowerCase(), header]),
+);
+
+function withOpenRiftHeaders(record: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(record).map(([header, value]) => [
+      OPENRIFT_HEADERS.get(header.toLowerCase()) ?? header,
+      value,
+    ]),
+  );
+}
+
+/** Undefined for a cell that is no whole number; a blank one, too. */
+function wholeNumber(cell: string | undefined): number | undefined {
+  const digits = /^(?<digits>\d+)(?:[.,]0{1,2})?$/u.exec(cell?.trim() ?? "")?.groups?.digits;
+  return digits === undefined ? undefined : Number(digits);
+}
+
 /** Older exports without the Promo or metadata columns are also supported. */
 function parseOpenRift(text: string): ParseResult {
-  const records = readCsvRecords(text);
+  const records = readCsvRecords(text).map((record) => withOpenRiftHeaders(record));
   const errors: string[] = [];
 
   const [firstRecord] = records;
@@ -376,18 +421,26 @@ function parseOpenRift(text: string): ParseResult {
   let rowCount = 0;
 
   for (const record of records) {
-    const cardId = record["Card ID"]?.trim() ?? "";
+    const cardId = (record["Card ID"]?.trim() ?? "").replace(/^[a-z]{3}(?=-|$)/iu, (set) =>
+      set.toUpperCase(),
+    );
     const cardName = record["Card Name"]?.trim() ?? "";
-    // oxlint-disable-next-line unicorn/prefer-number-coercion -- lenient parse of an imported cell; Number() would yield NaN on trailing text
-    const quantity = Number.parseInt(record["Quantity"] ?? "0", 10);
-
-    if (!cardId || quantity <= 0) {
+    if (!cardId && !cardName) {
+      continue;
+    }
+    const quantity = wholeNumber(record["Quantity"]);
+    if (quantity === undefined) {
+      errors.push(m.collections_import_error_bad_quantity({ card: cardId || cardName }));
+      continue;
+    }
+    if (quantity === 0) {
       continue;
     }
 
     rowCount++;
 
-    const parsed = parseOpenRiftCardId(cardId);
+    // Without an id, any version of the named card is meant.
+    const parsed = cardId ? parseOpenRiftCardId(cardId) : { setPrefix: "" };
     if (!parsed) {
       errors.push(m.collections_import_error_bad_card_id({ value: cardId }));
       continue;
@@ -423,9 +476,11 @@ function parseOpenRift(text: string): ParseResult {
       cardName,
       sourceCode: cardId,
       promoSlug,
-      exactPrinting: true,
+      exactPrinting: cardId !== "",
       language: record["Language"]?.trim() || undefined,
       metadata: parseOpenRiftMetadata(record),
+      printingId: record["OpenRift ID"]?.trim() || undefined,
+      priceText: record["Price"]?.trim() || undefined,
       rawFields: buildRawFields({
         "Source Code": cardId,
         Rarity: record["Rarity"],
@@ -438,6 +493,7 @@ function parseOpenRift(text: string): ParseResult {
         Condition: record["Condition"],
         Grader: record["Grader"],
         Grade: record["Grade"],
+        Price: record["Price"],
       }),
     });
   }

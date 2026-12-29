@@ -1758,6 +1758,7 @@
   "collections_import_error_missing_column": "필수 열이 없습니다: \"{column}\".",
   "collections_import_error_missing_riftcore_columns": "필수 열이 없습니다: \"Card ID\" 또는 \"Card Name\".",
   "collections_import_error_no_header_row": "\"Card ID\" 열이 있는 머리글 행을 찾을 수 없습니다.",
+  "collections_import_error_bad_quantity": "'{card}'의 수량이 정수가 아니어서 해당 줄은 제외됩니다.",
   "collections_import_error_bad_card_id": "Card ID를 해석할 수 없습니다: \"{value}\"",
   "collections_import_toast_file_read_failed": "파일을 읽을 수 없습니다.",
   "collections_import_toast_select_target": "대상을 선택하세요.",
@@ -11303,6 +11304,97 @@
   "stores_cards_nothing_shown_manager": "목록이 비어 있거나, 그룹 멤버와 다른 방문자가 볼 수 없게 되어 있습니다. '목록 편집'에서 바꿀 수 있습니다.",
   "stores_cards_languages_loading": "다른 언어의 카드를 불러오는 중…",
   "stores_cards_languages_failed": "일부 언어의 카드를 불러오지 못해 여기에 표시되지 않습니다.",
+  "stores_import_open": "파일 업로드",
+  "stores_import_download": "목록 다운로드",
+  "stores_import_template": "양식 다운로드",
+  "stores_import_sell_title": "판매할 카드 업로드",
+  "stores_import_buy_title": "매입할 카드 업로드",
+  "stores_import_description": "다운로드한 목록과 같은 열의 CSV 파일, 컬렉션 내보내기 파일, 또는 '2 Jinx, Rebel' 같은 줄을 사용할 수 있습니다. 가격은 첫 번째 방식에만 포함됩니다.",
+  "stores_import_languages_failed": "일부 카드를 불러오지 못해 지금은 파일을 확인할 수 없습니다.",
+  "stores_import_mode": "이미 등록된 카드는 어떻게 할까요?",
+  "stores_import_add": "목록에 추가",
+  "stores_import_add_sell_detail": "등록된 카드는 그대로 두고 파일의 카드를 추가합니다.",
+  "stores_import_add_buy_detail": "수량은 더해지고, 파일에 가격이 있으면 등록된 가격을 대신합니다.",
+  "stores_import_replace": "전체 목록 교체",
+  "stores_import_replace_detail": "목록이 파일과 같아집니다. 추가 {added}, 변경 {changed}, 삭제 {removed}.",
+  "stores_import_replace_button": "목록 교체",
+  "stores_import_left_out": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "일치하지 않거나 건너뛴 줄이 {countFormatted}개 있습니다. 해당 카드가 등록되어 있으면 삭제됩니다.",
+        "countPlural=*": "일치하지 않거나 건너뛴 줄이 {countFormatted}개 있습니다. 해당 카드가 등록되어 있으면 삭제됩니다."
+      }
+    }
+  ],
+  "stores_import_bad_prices": [
+    {
+      "declarations": [
+        "input count",
+        "input example",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "읽을 수 없는 가격이 {countFormatted}개 있습니다(예: {example}). 해당 카드는 가격 없이 추가됩니다.",
+        "countPlural=*": "읽을 수 없는 가격이 {countFormatted}개 있습니다(예: {example}). 해당 카드는 가격 없이 추가됩니다."
+      }
+    }
+  ],
+  "stores_import_bad_conditions": [
+    {
+      "declarations": [
+        "input count",
+        "input example",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "알 수 없는 상태가 {countFormatted}개 있습니다(예: {example}). 해당 카드는 상태 없이 추가됩니다.",
+        "countPlural=*": "알 수 없는 상태가 {countFormatted}개 있습니다(예: {example}). 해당 카드는 상태 없이 추가됩니다."
+      }
+    }
+  ],
+  "stores_import_proxies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "프록시 {countFormatted}줄은 제외됩니다.",
+        "countPlural=*": "프록시 {countFormatted}줄은 제외됩니다."
+      }
+    }
+  ],
+  "stores_import_too_many_cards": "한 번에 {limit}장까지 업로드할 수 있습니다. 파일을 나누어 차례로 추가하세요.",
+  "stores_import_cut_quantities": [
+    {
+      "declarations": [
+        "input count",
+        "input limit",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "수량 {countFormatted}개가 카드당 최대치인 {limit}장으로 줄어듭니다.",
+        "countPlural=*": "수량 {countFormatted}개가 카드당 최대치인 {limit}장으로 줄어듭니다."
+      }
+    }
+  ],
+  "stores_import_too_long": "파일 하나에는 {limit}줄까지 넣을 수 있습니다. 여러 파일로 나누어 차례로 추가하세요.",
+  "stores_import_too_many": "매장은 한 버전을 {limit}장까지 등록할 수 있습니다. '{card}' 카드가 이를 넘습니다.",
+  "stores_import_done": "목록이 업데이트되었습니다",
   "stores_cards_match_wishlist": "내 위시리스트에 있음",
   "stores_cards_match_tradelist": "내 교환 목록에 있음",
   "stores_cards_price_ask": "매장에 문의",
@@ -11452,8 +11544,8 @@
   "help_stores_add_people_desc": "동료를 OpenRift 계정의 이메일 주소로 추가하세요. 소유자와 관리자는 페이지를 편집하고 매장의 대회를 운영합니다. 소유자만 다른 소유자를 추가할 수 있습니다.",
   "help_stores_add_groups_desc": "플레이어를 위한 그룹을 만들거나 플레이어가 이미 운영 중인 그룹을 넘겨받으세요. 플레이어는 매장 페이지에서 가입하고, 멤버는 그룹 안에서 위시리스트와 교환 목록를 공유합니다.",
   "help_stores_add_cards_desc": "판매하는 카드 목록과 매입하는 카드 목록을 수량, 상태, 가격과 함께 관리합니다. 목록마다 볼 수 있는 사람을 정합니다. 매장만, 매장 그룹의 멤버, 또는 누구나 중에서 고를 수 있습니다.",
-  "help_stores_cards_note_title": "목록은 직접 입력합니다",
-  "help_stores_cards_note_p": "카드는 한 장씩 추가합니다. 목록은 계산대나 온라인 숍과 연결되어 있지 않으므로 판매 후 수량은 직접 수정해야 합니다.",
+  "help_stores_cards_note_title": "목록은 직접 또는 파일로 채웁니다",
+  "help_stores_cards_note_p": "카드를 한 장씩 추가하거나 CSV 파일을 업로드할 수 있습니다. 사용 중인 프로그램에서 내보낸 파일도 됩니다. 목록은 계산대나 온라인 쇼핑몰과 연결되지 않으므로 수량을 직접 바꾸거나 새 파일을 업로드하세요.",
   "help_stores_platform_heading": "이벤트 플랫폼에서 가져오는 정보",
   "help_stores_platform_p": "매장의 이름, 주소, 이벤트는 공식 이벤트 플랫폼에서 가져옵니다. 그곳에서 수정하면 하루 안에 페이지에 반영됩니다. 직접 추가한 매장의 이름이나 주소를 바꾸려면 저희에게 연락해 주세요."
 }

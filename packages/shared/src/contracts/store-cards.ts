@@ -9,6 +9,9 @@ const BASE = "/api/v1/stores/{slug}/cards";
 export const STORE_CARD_QUANTITY_MAX = 99;
 /** Copies for sale of one printing. */
 export const STORE_CARD_STOCK_MAX = 500;
+/** Lines of one upload, and copies they may add up to. */
+export const STORE_IMPORT_LINES_MAX = 3000;
+export const STORE_IMPORT_COPIES_MAX = 10_000;
 export const STORE_CARD_PRICE_MAX_CENTS = 10_000_000;
 
 const slugParam = z.object({ slug: z.string().min(1).max(100) });
@@ -16,6 +19,26 @@ const quantitySchema = z.number().int().min(1).max(STORE_CARD_QUANTITY_MAX);
 const priceSchema = z.number().int().min(1).max(STORE_CARD_PRICE_MAX_CENTS).nullable();
 const copyIdsSchema = z.array(z.uuid()).min(1).max(STORE_CARD_STOCK_MAX);
 const NOT_FOUND = { NOT_FOUND: { message: "Store or card not found" } };
+
+const buyTargetSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("card"), cardId: z.uuid() }),
+  z.object({ kind: z.literal("printing"), printingId: z.uuid() }),
+]);
+
+/** `replace` leaves the list with exactly the uploaded lines. */
+const importModeSchema = z.enum(["add", "replace"]);
+
+const importResultSchema = z.object({
+  added: z.number().int(),
+  changed: z.number().int(),
+  removed: z.number().int(),
+});
+
+const importErrors = {
+  ...NOT_FOUND,
+  BAD_REQUEST: { message: "Unknown condition, or too many copies" },
+  CONFLICT: { message: "The list changed since the preview" },
+};
 
 export const storeCurrencySchema = z.enum(["EUR", "USD"]);
 
@@ -79,6 +102,10 @@ export const publicStoreCardsContract = {
     .output(storeCardListsResponseSchema),
 };
 
+export type StoreImportMode = z.infer<typeof importModeSchema>;
+export type StoreImportResult = z.infer<typeof importResultSchema>;
+export type StoreBuyTarget = z.infer<typeof buyTargetSchema>;
+
 export const storeCardsContract = {
   get: authedRoute
     .route({ method: "GET", path: BASE, tags: [TAG] })
@@ -116,6 +143,51 @@ export const storeCardsContract = {
       }),
     ),
 
+  importSelling: authedRoute
+    .route({ method: "POST", path: `${BASE}/selling/import`, tags: [TAG] })
+    .errors(importErrors)
+    .input(
+      slugParam.extend({
+        mode: importModeSchema,
+        /** What the preview promised; the upload is refused when it no longer holds. */
+        expected: importResultSchema.optional(),
+        lines: z
+          .array(
+            z.object({
+              printingId: z.uuid(),
+              quantity: z.number().int().min(1).max(STORE_CARD_STOCK_MAX),
+              condition: z.string().max(50).nullable(),
+              priceCents: priceSchema,
+            }),
+          )
+          .min(1)
+          .max(STORE_IMPORT_LINES_MAX),
+      }),
+    )
+    .output(importResultSchema),
+
+  importBuying: authedRoute
+    .route({ method: "POST", path: `${BASE}/buying/import`, tags: [TAG] })
+    .errors(importErrors)
+    .input(
+      slugParam.extend({
+        mode: importModeSchema,
+        /** What the preview promised; the upload is refused when it no longer holds. */
+        expected: importResultSchema.optional(),
+        lines: z
+          .array(
+            z.object({
+              target: buyTargetSchema,
+              quantity: quantitySchema,
+              priceCents: priceSchema,
+            }),
+          )
+          .min(1)
+          .max(STORE_IMPORT_LINES_MAX),
+      }),
+    )
+    .output(importResultSchema),
+
   setSellingPrice: authedRoute
     .route({ method: "POST", path: `${BASE}/selling/price`, tags: [TAG], successStatus: 204 })
     .errors(NOT_FOUND)
@@ -132,10 +204,7 @@ export const storeCardsContract = {
     .errors(NOT_FOUND)
     .input(
       slugParam.extend({
-        target: z.discriminatedUnion("kind", [
-          z.object({ kind: z.literal("card"), cardId: z.uuid() }),
-          z.object({ kind: z.literal("printing"), printingId: z.uuid() }),
-        ]),
+        target: buyTargetSchema,
         quantity: quantitySchema,
         priceCents: priceSchema,
       }),
