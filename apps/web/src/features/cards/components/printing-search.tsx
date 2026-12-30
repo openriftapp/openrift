@@ -17,11 +17,13 @@ export function PrintingSearch({
   allPrintings,
   onSelect,
   label,
+  disabled,
 }: {
   allPrintings: Printing[];
   onSelect: (printing: Printing) => void;
   /** Names the field for what picking a card does there. */
   label?: string;
+  disabled?: boolean;
 }) {
   const [query, setQuery] = useState("");
 
@@ -30,6 +32,7 @@ export function PrintingSearch({
 
   return (
     <CatalogSearchCombobox<PrintingSearchRow>
+      disabled={disabled}
       ariaLabel={label ?? m.cards_search_catalog_label()}
       placeholder={label ?? m.cards_search_catalog_placeholder()}
       className="h-7 w-44"

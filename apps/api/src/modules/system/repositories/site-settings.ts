@@ -35,6 +35,15 @@ export function siteSettingsRepo(db: Kysely<Database>) {
       return row.value !== "false";
     },
 
+    async getValue(key: string): Promise<string | null> {
+      const row = await db
+        .selectFrom("siteSettings")
+        .select("value")
+        .where("key", "=", key)
+        .executeTakeFirst();
+      return row?.value ?? null;
+    },
+
     create(values: {
       key: string;
       value: string;

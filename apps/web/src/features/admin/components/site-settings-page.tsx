@@ -1,3 +1,4 @@
+import { STORE_PRO_START_SETTING } from "@openrift/shared/store-pro";
 import type { SiteSettingResponse } from "@openrift/shared/types/api/admin";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
@@ -76,6 +77,13 @@ const KNOWN_SETTINGS: KnownSetting[] = [
     type: "boolean",
     description:
       "Trade status emails: accepted / declined / cancelled (ADR-030). Turn off to stop sending",
+  },
+  {
+    key: STORE_PRO_START_SETTING,
+    scope: "api",
+    description:
+      "Day the three free Store Pro months start for all stores. Nothing is locked without it",
+    placeholder: "YYYY-MM-DD",
   },
 ];
 

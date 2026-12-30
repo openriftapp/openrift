@@ -16,6 +16,10 @@ export interface StoresTable {
   longitude: number | null;
   website: string | null;
   orgId: string | null;
+  /** When the present owner took the store over. */
+  managedSince: Date | null;
+  /** Last paid day of Store Pro, `YYYY-MM-DD`. */
+  proPaidUntil: string | null;
   isHidden: Generated<boolean>;
   isAddressHidden: Generated<boolean>;
   createdAt: CreatedAt;

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict IkxHaUnCBeM8eXE0JrrO6qatSPC4N6SD1OrY8MYVExDbRRvaiyAzYzpxgRfgCus
+\restrict bTiEe5olJgh8Oaazl1NR7XtP1foePB4ct9AAbJcCLMJSfdQZeKUSYh8JQeVaTZZ
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -4751,6 +4751,8 @@ CREATE TABLE public.stores (
     is_hidden boolean DEFAULT false NOT NULL,
     is_address_hidden boolean DEFAULT false NOT NULL,
     org_id uuid,
+    managed_since timestamp with time zone,
+    pro_paid_until date,
     CONSTRAINT chk_stores_country CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text))),
     CONSTRAINT chk_stores_latitude CHECK (((latitude IS NULL) OR ((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision)))),
     CONSTRAINT chk_stores_longitude CHECK (((longitude IS NULL) OR ((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))),
@@ -12663,5 +12665,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict IkxHaUnCBeM8eXE0JrrO6qatSPC4N6SD1OrY8MYVExDbRRvaiyAzYzpxgRfgCus
+\unrestrict bTiEe5olJgh8Oaazl1NR7XtP1foePB4ct9AAbJcCLMJSfdQZeKUSYh8JQeVaTZZ
 

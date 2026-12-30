@@ -5,6 +5,7 @@ import {
   storeCurrencySchema,
 } from "@openrift/shared/contracts/store-cards";
 import { formatDay } from "@openrift/shared/format-date";
+import { FREE_LIST_CARDS_MAX } from "@openrift/shared/store-pro";
 import type {
   StoreBuying,
   StoreCardsResponse,
@@ -92,6 +93,11 @@ export function StoreCardsEditPage({ slug }: { slug: string }) {
         </PageTopBar>
       </PageTopBarSticky>
       <div className={cn(PAGE_WIDTH.capped, "px-safe flex flex-col gap-10 pt-3 pb-10")}>
+        {data.storePro.status === "trial" && data.storePro.lastDay !== null && (
+          <p className="text-muted-foreground">
+            {m.stores_pro_trial_note({ day: formatDay(data.storePro.lastDay) })}
+          </p>
+        )}
         {hydrated ? (
           <Suspense fallback={<Skeleton className="h-64 w-full" />}>
             <CardSections slug={slug} data={data} />
@@ -110,6 +116,13 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
   const [adding, setAdding] = useState<{ side: "sell" | "buy"; printing: Printing } | null>(null);
   const [importing, setImporting] = useState<StoreListSide | null>(null);
   const close = () => setAdding(null);
+  const isFree = data.storePro.status === "free";
+  const sellCount = data.selling.reduce((sum, row) => sum + row.copyIds.length, 0);
+  const buyCount = data.buying.reduce((sum, row) => sum + row.quantity, 0);
+  const roomFor = (count: number) =>
+    isFree ? Math.max(0, FREE_LIST_CARDS_MAX - count) : Number.POSITIVE_INFINITY;
+  const sellRoom = roomFor(sellCount);
+  const buyRoom = roomFor(buyCount);
   const decimalSign = decimalSignOf(getLocale());
   const canDownload = useCatalogTailStatus().status === "complete";
   const saveCsv = (csv: string, name: string) => downloadCsv(`\uFEFF${csv}`, `${slug}-${name}.csv`);
@@ -125,7 +138,8 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
         canDownload={canDownload}
         onDownload={() => saveCsv(sellingCsv(data.selling, catalog, decimalSign), "for-sale")}
         title={m.stores_cards_selling()}
-        count={data.selling.reduce((sum, row) => sum + row.copyIds.length, 0)}
+        count={sellCount}
+        isFree={isFree}
         emptyText={m.stores_cards_selling_empty()}
         audience={
           <VisibilitySelect slug={slug} list="selling" visibility={data.sellingVisibility} />
@@ -134,6 +148,7 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
           <PrintingSearch
             key={`sell-${data.selling.length}`}
             label={m.stores_cards_sell_search()}
+            disabled={sellRoom === 0}
             allPrintings={allPrintings}
             onSelect={(printing) => setAdding({ side: "sell", printing })}
           />
@@ -144,7 +159,10 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
             key={row.copyIds[0]}
             slug={slug}
             row={row}
-            spare={STORE_CARD_STOCK_MAX - (copiesByPrinting.get(row.printingId) ?? 0)}
+            spare={Math.min(
+              sellRoom,
+              STORE_CARD_STOCK_MAX - (copiesByPrinting.get(row.printingId) ?? 0),
+            )}
             printing={printingsById[row.printingId]}
             currency={data.currency}
           />
@@ -155,13 +173,15 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
         canDownload={canDownload}
         onDownload={() => saveCsv(buyingCsv(data.buying, catalog, decimalSign), "wanted")}
         title={m.stores_cards_buying()}
-        count={data.buying.reduce((sum, row) => sum + row.quantity, 0)}
+        count={buyCount}
+        isFree={isFree}
         emptyText={m.stores_cards_buying_empty()}
         audience={<VisibilitySelect slug={slug} list="buying" visibility={data.buyingVisibility} />}
         search={
           <PrintingSearch
             key={`buy-${data.buying.length}`}
             label={m.stores_cards_buy_search()}
+            disabled={buyRoom === 0}
             allPrintings={allPrintings}
             onSelect={(printing) => setAdding({ side: "buy", printing })}
           />
@@ -172,6 +192,7 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
             key={row.id}
             slug={slug}
             row={row}
+            room={buyRoom}
             printing={
               row.printingId === null
                 ? printingsByCardId.get(row.cardId)?.[0]
@@ -194,6 +215,7 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
           slug={slug}
           printing={adding.printing}
           currency={data.currency}
+          maxQuantity={Math.min(STORE_CARD_QUANTITY_MAX, sellRoom)}
           onClose={close}
         />
       )}
@@ -202,6 +224,7 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
           slug={slug}
           printing={adding.printing}
           currency={data.currency}
+          maxQuantity={Math.min(STORE_CARD_QUANTITY_MAX, buyRoom)}
           onClose={close}
         />
       )}
@@ -242,6 +265,7 @@ function VisibilitySelect({
 function CardSection({
   title,
   count,
+  isFree,
   emptyText,
   audience,
   search,
@@ -252,6 +276,8 @@ function CardSection({
 }: {
   title: string;
   count: number;
+  /** Without Store Pro: a limited list, filled by hand. */
+  isFree: boolean;
   emptyText: string;
   audience: ReactNode;
   search: ReactNode;
@@ -270,7 +296,7 @@ function CardSection({
       <div className="flex flex-wrap items-center justify-between gap-3">
         {audience}
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={onUpload}>
+          <Button variant="outline" size="sm" disabled={isFree} onClick={onUpload}>
             <UploadIcon />
             {m.stores_import_open()}
           </Button>
@@ -280,6 +306,11 @@ function CardSection({
           </Button>
         </div>
       </div>
+      {isFree && (
+        <p className="text-muted-foreground text-sm">
+          {m.stores_pro_list_note({ count, limit: FREE_LIST_CARDS_MAX })}
+        </p>
+      )}
       {children.length === 0 ? (
         <EmptyState title={emptyText} />
       ) : (
@@ -360,11 +391,14 @@ function SellingItem({
 function BuyingItem({
   slug,
   row,
+  room,
   printing,
   currency,
 }: {
   slug: string;
   row: StoreBuying;
+  /** Cards the list can still take. */
+  room: number;
   printing: Printing | undefined;
   currency: StoreCurrency;
 }) {
@@ -390,7 +424,7 @@ function BuyingItem({
       }
       facts={[]}
       quantity={quantity}
-      maxQuantity={STORE_CARD_QUANTITY_MAX}
+      maxQuantity={Math.min(STORE_CARD_QUANTITY_MAX, quantity + room)}
       priceCents={priceCents}
       currency={currency}
       isBusy={setQuantity.isPending || stop.isPending}

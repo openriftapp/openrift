@@ -1,5 +1,4 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
-import { STORE_CARD_QUANTITY_MAX } from "@openrift/shared/contracts/store-cards";
 import type { StoreCurrency } from "@openrift/shared/types/api/store-cards";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { useState } from "react";
@@ -31,10 +30,11 @@ interface AddDialogProps {
   slug: string;
   printing: Printing;
   currency: StoreCurrency;
+  maxQuantity: number;
   onClose: () => void;
 }
 
-export function SellCardDialog({ slug, printing, currency, onClose }: AddDialogProps) {
+export function SellCardDialog({ slug, printing, currency, maxQuantity, onClose }: AddDialogProps) {
   const sell = useSellCard({ inlineError: true });
   const conditions = useConditionList();
   const [condition, setCondition] = useState<string>(SELECT_NONE);
@@ -43,6 +43,7 @@ export function SellCardDialog({ slug, printing, currency, onClose }: AddDialogP
       title={m.stores_cards_sell_title()}
       printing={printing}
       currency={currency}
+      maxQuantity={maxQuantity}
       isPending={sell.isPending}
       error={sell.error}
       onClose={onClose}
@@ -75,7 +76,7 @@ export function SellCardDialog({ slug, printing, currency, onClose }: AddDialogP
 
 type Version = "any" | "this";
 
-export function BuyCardDialog({ slug, printing, currency, onClose }: AddDialogProps) {
+export function BuyCardDialog({ slug, printing, currency, maxQuantity, onClose }: AddDialogProps) {
   const buy = useBuyCard({ inlineError: true });
   const [version, setVersion] = useState<Version>("any");
   return (
@@ -83,6 +84,7 @@ export function BuyCardDialog({ slug, printing, currency, onClose }: AddDialogPr
       title={m.stores_cards_buy_title()}
       printing={printing}
       currency={currency}
+      maxQuantity={maxQuantity}
       isPending={buy.isPending}
       error={buy.error}
       onClose={onClose}
@@ -119,6 +121,7 @@ function CardDialog({
   title,
   printing,
   currency,
+  maxQuantity,
   isPending,
   error,
   onClose,
@@ -128,6 +131,7 @@ function CardDialog({
   title: string;
   printing: Printing;
   currency: StoreCurrency;
+  maxQuantity: number;
   isPending: boolean;
   error: unknown;
   onClose: () => void;
@@ -175,7 +179,7 @@ function CardDialog({
             <QuantityStepperField
               label={m.stores_cards_quantity()}
               value={quantity}
-              max={STORE_CARD_QUANTITY_MAX}
+              max={maxQuantity}
               editable
               onValueChange={setQuantity}
             />

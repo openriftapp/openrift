@@ -1,3 +1,4 @@
+import { STORE_PRO_START_SETTING } from "@openrift/shared/store-pro";
 import type { AdminStoreDetailResponse } from "@openrift/shared/types/api/admin-store";
 import { useDebouncedValue } from "@tanstack/react-pacer";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -9,6 +10,7 @@ import { ConfirmActionButton, ConfirmActionDialog } from "@/components/confirm-a
 import { SettingsRow } from "@/components/layout/settings-row";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { Switch } from "@/components/ui/switch";
 import { AdminPageTopBar } from "@/features/admin/components/admin-page-top-bar";
@@ -18,6 +20,7 @@ import {
   useAdminStore,
   useAdminStores,
   useMergeStores,
+  useSetStoreProPaidUntil,
   useSplitStore,
   useUpdateStoreFacts,
   useUpdateStoreVisibility,
@@ -46,6 +49,7 @@ export function AdminStorePage({ slug }: { slug: string }) {
       />
       <Facts data={data} />
       <VisibilitySection data={data} />
+      {data.storePro !== null && <StoreProSection slug={data.slug} storePro={data.storePro} />}
       <Records data={data} />
       <MergeSection data={data} />
     </div>
@@ -113,6 +117,60 @@ function VisibilitySection({ data }: { data: AdminStoreDetailResponse }) {
             update.mutate({ slug: data.slug, isAddressHidden })
           }
         />
+      </SettingsRow>
+    </SettingsSection>
+  );
+}
+
+const STORE_PRO_TEXT = {
+  "not-started": "Every store has Store Pro until its start day.",
+  trial: "In the three free months.",
+  paid: "Paid.",
+  free: "On the free plan.",
+} as const;
+
+function StoreProSection({
+  slug,
+  storePro,
+}: {
+  slug: string;
+  storePro: NonNullable<AdminStoreDetailResponse["storePro"]>;
+}) {
+  const update = useSetStoreProPaidUntil();
+  const [paidUntil, setPaidUntil] = useState(storePro.paidUntil ?? "");
+  return (
+    <SettingsSection
+      title="Store Pro"
+      description={`The start day for all stores is the site setting "${STORE_PRO_START_SETTING}" with the scope "api", as YYYY-MM-DD. While it is missing, nothing is locked.`}
+    >
+      <p>
+        {STORE_PRO_TEXT[storePro.status]}
+        {storePro.lastDay !== null && ` Last day: ${storePro.lastDay}.`}
+      </p>
+      <SettingsRow label="Paid until" htmlFor="store-pro-paid-until">
+        {/* A form, because the browser then refuses a half-typed day, which reads as empty. */}
+        <form
+          className="flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            update.mutate({ slug, paidUntil: paidUntil || null });
+          }}
+        >
+          <Input
+            id="store-pro-paid-until"
+            type="date"
+            value={paidUntil}
+            onChange={(event) => setPaidUntil(event.target.value)}
+          />
+          <Button
+            type="submit"
+            variant="outline"
+            disabled={paidUntil === (storePro.paidUntil ?? "")}
+            pending={update.isPending}
+          >
+            Save
+          </Button>
+        </form>
       </SettingsRow>
     </SettingsSection>
   );

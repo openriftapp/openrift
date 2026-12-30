@@ -76,6 +76,7 @@ export type AdminEventAction =
   | "meta-catalog.dismiss"
   | "meta-catalog.dismiss-bulk"
   | "meta-catalog.accept-bulk"
+  | "store.pro"
   | "store.visibility"
   | "store.claim-approve"
   | "store.claim-reject"

@@ -112,6 +112,14 @@ const importedFactsSchema = adminStoreFactsSchema.extend({
 export const adminStoreDetailResponseSchema = adminStoreBriefSchema.extend({
   facts: importedFactsSchema,
   organizationName: z.string().nullable(),
+  /** Null while nobody manages the store. */
+  storePro: z
+    .object({
+      status: z.enum(["not-started", "trial", "paid", "free"]),
+      lastDay: z.string().nullable(),
+      paidUntil: z.string().nullable(),
+    })
+    .nullable(),
   records: z.array(
     z.object({
       source: storeSourceSchema,
@@ -248,6 +256,16 @@ export const adminStoresContract = {
     })
     .errors({ NOT_FOUND: { message: "Store not found" } })
     .input(z.object({ slug: z.string().min(1).max(100) })),
+
+  setProPaidUntil: authedRoute
+    .route({
+      method: "PUT",
+      path: "/api/admin/v1/stores/{slug}/store-pro",
+      tags: [TAG],
+      successStatus: 204,
+    })
+    .errors({ NOT_FOUND: { message: "Nobody manages this store" } })
+    .input(slugParam.extend({ paidUntil: z.iso.date().nullable() })),
 
   updateVisibility: authedRoute
     .route({

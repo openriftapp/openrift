@@ -11304,6 +11304,8 @@
   "stores_cards_nothing_shown_manager": "你们的清单为空，或者小组成员和其他访客无法看到。两者都可在“编辑清单”中更改。",
   "stores_cards_languages_loading": "正在加载其他语言的卡牌…",
   "stores_cards_languages_failed": "部分语言的卡牌未能加载，此处未显示。",
+  "stores_pro_list_note": "{count}/{limit} 张。使用 Store Pro 时清单不限数量，还可上传文件。",
+  "stores_pro_trial_note": "你的店铺可免费使用 Store Pro 至 {day}。",
   "stores_import_open": "上传文件",
   "stores_import_download": "下载清单",
   "stores_import_template": "下载模板",

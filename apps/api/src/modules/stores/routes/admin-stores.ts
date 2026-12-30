@@ -19,6 +19,7 @@ import {
   toAdminStoreDetail,
 } from "../lib/store-admin-presenters.js";
 import { toAdminStoreClaim } from "../lib/store-claim-presenters.js";
+import { loadStorePro } from "../lib/store-pro.js";
 import {
   purgeStoreEverywhere,
   purgeStorePage,
@@ -71,7 +72,8 @@ export const adminStoresRouter = {
       ]);
       const brief = briefs.get(store.id);
       assertFound(brief, "Store not found");
-      return toAdminStoreDetail(brief, store, records, organization?.name ?? null);
+      const storePro = store.orgId === null ? null : await loadStorePro(context.repos, store);
+      return toAdminStoreDetail(brief, store, records, organization?.name ?? null, storePro);
     },
   ),
 
@@ -215,6 +217,18 @@ export const adminStoresRouter = {
       action: "store.owner-remove",
       entityType: "store",
       entityId: input.slug,
+    });
+  }),
+
+  setProPaidUntil: os.setProPaidUntil.handler(async ({ input, context }): Promise<void> => {
+    const { slug, paidUntil } = input;
+    const updated = await context.repos.storePages.setProPaidUntil(slug, paidUntil);
+    assertExisted(updated, "Nobody manages this store");
+    await recordAdminEvent(context.repos, context.userId, {
+      action: "store.pro",
+      entityType: "store",
+      entityId: slug,
+      newValues: { paidUntil },
     });
   }),
 

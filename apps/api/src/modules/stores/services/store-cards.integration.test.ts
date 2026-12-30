@@ -7,9 +7,11 @@ import { createDbContext, seedTestUser } from "../../../test/integration-context
 import type { StoreAccount } from "../repositories/store-accounts.js";
 import { loadStoreCardLists } from "./store-card-lists.js";
 import {
+  assertRoomToBuy,
+  buyCard,
   importBuying,
   importSelling,
-  sellCards,
+  sellCard,
   stopSelling,
   storeAccount,
 } from "./store-cards.js";
@@ -88,8 +90,8 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
   });
 
   it("groups the copies for sale by price and removes them with their stock", async () => {
-    await sellCards(transact, account, item(3, 250));
-    await sellCards(transact, account, item(1, 300));
+    await sellCard(transact, account, item(3, 250));
+    await sellCard(transact, account, item(1, 300));
     expect(await selling()).toEqual([
       [3, 250],
       [1, 300],
@@ -107,7 +109,7 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
 
   it("refuses more copies of a printing than one request can remove", async () => {
     await expect(
-      sellCards(transact, account, item(STORE_CARD_STOCK_MAX, null)),
+      sellCard(transact, account, item(STORE_CARD_STOCK_MAX, null)),
     ).rejects.toMatchObject({ status: 400 });
   });
 
@@ -195,6 +197,27 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
     expect(await repos.storeAccounts.buying(account)).toHaveLength(2);
   });
 
+  it("stops at the free limit, but always lets a list shrink", async () => {
+    await importSelling(transact, account, "replace", [item(3, 100)]);
+    await expect(sellCard(transact, account, item(1, 100), 3)).rejects.toMatchObject({
+      status: 400,
+    });
+    await sellCard(transact, account, item(1, 100), 4);
+    expect(await selling()).toEqual([[4, 100]]);
+
+    const wanted = { target: { kind: "card" as const, cardId }, quantity: 5, priceCents: null };
+    await importBuying(transact, account, "replace", [wanted]);
+    await expect(buyCard(transact, account, { ...wanted, quantity: 1 }, 5)).rejects.toMatchObject({
+      status: 400,
+    });
+    const [row] = await repos.storeAccounts.buying(account);
+    const change = (quantity: number) =>
+      assertRoomToBuy(repos.storeAccounts, account, 2, { id: row!.id, quantity });
+    await expect(change(4)).resolves.toBeUndefined();
+    await expect(change(6)).rejects.toMatchObject({ status: 400 });
+    await importSelling(transact, account, "replace", [item(1, 250), item(1, 300)]);
+  });
+
   it("shows each list to the people the store chose, with their own matches", async () => {
     const lists = (viewerId: string | null) => loadStoreCardLists(repos, store, viewerId);
     expect(await lists(ownerId)).toMatchObject({ selling: null, buying: null });
@@ -263,7 +286,7 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
   it("deletes the account when the organization is deleted", async () => {
     await repos.storeProfiles.setOwner(store.id, orgId);
     const second = await storeAccount(repos, transact, store);
-    await sellCards(transact, second, item(1, null));
+    await sellCard(transact, second, item(1, null));
     await repos.organizations.deleteById(orgId);
     expect(await repos.users.existsById(second.userId)).toBe(false);
   });

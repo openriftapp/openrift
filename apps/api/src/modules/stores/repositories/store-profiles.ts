@@ -93,7 +93,7 @@ export function storeProfilesRepo(db: Kysely<Database>) {
       return inTransaction(db, async (trx) => {
         const result = await trx
           .updateTable("stores")
-          .set({ orgId })
+          .set({ orgId, managedSince: new Date(), proPaidUntil: null })
           .where("id", "=", storeId)
           .where("orgId", "is", null)
           .executeTakeFirst();
@@ -109,7 +109,7 @@ export function storeProfilesRepo(db: Kysely<Database>) {
       return inTransaction(db, async (trx) => {
         const store = await trx
           .updateTable("stores")
-          .set({ orgId: null })
+          .set({ orgId: null, managedSince: null, proPaidUntil: null })
           .where("slug", "=", slug)
           .where("orgId", "is not", null)
           .returning("id")

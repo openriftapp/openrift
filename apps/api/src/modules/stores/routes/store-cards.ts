@@ -1,19 +1,23 @@
 import { storeCardsContract } from "@openrift/shared/contracts/store-cards";
 import type { StoreImportResult } from "@openrift/shared/contracts/store-cards";
+import { FREE_LIST_CARDS_MAX } from "@openrift/shared/store-pro";
 import type { StoreCardsResponse } from "@openrift/shared/types/api/store-cards";
 import { implement } from "@orpc/server";
 
 import type { Repos } from "../../../deps.js";
-import { badRequest } from "../../../errors.js";
+import { badRequest, forbidden } from "../../../errors.js";
 import { assertExisted } from "../../../lib/assertions.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
 import { loadManagedStore } from "../lib/managed-store.js";
+import { loadStorePro } from "../lib/store-pro.js";
 import type { StoreAccount } from "../repositories/store-accounts.js";
 import {
+  assertRoomToBuy,
+  buyCard,
   importBuying,
   importSelling,
-  sellCards,
+  sellCard,
   stopSelling,
   storeAccount,
 } from "../services/store-cards.js";
@@ -56,18 +60,44 @@ async function assertConditions(
   }
 }
 
+/** With the cards each list may hold, or null without a limit. */
+async function accountToFill(
+  context: ApiContext & { userId: string },
+  slug: string,
+): Promise<{ account: StoreAccount; cardLimit: number | null }> {
+  const store = await loadManagedStore(context, slug);
+  const [account, storePro] = await Promise.all([
+    storeAccount(context.repos, context.transact, store),
+    loadStorePro(context.repos, store),
+  ]);
+  return { account, cardLimit: storePro.status === "free" ? FREE_LIST_CARDS_MAX : null };
+}
+
+async function accountToUpload(
+  context: ApiContext & { userId: string },
+  slug: string,
+): Promise<StoreAccount> {
+  const { account, cardLimit } = await accountToFill(context, slug);
+  if (cardLimit !== null) {
+    throw forbidden("Uploading files is part of Store Pro");
+  }
+  return account;
+}
+
 export const storeCardsRouter = {
   get: os.get.handler(async ({ input, context }): Promise<StoreCardsResponse> => {
     const store = await loadManagedStore(context, input.slug);
     const { storeAccounts } = context.repos;
     const account = await storeAccount(context.repos, context.transact, store);
-    const [currency, selling, buying] = await Promise.all([
+    const [storePro, currency, selling, buying] = await Promise.all([
+      loadStorePro(context.repos, store),
       storeAccounts.currencyOf(account),
       storeAccounts.selling(account),
       storeAccounts.buying(account),
     ]);
     return {
       storeName: store.name,
+      storePro,
       currency: currency === "USD" ? "USD" : "EUR",
       sellingVisibility: account.sellingVisibility,
       buyingVisibility: account.buyingVisibility,
@@ -88,14 +118,14 @@ export const storeCardsRouter = {
 
   sell: os.sell.handler(async ({ input, context }): Promise<void> => {
     const { slug, ...item } = input;
-    const account = await accountFor(context, slug);
+    const { account, cardLimit } = await accountToFill(context, slug);
     await assertConditions(context.repos, [item.condition]);
-    await sellCards(context.transact, account, item);
+    await sellCard(context.transact, account, item, cardLimit);
   }),
 
   importSelling: os.importSelling.handler(
     async ({ input, context }): Promise<StoreImportResult> => {
-      const account = await accountFor(context, input.slug);
+      const account = await accountToUpload(context, input.slug);
       await assertConditions(
         context.repos,
         input.lines.map((line) => line.condition),
@@ -125,21 +155,24 @@ export const storeCardsRouter = {
 
   buy: os.buy.handler(async ({ input, context }): Promise<void> => {
     const { slug, ...line } = input;
-    const account = await accountFor(context, slug);
-    await importBuying(context.transact, account, "add", [line]);
+    const { account, cardLimit } = await accountToFill(context, slug);
+    await buyCard(context.transact, account, line, cardLimit);
   }),
 
   importBuying: os.importBuying.handler(async ({ input, context }): Promise<StoreImportResult> => {
-    const account = await accountFor(context, input.slug);
+    const account = await accountToUpload(context, input.slug);
     return await importBuying(context.transact, account, input.mode, input.lines, input.expected);
   }),
 
   updateBuying: os.updateBuying.handler(async ({ input, context }): Promise<void> => {
     const { slug, id, ...changes } = input;
-    const account = await accountFor(context, slug);
-    const updated = await withStoreLock(context, account, (accounts) =>
-      accounts.updateWanted(account, id, changes),
-    );
+    const { account, cardLimit } = await accountToFill(context, slug);
+    const updated = await withStoreLock(context, account, async (accounts) => {
+      if (changes.quantity !== undefined && cardLimit !== null) {
+        await assertRoomToBuy(accounts, account, cardLimit, { id, quantity: changes.quantity });
+      }
+      return await accounts.updateWanted(account, id, changes);
+    });
     assertExisted(updated, "Card not found");
   }),
 

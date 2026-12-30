@@ -11304,6 +11304,8 @@
   "stores_cards_nothing_shown_manager": "목록이 비어 있거나, 그룹 멤버와 다른 방문자가 볼 수 없게 되어 있습니다. '목록 편집'에서 바꿀 수 있습니다.",
   "stores_cards_languages_loading": "다른 언어의 카드를 불러오는 중…",
   "stores_cards_languages_failed": "일부 언어의 카드를 불러오지 못해 여기에 표시되지 않습니다.",
+  "stores_pro_list_note": "{limit}장 중 {count}장. Store Pro에서는 목록에 제한이 없고 파일을 업로드할 수 있습니다.",
+  "stores_pro_trial_note": "매장에서 {day}까지 Store Pro를 무료로 사용할 수 있습니다.",
   "stores_import_open": "파일 업로드",
   "stores_import_download": "목록 다운로드",
   "stores_import_template": "양식 다운로드",

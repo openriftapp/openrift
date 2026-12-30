@@ -20,6 +20,7 @@ import {
 import type { StoreCurrency } from "@openrift/shared/types/api/store-cards";
 
 import type { Repos, Transact } from "../../../deps.js";
+import type { AppError } from "../../../errors.js";
 import { badRequest, conflict } from "../../../errors.js";
 import { assertExisted } from "../../../lib/assertions.js";
 import { keyBatches } from "../../../lib/bind-batches.js";
@@ -143,12 +144,61 @@ function assertWithinStock(copiesByPrinting: Iterable<number>): void {
   }
 }
 
-export async function sellCards(
+function limitReached(cardLimit: number): AppError {
+  return badRequest(`Without Store Pro a list holds ${cardLimit} cards`);
+}
+
+/** One card by hand; `cardLimit` is what the list may hold, or null without a limit. */
+export async function sellCard(
   transact: Transact,
   account: StoreAccount,
   line: SellLine,
+  cardLimit: number | null = null,
 ): Promise<void> {
-  await importSelling(transact, account, "add", [line]);
+  await transact(async (repos) => {
+    if (cardLimit !== null) {
+      await repos.storeAccounts.lockStore(account.storeId);
+      const listed = await repos.storeAccounts.selling(account);
+      const cards = listed.reduce((sum, row) => sum + row.copyIds.length, 0);
+      if (cards + line.quantity > cardLimit) {
+        throw limitReached(cardLimit);
+      }
+    }
+    await importSelling((run) => run(repos), account, "add", [line]);
+  });
+}
+
+/** Call with the store locked. Lowering a quantity is always fine, also above the limit. */
+export async function assertRoomToBuy(
+  storeAccounts: Repos["storeAccounts"],
+  account: StoreAccount,
+  cardLimit: number,
+  change: { id: string; quantity: number } | { added: number },
+): Promise<void> {
+  const rows = await storeAccounts.buying(account);
+  const cards = rows.reduce((sum, row) => sum + row.quantity, 0);
+  const added =
+    "added" in change
+      ? change.added
+      : change.quantity - (rows.find((row) => row.id === change.id)?.quantity ?? change.quantity);
+  if (added > 0 && cards + added > cardLimit) {
+    throw limitReached(cardLimit);
+  }
+}
+
+export async function buyCard(
+  transact: Transact,
+  account: StoreAccount,
+  line: BuyImportLine,
+  cardLimit: number | null = null,
+): Promise<void> {
+  await transact(async (repos) => {
+    if (cardLimit !== null) {
+      await repos.storeAccounts.lockStore(account.storeId);
+      await assertRoomToBuy(repos.storeAccounts, account, cardLimit, { added: line.quantity });
+    }
+    await importBuying((run) => run(repos), account, "add", [line]);
+  });
 }
 
 /** A colleague may have edited the list after the preview was drawn. */

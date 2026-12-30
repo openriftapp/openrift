@@ -11312,6 +11312,8 @@
   "stores_cards_nothing_shown_manager": "Eure Listen sind leer, oder Gruppenmitglieder und andere Besucher können sie nicht sehen. Beides ändert ihr unter „Listen bearbeiten“.",
   "stores_cards_languages_loading": "Karten in weiteren Sprachen werden geladen…",
   "stores_cards_languages_failed": "Karten in einigen Sprachen konnten nicht geladen werden und fehlen hier.",
+  "stores_pro_list_note": "{count} von {limit} Karten. Mit Store Pro ist die Liste unbegrenzt, und du kannst Dateien hochladen.",
+  "stores_pro_trial_note": "Dein Laden hat Store Pro bis {day} kostenlos.",
   "stores_import_open": "Datei hochladen",
   "stores_import_download": "Liste herunterladen",
   "stores_import_template": "Vorlage herunterladen",

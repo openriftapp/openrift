@@ -37,6 +37,7 @@ const importResultSchema = z.object({
 const importErrors = {
   ...NOT_FOUND,
   BAD_REQUEST: { message: "Unknown condition, or too many copies" },
+  FORBIDDEN: { message: "Uploading files is part of Store Pro" },
   CONFLICT: { message: "The list changed since the preview" },
 };
 
@@ -64,8 +65,14 @@ export const storeBuyingSchema = z.object({
   listedAt: z.string(),
 });
 
+const storeProSchema = z.object({
+  status: z.enum(["not-started", "trial", "paid", "free"]),
+  lastDay: z.string().nullable(),
+});
+
 export const storeCardsResponseSchema = z.object({
   storeName: z.string(),
+  storePro: storeProSchema,
   currency: storeCurrencySchema,
   sellingVisibility: storeListVisibilitySchema,
   buyingVisibility: storeListVisibilitySchema,
@@ -201,7 +208,7 @@ export const storeCardsContract = {
   /** For a card the store buys already, the quantity is added and a null price changes nothing. */
   buy: authedRoute
     .route({ method: "POST", path: `${BASE}/buying`, tags: [TAG], successStatus: 204 })
-    .errors(NOT_FOUND)
+    .errors({ ...NOT_FOUND, BAD_REQUEST: { message: "The list is full" } })
     .input(
       slugParam.extend({
         target: buyTargetSchema,
@@ -212,7 +219,7 @@ export const storeCardsContract = {
 
   updateBuying: authedRoute
     .route({ method: "PATCH", path: `${BASE}/buying/{id}`, tags: [TAG], successStatus: 204 })
-    .errors(NOT_FOUND)
+    .errors({ ...NOT_FOUND, BAD_REQUEST: { message: "The list is full" } })
     .input(
       slugParam
         .extend({

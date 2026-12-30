@@ -18,6 +18,8 @@ const STORE: StorePageRow = {
   longitude: 9.73,
   website: "https://bandle.example/",
   orgId: null,
+  managedSince: null,
+  proPaidUntil: null,
   isHidden: false,
   isAddressHidden: false,
   createdAt: new Date("2026-12-27T00:00:00Z"),

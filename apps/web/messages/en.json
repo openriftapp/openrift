@@ -11318,6 +11318,8 @@
   "stores_cards_nothing_shown_manager": "Your lists are empty, or members of your groups and other visitors cannot see them. You can change both under Edit lists.",
   "stores_cards_languages_loading": "Loading cards in other languages…",
   "stores_cards_languages_failed": "Cards in some languages could not be loaded and are missing here.",
+  "stores_pro_list_note": "{count} of {limit} cards. With Store Pro a list has no limit, and you can upload files.",
+  "stores_pro_trial_note": "Your store has Store Pro for free until {day}.",
   "stores_import_open": "Upload a file",
   "stores_import_download": "Download list",
   "stores_import_template": "Download template",

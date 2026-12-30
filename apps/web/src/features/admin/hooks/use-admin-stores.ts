@@ -66,6 +66,13 @@ const markDifferentFn = createServerFn({ method: "POST" })
     await apiOrpcClient(adminStoresContract, context.cookie).markDifferent(data);
   });
 
+const setProPaidUntilFn = createServerFn({ method: "POST" })
+  .validator((input: { slug: string; paidUntil: string | null }) => input)
+  .middleware([withCookies])
+  .handler(async ({ context, data }) => {
+    await apiOrpcClient(adminStoresContract, context.cookie).setProPaidUntil(data);
+  });
+
 /** A merge also moves open claims. */
 const STORE_VIEWS = [adminStoresKeys.all, storeManagementKeys.adminClaims];
 
@@ -88,6 +95,13 @@ export function useAdminStore(slug: string) {
 export function useUpdateStoreVisibility() {
   return useMutationWithInvalidation({
     mutationFn: (data: Visibility) => visibilityFn({ data }),
+    invalidates: STORE_VIEWS,
+  });
+}
+
+export function useSetStoreProPaidUntil() {
+  return useMutationWithInvalidation({
+    mutationFn: (data: { slug: string; paidUntil: string | null }) => setProPaidUntilFn({ data }),
     invalidates: STORE_VIEWS,
   });
 }

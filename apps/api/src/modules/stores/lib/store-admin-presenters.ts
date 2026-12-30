@@ -1,3 +1,4 @@
+import type { StorePro } from "@openrift/shared/store-pro";
 import type {
   AdminStoreBrief,
   AdminStoreDetailResponse,
@@ -26,6 +27,7 @@ export function toAdminStoreDetail(
   store: StorePageRow,
   records: readonly StoreSourceRow[],
   organizationName: string | null,
+  storePro: StorePro | null,
 ): AdminStoreDetailResponse {
   const { latitude, longitude } = store;
   return {
@@ -39,6 +41,7 @@ export function toAdminStoreDetail(
       position: latitude === null || longitude === null ? null : { latitude, longitude },
     },
     organizationName,
+    storePro: storePro && { ...storePro, paidUntil: store.proPaidUntil },
     records: records.map(({ source, sourceId, name, address, website, email }) => ({
       source,
       sourceId,

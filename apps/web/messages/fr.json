@@ -11311,6 +11311,8 @@
   "stores_cards_nothing_shown_manager": "Vos listes sont vides, ou les membres de vos groupes et les autres visiteurs ne peuvent pas les voir. Les deux se changent dans « Modifier les listes ».",
   "stores_cards_languages_loading": "Chargement des cartes dans d'autres langues…",
   "stores_cards_languages_failed": "Les cartes de certaines langues n'ont pas pu être chargées et manquent ici.",
+  "stores_pro_list_note": "{count} cartes sur {limit}. Avec Store Pro, la liste est illimitée et vous pouvez importer des fichiers.",
+  "stores_pro_trial_note": "Votre boutique bénéficie gratuitement de Store Pro jusqu'au {day}.",
   "stores_import_open": "Importer un fichier",
   "stores_import_download": "Télécharger la liste",
   "stores_import_template": "Télécharger le modèle",

@@ -82,6 +82,17 @@ export function storePagesRepo(db: Kysely<Database>) {
       return rows[0]?.found === true;
     },
 
+    /** False when nobody manages the store. */
+    async setProPaidUntil(slug: string, paidUntil: string | null): Promise<boolean> {
+      const result = await db
+        .updateTable("stores")
+        .set({ proPaidUntil: paidUntil })
+        .where("slug", "=", slug)
+        .where("orgId", "is not", null)
+        .executeTakeFirst();
+      return result.numUpdatedRows > 0n;
+    },
+
     /** By its slug, or by one it had before it was merged. */
     getBySlug(slug: string): Promise<StorePageRow | undefined> {
       return db
