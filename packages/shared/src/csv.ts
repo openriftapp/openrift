@@ -9,12 +9,15 @@ function startsLikeFormula(value: string): boolean {
   return first === "-" && !PLAIN_NEGATIVE_NUMBER.test(rest);
 }
 
-export function escapeCsvField(value: string): string {
-  const safe = startsLikeFormula(value) ? `'${value}` : value;
-  if (/[",\n\r]/u.test(safe)) {
-    return `"${safe.replaceAll('"', '""')}"`;
-  }
-  return safe;
+export function quoteCsvField(value: string, separator = ","): string {
+  return value.includes(separator) || /["\n\r]/u.test(value)
+    ? `"${value.replaceAll('"', '""')}"`
+    : value;
+}
+
+/** Also keeps a spreadsheet from running the field as a formula. */
+export function escapeCsvField(value: string, separator = ","): string {
+  return quoteCsvField(startsLikeFormula(value) ? `'${value}` : value, separator);
 }
 
 export function unescapeCsvField(value: string): string {

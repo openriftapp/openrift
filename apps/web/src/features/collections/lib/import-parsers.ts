@@ -270,7 +270,9 @@ function parsePiltoverVariantNumber(variantNumber: string): PiltoverVariantParts
   }
 
   // e.g. "OGN-001", "SFD-T01", "SFD-R04a", "OGN-123*"
-  const standardMatch = /^(?<set>[A-Z]{3})-(?<code>[A-Z0-9]{3})(?<modifier>[a-z*]?)$/u.exec(code);
+  const standardMatch = /^(?<set>[A-Z][A-Z0-9]{2})-(?<code>[A-Z0-9]{3})(?<modifier>[a-z*]?)$/u.exec(
+    code,
+  );
   if (standardMatch) {
     const [, setPrefix, cardNumber, modifier] = standardMatch;
     if (setPrefix === undefined || cardNumber === undefined || modifier === undefined) {
@@ -286,7 +288,9 @@ function parsePiltoverVariantNumber(variantNumber: string): PiltoverVariantParts
 
   // e.g. "OGN-001-Nexus", "OGN-027a-Release"
   const suffixMatch =
-    /^(?<set>[A-Z]{3})-(?<code>[A-Z0-9]{3})(?<modifier>[a-z*]?)-(?<suffix>[A-Za-z]+)$/u.exec(code);
+    /^(?<set>[A-Z][A-Z0-9]{2})-(?<code>[A-Z0-9]{3})(?<modifier>[a-z*]?)-(?<suffix>[A-Za-z]+)$/u.exec(
+      code,
+    );
   if (suffixMatch) {
     const [, setPrefix, cardNumber, modifier, promoSuffix] = suffixMatch;
     if (setPrefix === undefined || cardNumber === undefined || modifier === undefined) {
@@ -421,7 +425,7 @@ function parseOpenRift(text: string): ParseResult {
   let rowCount = 0;
 
   for (const record of records) {
-    const cardId = (record["Card ID"]?.trim() ?? "").replace(/^[a-z]{3}(?=-|$)/iu, (set) =>
+    const cardId = (record["Card ID"]?.trim() ?? "").replace(/^[a-z][a-z0-9]{2}(?=-|$)/iu, (set) =>
       set.toUpperCase(),
     );
     const cardName = record["Card Name"]?.trim() ?? "";
@@ -503,7 +507,7 @@ function parseOpenRift(text: string): ParseResult {
 
 /** Collector part is optional: token printings (the OGN "Buff" tokens) use a bare set code. */
 function parseOpenRiftCardId(cardId: string): { setPrefix: string } | null {
-  const match = /^(?<set>[A-Z]{3})(?:-(?<code>[A-Z0-9]{3})[a-z*]?)?$/u.exec(cardId);
+  const match = /^(?<set>[A-Z][A-Z0-9]{2})(?:-(?<code>[A-Z0-9]{3})[a-z]?\*?)?$/u.exec(cardId);
   const setPrefix = match?.[1];
   if (setPrefix === undefined) {
     return null;
@@ -644,7 +648,9 @@ interface RiftCoreCardParts {
 }
 
 function parseRiftCoreCardId(cardId: string): RiftCoreCardParts | null {
-  const match = /^(?<set>[A-Z]{3})-(?<code>[A-Z0-9]{3})(?<modifier>[A-Za-z*]?)$/u.exec(cardId);
+  const match = /^(?<set>[A-Z][A-Z0-9]{2})-(?<code>[A-Z0-9]{3})(?<modifier>[A-Za-z*]?)$/u.exec(
+    cardId,
+  );
   if (!match) {
     return null;
   }
@@ -828,7 +834,7 @@ function parseRiftManaCardId(cardId: string): RiftManaCardParts | null {
     code = code.slice(0, -2);
   }
 
-  const match = /^(?<set>[A-Z]{3})-(?<code>[A-Z0-9]{3})(?<modifier>[a-z*]?)$/u.exec(code);
+  const match = /^(?<set>[A-Z][A-Z0-9]{2})-(?<code>[A-Z0-9]{3})(?<modifier>[a-z*]?)$/u.exec(code);
   if (!match) {
     return null;
   }

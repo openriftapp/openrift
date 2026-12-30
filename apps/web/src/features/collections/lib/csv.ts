@@ -1,3 +1,5 @@
+import { quoteCsvField } from "@openrift/shared/csv";
+
 type CsvDelimiter = "," | ";" | "\t";
 
 export function parseCSV(text: string, delimiter: CsvDelimiter = ","): string[][] {
@@ -100,8 +102,4 @@ export function toCommaSeparated(text: string): string {
   return parseCSV(body.trimEnd(), delimiter)
     .map((row) => row.map((field) => quoteCsvField(field)).join(","))
     .join("\n");
-}
-
-function quoteCsvField(field: string): string {
-  return /[",\r\n]/u.test(field) ? `"${field.replaceAll('"', '""')}"` : field;
 }

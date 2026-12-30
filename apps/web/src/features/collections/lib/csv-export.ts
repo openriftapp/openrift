@@ -5,7 +5,7 @@ import type { LabelMap } from "@openrift/shared/enum-label";
 import { enumLabel, labelMap } from "@openrift/shared/enum-label";
 import { formatDay } from "@openrift/shared/format-date";
 import { straightenApostrophes } from "@openrift/shared/strings";
-import type { CopyResponse } from "@openrift/shared/types/api/collection";
+import type { CopyLink, CopyResponse } from "@openrift/shared/types/api/collection";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { WellKnown, isAlwaysFoilRarity, isFoilFinish } from "@openrift/shared/well-known";
 
@@ -58,6 +58,7 @@ const HEADERS = [
   "Public Notes",
   "Private Notes",
   "Links",
+  "OpenRift ID",
 ] as const;
 
 /** Piltover Archive column order, matching its CSV export and our import parser. */
@@ -120,53 +121,92 @@ function groupStackByMetadata(
  * Encodes as `url|label` entries joined by `; `, stripping pipes and
  * semicolons from labels so the encoding stays parseable on import.
  */
-function encodeLinks(copy: CopyResponse | undefined): string {
-  if (!copy || copy.links.length === 0) {
-    return "";
-  }
-  return copy.links
+function encodeLinks(links: readonly CopyLink[]): string {
+  return links
     .map((link) =>
       link.label ? `${link.url}|${link.label.replaceAll(/[|;]/gu, " ").trim()}` : link.url,
     )
     .join("; ");
 }
 
+type RowCopy = Pick<
+  CopyResponse,
+  | "condition"
+  | "grader"
+  | "grade"
+  | "isAltered"
+  | "isProxy"
+  | "notesPublic"
+  | "notesPrivate"
+  | "links"
+>;
+
+export interface OpenRiftCsvRow {
+  /** One side stands for the whole printing. */
+  stack: Pick<StackedEntry, "printing" | "sides">;
+  /** Any version of the card is meant, so only its name is written. */
+  isAnyVersion?: boolean;
+  quantity: number;
+  copy?: Partial<RowCopy>;
+  /** Written only with `hasPrices`. */
+  price?: string;
+}
+
+function openRiftFields({ stack, isAnyVersion, quantity, copy }: OpenRiftCsvRow): string[] {
+  const { printing } = stack;
+  const version = (value: string) => (isAnyVersion === true ? "" : value);
+  return [
+    version(printing.shortCode),
+    straightenApostrophes(stackCardName({ printingId: "", copyIds: [], ...stack })),
+    version(printing.rarity),
+    printing.card.types.join(" / "),
+    printing.card.domains.join(" / "),
+    version(printing.finish),
+    version(printing.artVariant),
+    version(printing.isOvernumbered ? "Yes" : ""),
+    version(printing.markers.map((marker) => marker.slug).join("+")),
+    version(printing.language),
+    String(quantity),
+    copy?.condition ?? "",
+    copy?.grader ?? "",
+    copy?.grade === undefined || copy.grade === null ? "" : String(copy.grade),
+    copy?.isAltered ? "Yes" : "",
+    copy?.isProxy ? "Yes" : "",
+    copy?.notesPublic ?? "",
+    copy?.notesPrivate ?? "",
+    encodeLinks(copy?.links ?? []),
+    version(printing.printingId),
+  ];
+}
+
+/** The one writer of the OpenRift format (docs/export.md), for collections, lists and stores. */
+export function writeOpenRiftCsv(
+  rows: readonly OpenRiftCsvRow[],
+  options: { hasPrices?: boolean; separator?: string } = {},
+): string {
+  const { hasPrices = false, separator = "," } = options;
+  const lines: string[][] = [
+    [...HEADERS, ...(hasPrices ? ["Price"] : [])],
+    ...rows.map((row) => [...openRiftFields(row), ...(hasPrices ? [row.price ?? ""] : [])]),
+  ];
+  return lines
+    .map((line) => line.map((field) => escapeCsvField(field, separator)).join(separator))
+    .join("\n");
+}
+
 export function generateExportCSV(
   stacks: StackedEntry[],
   copiesById?: ReadonlyMap<string, CopyResponse>,
 ): string {
-  const lines: string[] = [HEADERS.join(",")];
-
-  for (const stack of stacks) {
-    const { printing } = stack;
-    for (const group of groupStackByMetadata(stack.copyIds, copiesById)) {
-      const { copy } = group;
-      const row = [
-        printing.shortCode,
-        straightenApostrophes(stackCardName(stack)),
-        printing.rarity,
-        printing.card.types.join(" / "),
-        printing.card.domains.join(" / "),
-        printing.finish,
-        printing.artVariant,
-        printing.isOvernumbered ? "Yes" : "",
-        printing.markers.map((m) => m.slug).join("+"),
-        printing.language,
-        String(group.quantity),
-        copy?.condition ?? "",
-        copy?.grader ?? "",
-        copy?.grade === undefined || copy.grade === null ? "" : String(copy.grade),
-        copy?.isAltered ? "Yes" : "",
-        copy?.isProxy ? "Yes" : "",
-        copy?.notesPublic ?? "",
-        copy?.notesPrivate ?? "",
-        encodeLinks(copy),
-      ].map((field) => escapeCsvField(field));
-      lines.push(row.join(","));
-    }
-  }
-
-  return lines.join("\n");
+  return writeOpenRiftCsv(
+    stacks.flatMap((stack) =>
+      groupStackByMetadata(stack.copyIds, copiesById).map(({ quantity, copy }) => ({
+        stack,
+        quantity,
+        copy,
+      })),
+    ),
+  );
 }
 
 const PROMO_MARKER = "promo";
@@ -388,7 +428,9 @@ const RIFTCORE_HEADERS = [
  * "OGN-030A") and "S" for our "*" ("OGN-123*" → "OGN-123S").
  */
 function riftCoreCardId(shortCode: string): string {
-  const match = /^(?<set>[A-Z]{3})-(?<code>[A-Z0-9]{3})(?<modifier>[a-z*]?)$/u.exec(shortCode);
+  const match = /^(?<set>[A-Z][A-Z0-9]{2})-(?<code>[A-Z0-9]{3})(?<modifier>[a-z*]?)$/u.exec(
+    shortCode,
+  );
   if (!match) {
     return shortCode;
   }

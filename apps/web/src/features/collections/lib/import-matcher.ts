@@ -86,7 +86,7 @@ class PrintingIndex {
     }
 
     // e.g. "OGN-001a" → "OGN-001"
-    const baseMatch = /^(?<base>[A-Z]{3}-[A-Z0-9]{3})[a-z*]$/iu.exec(sourceCode);
+    const baseMatch = /^(?<base>[A-Z][A-Z0-9]{2}-[A-Z0-9]{3})[a-z*]$/iu.exec(sourceCode);
     const basePrefix = baseMatch?.[1];
     if (basePrefix !== undefined) {
       const base = this.byShortCode.get(basePrefix.toLowerCase());

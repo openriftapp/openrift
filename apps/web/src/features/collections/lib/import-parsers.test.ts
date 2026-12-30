@@ -123,6 +123,14 @@ describe("parseImportData — OpenRift format", () => {
     expect(result.entries[0]!.quantity).toBe(1);
   });
 
+  it("reads set codes with a digit and numbers with two suffixes", () => {
+    const { entries, errors } = parseImportData(
+      "Card ID,Card Name,Quantity\nT1S-005*,Faker,1\nOGN-303a*,Jinx,1",
+    );
+    expect(errors).toEqual([]);
+    expect(entries.map((entry) => entry.sourceCode)).toEqual(["T1S-005*", "OGN-303a*"]);
+  });
+
   it("reads headers and set codes in any case, and reports an unreadable quantity", () => {
     const result = parseImportData(
       "card id,card name,quantity\nogn-030,Jinx,2\nOGN-031,Ahri,\nOGN-032,Yasuo,1.000\nOGN-033,Viktor,0",

@@ -8,6 +8,7 @@
 
 ### Other
 
+- fix(Collection): **Every card survives export and import** — the OpenRift CSV names the exact version, so oversized cards and double-sided tokens come back without a question, and cards from T1 sets are no longer rejected.
 - feat(App): **Upload a store's card lists** — a store fills its lists of cards for sale and cards it buys from a CSV file, adds to them or replaces them, and downloads them to edit in a spreadsheet.
 - feat(Collection): **Imports read more spreadsheets** — CSV files with semicolons, pasted cells and files in the older Windows encoding work, and a line without a readable quantity is reported.
 - feat(Collection): **Proxies labelled in the copies view** — a proxy copy says "Proxy" above the card, where it had only an icon.

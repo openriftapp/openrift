@@ -35,8 +35,20 @@ This document describes OpenRift's own format. The app can also export in Piltov
 | 17  | Public Notes  | Free-text note visible to other users                                    | `Pack fresh`                                                      |
 | 18  | Private Notes | Free-text note visible only to the owner                                 | `From Worlds side event`                                          |
 | 19  | Links         | `url\|label` entries joined by `; ` (label optional)                     | `https://example.com/front.jpg\|Front; https://example.com/b.jpg` |
+| 20  | OpenRift ID   | Names the exact version                                                  | `019cfc3b-03d1-7a9a-82f2-bbe065a92919`                            |
 
 Columns 12–19 carry per-copy metadata. Condition and grading are mutually exclusive: a graded row has Grader + Grade and an empty Condition. All eight are empty when no metadata is recorded — older exports without these columns still import fine. An export written before the Overnumbered column carried the value as an `overnumbered` art variant; the importer still reads that.
+
+Column 20 settles the few cases where the other columns fit several versions: an oversized card next to the regular one, and double-sided tokens that share a front. The importer uses it only while Card ID, Finish, Art Variant, Overnumbered, Promo and Language still fit that version, so a row edited by hand means what it says. A file without the column still imports.
+
+## Store lists
+
+A store downloads its lists of cards for sale and cards it buys in the same format with one more column at the end, `Price`: the price of one card in the store's currency, empty when the store names none. Two things differ, so that a spreadsheet opens the file in columns:
+
+- In languages with a decimal comma, fields are separated by `;` and prices use the comma (`2,50`).
+- The file starts with a byte order mark.
+
+A row without a Card ID and OpenRift ID stands for any version of the card and appears only in the list of cards the store buys. The importer reads all of this in every import, and also tab-separated cells, header names in any case, and files in the Windows-1252 encoding.
 
 ## Card ID format
 
@@ -67,12 +79,12 @@ Examples:
 ## Example
 
 ```csv
-Card ID,Card Name,Rarity,Type,Domain,Finish,Art Variant,Overnumbered,Promo,Language,Quantity,Condition,Grader,Grade,Altered,Public Notes,Private Notes,Links
-OGN-001,Blazing Scorcher,Common,Unit,Fury,normal,normal,,,EN,3,near-mint,,,,,,
-OGN-001,Blazing Scorcher,Common,Unit,Fury,normal,normal,,,EN,1,,psa,9.5,,Pack fresh,,https://example.com/slab.jpg|Slab
-OGN-004,Cleave,Common,Unit,Fury,foil,normal,,,EN,1,,,,,,,
-OGN-030a,Emberclaw Champion,Rare,Unit,Fury / Mind,normal,altart,,prerelease,EN,1,,,,Yes,,,
-OGN-303a,Jinx Loose Cannon,Showcase,Unit,Fury / Chaos,foil,altart,Yes,,EN,1,,,,,,,
+Card ID,Card Name,Rarity,Type,Domain,Finish,Art Variant,Overnumbered,Promo,Language,Quantity,Condition,Grader,Grade,Altered,Proxy,Public Notes,Private Notes,Links,OpenRift ID
+OGN-001,Blazing Scorcher,Common,Unit,Fury,normal,normal,,,EN,3,near-mint,,,,,,,,019cfc3b-0389-7a01-9c55-1f6a1f0b2c01
+OGN-001,Blazing Scorcher,Common,Unit,Fury,normal,normal,,,EN,1,,psa,9.5,,,Pack fresh,,https://example.com/slab.jpg|Slab,019cfc3b-0389-7a01-9c55-1f6a1f0b2c01
+OGN-004,Cleave,Common,Unit,Fury,foil,normal,,,EN,1,,,,,,,,,019cfc3b-0389-7a01-9c55-1f6a1f0b2c04
+OGN-030a,Emberclaw Champion,Rare,Unit,Fury / Mind,normal,altart,,prerelease,EN,1,,,,Yes,,,,,019cfc3b-0389-7a01-9c55-1f6a1f0b2c30
+OGN-303a,Jinx Loose Cannon,Showcase,Unit,Fury / Chaos,foil,altart,Yes,,EN,1,,,,,,,,,019cfc3b-0389-7a01-9c55-1f6a1f0b2c33
 ```
 
 ## Escaping

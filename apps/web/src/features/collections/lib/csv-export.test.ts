@@ -15,6 +15,7 @@ import {
   generatePiltoverArchiveCSV,
   generateRiftCoreCSV,
   generateRiftManaCSV,
+  writeOpenRiftCsv,
 } from "./csv-export";
 import { matchEntries } from "./import-matcher";
 import { parseImportData } from "./import-parsers";
@@ -36,6 +37,8 @@ function makeStack(overrides: {
   copyCount?: number;
 }): StackedEntry {
   const printing = {
+    printingId: "fake-id",
+    size: "standard",
     shortCode: overrides.shortCode ?? "OGN-001",
     setSlug: overrides.setSlug ?? "OGN",
     rarity: overrides.rarity ?? "common",
@@ -98,7 +101,22 @@ describe("generateExportCSV", () => {
     const headers = csv.split("\n")[0];
     expect(headers).toBe(
       "Card ID,Card Name,Rarity,Type,Domain,Finish,Art Variant,Overnumbered,Promo,Language,Quantity," +
-        "Condition,Grader,Grade,Altered,Proxy,Public Notes,Private Notes,Links",
+        "Condition,Grader,Grade,Altered,Proxy,Public Notes,Private Notes,Links,OpenRift ID",
+    );
+  });
+
+  it("adds a price for a store, separated as its spreadsheet expects", () => {
+    const { printing } = makeStack({ name: "Jinx, Rebel" });
+    const row = { stack: { printing }, quantity: 2, price: "2,50" };
+    const options = { hasPrices: true, separator: ";" };
+    const [header, any, version] = writeOpenRiftCsv(
+      [{ ...row, isAnyVersion: true }, row],
+      options,
+    ).split("\n");
+    expect(header?.endsWith(";Links;OpenRift ID;Price")).toBe(true);
+    expect(any).toBe(";Jinx, Rebel;;unit;Arcane;;;;;;2;;;;;;;;;;2,50");
+    expect(version).toBe(
+      "OGN-001;Jinx, Rebel;common;unit;Arcane;normal;normal;;;EN;2;;;;;;;;;fake-id;2,50",
     );
   });
 
@@ -112,7 +130,7 @@ describe("generateExportCSV", () => {
     const csv = generateExportCSV([stack]);
     const lines = csv.split("\n");
     expect(lines[1]).toBe(
-      "OGN-042,Promo Card,common,unit,Arcane,normal,normal,,nexus,EN,2,,,,,,,,",
+      "OGN-042,Promo Card,common,unit,Arcane,normal,normal,,nexus,EN,2,,,,,,,,,fake-id",
     );
   });
 
@@ -120,7 +138,9 @@ describe("generateExportCSV", () => {
     const stack = makeStack({ shortCode: "OGN-001", name: "Regular Card" });
     const csv = generateExportCSV([stack]);
     const lines = csv.split("\n");
-    expect(lines[1]).toBe("OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,,,,");
+    expect(lines[1]).toBe(
+      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,,,,,fake-id",
+    );
   });
 
   it("writes Yes in the Overnumbered column beside the art variant", () => {
@@ -133,7 +153,7 @@ describe("generateExportCSV", () => {
     const csv = generateExportCSV([stack]);
     const lines = csv.split("\n");
     expect(lines[1]).toBe(
-      "OGN-303a,Loose Cannon,common,unit,Arcane,normal,altart,Yes,,EN,1,,,,,,,,",
+      "OGN-303a,Loose Cannon,common,unit,Arcane,normal,altart,Yes,,EN,1,,,,,,,,,fake-id",
     );
   });
 
@@ -142,7 +162,7 @@ describe("generateExportCSV", () => {
     const csv = generateExportCSV([stack]);
     const lines = csv.split("\n");
     expect(lines[1]).toBe(
-      "OGN-001,Unit Gear,common,unit / gear,Arcane,normal,normal,,,EN,1,,,,,,,,",
+      "OGN-001,Unit Gear,common,unit / gear,Arcane,normal,normal,,,EN,1,,,,,,,,,fake-id",
     );
   });
 
@@ -166,12 +186,14 @@ describe("generateExportCSV", () => {
     const lines = csv.split("\n");
     expect(lines).toHaveLength(4);
     expect(lines[1]).toBe(
-      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,2,near-mint,,,,,,,",
+      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,2,near-mint,,,,,,,,fake-id",
     );
     expect(lines[2]).toBe(
-      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,played,,,Yes,,,,",
+      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,played,,,Yes,,,,,fake-id",
     );
-    expect(lines[3]).toBe("OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,,,,");
+    expect(lines[3]).toBe(
+      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,,,,,fake-id",
+    );
   });
 
   it("exports grading, notes, and encoded links", () => {
@@ -197,7 +219,7 @@ describe("generateExportCSV", () => {
     const lines = csv.split("\n");
     expect(lines[1]).toBe(
       "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,psa,9.5,,,Pack fresh,From Worlds," +
-        "https://example.com/a.jpg|Front; https://example.com/b.jpg",
+        "https://example.com/a.jpg|Front; https://example.com/b.jpg,fake-id",
     );
   });
 
@@ -251,7 +273,7 @@ describe("generateExportCSV", () => {
     const copiesById = new Map([["c1", stubCopy({ id: "c1", isProxy: true })]]);
     const csv = generateExportCSV([stack], copiesById);
     expect(csv.split("\n")[1]).toBe(
-      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,Yes,,,",
+      "OGN-001,Regular Card,common,unit,Arcane,normal,normal,,,EN,1,,,,,Yes,,,,fake-id",
     );
     expect(parseImportData(csv).entries[0]!.metadata).toEqual({ isProxy: true });
   });

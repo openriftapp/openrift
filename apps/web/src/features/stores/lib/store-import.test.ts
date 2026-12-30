@@ -1,3 +1,4 @@
+import type { Printing } from "@openrift/shared/types/catalog";
 import { describe, expect, it } from "vitest";
 
 import { toCommaSeparated } from "@/features/collections/lib/csv";
@@ -17,6 +18,10 @@ import {
 import { buyingCsv, decimalSignOf, sellingCsv } from "./store-list-csv";
 
 const jinx = stubPrinting({ printingId: "p-jinx", cardId: "jinx", shortCode: "OGN-030" });
+const catalogOf = (...printings: Printing[]) => ({
+  sidesByPrinting: Map.groupBy(printings, (printing) => printing.printingId),
+  printingsByCardId: Map.groupBy(printings, (printing) => printing.cardId),
+});
 const LISTED = "2026-12-29T10:00:00Z";
 
 function matched(entries: ImportEntry[]) {
@@ -56,7 +61,7 @@ describe("a downloaded list", () => {
 
   it("comes back unchanged, whether commas or semicolons separate it", () => {
     for (const locale of ["en", "de"]) {
-      const csv = sellingCsv(selling, { "p-jinx": jinx }, decimalSignOf(locale));
+      const csv = sellingCsv(selling, catalogOf(jinx), decimalSignOf(locale));
       const { entries, errors } = parseImportData(toCommaSeparated(`\uFEFF${csv}`));
       expect(errors).toEqual([]);
       expect(sellLines(matched(entries))).toEqual([
@@ -67,15 +72,15 @@ describe("a downloaded list", () => {
   });
 
   it("finds a version again that shares its code, finish and language with another", () => {
-    const signed = { ...jinx, printingId: "p-signed", isSigned: true };
+    const oversized = { ...jinx, printingId: "p-big", size: "oversized" as const };
     const row = { condition: null, priceCents: 9000, copyIds: ["a"], listedAt: LISTED };
-    const csv = sellingCsv([{ ...row, printingId: "p-signed" }], { "p-signed": signed }, ".");
-    const [entry] = matchEntries(parseImportData(csv).entries, [jinx, signed]);
-    expect(entry).toMatchObject({ status: "exact", resolvedPrinting: { printingId: "p-signed" } });
+    const csv = sellingCsv([{ ...row, printingId: "p-big" }], catalogOf(oversized), ".");
+    const [entry] = matchEntries(parseImportData(csv).entries, [jinx, oversized]);
+    expect(entry).toMatchObject({ status: "exact", resolvedPrinting: { printingId: "p-big" } });
 
     const moved = csv.replace("OGN-030", "OGN-031");
     const other = stubPrinting({ printingId: "p-other", cardId: "ahri", shortCode: "OGN-031" });
-    const [changed] = matchEntries(parseImportData(moved).entries, [jinx, signed, other]);
+    const [changed] = matchEntries(parseImportData(moved).entries, [jinx, oversized, other]);
     expect(changed?.resolvedPrinting?.printingId).toBe("p-other");
 
     const promo = stubPrinting({
@@ -83,7 +88,7 @@ describe("a downloaded list", () => {
       printingId: "p-promo",
       markers: [{ id: "m-1", slug: "nexus", label: "Nexus", description: null }],
     });
-    const plain = sellingCsv([{ ...row, printingId: "p-jinx" }], { "p-jinx": jinx }, ".");
+    const plain = sellingCsv([{ ...row, printingId: "p-jinx" }], catalogOf(jinx), ".");
     const [edited] = matchEntries(parseImportData(plain.replace(",,,EN,", ",,nexus,EN,")).entries, [
       jinx,
       promo,
@@ -97,7 +102,7 @@ describe("a downloaded list", () => {
       { ...wanted, id: "1", printingId: null, priceCents: 500 },
       { ...wanted, id: "2", printingId: "p-jinx", priceCents: null },
     ];
-    const csv = buyingCsv(buying, { "p-jinx": jinx }, new Map([["jinx", [jinx]]]), ",");
+    const csv = buyingCsv(buying, catalogOf(jinx), ",");
     const lines = buyLines(matched(parseImportData(toCommaSeparated(csv)).entries));
     expect(lines).toEqual([
       { target: { kind: "card", cardId: "jinx" }, quantity: 4, priceCents: 500 },

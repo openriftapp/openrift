@@ -105,7 +105,8 @@ export function StoreCardsEditPage({ slug }: { slug: string }) {
 }
 
 function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }) {
-  const { allPrintings, printingsById, printingsByCardId } = useFullCatalog();
+  const catalog = useFullCatalog();
+  const { allPrintings, printingsById, printingsByCardId } = catalog;
   const [adding, setAdding] = useState<{ side: "sell" | "buy"; printing: Printing } | null>(null);
   const [importing, setImporting] = useState<StoreListSide | null>(null);
   const close = () => setAdding(null);
@@ -122,7 +123,7 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
       <CardSection
         onUpload={() => setImporting("sell")}
         canDownload={canDownload}
-        onDownload={() => saveCsv(sellingCsv(data.selling, printingsById, decimalSign), "for-sale")}
+        onDownload={() => saveCsv(sellingCsv(data.selling, catalog, decimalSign), "for-sale")}
         title={m.stores_cards_selling()}
         count={data.selling.reduce((sum, row) => sum + row.copyIds.length, 0)}
         emptyText={m.stores_cards_selling_empty()}
@@ -152,9 +153,7 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
       <CardSection
         onUpload={() => setImporting("buy")}
         canDownload={canDownload}
-        onDownload={() =>
-          saveCsv(buyingCsv(data.buying, printingsById, printingsByCardId, decimalSign), "wanted")
-        }
+        onDownload={() => saveCsv(buyingCsv(data.buying, catalog, decimalSign), "wanted")}
         title={m.stores_cards_buying()}
         count={data.buying.reduce((sum, row) => sum + row.quantity, 0)}
         emptyText={m.stores_cards_buying_empty()}
