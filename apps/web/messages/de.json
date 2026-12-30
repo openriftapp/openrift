@@ -9545,7 +9545,6 @@
   "tournaments_settings_starts_label": "Beginn",
   "tournaments_settings_start_time_aria": "Startzeit (24 h)",
   "tournaments_settings_start_invalid": "Gib ein Datum (JJJJ-MM-TT) und eine Uhrzeit im 24-Stunden-Format (HH:mm) ein.",
-  "tournaments_settings_schedule_to": "bis",
   "tournaments_settings_ends_label": "Ende (optional)",
   "tournaments_settings_end_time_aria": "Endzeit (24 h)",
   "tournaments_settings_end_incomplete": "Gib sowohl ein Datum (JJJJ-MM-TT) als auch eine Uhrzeit im 24-Stunden-Format (HH:mm) ein oder lass beides leer.",

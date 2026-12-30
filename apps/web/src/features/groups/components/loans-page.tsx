@@ -102,7 +102,7 @@ function LoanRow({ loan }: { loan: LoanResponse }) {
 
   return (
     <CardRow className="flex-col items-stretch justify-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-      <div className="flex min-w-0 items-center gap-3 sm:contents">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:contents">
         <CardArtThumb
           shape="strip"
           imageId={imageId}
@@ -114,12 +114,15 @@ function LoanRow({ loan }: { loan: LoanResponse }) {
           loading="lazy"
         />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-1 basis-40 flex-col gap-0.5 sm:basis-0">
           <span className="truncate font-medium">{quantityLabel}</span>
           {printing ? <CardMetaLine printing={printing} rarity={printing.rarity} /> : null}
         </div>
 
-        <span className="flex shrink-0 items-center gap-1.5 px-1.5 py-1" title={counterpartyName}>
+        <span
+          className="flex max-w-full min-w-0 items-center gap-1.5 py-1 sm:shrink-0 sm:px-1.5"
+          title={counterpartyName}
+        >
           {loan.counterparty ? (
             <UserAvatar
               image={loan.counterparty.image}
@@ -128,7 +131,7 @@ function LoanRow({ loan }: { loan: LoanResponse }) {
               size="sm"
             />
           ) : null}
-          <span className="text-sm">
+          <span className="min-w-0 truncate text-sm">
             {lending
               ? m.loans_to_person({ name: counterpartyName })
               : m.loans_from_person({ name: counterpartyName })}

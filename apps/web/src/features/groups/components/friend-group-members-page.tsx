@@ -211,7 +211,9 @@ export function MembersTradedAction({ slug }: { slug: string }) {
   return (
     <Link to="/trades" search={{ group: slug }} className={buttonVariants({ variant: "ghost" })}>
       <ZapIcon className="size-4" />
-      {m.groups_members_cards_traded({ count: data.cardsTradedCount })}
+      <span className="max-sm:sr-only">
+        {m.groups_members_cards_traded({ count: data.cardsTradedCount })}
+      </span>
     </Link>
   );
 }
@@ -341,7 +343,7 @@ function MemberRow({
       <Link
         to="/groups/$slug/members/$userId"
         params={{ slug, userId: member.userId }}
-        className="flex min-w-0 flex-1 basis-56 items-center gap-3 before:absolute before:inset-0 before:content-['']"
+        className="flex min-w-0 flex-1 basis-40 items-center gap-3 before:absolute before:inset-0 before:content-[''] sm:basis-56"
       >
         <UserAvatar
           image={member.userImage}
@@ -375,24 +377,26 @@ function MemberRow({
         </span>
       </Link>
 
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        {volumePills.length > 0 ? (
-          volumePills.map((pill) => (
-            <CountPill key={pill.key} variant="ghost" className="px-0">
-              <pill.icon className="size-3" />
-              {pill.count} {pill.noun}
-            </CountPill>
-          ))
-        ) : isSelf ? (
-          <SelfShareNudge slug={slug} groupName={groupName} />
-        ) : (
-          <span className="text-muted-foreground/60 text-xs">
-            {m.groups_members_nothing_shared()}
-          </span>
-        )}
-      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 max-sm:order-last max-sm:basis-full max-sm:pl-11 sm:contents">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          {volumePills.length > 0 ? (
+            volumePills.map((pill) => (
+              <CountPill key={pill.key} variant="ghost" className="px-0">
+                <pill.icon className="size-3" />
+                {pill.count} {pill.noun}
+              </CountPill>
+            ))
+          ) : isSelf ? (
+            <SelfShareNudge slug={slug} groupName={groupName} />
+          ) : (
+            <span className="text-muted-foreground/60 text-xs">
+              {m.groups_members_nothing_shared()}
+            </span>
+          )}
+        </div>
 
-      <ContactMethodChips methods={member.contactMethods} compact className="relative" />
+        <ContactMethodChips methods={member.contactMethods} compact className="relative" />
+      </div>
 
       {canKick || canPromote || canDemote ? (
         <DropdownMenu>

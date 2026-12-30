@@ -179,7 +179,7 @@ function MilestoneTimeline() {
     <ol className="relative">
       {milestones.map(({ date, entry }, i) => (
         <TimelineRow key={date} date={date} isLast={i === milestones.length - 1}>
-          <CardLink size="sm" render={<Link to="/changelog" hash={date} />}>
+          <CardLink size="sm" className="h-auto" render={<Link to="/changelog" hash={date} />}>
             <MilestoneCardHeader entry={entry} />
           </CardLink>
         </TimelineRow>

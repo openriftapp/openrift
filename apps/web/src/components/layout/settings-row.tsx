@@ -17,11 +17,16 @@ export function SettingsRow({
   children?: ReactNode;
 }) {
   return (
-    <div className={cn("flex items-start justify-between gap-4", className)}>
+    <div
+      className={cn(
+        "flex flex-wrap items-start justify-between gap-x-4 gap-y-1 sm:flex-nowrap",
+        className,
+      )}
+    >
       <div
         className={cn(
           "flex min-h-(--control-h) min-w-0 flex-col gap-0.5",
-          description ? "pt-1.5" : "justify-center",
+          description ? "flex-1 basis-52 pt-1.5 sm:flex-initial" : "justify-center",
         )}
       >
         <Label htmlFor={htmlFor}>{label}</Label>

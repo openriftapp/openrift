@@ -127,7 +127,7 @@ export function DevelopersPage() {
 
         <Section heading={m.developers_read_heading()}>
           <Table>
-            <TableHeader>
+            <TableHeader className="max-sm:sr-only">
               <TableRow>
                 <TableHead>{m.developers_table_endpoint()}</TableHead>
                 <TableHead>{m.developers_table_returns()}</TableHead>
@@ -135,8 +135,8 @@ export function DevelopersPage() {
             </TableHeader>
             <TableBody>
               {endpoints().map((endpoint) => (
-                <TableRow key={endpoint.path}>
-                  <TableCell className="align-top">
+                <TableRow key={endpoint.path} className="max-sm:flex max-sm:flex-col">
+                  <TableCell className="align-top max-sm:pb-0">
                     <Code>{endpoint.path}</Code>
                   </TableCell>
                   <TableCell className="text-muted-foreground align-top whitespace-normal">

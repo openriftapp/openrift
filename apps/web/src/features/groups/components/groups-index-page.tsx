@@ -281,7 +281,7 @@ export function GroupsIndexPage() {
             }
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {data.items.map((row) => {
               const actions = actionCountByGroup.get(row.id);
               const respondCount = actions?.respondCount ?? 0;
@@ -300,7 +300,9 @@ export function GroupsIndexPage() {
                 >
                   <GroupTileBanner url={row.bannerUrl} position={row.bannerPosition} />
                   <div className="flex min-w-0 items-center gap-2">
-                    <Heading className="min-w-0 flex-1 truncate">{row.name}</Heading>
+                    <Heading className="line-clamp-2 min-w-0 flex-1 wrap-break-word sm:line-clamp-1">
+                      {row.name}
+                    </Heading>
                     <UserAvatarStack
                       members={row.memberPreviews}
                       totalCount={row.memberCount}

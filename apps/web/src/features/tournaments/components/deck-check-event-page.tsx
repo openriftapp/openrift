@@ -233,11 +233,11 @@ function EntryRow({
         to="/tournaments/$id/decks/$entryId"
         params={{ id: tournamentId, entryId: entry.id }}
         className={cn(
-          "flex min-w-0 flex-1 items-center gap-2",
+          "flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap",
           participantInactive && "opacity-60",
         )}
       >
-        <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-0">
           <span
             className={cn(
               "min-w-0 truncate font-medium",

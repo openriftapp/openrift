@@ -9544,7 +9544,6 @@
   "tournaments_settings_starts_label": "開始",
   "tournaments_settings_start_time_aria": "開始時間（24 小時制）",
   "tournaments_settings_start_invalid": "請輸入日期（YYYY-MM-DD）與 24 小時制時間（HH:mm）。",
-  "tournaments_settings_schedule_to": "至",
   "tournaments_settings_ends_label": "結束（選填）",
   "tournaments_settings_end_time_aria": "結束時間（24 小時制）",
   "tournaments_settings_end_incomplete": "請同時輸入日期（YYYY-MM-DD）與 24 小時制時間（HH:mm），或兩者都留空。",

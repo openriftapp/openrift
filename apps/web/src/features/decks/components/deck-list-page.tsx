@@ -329,7 +329,7 @@ export function DeckListPage() {
                   </Link>
                   <Link to="/decks/import" className={buttonVariants({ variant: "ghost" })}>
                     <UploadIcon className="size-4" />
-                    {m.decks_list_import()}
+                    <span className="max-sm:sr-only">{m.decks_list_import()}</span>
                   </Link>
                 </>
               )}

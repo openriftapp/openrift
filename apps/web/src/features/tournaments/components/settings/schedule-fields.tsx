@@ -38,9 +38,6 @@ export function ScheduleFields({
         onDateChange={(startDate) => onChange({ startDate })}
         onTimeChange={(startTime) => onChange({ startTime })}
       />
-      <span className="text-muted-foreground mb-2 text-sm">
-        {m.tournaments_settings_schedule_to()}
-      </span>
       <DateTimeField
         label={m.tournaments_settings_ends_label()}
         date={value.endDate}

@@ -108,10 +108,12 @@ export function MetaIdentity({
         <span className="min-w-0 truncate">{named}</span>
         {showTitle && (
           <>
-            <span aria-hidden className="text-muted-foreground/60">
+            <span aria-hidden className="text-muted-foreground/60 hidden sm:inline">
               ·
             </span>
-            <span className={cn("min-w-0 truncate", TITLE_CLASS[layout])}>{title}</span>
+            <span className={cn("min-w-0 truncate max-sm:order-last", TITLE_CLASS[layout])}>
+              {title}
+            </span>
           </>
         )}
         {runeRow}

@@ -9751,7 +9751,6 @@
   "tournaments_settings_starts_label": "Starts",
   "tournaments_settings_start_time_aria": "Start time (24h)",
   "tournaments_settings_start_invalid": "Enter a date (YYYY-MM-DD) and a 24-hour time (HH:mm).",
-  "tournaments_settings_schedule_to": "to",
   "tournaments_settings_ends_label": "Ends (optional)",
   "tournaments_settings_end_time_aria": "End time (24h)",
   "tournaments_settings_end_incomplete": "Enter both a date (YYYY-MM-DD) and a 24-hour time (HH:mm), or leave both blank.",

@@ -207,29 +207,31 @@ export function DeckCell({
     return (
       <span
         className={cn(
-          "text-muted-foreground inline-flex flex-wrap items-center justify-end gap-x-1 whitespace-nowrap",
+          "text-muted-foreground inline-flex flex-col items-end whitespace-nowrap",
           className,
         )}
       >
-        {pending !== undefined && (
-          <ClockIcon
-            role="img"
-            aria-label={
-              pending.mine
-                ? m.meta_pending_your_update_in_review()
-                : m.meta_pending_update_in_review()
-            }
-            className="size-3.5 shrink-0"
+        <span className="inline-flex items-center gap-x-1">
+          {pending !== undefined && (
+            <ClockIcon
+              role="img"
+              aria-label={
+                pending.mine
+                  ? m.meta_pending_your_update_in_review()
+                  : m.meta_pending_update_in_review()
+              }
+              className="size-3.5 shrink-0"
+            />
+          )}
+          {player.listStatus === "partial"
+            ? m.meta_list_status_partial()
+            : m.meta_standings_decklist()}
+          <ChevronRightIcon
+            className={cn("size-4 shrink-0 transition-transform", expanded && "rotate-90")}
           />
-        )}
-        {player.listStatus === "partial"
-          ? m.meta_list_status_partial()
-          : m.meta_standings_decklist()}
-        <ChevronRightIcon
-          className={cn("size-4 shrink-0 transition-transform", expanded && "rotate-90")}
-        />
+        </span>
         {player.listShape !== null && (
-          <MetaListShapeBar shape={player.listShape} className="mr-5 basis-full justify-end" />
+          <MetaListShapeBar shape={player.listShape} className="mr-5" />
         )}
       </span>
     );

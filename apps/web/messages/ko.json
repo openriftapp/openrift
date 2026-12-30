@@ -9544,7 +9544,6 @@
   "tournaments_settings_starts_label": "시작",
   "tournaments_settings_start_time_aria": "시작 시각 (24시간제)",
   "tournaments_settings_start_invalid": "날짜(YYYY-MM-DD)와 24시간제 시각(HH:mm)을 입력하세요.",
-  "tournaments_settings_schedule_to": "~",
   "tournaments_settings_ends_label": "종료 (선택)",
   "tournaments_settings_end_time_aria": "종료 시각 (24시간제)",
   "tournaments_settings_end_incomplete": "날짜(YYYY-MM-DD)와 24시간제 시각(HH:mm)을 모두 입력하거나 둘 다 비워 두세요.",

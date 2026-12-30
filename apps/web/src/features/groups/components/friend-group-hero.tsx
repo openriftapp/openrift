@@ -111,24 +111,32 @@ export function FriendGroupHero({ slug, data }: { slug: string; data: FriendGrou
         )}
         style={banner ? undefined : { backgroundImage: HERO_WASH }}
       >
-        {banner ? null : (
-          <Link
-            to="/groups/$slug/manage"
-            params={{ slug }}
-            className={buttonVariants({
-              variant: "ghost",
-              size: "sm",
-              className: "absolute top-3 right-3 z-10",
-            })}
-          >
-            <SettingsIcon />
-            {m.groups_manage()}
-          </Link>
-        )}
-        <div className={cn("flex min-w-0 flex-1 flex-col gap-2.5", banner ? null : "py-6 pl-5")}>
-          <Heading level={1} className="text-3xl text-balance">
-            {data.group.name}
-          </Heading>
+        <div
+          className={cn(
+            "flex min-w-0 flex-1 flex-col gap-2.5",
+            banner ? null : "px-5 py-6 sm:pr-0",
+          )}
+        >
+          <div>
+            {banner ? null : (
+              <Link
+                to="/groups/$slug/manage"
+                params={{ slug }}
+                className={buttonVariants({
+                  variant: "ghost",
+                  size: "sm",
+                  className:
+                    "float-right -mr-2 ml-2 sm:absolute sm:top-3 sm:right-3 sm:z-10 sm:m-0",
+                })}
+              >
+                <SettingsIcon />
+                {m.groups_manage()}
+              </Link>
+            )}
+            <Heading level={1} className="text-3xl text-balance wrap-break-word">
+              {data.group.name}
+            </Heading>
+          </div>
           {data.store !== null && (
             <Badge variant="success" className="self-start">
               <StoreIcon />
@@ -146,7 +154,7 @@ export function FriendGroupHero({ slug, data }: { slug: string; data: FriendGrou
             {meta.map((stat, index) => (
               <Fragment key={stat.key}>
                 {index > 0 ? " · " : null}
-                <TextLink variant="muted" render={stat.link}>
+                <TextLink variant="muted" className="whitespace-nowrap" render={stat.link}>
                   {stat.label}
                 </TextLink>
               </Fragment>

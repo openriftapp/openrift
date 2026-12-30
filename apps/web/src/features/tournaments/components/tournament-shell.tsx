@@ -57,7 +57,11 @@ export function TournamentReportFrame({
             className="shrink-0"
           />
           {live ? (
-            <Badge variant="success" className="shrink-0" title={m.tournaments_report_live_title()}>
+            <Badge
+              variant="success"
+              className="ml-1.5 shrink-0"
+              title={m.tournaments_report_live_title()}
+            >
               <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-current" />
               {m.tournaments_report_live()}
             </Badge>

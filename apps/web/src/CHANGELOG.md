@@ -5,6 +5,9 @@
 ### Other
 
 - feat(App): **Scan cards into a store's list** — the people who run a store scan a stack with a phone and add it to the cards for sale in one step, with one condition for the whole stack.
+- fix(Groups): **Group header on phones** — a long group name wraps next to the Manage button, where the two used to overlap, and the text keeps its distance from the right edge.
+- fix(App): **Readable notes on phones** — the button in a dismissible note sits below the text, where it used to squeeze the text into a narrow column.
+- fix(App): **Tidier pages on phones** — the groups page fits the screen, names no longer collapse or disappear in event standings, loans and deck checks, and member rows, settings and the API page use the full width.
 
 ## 2026-12-29
 

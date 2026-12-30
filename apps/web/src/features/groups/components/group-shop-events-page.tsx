@@ -29,7 +29,7 @@ export function GroupShopEventsPage() {
               className={buttonVariants({ variant: "ghost" })}
             >
               <SettingsIcon className="size-4" />
-              {m.groups_shops_manage()}
+              <span className="max-sm:sr-only">{m.groups_shops_manage()}</span>
             </Link>
           ) : null}
         </>
