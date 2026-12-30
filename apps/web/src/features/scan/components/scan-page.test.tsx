@@ -19,6 +19,7 @@ const {
   scanner: { start: vi.fn(), stop: vi.fn(), active: false },
   layout: { current: "boxed" as "boxed" | "portrait" | "landscape" },
   route: {
+    store: undefined as string | undefined,
     cameraScreen: false,
     navigate: vi.fn(),
     back: vi.fn(),
@@ -49,6 +50,10 @@ const {
 }));
 
 vi.mock("@tanstack/react-router", () => ({
+  getRouteApi: () => ({
+    useSearch: (opts: { select: (search: { store?: string }) => unknown }) =>
+      opts.select({ store: route.store }),
+  }),
   Link: ({
     children,
     to,
@@ -78,6 +83,7 @@ vi.mock("@tanstack/react-router", () => ({
 
 vi.mock("@/hooks/use-session", () => ({
   useUserId: () => userId.current,
+  useRequiredUserId: () => userId.current,
   useSession: () => ({ data: null }),
 }));
 vi.mock("@/features/collections/hooks/use-collections", () => ({ useCollections }));
@@ -206,6 +212,7 @@ function renderPage() {
 
 describe("ScanPage", () => {
   beforeEach(() => {
+    route.store = undefined;
     resetSession();
     useCollections.mockClear();
     addAll.mockClear();
@@ -240,6 +247,32 @@ describe("ScanPage", () => {
       "/login?redirect=/scan",
     );
     expect(useScanSessionStore.getState().rows.size).toBe(1);
+  });
+
+  it("keeps the store when a visitor has to sign in first", () => {
+    userId.current = null;
+    route.store = "bandle-cards";
+    useScanSessionStore.getState().add(stubPrinting({ printingId: "p-1" }));
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: /add 1 card to cards for sale/iu }));
+
+    expect(screen.getByRole("link", { name: /sign in/iu })).toHaveAttribute(
+      "href",
+      "/login?redirect=/scan?store=bandle-cards",
+    );
+  });
+
+  it("asks for the condition before cards go to a store, and touches no collection", () => {
+    userId.current = "user-1";
+    route.store = "bandle-cards";
+    useScanSessionStore.getState().add(stubPrinting({ printingId: "p-1" }));
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: /add 1 card to cards for sale/iu }));
+
+    expect(screen.getByRole("dialog", { name: /add the scanned cards/iu })).toBeInTheDocument();
+    expect(addAll).not.toHaveBeenCalled();
   });
 
   it("reads the signed-in user's collections", () => {
@@ -401,7 +434,11 @@ describe("ScanPage camera screen", () => {
     act(() => stage.current?.chrome.props.onStop());
 
     expect(route.back).not.toHaveBeenCalled();
-    expect(route.navigate).toHaveBeenCalledWith({ to: "/scan", replace: true });
+    expect(route.navigate).toHaveBeenCalledWith({
+      to: "/scan",
+      search: { store: undefined },
+      replace: true,
+    });
   });
 
   it("stops the camera when a navigation leaves the camera screen", () => {

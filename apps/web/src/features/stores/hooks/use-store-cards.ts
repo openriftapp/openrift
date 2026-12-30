@@ -39,6 +39,7 @@ interface ImportSellingInput {
   slug: string;
   mode: StoreImportMode;
   expected?: StoreImportResult;
+  batchId?: string;
   lines: SellLine[];
 }
 
@@ -178,8 +179,8 @@ export function useSellCard(options?: { inlineError?: boolean }) {
   return useStoreCardsMutation((data: SellInput) => sellFn({ data }), options);
 }
 
-export function useImportSelling() {
-  return useStoreCardsMutation((data: ImportSellingInput) => importSellingFn({ data }));
+export function useImportSelling(options?: { inlineError?: boolean }) {
+  return useStoreCardsMutation((data: ImportSellingInput) => importSellingFn({ data }), options);
 }
 
 export function useImportBuying() {

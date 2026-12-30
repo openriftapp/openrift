@@ -7,6 +7,7 @@ type ScanJournalPayload =
   | { type: "scan"; printingId: string }
   | { type: "add-start"; batchId: string; collectionId: string; jobs: number }
   | { type: "add-settled"; batchId: string; confirmed: number; failed: number }
+  | { type: "store-add"; batchId: string; cards: number }
   | { type: "clear"; cards: number }
   | { type: "undo-add"; batchId: string; copies: number }
   | { type: "restore"; cards: number; pending: string | null }

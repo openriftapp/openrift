@@ -188,7 +188,7 @@ async function resetCollectionsInTransaction(
   const pruneCandidateIds = await trxRepos.lists.listIdsWithEntries(userId);
 
   // Log disposal events while the copy FKs still resolve (same shape as
-  // disposeCopies; collection_events.copy_id goes SET NULL on delete).
+  // disposeCopies).
   for (const batch of chunk(copies, RESET_BATCH_SIZE)) {
     await logEvents(
       trxRepos,

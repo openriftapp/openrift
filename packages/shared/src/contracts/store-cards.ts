@@ -158,6 +158,8 @@ export const storeCardsContract = {
         mode: importModeSchema,
         /** What the preview promised; the upload is refused when it no longer holds. */
         expected: importResultSchema.optional(),
+        /** Sent again after a lost answer, it adds nothing twice. Only with the mode `add`. */
+        batchId: z.uuid().optional(),
         lines: z
           .array(
             z.object({

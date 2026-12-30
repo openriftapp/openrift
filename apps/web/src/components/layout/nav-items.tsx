@@ -393,9 +393,12 @@ export function badgeAriaLabel(badge: keyof NavBadgeCounts, count: number): stri
 
 export function SignInRequiredDialog({
   featureKey,
+  redirect,
   onOpenChange,
 }: {
   featureKey: LockedFeatureKey | null;
+  /** Where to go after signing in, when it is not the feature's own page. */
+  redirect?: string;
   onOpenChange: (open: boolean) => void;
 }) {
   const feature = featureKey ? lockedFeatures()[featureKey] : null;
@@ -418,7 +421,7 @@ export function SignInRequiredDialog({
           <DialogFooter>
             <SignedOutAuthButtons
               source="nav-gate"
-              redirect={feature.to}
+              redirect={redirect ?? feature.to}
               className="contents"
               signUpLabel={m.common_sign_up()}
               onNavigate={() => onOpenChange(false)}

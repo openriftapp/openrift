@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { z } from "zod/mini";
 
 import { NotFoundFallback } from "@/components/error-message";
 import { PagePending } from "@/components/page-pending";
@@ -6,8 +7,15 @@ import { catalogQueryOptions, ensureCatalogComplete } from "@/features/cards/lib
 import { loadCollection } from "@/features/collections/lib/collection-load";
 import { sessionQueryOptions } from "@/lib/auth-session";
 import { requireFeature } from "@/lib/feature-flags";
+import { lenient } from "@/lib/lenient-param";
 import { privateSeoHead, seoHead } from "@/lib/seo";
+import { notFoundOnSentinel } from "@/lib/server-fns/api-error";
 import { getSiteUrl } from "@/lib/site-config";
+
+const scanSearchSchema = z.object({
+  /** The store whose sell list the cards go to. */
+  store: lenient(z.string().check(z.minLength(1), z.maxLength(100))),
+});
 
 interface ScanLoaderData {
   served: true;
@@ -17,8 +25,19 @@ export const Route = createFileRoute("/_app/scan")({
   // false: the camera stream and the collection live queries exist only in the browser.
   ssr: false,
   staticData: { hideFooter: true },
+  validateSearch: scanSearchSchema,
+  loaderDeps: ({ search }) => ({ store: search.store }),
   beforeLoad: ({ context }) => requireFeature(context.queryClient, "scanner"),
-  loader: async ({ context }): Promise<ScanLoaderData> => {
+  loader: async ({ context, deps }): Promise<ScanLoaderData> => {
+    const loadStore = async (userId: string, slug: string) => {
+      const { storeCardsQueryOptions } = await import("@/features/stores/lib/store-cards-queries");
+      const { storePro } = await notFoundOnSentinel(
+        context.queryClient.query({ ...storeCardsQueryOptions(userId, slug), staleTime: 0 }),
+      );
+      if (storePro.status === "free") {
+        throw redirect({ to: "/stores/$slug/cards/edit", params: { slug } });
+      }
+    };
     const preloadCollections = async () => {
       const session = await context.queryClient.query({
         ...sessionQueryOptions(),
@@ -26,6 +45,9 @@ export const Route = createFileRoute("/_app/scan")({
       });
       if (!session?.user) {
         return;
+      }
+      if (deps.store !== undefined) {
+        await loadStore(session.user.id, deps.store);
       }
       const { getCollectionsCollection } =
         await import("@/features/collections/lib/collections-collection");

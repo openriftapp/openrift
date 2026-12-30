@@ -417,7 +417,6 @@ export async function disposeCopiesUnswept(
     })),
   );
 
-  // Hard-delete copies (collection_events.copy_id → SET NULL via FK)
   await trxRepos.copies.deleteBatchById(copies.map((row) => row.id));
 
   return copies.map((row) => row.printingId);

@@ -11304,8 +11304,38 @@
   "stores_cards_nothing_shown_manager": "你们的清单为空，或者小组成员和其他访客无法看到。两者都可在“编辑清单”中更改。",
   "stores_cards_languages_loading": "正在加载其他语言的卡牌…",
   "stores_cards_languages_failed": "部分语言的卡牌未能加载，此处未显示。",
-  "stores_pro_list_note": "{count}/{limit} 张。使用 Store Pro 时清单不限数量，还可上传文件。",
+  "stores_pro_list_note": "{count}/{limit} 张。使用 Store Pro 时清单不限数量，还可扫描卡牌和上传文件。",
   "stores_pro_trial_note": "你的店铺可免费使用 Store Pro 至 {day}。",
+  "stores_scan_title": "将扫描的卡牌加入清单",
+  "stores_scan_description": "品相适用于整叠卡牌。在你填写价格之前，玩家会看到“到店询问”。",
+  "stores_scan_submit": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "加入 {countFormatted} 张卡牌"
+      }
+    }
+  ],
+  "stores_scan_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "已将 {countFormatted} 张卡牌加入出售清单"
+      }
+    }
+  ],
+  "stores_scan_set_prices": "填写价格",
+  "stores_scan_local_note": "在你把卡牌加入清单之前，它们只保存在此设备上。",
   "stores_import_open": "上传文件",
   "stores_import_download": "下载清单",
   "stores_import_template": "下载模板",
@@ -11546,8 +11576,8 @@
   "help_stores_add_people_desc": "通过同事的 OpenRift 账号电子邮件地址添加他们。所有者和管理员可以编辑页面并管理店铺的赛事。只有所有者可以添加其他所有者。",
   "help_stores_add_groups_desc": "为你的玩家创建一个小组，或接手他们已在运营的小组。玩家从店铺页面加入，成员在小组内分享心愿单和交换清单。",
   "help_stores_add_cards_desc": "一份出售卡牌的清单和一份收购卡牌的清单，包含数量、品相和价格。你可以为每份清单选择谁能看到：仅你们自己、你们小组的成员或所有人。",
-  "help_stores_cards_note_title": "手动或用文件填写清单",
-  "help_stores_cards_note_p": "你可以逐张添加卡牌，或上传 CSV 文件，例如从自己的软件导出的文件。清单不与收银系统或网店连接，因此需要自行修改数量或上传新文件。",
+  "help_stores_cards_note_title": "手动、扫描或用文件填写清单",
+  "help_stores_cards_note_p": "你可以逐张添加卡牌、用手机扫描一叠卡牌，或上传 CSV 文件，例如从自己的软件导出的文件。清单不与收银系统或网店连接，因此需要自行修改数量或上传新文件。",
   "help_stores_platform_heading": "来自活动平台的内容",
   "help_stores_platform_p": "店铺的名称、地址和活动来自官方活动平台。在那里修改后，页面会在一天内更新。对于你自己添加的店铺，如需更改名称或地址，请联系我们。"
 }

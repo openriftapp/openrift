@@ -17,12 +17,12 @@ import { DialogForm } from "@/components/ui/dialog-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { QuantityStepperField } from "@/components/ui/quantity-stepper";
-import { SELECT_NONE, SimpleSelect } from "@/components/ui/simple-select";
+import { SimpleSelect } from "@/components/ui/simple-select";
 import { ImportPrintingLabel } from "@/features/cards/components/printing-label";
 import { PrintingThumbnail } from "@/features/cards/components/printing-option-content";
+import { StoreConditionField } from "@/features/stores/components/store-condition-field";
 import { useBuyCard, useSellCard } from "@/features/stores/hooks/use-store-cards";
 import { parsePriceInput } from "@/features/stores/lib/price-input";
-import { useConditionList } from "@/hooks/use-enums";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 import { m } from "@/paraglide/messages.js";
 
@@ -36,8 +36,7 @@ interface AddDialogProps {
 
 export function SellCardDialog({ slug, printing, currency, maxQuantity, onClose }: AddDialogProps) {
   const sell = useSellCard({ inlineError: true });
-  const conditions = useConditionList();
-  const [condition, setCondition] = useState<string>(SELECT_NONE);
+  const [condition, setCondition] = useState<string | null>(null);
   return (
     <CardDialog
       title={m.stores_cards_sell_title()}
@@ -52,24 +51,12 @@ export function SellCardDialog({ slug, printing, currency, maxQuantity, onClose 
           slug,
           printingId: printing.printingId,
           quantity,
-          condition: condition === SELECT_NONE ? null : condition,
+          condition,
           priceCents,
         })
       }
     >
-      <Field>
-        <FieldLabel htmlFor="store-card-condition">{m.stores_cards_condition()}</FieldLabel>
-        <SimpleSelect
-          id="store-card-condition"
-          items={[
-            { value: SELECT_NONE, label: m.stores_cards_condition_none() },
-            ...conditions.map(({ slug: value, label }) => ({ value, label })),
-          ]}
-          value={condition}
-          onChange={setCondition}
-          className="w-full"
-        />
-      </Field>
+      <StoreConditionField value={condition} onChange={setCondition} />
     </CardDialog>
   );
 }

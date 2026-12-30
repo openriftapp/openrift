@@ -19,7 +19,7 @@ interface ScanViewfinderProps {
   unavailable: boolean;
   cameraAvailable: boolean | null;
   engineProgress: DownloadProgress;
-  showPhoneHint: boolean;
+  phonePath: string | null;
   onStart: () => void;
 }
 
@@ -37,7 +37,7 @@ export function ScanViewfinder({
   unavailable,
   cameraAvailable,
   engineProgress,
-  showPhoneHint,
+  phonePath,
   onStart,
 }: ScanViewfinderProps) {
   return (
@@ -61,7 +61,7 @@ export function ScanViewfinder({
           ready={ready}
           cameraAvailable={cameraAvailable}
           engineProgress={engineProgress}
-          showPhoneHint={showPhoneHint}
+          phonePath={phonePath}
           immersive={immersive}
           shutter={shutter}
           onStart={onStart}

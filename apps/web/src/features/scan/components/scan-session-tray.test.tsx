@@ -18,9 +18,9 @@ const { owned } = vi.hoisted(() => ({
 
 vi.mock("@/features/collections/hooks/use-owned-count", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  useOwnedCountsForPrintings: (printingIds: readonly string[]) => {
+  useOwnedCountsForPrintings: (printingIds: readonly string[], enabled: boolean) => {
     const all = owned.current;
-    if (!all) {
+    if (!all || !enabled) {
       return { data: undefined };
     }
     const allTotals = Object.fromEntries(
@@ -61,12 +61,14 @@ const resetSession = createStoreResetter(useScanSessionStore);
 function renderTray({
   compact = false,
   expanded = false,
-  onSignInToAdd,
+  forStore = false,
+  onAddDirect,
   prices,
 }: {
   compact?: boolean;
   expanded?: boolean;
-  onSignInToAdd?: () => void;
+  forStore?: boolean;
+  onAddDirect?: () => void;
   prices?: Record<string, Record<string, number>>;
 } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -87,9 +89,11 @@ function renderTray({
           printingsByCard={printingsByCardId([english, german])}
           collections={[]}
           destination={null}
+          destinationName="a collection"
+          forStore={forStore}
           adding={false}
           failedCount={0}
-          onSignInToAdd={onSignInToAdd}
+          onAddDirect={onAddDirect}
           compact={compact}
           resumed={false}
           onAddOne={vi.fn()}
@@ -118,6 +122,15 @@ describe("ScanSessionTray", () => {
     owned.current = undefined;
   });
   afterEach(resetSession);
+
+  it("leaves the viewer's own cards out for a store", () => {
+    owned.current = { totals: {}, total: 0, allTotals: { "p-en": 2 }, allTotal: 2 };
+    useScanSessionStore.getState().add(german);
+    renderTray({ forStore: true, onAddDirect: vi.fn() });
+
+    expect(screen.queryByText("2 owned")).toBeNull();
+    expect(screen.getByText(/until you add them to your list/u)).toBeInTheDocument();
+  });
 
   it("does not call a card new when another printing of it is owned", () => {
     owned.current = { totals: {}, total: 0, allTotals: { "p-en": 2 }, allTotal: 2 };
@@ -173,13 +186,13 @@ describe("ScanSessionTray", () => {
   });
 
   it("asks a signed-out visitor to sign in when they add the scanned cards", () => {
-    const onSignInToAdd = vi.fn();
+    const onAddDirect = vi.fn();
     useScanSessionStore.getState().add(english);
-    renderTray({ onSignInToAdd });
+    renderTray({ onAddDirect });
 
     fireEvent.click(screen.getByRole("button", { name: /add 1 card to a collection/iu }));
 
-    expect(onSignInToAdd).toHaveBeenCalledOnce();
+    expect(onAddDirect).toHaveBeenCalledOnce();
     expect(screen.queryByRole("button", { name: /pick another collection/iu })).toBeNull();
   });
 

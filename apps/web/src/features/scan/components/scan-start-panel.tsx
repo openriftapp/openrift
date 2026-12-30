@@ -61,7 +61,8 @@ function ScanLoading({ engineProgress }: ScanLoadingProps) {
 interface ScanStartPanelProps extends ScanLoadingProps {
   ready: boolean;
   cameraAvailable: boolean | null;
-  showPhoneHint: boolean;
+  /** Path the QR code opens on the phone; null shows no code. */
+  phonePath: string | null;
   immersive: boolean;
   shutter: boolean;
   onStart: () => void;
@@ -70,7 +71,7 @@ interface ScanStartPanelProps extends ScanLoadingProps {
 export function ScanStartPanel({
   ready,
   cameraAvailable,
-  showPhoneHint,
+  phonePath,
   immersive,
   shutter,
   onStart,
@@ -117,9 +118,9 @@ export function ScanStartPanel({
 
       {/* The tray lives in this browser's local storage; the QR code does
           not carry the scanning session to the phone. */}
-      {showPhoneHint && (
+      {phonePath !== null && (
         <div className="absolute bottom-3 left-3 flex max-w-64 items-center gap-3 rounded-lg bg-white/5 p-2 text-left">
-          <QrCode value={`${getSiteUrl()}/scan`} size={64} label={m.scan_phone_qr_label()} />
+          <QrCode value={`${getSiteUrl()}${phonePath}`} size={64} label={m.scan_phone_qr_label()} />
           <span className="min-w-0">
             <span className="block font-medium">{m.scan_phone_title()}</span>
             <span className="block text-xs text-white/60">{m.scan_phone_description()}</span>

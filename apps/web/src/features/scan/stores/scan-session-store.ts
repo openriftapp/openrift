@@ -19,11 +19,19 @@ export interface ScanPendingAdd {
   jobs: { id: string; printingId: string }[];
 }
 
+/** A stack that was sent to a store's list and has no answer yet. */
+export interface ScanPendingStoreAdd {
+  id: string;
+  slug: string;
+  rows: PersistedScanRow[];
+}
+
 interface PersistedScanSession {
   rows: PersistedScanRow[];
   scans: number;
   lastScanAt: number | null;
   pending: ScanPendingAdd | null;
+  pendingStore: ScanPendingStoreAdd | null;
 }
 
 interface RestoredScanSession {
@@ -38,6 +46,7 @@ interface ScanSessionState {
   restored: PersistedScanSession | null;
   resumed: RestoredScanSession | null;
   pending: ScanPendingAdd | null;
+  pendingStore: ScanPendingStoreAdd | null;
   add: (printing: Printing) => void;
   remove: (printingId: string) => void;
   move: (fromPrintingId: string, to: Printing) => void;
@@ -46,6 +55,7 @@ interface ScanSessionState {
   clear: () => ScanSessionRow[];
   setPending: (pending: ScanPendingAdd) => void;
   clearPending: () => void;
+  setPendingStore: (pendingStore: ScanPendingStoreAdd | null) => void;
   restore: (lookupPrinting: (printingId: string) => Printing | undefined) => void;
   dismissResumed: () => void;
   reset: () => void;
@@ -81,7 +91,13 @@ function toPersisted(state: ScanSessionState): PersistedScanSession {
     }
     rows.push({ printingId: sideKey(row.printing), count: row.count });
   }
-  return { rows, scans: state.scans, lastScanAt: state.lastScanAt, pending: state.pending };
+  return {
+    rows,
+    scans: state.scans,
+    lastScanAt: state.lastScanAt,
+    pending: state.pending,
+    pendingStore: state.pendingStore,
+  };
 }
 
 function readPersistedPending(value: unknown): ScanPendingAdd | null {
@@ -112,6 +128,22 @@ function readPersistedPending(value: unknown): ScanPendingAdd | null {
   return { batchId: pending.batchId, collectionId: pending.collectionId, jobs };
 }
 
+function readPersistedPendingStore(value: unknown): ScanPendingStoreAdd | null {
+  if (typeof value !== "object" || value === null) {
+    return null;
+  }
+  const pending = value as Record<string, unknown>;
+  if (
+    typeof pending.id !== "string" ||
+    typeof pending.slug !== "string" ||
+    !Array.isArray(pending.rows)
+  ) {
+    return null;
+  }
+  const rows = pending.rows.map((row) => readPersistedRow(row)).filter((row) => row !== null);
+  return rows.length === 0 ? null : { id: pending.id, slug: pending.slug, rows };
+}
+
 export const useScanSessionStore = create<ScanSessionState>()(
   persist(
     (set, get) => ({
@@ -121,6 +153,7 @@ export const useScanSessionStore = create<ScanSessionState>()(
       restored: null,
       resumed: null,
       pending: null,
+      pendingStore: null,
 
       add: (printing) =>
         set((state) => {
@@ -206,13 +239,15 @@ export const useScanSessionStore = create<ScanSessionState>()(
 
       clear: () => {
         const cleared = [...get().rows.values()];
-        set({ rows: new Map(), resumed: null, pending: null });
+        set({ rows: new Map(), resumed: null, pending: null, pendingStore: null });
         return cleared;
       },
 
       setPending: (pending) => set({ pending }),
 
       clearPending: () => set({ pending: null }),
+
+      setPendingStore: (pendingStore) => set({ pendingStore }),
 
       restore: (lookupPrinting) => {
         const payload = get().restored;
@@ -243,6 +278,7 @@ export const useScanSessionStore = create<ScanSessionState>()(
             lastScanAt: state.lastScanAt ?? payload.lastScanAt,
             restored: null,
             pending: state.pending ?? payload.pending,
+            pendingStore: state.pendingStore ?? payload.pendingStore,
           };
         });
         set({ resumed: cards === 0 ? null : { cards, lastScanAt: payload.lastScanAt } });
@@ -258,6 +294,7 @@ export const useScanSessionStore = create<ScanSessionState>()(
           restored: null,
           resumed: null,
           pending: null,
+          pendingStore: null,
         }),
     }),
     {
@@ -275,7 +312,8 @@ export const useScanSessionStore = create<ScanSessionState>()(
           }
         }
         const pending = readPersistedPending(raw.pending);
-        if (rows.length === 0 && pending === null) {
+        const pendingStore = readPersistedPendingStore(raw.pendingStore);
+        if (rows.length === 0 && pending === null && pendingStore === null) {
           return current;
         }
         return {
@@ -285,6 +323,7 @@ export const useScanSessionStore = create<ScanSessionState>()(
             scans: typeof raw.scans === "number" ? raw.scans : rows.length,
             lastScanAt: typeof raw.lastScanAt === "number" ? raw.lastScanAt : null,
             pending,
+            pendingStore,
           },
         };
       },

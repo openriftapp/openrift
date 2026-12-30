@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30
+
+### Other
+
+- feat(App): **Scan cards into a store's list** — the people who run a store scan a stack with a phone and add it to the cards for sale in one step, with one condition for the whole stack.
+
 ## 2026-12-29
 
 ### Highlights

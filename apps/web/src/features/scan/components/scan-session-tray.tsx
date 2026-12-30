@@ -70,10 +70,14 @@ interface ScanSessionTrayProps {
   printingsByCard: ReadonlyMap<string, Printing[]>;
   collections: CollectionResponse[];
   destination: CollectionResponse | null;
+  destinationName: string;
   adding: boolean;
   failedCount: number;
-  onSignInToAdd?: () => void;
+  /** One button without a choice of collection. */
+  onAddDirect?: () => void;
   compact: boolean;
+  /** Leaves out what the viewer personally owns and wants. */
+  forStore?: boolean;
   resumed: boolean;
   notice?: ReactNode;
   onAddOne: (row: ScanSessionRow) => void;
@@ -90,10 +94,12 @@ export function ScanSessionTray({
   printingsByCard,
   collections,
   destination,
+  destinationName,
   adding,
   failedCount,
-  onSignInToAdd,
+  onAddDirect,
   compact,
+  forStore = false,
   resumed,
   notice,
   onAddOne,
@@ -121,13 +127,13 @@ export function ScanSessionTray({
   const hydrated = useHydrated();
   const marketplace = useDisplayStore((state) => state.marketplaceOrder[0]);
   const { data: prices } = useQuery(pricesQueryOptions);
-  const wish = useWishEntries(true);
+  const wish = useWishEntries(!forStore);
   const cardPrintings = newestFirst.flatMap(
     (row) => printingsByCard.get(row.printing.cardId) ?? [row.printing],
   );
   const { data: owned } = useOwnedCountsForPrintings(
     cardPrintings.map((printing) => printing.printingId),
-    hydrated,
+    hydrated && !forStore,
   );
   const ownedByCard = owned ? ownedTotalsByCard(cardPrintings, owned.allTotals) : null;
   const formatValue = formatterForMarketplace(marketplace);
@@ -154,12 +160,14 @@ export function ScanSessionTray({
     <TrayFooter
       collections={collections}
       destination={destination}
+      destinationName={destinationName}
+      forStore={forStore}
       count={summary.cards}
       adding={adding}
       failedCount={failedCount}
       compact={peek}
       onAddAll={onAddAll}
-      onSignInToAdd={onSignInToAdd}
+      onAddDirect={onAddDirect}
     />
   );
 
@@ -281,25 +289,29 @@ export function ScanSessionTray({
 interface TrayFooterProps {
   collections: CollectionResponse[];
   destination: CollectionResponse | null;
+  destinationName: string;
   count: number;
   adding: boolean;
   failedCount: number;
   compact: boolean;
+  forStore: boolean;
   onAddAll: (collectionId: string) => void;
-  onSignInToAdd?: () => void;
+  /** One button without a choice of collection. */
+  onAddDirect?: () => void;
 }
 
 function TrayFooter({
   collections,
   destination,
+  destinationName,
   count,
   adding,
   failedCount,
   compact,
+  forStore,
   onAddAll,
-  onSignInToAdd,
+  onAddDirect,
 }: TrayFooterProps) {
-  const destinationName = destination?.name ?? m.scan_a_collection();
   const cards = cardWord(count);
   let label = m.scan_tray_add_count({ count, cards, destination: destinationName });
   if (count === 0) {
@@ -311,17 +323,19 @@ function TrayFooter({
   }
   const disabled = adding || count === 0 || destination === null;
   const note = !compact && (
-    <p className="text-muted-foreground text-sm">{m.scan_tray_local_note()}</p>
+    <p className="text-muted-foreground text-sm">
+      {forStore ? m.stores_scan_local_note() : m.scan_tray_local_note()}
+    </p>
   );
 
-  if (onSignInToAdd) {
+  if (onAddDirect) {
     return (
       <div className={cn("flex shrink-0 flex-col gap-2 pt-2", !compact && "mt-auto")}>
         <Button
           variant={count === 0 ? "outline" : "default"}
           className="w-full min-w-0"
           disabled={count === 0}
-          onClick={onSignInToAdd}
+          onClick={onAddDirect}
         >
           <FolderPlusIcon />
           <span className="truncate">{label}</span>

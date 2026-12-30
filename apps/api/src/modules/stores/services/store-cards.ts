@@ -94,14 +94,18 @@ async function addForSale(
   repos: Repos,
   account: StoreAccount,
   lines: readonly SellLine[],
+  firstCopyId?: string,
 ): Promise<void> {
-  const units = lines.flatMap((line) => Array.from({ length: line.quantity }, () => line));
+  const units = lines
+    .flatMap((line) => Array.from({ length: line.quantity }, () => line))
+    .map((line, index) => ({ ...line, id: index === 0 ? firstCopyId : undefined }));
   for (const batch of chunk(units, COPIES_PER_STATEMENT)) {
     const copies = await addCopies(
       repos,
       (run) => run(repos),
       account.userId,
-      batch.map(({ printingId, condition }) => ({
+      batch.map(({ id, printingId, condition }) => ({
+        id,
         printingId,
         condition,
         collectionId: account.stockCollectionId,
@@ -219,6 +223,7 @@ export async function importSelling(
   mode: StoreImportMode,
   lines: readonly SellLine[],
   expected?: StoreImportResult,
+  batchId?: string,
 ): Promise<StoreImportResult> {
   const wanted = mergeSellLines(lines);
   if (wanted.reduce((sum, line) => sum + line.quantity, 0) > STORE_IMPORT_COPIES_MAX) {
@@ -226,6 +231,18 @@ export async function importSelling(
   }
   return await transact(async (repos) => {
     await repos.storeAccounts.lockStore(account.storeId);
+    // The first copy of a batch carries the batch's id.
+    if (
+      mode === "add" &&
+      batchId !== undefined &&
+      (await repos.storeAccounts.wasEverListed(account, batchId))
+    ) {
+      return {
+        added: wanted.reduce((sum, line) => sum + line.quantity, 0),
+        changed: 0,
+        removed: 0,
+      };
+    }
     await assertPrintingsExist(
       repos,
       wanted.map((line) => line.printingId),
@@ -259,7 +276,7 @@ export async function importSelling(
       await disposeCopiesInTransaction(repos, account.userId, copyIds, consentedTradeCancels());
     }
     await repos.storeAccounts.repriceCopies(account, plan.reprice);
-    await addForSale(repos, account, plan.add);
+    await addForSale(repos, account, plan.add, mode === "add" ? batchId : undefined);
     return result;
   });
 }

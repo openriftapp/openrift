@@ -11304,8 +11304,38 @@
   "stores_cards_nothing_shown_manager": "목록이 비어 있거나, 그룹 멤버와 다른 방문자가 볼 수 없게 되어 있습니다. '목록 편집'에서 바꿀 수 있습니다.",
   "stores_cards_languages_loading": "다른 언어의 카드를 불러오는 중…",
   "stores_cards_languages_failed": "일부 언어의 카드를 불러오지 못해 여기에 표시되지 않습니다.",
-  "stores_pro_list_note": "{limit}장 중 {count}장. Store Pro에서는 목록에 제한이 없고 파일을 업로드할 수 있습니다.",
+  "stores_pro_list_note": "{limit}장 중 {count}장. Store Pro에서는 목록에 제한이 없고 카드를 스캔하거나 파일을 업로드할 수 있습니다.",
   "stores_pro_trial_note": "매장에서 {day}까지 Store Pro를 무료로 사용할 수 있습니다.",
+  "stores_scan_title": "스캔한 카드를 목록에 추가",
+  "stores_scan_description": "상태는 스캔한 카드 전체에 적용됩니다. 가격을 입력하기 전까지 플레이어에게는 \"매장에 문의\"로 표시됩니다.",
+  "stores_scan_submit": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "카드 {countFormatted}장 추가"
+      }
+    }
+  ],
+  "stores_scan_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "판매 중인 카드에 {countFormatted}장을 추가했습니다"
+      }
+    }
+  ],
+  "stores_scan_set_prices": "가격 입력",
+  "stores_scan_local_note": "카드는 목록에 추가하기 전까지 이 기기에만 남아 있습니다.",
   "stores_import_open": "파일 업로드",
   "stores_import_download": "목록 다운로드",
   "stores_import_template": "양식 다운로드",
@@ -11546,8 +11576,8 @@
   "help_stores_add_people_desc": "동료를 OpenRift 계정의 이메일 주소로 추가하세요. 소유자와 관리자는 페이지를 편집하고 매장의 대회를 운영합니다. 소유자만 다른 소유자를 추가할 수 있습니다.",
   "help_stores_add_groups_desc": "플레이어를 위한 그룹을 만들거나 플레이어가 이미 운영 중인 그룹을 넘겨받으세요. 플레이어는 매장 페이지에서 가입하고, 멤버는 그룹 안에서 위시리스트와 교환 목록를 공유합니다.",
   "help_stores_add_cards_desc": "판매하는 카드 목록과 매입하는 카드 목록을 수량, 상태, 가격과 함께 관리합니다. 목록마다 볼 수 있는 사람을 정합니다. 매장만, 매장 그룹의 멤버, 또는 누구나 중에서 고를 수 있습니다.",
-  "help_stores_cards_note_title": "목록은 직접 또는 파일로 채웁니다",
-  "help_stores_cards_note_p": "카드를 한 장씩 추가하거나 CSV 파일을 업로드할 수 있습니다. 사용 중인 프로그램에서 내보낸 파일도 됩니다. 목록은 계산대나 온라인 쇼핑몰과 연결되지 않으므로 수량을 직접 바꾸거나 새 파일을 업로드하세요.",
+  "help_stores_cards_note_title": "목록은 직접 입력, 스캔 또는 파일로 채웁니다",
+  "help_stores_cards_note_p": "카드를 한 장씩 추가하거나, 휴대폰으로 여러 장을 스캔하거나, CSV 파일을 업로드할 수 있습니다. 사용 중인 프로그램에서 내보낸 파일도 됩니다. 목록은 계산대나 온라인 쇼핑몰과 연결되지 않으므로 수량을 직접 바꾸거나 새 파일을 업로드하세요.",
   "help_stores_platform_heading": "이벤트 플랫폼에서 가져오는 정보",
   "help_stores_platform_p": "매장의 이름, 주소, 이벤트는 공식 이벤트 플랫폼에서 가져옵니다. 그곳에서 수정하면 하루 안에 페이지에 반영됩니다. 직접 추가한 매장의 이름이나 주소를 바꾸려면 저희에게 연락해 주세요."
 }

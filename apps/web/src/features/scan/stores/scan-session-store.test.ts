@@ -291,6 +291,7 @@ describe("useScanSessionStore", () => {
           scans: 1,
           lastScanAt: 42,
           pending: null,
+          pendingStore: null,
         },
       });
       state().reset();
@@ -372,6 +373,7 @@ describe("useScanSessionStore", () => {
           scans: 3,
           lastScanAt: 123,
           pending: null,
+          pendingStore: null,
         };
         useScanSessionStore.setState({ restored: staged });
         const partialize = useScanSessionStore.persist.getOptions().partialize;
@@ -409,6 +411,7 @@ describe("useScanSessionStore", () => {
           scans: 3,
           lastScanAt: 42,
           pending: null,
+          pendingStore: null,
         });
         expect(merged?.rows.size).toBe(0);
       });
@@ -484,6 +487,23 @@ describe("useScanSessionStore", () => {
         expect(merged?.restored?.pending?.batchId).toBe("batch-1");
       });
 
+      it("stages an unanswered store batch, and drops a malformed one", () => {
+        const merge = useScanSessionStore.persist.getOptions().merge;
+        const pendingStore = {
+          id: "batch-1",
+          slug: "bandle-cards",
+          rows: [{ printingId: "p1", count: 2 }],
+        };
+        const rows = [{ printingId: "p1", count: 2 }];
+
+        expect(merge?.({ rows, pendingStore }, state()).restored?.pendingStore).toEqual(
+          pendingStore,
+        );
+        expect(
+          merge?.({ rows, pendingStore: { id: "batch-1", rows } }, state()).restored?.pendingStore,
+        ).toBeNull();
+      });
+
       it("stages nothing when there are neither rows nor pending jobs", () => {
         const merge = useScanSessionStore.persist.getOptions().merge;
         const current = state();
@@ -539,6 +559,7 @@ describe("useScanSessionStore", () => {
             scans: 5,
             lastScanAt: 42,
             pending: null,
+            pendingStore: null,
           },
         });
 
@@ -564,6 +585,7 @@ describe("useScanSessionStore", () => {
             scans: 3,
             lastScanAt: null,
             pending: null,
+            pendingStore: null,
           },
         });
 
@@ -584,6 +606,7 @@ describe("useScanSessionStore", () => {
             scans: 1,
             lastScanAt: 42,
             pending: null,
+            pendingStore: null,
           },
         });
 
@@ -601,6 +624,7 @@ describe("useScanSessionStore", () => {
             rows: [{ printingId: "p1", count: 1 }],
             scans: 1,
             lastScanAt: 42,
+            pendingStore: null,
             pending: {
               batchId: "batch-1",
               collectionId: "col-1",
@@ -630,6 +654,7 @@ describe("useScanSessionStore", () => {
             scans: 1,
             lastScanAt: 42,
             pending: null,
+            pendingStore: null,
           },
         });
         state().restore(() => undefined);
@@ -645,6 +670,7 @@ describe("useScanSessionStore", () => {
             scans: 1,
             lastScanAt: 42,
             pending: null,
+            pendingStore: null,
           },
         });
         state().restore(lookupFrom([stubPrinting({ printingId: "p1" })]));

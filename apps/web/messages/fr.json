@@ -11311,8 +11311,40 @@
   "stores_cards_nothing_shown_manager": "Vos listes sont vides, ou les membres de vos groupes et les autres visiteurs ne peuvent pas les voir. Les deux se changent dans « Modifier les listes ».",
   "stores_cards_languages_loading": "Chargement des cartes dans d'autres langues…",
   "stores_cards_languages_failed": "Les cartes de certaines langues n'ont pas pu être chargées et manquent ici.",
-  "stores_pro_list_note": "{count} cartes sur {limit}. Avec Store Pro, la liste est illimitée et vous pouvez importer des fichiers.",
+  "stores_pro_list_note": "{count} cartes sur {limit}. Avec Store Pro, la liste est illimitée et vous pouvez scanner des cartes et importer des fichiers.",
   "stores_pro_trial_note": "Votre boutique bénéficie gratuitement de Store Pro jusqu'au {day}.",
+  "stores_scan_title": "Ajouter les cartes scannées à votre liste",
+  "stores_scan_description": "L'état s'applique à toute la pile. Les joueurs voient « Demander en boutique » jusqu'à ce que vous saisissiez un prix.",
+  "stores_scan_submit": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ajouter une carte",
+        "countPlural=*": "Ajouter {countFormatted} cartes"
+      }
+    }
+  ],
+  "stores_scan_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Une carte ajoutée à vos cartes en vente",
+        "countPlural=*": "{countFormatted} cartes ajoutées à vos cartes en vente"
+      }
+    }
+  ],
+  "stores_scan_set_prices": "Saisir les prix",
+  "stores_scan_local_note": "Les cartes restent sur cet appareil jusqu'à ce que vous les ajoutiez à votre liste.",
   "stores_import_open": "Importer un fichier",
   "stores_import_download": "Télécharger la liste",
   "stores_import_template": "Télécharger le modèle",
@@ -11553,8 +11585,8 @@
   "help_stores_add_people_desc": "Ajoutez vos collègues avec l'adresse e-mail de leur compte OpenRift. Les propriétaires et les gestionnaires modifient la page et gèrent les tournois de la boutique. Seul un propriétaire peut ajouter un autre propriétaire.",
   "help_stores_add_groups_desc": "Créez un groupe pour vos joueurs ou reprenez un groupe qu'ils animent déjà. Les joueurs le rejoignent depuis la page de la boutique, et les membres y partagent leurs listes de souhaits et d'échange.",
   "help_stores_add_cards_desc": "Une liste des cartes que vous vendez et une liste des cartes que vous achetez, avec quantité, état et prix. Pour chaque liste, vous choisissez qui la voit : vous uniquement, les membres de vos groupes ou tout le monde.",
-  "help_stores_cards_note_title": "Vous remplissez les listes à la main ou avec un fichier",
-  "help_stores_cards_note_p": "Vous ajoutez des cartes une par une ou importez un fichier CSV, par exemple un export de votre logiciel. Les listes ne sont reliées ni à une caisse ni à une boutique en ligne : vous modifiez vous-même les quantités ou importez un nouveau fichier.",
+  "help_stores_cards_note_title": "Vous remplissez les listes à la main, en scannant ou avec un fichier",
+  "help_stores_cards_note_p": "Vous ajoutez des cartes une par une, scannez une pile avec votre téléphone ou importez un fichier CSV, par exemple un export de votre logiciel. Les listes ne sont reliées ni à une caisse ni à une boutique en ligne : vous modifiez vous-même les quantités ou importez un nouveau fichier.",
   "help_stores_platform_heading": "Ce qui vient des plateformes d'événements",
   "help_stores_platform_p": "Le nom, l'adresse et les événements de la boutique viennent des plateformes d'événements officielles. Modifiez-les là-bas et la page suit dans la journée. Pour une boutique que vous avez ajoutée vous-même, écrivez-nous pour changer le nom ou l'adresse."
 }

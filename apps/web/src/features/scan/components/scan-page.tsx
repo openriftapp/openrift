@@ -2,7 +2,7 @@ import { legendDisplayName } from "@openrift/shared/card-name";
 import { getOrientation } from "@openrift/shared/card-orientation";
 import type { CollectionResponse } from "@openrift/shared/types/api/collection";
 import type { Printing } from "@openrift/shared/types/catalog";
-import { useMatch, useNavigate, useRouter } from "@tanstack/react-router";
+import { getRouteApi, useMatch, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -34,6 +34,7 @@ import { useScanLayout } from "@/features/scan/hooks/use-scan-layout";
 import { useScanServing } from "@/features/scan/hooks/use-scan-serving";
 import { useScanSessionRestore } from "@/features/scan/hooks/use-scan-session-restore";
 import { useScanSwap } from "@/features/scan/hooks/use-scan-swap";
+import { useStoreScan } from "@/features/scan/hooks/use-store-scan";
 import { ghostConfidence } from "@/features/scan/lib/scan-confidence";
 import { playLockTick } from "@/features/scan/lib/scan-feedback";
 import { guideRectIn, snapshotVideoRect } from "@/features/scan/lib/scan-flight";
@@ -56,6 +57,7 @@ import { videoLayoutBox } from "@/features/scan/lib/scan-zoom";
 import { useScanPrefsStore } from "@/features/scan/stores/scan-prefs-store";
 import type { ScanSessionRow } from "@/features/scan/stores/scan-session-store";
 import { useScanSessionStore } from "@/features/scan/stores/scan-session-store";
+import { StoreScanDialog } from "@/features/stores/components/store-scan-dialog";
 import { useCoarsePointer } from "@/hooks/use-coarse-pointer";
 import { useEffectiveLanguageOrder } from "@/hooks/use-effective-language-order";
 import { useLanguageLabels, useLanguageList } from "@/hooks/use-enums";
@@ -67,6 +69,8 @@ function recordScanned(printing: Printing): void {
   useScanSessionStore.getState().add(printing);
   appendScanJournal({ type: "scan", printingId: printing.printingId });
 }
+
+const routeApi = getRouteApi("/_app/scan");
 
 const NO_COLLECTIONS: CollectionResponse[] = [];
 
@@ -80,24 +84,27 @@ declare module "@tanstack/react-router" {
 
 export function ScanPage() {
   const userId = useUserId();
+  const storeSlug = routeApi.useSearch({ select: (search) => search.store });
   return userId ? (
-    <SignedInScanPage />
+    <SignedInScanPage storeSlug={storeSlug} />
   ) : (
-    <ScanPageBody collections={NO_COLLECTIONS} signedIn={false} />
+    <ScanPageBody collections={NO_COLLECTIONS} signedIn={false} storeSlug={storeSlug} />
   );
 }
 
-function SignedInScanPage() {
+function SignedInScanPage({ storeSlug }: { storeSlug?: string }) {
   const { data: collections } = useCollections();
-  return <ScanPageBody collections={collections} signedIn />;
+  return <ScanPageBody collections={collections} signedIn storeSlug={storeSlug} />;
 }
 
 function ScanPageBody({
   collections,
   signedIn,
+  storeSlug,
 }: {
   collections: CollectionResponse[];
   signedIn: boolean;
+  storeSlug?: string;
 }) {
   const { allPrintings } = useCards();
   const [signInOpen, setSignInOpen] = useState(false);
@@ -160,6 +167,15 @@ function ScanPageBody({
   const flightSeqRef = useRef(0);
 
   const [detailOpen, setDetailOpen] = useState(false);
+  const {
+    batch: storeBatch,
+    open: openStoreDialog,
+    send: sendStoreBatch,
+    fail: failStoreBatch,
+    finish: finishStoreBatch,
+    close: closeStoreDialog,
+  } = useStoreScan(storeSlug);
+  const isHeld = detailOpen || storeBatch !== null;
 
   /**
    * Decoration only: a missing video, unmeasurable box, or tainted canvas
@@ -198,8 +214,8 @@ function ScanPageBody({
   }
 
   function handleLock(lock: Pick<LockedCard, "key" | "artKey" | "resolved">) {
-    // With auto-scan, a card left in the guide would keep counting while the detail is open.
-    if (detailOpen) {
+    // With auto-scan, a card left in the guide would keep counting behind the dialog.
+    if (isHeld) {
       return;
     }
     if (!index) {
@@ -226,7 +242,7 @@ function ScanPageBody({
   }
 
   function handleBoardRead(cards: BoardReadCard[]) {
-    if (detailOpen || !index || !bank) {
+    if (isHeld || !index || !bank) {
       return;
     }
     const { artKeys } = bank;
@@ -313,8 +329,8 @@ function ScanPageBody({
   if (settings.mode !== mode) {
     setSettings((previous) => ({ ...previous, mode }));
   }
-  if (settings.paused !== detailOpen) {
-    setSettings((previous) => ({ ...previous, paused: detailOpen }));
+  if (settings.paused !== isHeld) {
+    setSettings((previous) => ({ ...previous, paused: isHeld }));
   }
 
   function addSearchedPrinting(printing: Printing) {
@@ -396,6 +412,10 @@ function ScanPageBody({
       setSignInOpen(true);
       return;
     }
+    if (storeSlug !== undefined) {
+      openStoreDialog();
+      return;
+    }
     if (destination) {
       void addAll(destination.id);
     }
@@ -440,6 +460,7 @@ function ScanPageBody({
     if (immersive && !cameraScreen) {
       void navigate({
         to: CAMERA_PATH,
+        search: { store: storeSlug },
         state: (previous) => ({ ...previous, scanCameraEntry: true }),
       });
     }
@@ -453,7 +474,7 @@ function ScanPageBody({
     if (router.latestLocation.state.scanCameraEntry === true) {
       router.history.back();
     } else {
-      void navigate({ to: "/scan", replace: true });
+      void navigate({ to: "/scan", search: { store: storeSlug }, replace: true });
     }
   }
   function handleCapture() {
@@ -463,6 +484,14 @@ function ScanPageBody({
   const coarsePointer = useCoarsePointer();
   const phoneHandoff = layout === "boxed" && !coarsePointer;
   const trayAnchorRef = useRef<HTMLDivElement>(null);
+
+  const isDirectAdd = !signedIn || storeSlug !== undefined;
+  const destinationName =
+    storeSlug === undefined
+      ? (destination?.name ?? m.scan_a_collection())
+      : m.stores_cards_selling();
+  const scanPath =
+    storeSlug === undefined ? "/scan" : `/scan?store=${encodeURIComponent(storeSlug)}`;
 
   const settingsProps = {
     languageItems,
@@ -483,8 +512,10 @@ function ScanPageBody({
       collections={collections}
       destination={destination}
       adding={adding}
-      failedCount={signedIn ? failedCount : 0}
-      onSignInToAdd={signedIn ? undefined : () => setSignInOpen(true)}
+      destinationName={destinationName}
+      failedCount={isDirectAdd ? 0 : failedCount}
+      onAddDirect={isDirectAdd ? handleAddAllToDestination : undefined}
+      forStore={storeSlug !== undefined}
       compact={immersive && layout === "portrait"}
       resumed={resumeNotice !== null}
       notice={
@@ -492,7 +523,7 @@ function ScanPageBody({
           <ScanResumeCallout
             cards={resumeNotice.cards}
             when={resumeNotice.when}
-            destinationName={destination?.name ?? m.scan_a_collection()}
+            destinationName={destinationName}
             adding={adding}
             onAddAll={handleAddAllToDestination}
             onDiscard={handleClear}
@@ -533,7 +564,7 @@ function ScanPageBody({
             unavailable={unavailable}
             cameraAvailable={cameraAvailable}
             engineProgress={engineProgress}
-            showPhoneHint={phoneHandoff}
+            phonePath={phoneHandoff ? scanPath : null}
             onStart={handleStart}
           />
         }
@@ -608,6 +639,16 @@ function ScanPageBody({
         }}
         onClear={handleClearNow}
       />
+      {storeSlug !== undefined && storeBatch !== null && (
+        <StoreScanDialog
+          slug={storeSlug}
+          batch={storeBatch}
+          onSend={sendStoreBatch}
+          onFail={failStoreBatch}
+          onAdded={finishStoreBatch}
+          onClose={closeStoreDialog}
+        />
+      )}
       {signedIn ? (
         <TakeWishlistFollowUpDialog
           printing={followUp?.printing ?? null}
@@ -622,6 +663,7 @@ function ScanPageBody({
       ) : (
         <SignInRequiredDialog
           featureKey={signInOpen ? "scan" : null}
+          redirect={scanPath}
           onOpenChange={setSignInOpen}
         />
       )}

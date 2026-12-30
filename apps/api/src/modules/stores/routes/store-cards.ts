@@ -136,6 +136,7 @@ export const storeCardsRouter = {
         input.mode,
         input.lines,
         input.expected,
+        input.batchId,
       );
     },
   ),

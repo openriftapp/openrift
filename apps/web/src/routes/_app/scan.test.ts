@@ -25,7 +25,10 @@ vi.mock("@/features/cards/lib/catalog-queries", () => ({
 
 const { Route } = await import("./scan");
 
-type Hook = (ctx: { context: { queryClient: QueryClient } }) => Promise<unknown>;
+type Hook = (ctx: {
+  context: { queryClient: QueryClient };
+  deps: { store?: string };
+}) => Promise<unknown>;
 
 function clientFor({
   session,
@@ -48,11 +51,11 @@ function clientFor({
 }
 
 function runBeforeLoad(queryClient: QueryClient): Promise<unknown> {
-  return (Route.options.beforeLoad as unknown as Hook)({ context: { queryClient } });
+  return (Route.options.beforeLoad as unknown as Hook)({ context: { queryClient }, deps: {} });
 }
 
 function runLoader(queryClient: QueryClient): Promise<unknown> {
-  return (Route.options.loader as unknown as Hook)({ context: { queryClient } });
+  return (Route.options.loader as unknown as Hook)({ context: { queryClient }, deps: {} });
 }
 
 describe("/scan route", () => {

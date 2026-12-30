@@ -11318,8 +11318,40 @@
   "stores_cards_nothing_shown_manager": "Your lists are empty, or members of your groups and other visitors cannot see them. You can change both under Edit lists.",
   "stores_cards_languages_loading": "Loading cards in other languages…",
   "stores_cards_languages_failed": "Cards in some languages could not be loaded and are missing here.",
-  "stores_pro_list_note": "{count} of {limit} cards. With Store Pro a list has no limit, and you can upload files.",
+  "stores_pro_list_note": "{count} of {limit} cards. With Store Pro a list has no limit, and you can scan cards and upload files.",
   "stores_pro_trial_note": "Your store has Store Pro for free until {day}.",
+  "stores_scan_title": "Add the scanned cards to your list",
+  "stores_scan_description": "The condition applies to the whole stack. Players see \"Ask in store\" until you enter a price.",
+  "stores_scan_submit": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Add one card",
+        "countPlural=*": "Add {countFormatted} cards"
+      }
+    }
+  ],
+  "stores_scan_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "One card added to your cards for sale",
+        "countPlural=*": "{countFormatted} cards added to your cards for sale"
+      }
+    }
+  ],
+  "stores_scan_set_prices": "Enter prices",
+  "stores_scan_local_note": "The cards stay on this device until you add them to your list.",
   "stores_import_open": "Upload a file",
   "stores_import_download": "Download list",
   "stores_import_template": "Download template",
@@ -11560,8 +11592,8 @@
   "help_stores_add_people_desc": "Add colleagues by the email address of their OpenRift account. Owners and managers edit the page and run the store's tournaments. Only an owner can add another owner.",
   "help_stores_add_groups_desc": "Create a group for your players or take over one they already run. Players join from the store's page, and members share wishlists and tradelists inside the group.",
   "help_stores_add_cards_desc": "A list of the cards you sell and a list of the cards you buy, with quantity, condition and price. For each list you choose who sees it: only you, the members of your groups, or everyone.",
-  "help_stores_cards_note_title": "You fill the lists by hand or from a file",
-  "help_stores_cards_note_p": "You add single cards, or upload a CSV file, for example an export from your own software. The lists are not connected to a till or an online shop, so you change a quantity yourself or upload a fresh file.",
+  "help_stores_cards_note_title": "You fill the lists by hand, by scanning or from a file",
+  "help_stores_cards_note_p": "You add single cards, scan a stack with your phone, or upload a CSV file, for example an export from your own software. The lists are not connected to a till or an online shop, so you change a quantity yourself or upload a fresh file.",
   "help_stores_platform_heading": "What comes from the event platforms",
   "help_stores_platform_p": "The store's name, address and events come from the official event platforms. Change them there and the page follows within a day. For a store you added yourself, write to us to change the name or address."
 }

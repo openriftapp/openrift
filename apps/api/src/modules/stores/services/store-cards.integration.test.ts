@@ -197,6 +197,20 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
     expect(await repos.storeAccounts.buying(account)).toHaveLength(2);
   });
 
+  it("adds a batch once, however often it is sent", async () => {
+    await importSelling(transact, account, "replace", [item(1, 100)]);
+    const batchId = crypto.randomUUID();
+    const send = () => importSelling(transact, account, "add", [item(2, 100)], undefined, batchId);
+    expect(await send()).toEqual({ added: 2, changed: 0, removed: 0 });
+    expect(await send()).toEqual({ added: 2, changed: 0, removed: 0 });
+    expect(await selling()).toEqual([[3, 100]]);
+
+    await importSelling(transact, account, "replace", [item(1, 250)]);
+    await send();
+    expect(await selling()).toEqual([[1, 250]]);
+    await importSelling(transact, account, "replace", [item(1, 250), item(1, 300)]);
+  });
+
   it("stops at the free limit, but always lets a list shrink", async () => {
     await importSelling(transact, account, "replace", [item(3, 100)]);
     await expect(sellCard(transact, account, item(1, 100), 3)).rejects.toMatchObject({

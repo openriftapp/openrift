@@ -11304,8 +11304,38 @@
   "stores_cards_nothing_shown_manager": "你們的清單為空，或者社團成員和其他訪客無法看到。兩者都可在「編輯清單」中更改。",
   "stores_cards_languages_loading": "正在載入其他語言的卡牌…",
   "stores_cards_languages_failed": "部分語言的卡牌未能載入，此處未顯示。",
-  "stores_pro_list_note": "{count}/{limit} 張。使用 Store Pro 時清單不限數量，還可上傳檔案。",
+  "stores_pro_list_note": "{count}/{limit} 張。使用 Store Pro 時清單不限數量，還可掃描卡牌和上傳檔案。",
   "stores_pro_trial_note": "你的店家可免費使用 Store Pro 至 {day}。",
+  "stores_scan_title": "將掃描的卡牌加入清單",
+  "stores_scan_description": "品相適用於整疊卡牌。在你填寫價格之前，玩家會看到「到店詢問」。",
+  "stores_scan_submit": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "加入 {countFormatted} 張卡牌"
+      }
+    }
+  ],
+  "stores_scan_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "已將 {countFormatted} 張卡牌加入出售清單"
+      }
+    }
+  ],
+  "stores_scan_set_prices": "填寫價格",
+  "stores_scan_local_note": "在你把卡牌加入清單之前，它們只會留在這台裝置上。",
   "stores_import_open": "上傳檔案",
   "stores_import_download": "下載清單",
   "stores_import_template": "下載範本",
@@ -11546,8 +11576,8 @@
   "help_stores_add_people_desc": "透過同事的 OpenRift 帳號電子郵件地址加入他們。擁有者和管理員可以編輯頁面並管理店家的賽事。只有擁有者可以加入其他擁有者。",
   "help_stores_add_groups_desc": "為你的玩家建立一個社團，或接手他們已在經營的社團。玩家從店家頁面加入，成員在社團內分享願望清單和交換清單。",
   "help_stores_add_cards_desc": "一份出售卡牌的清單和一份收購卡牌的清單，包含數量、品相和價格。你可以為每份清單選擇誰能看到：僅你們自己、你們社團的成員或所有人。",
-  "help_stores_cards_note_title": "手動或用檔案填寫清單",
-  "help_stores_cards_note_p": "你可以逐張新增卡牌，或上傳 CSV 檔案，例如從自己的軟體匯出的檔案。清單不與收銀系統或網路商店連接，因此需要自行修改數量或上傳新檔案。",
+  "help_stores_cards_note_title": "手動、掃描或用檔案填寫清單",
+  "help_stores_cards_note_p": "你可以逐張新增卡牌、用手機掃描一疊卡牌，或上傳 CSV 檔案，例如從自己的軟體匯出的檔案。清單不與收銀系統或網路商店連接，因此需要自行修改數量或上傳新檔案。",
   "help_stores_platform_heading": "來自活動平台的內容",
   "help_stores_platform_p": "店家的名稱、地址和活動來自官方活動平台。在那裡修改後，頁面會在一天內更新。對於你自己新增的店家，如需更改名稱或地址，請聯絡我們。"
 }

@@ -148,6 +148,19 @@ export function storeAccountsRepo(db: Kysely<Database>) {
       return rows;
     },
 
+    /** Also true for a copy that has been sold or removed since. */
+    async wasEverListed(account: StoreAccount, copyId: string): Promise<boolean> {
+      const row = await db
+        .selectFrom("collectionEvents")
+        .select("id")
+        .where("copyId", "=", copyId)
+        .where("action", "=", "added")
+        .where("toCollectionId", "=", account.stockCollectionId)
+        .limit(1)
+        .executeTakeFirst();
+      return row !== undefined;
+    },
+
     async areForSale(account: StoreAccount, copyIds: readonly string[]): Promise<boolean> {
       const wanted = [...new Set(copyIds)];
       const rows = await db

@@ -15,7 +15,7 @@ import type {
 } from "@openrift/shared/types/api/store-cards";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { Link } from "@tanstack/react-router";
-import { DownloadIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { DownloadIcon, Trash2Icon, ScanLineIcon, UploadIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Suspense, useState } from "react";
 
@@ -53,6 +53,7 @@ import {
 import { parsePriceInput, priceInputText } from "@/features/stores/lib/price-input";
 import { buyingCsv, decimalSignOf, sellingCsv } from "@/features/stores/lib/store-list-csv";
 import { useConditionList } from "@/hooks/use-enums";
+import { useFeatureEnabled } from "@/hooks/use-feature-flags";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { downloadCsv } from "@/lib/download";
 import { cn, PAGE_WIDTH } from "@/lib/utils";
@@ -116,6 +117,7 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
   const [adding, setAdding] = useState<{ side: "sell" | "buy"; printing: Printing } | null>(null);
   const [importing, setImporting] = useState<StoreListSide | null>(null);
   const close = () => setAdding(null);
+  const canScan = useFeatureEnabled("scanner");
   const isFree = data.storePro.status === "free";
   const sellCount = data.selling.reduce((sum, row) => sum + row.copyIds.length, 0);
   const buyCount = data.buying.reduce((sum, row) => sum + row.quantity, 0);
@@ -141,6 +143,25 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
         count={sellCount}
         isFree={isFree}
         emptyText={m.stores_cards_selling_empty()}
+        scan={
+          canScan &&
+          (isFree ? (
+            <Button variant="outline" size="sm" disabled>
+              <ScanLineIcon />
+              {m.scan_top_bar_title()}
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link to="/scan" search={{ store: slug }} />}
+              nativeButton={false}
+            >
+              <ScanLineIcon />
+              {m.scan_top_bar_title()}
+            </Button>
+          ))
+        }
         audience={
           <VisibilitySelect slug={slug} list="selling" visibility={data.sellingVisibility} />
         }
@@ -269,6 +290,7 @@ function CardSection({
   emptyText,
   audience,
   search,
+  scan,
   onUpload,
   onDownload,
   canDownload,
@@ -281,6 +303,7 @@ function CardSection({
   emptyText: string;
   audience: ReactNode;
   search: ReactNode;
+  scan?: ReactNode;
   onUpload: () => void;
   onDownload: () => void;
   /** False until every language is loaded; the file would lack those cards. */
@@ -295,7 +318,8 @@ function CardSection({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {audience}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {scan}
           <Button variant="outline" size="sm" disabled={isFree} onClick={onUpload}>
             <UploadIcon />
             {m.stores_import_open()}

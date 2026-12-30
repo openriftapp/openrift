@@ -82,6 +82,8 @@ export function useScanAdd(collections: CollectionResponse[]): ScanAdd {
       useScanSessionStore.getState().clearPending();
     }
     if (confirmed.size > 0) {
+      // The cards went elsewhere, so an unanswered store batch no longer describes the list.
+      useScanSessionStore.getState().setPendingStore(null);
       useScanSessionStore.getState().dismissResumed();
     }
 
