@@ -54,6 +54,12 @@ const ARTICLES: { slug: string; title: string; description: string }[] = [
       "Set up a closed circle of friends to share wishlists and tradelists, pool cards into shared collections, and see who has what you want.",
   },
   {
+    slug: "stores",
+    title: "For stores",
+    description:
+      "Claim your store's page, add a logo, opening hours and links, run player groups, and list the cards you sell and buy.",
+  },
+  {
     slug: "deck-building",
     title: "Building Decks",
     description:
@@ -127,7 +133,10 @@ test.describe("help", () => {
       await page.goto("/help");
 
       for (const article of ARTICLES) {
-        const link = page.getByRole("link", { name: article.title });
+        const link = page
+          .getByRole("main")
+          .getByRole("link")
+          .filter({ has: page.getByText(article.title, { exact: true }) });
         await expect(link).toBeVisible();
         await expect(link).toHaveAttribute("href", `/help/${article.slug}`);
       }
