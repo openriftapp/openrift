@@ -63,7 +63,7 @@
     "@tanstack/devtools-vite": "0.8.8",
     "eslint-plugin-jsdoc": "65.10.4",
     "eslint-plugin-react-compiler": "19.1.0-rc.2",
-    "jscpd": "5.4.4",
+    "jscpd": "5.5.0",
     "knip": "6.59.0",
     "lcov-result-merger": "6.0.0",
     "lefthook": "2.3.3",
