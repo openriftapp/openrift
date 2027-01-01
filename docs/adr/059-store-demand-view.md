@@ -1,6 +1,6 @@
 ---
 status: proposed
-date: 2026-12-27
+date: 2026-12-30
 ---
 
 # ADR-059: Demand View for Store Groups
@@ -19,7 +19,7 @@ A list shared with a group is visible by name to every member. A group admin can
 - Store groups are small, and most wished cards are wanted by a single player.
 - Online stores should be able to use a group too. Their customers do not know each other and may not want to be visible to each other.
 - Riot's developer policy bans publishing or retaining aggregate play statistics. Counts of the lists in one store's group are local demand data.
-- A store acting on many cards at once must not reserve members' copies without their agreement.
+- A member must not hear from a store unless they asked to.
 
 ## Considered Options
 
@@ -31,7 +31,7 @@ A list shared with a group is visible by name to every member. A group admin can
 
 We implement option 1.
 
-**Player data.** Every wishlist and tradelist shared with a verified store group counts. The share dialog in such a group carries a notice that the store sees the counts, can open the list of members who offer a card, and can send them requests and offers. It also says who can open the shared list: all members, or store staff only. Members who share lists with a group before it is verified are told before the view opens there. Unsharing a list or leaving the group removes it from the counts.
+**Player data.** Every wishlist and tradelist shared with a verified store group counts. The share dialog in such a group carries a notice that the store sees the counts and can open the list of members who offer a card. It also says who can open the shared list: all members, or store staff only. Members who share lists with a group before it is verified are told before the view opens there. Unsharing a list or leaving the group removes it from the counts.
 
 **Member visibility.** A verified group has one setting for whether members see each other.
 
@@ -64,18 +64,18 @@ A second owner column on lists, collections and trades would avoid the special a
 
 **Acting on an offered card.** The view itself shows no player names. Each offered card has two actions:
 
-- "We buy this" puts the card on the store's wishlist, which is shared with the group. Members who offer the card see the match and can make an offer.
-- "See who offers it" lists the members who offer the card and links to their shared tradelists, where staff can send a trade request (ADR-019).
+- "We buy this" puts the card on the store's wishlist, which is shared with the group. Members who offer the card see the match on their tradelist and can send the store a request (ADR-019).
+- "See who offers it" lists the members who offer the card and links to their shared tradelists. Staff can read them and cannot send a request from there.
 
 **Acting on a wanted card.** "We have this" asks for the printing and the number of copies and puts them on the store's tradelist, which is shared with the group. Members who wish for the card see on their wishlist that the store has it, with a link to the store's product page where one exists. The link must point to the website confirmed with the store's claim. Tradelists hold only copies from a collection, so the action also adds the copies to one of the store account's collections.
 
-There is no "See who wants it". "We have this" reaches every member who wishes for the card and takes offers, so staff do not need the names to make an offer. Staff can still open shared wishlists by name.
+There is no "See who wants it". "We have this" reaches every member who wishes for the card, and each of them can send the store a request. Staff can still open shared wishlists by name.
 
 **Notifications.** The match on the wishlist is passive and stays as long as the list is shared. A digest of wishlist cards available at the store is opt-in per store. The daily match digest leaves store matches out unless the member has opted in for that store.
 
-**Opting out of offers.** Each membership in a store group has the switch "No offers from this store". It hides the store's matches on the member's wishlist, stops the digest, and refuses trade offers from the store for cards the member wants. The member stays in the group, and their lists stay shared and counted. Purchase requests for cards on the member's tradelist are not affected, because the member offers those cards.
+**Contact.** The member always starts it. Staff cannot send a member a trade request, an offer or a message, also not from the member's shared lists. The store account can only answer a request that a member sent. A store that could write to every member behind a count would turn a shared list into a mailing list.
 
-**Requests and offers from the store.** They always wait for the member's confirmation, whatever the member's automatic acceptance settings. Those settings are on by default, and an accepted trade reserves the copy.
+**Hiding the store.** Each membership in a store group has a switch that hides the store's matches on the member's wishlist and tradelist and stops the digest. The member stays in the group, and their lists stay shared and counted.
 
 **Staff lists.** The store account's lists are left out of both counts. Otherwise the store's buylist would appear as player demand and its own cards as player supply. A staff member's private lists count like any player's.
 
@@ -90,7 +90,8 @@ Option 2 gives clearer consent, but it adds a second sharing setting and leaves 
 - Good, because no demand history is retained.
 - Good, because an online store can use a group without showing its customers to each other.
 - Bad, because the view is not anonymous. With one sharer the counts are that person's list, and names are one click away. No text about the view may promise anonymity.
-- Bad, because a member cannot share a list with the group and keep it out of the store's counts. They can only turn off the store's offers.
+- Bad, because a member cannot share a list with the group and keep it out of the store's counts. They can only hide the store on their own lists.
+- Bad, because a store that sees who offers a card it needs has to wait for that member to send a request.
 - Bad, because member visibility affects every group page, match and notification that shows another member.
 - Bad, because "We have this" goes stale when the store sells the card elsewhere and does not take it off the tradelist.
 - Bad, because there is no trend, and a later one can only start when saving begins.
