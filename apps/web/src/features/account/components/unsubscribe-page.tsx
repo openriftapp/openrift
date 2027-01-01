@@ -17,6 +17,10 @@ const confirmUnsubscribeFn = createServerFn({ method: "POST" })
   .validator((token: string) => token)
   .handler(({ data }) => apiOrpcClient(unsubscribeContract).confirm({ token: data }));
 
+function turnBackOnHint(channel: string | null): string {
+  return channel === "storeStock" ? m.unsubscribe_store_stock_hint() : m.unsubscribe_profile_hint();
+}
+
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center p-3">
@@ -72,6 +76,7 @@ export function UnsubscribePage() {
       <Shell title={m.unsubscribe_done_title()}>
         <p className="text-muted-foreground text-sm">
           {m.unsubscribe_done_body({ channel: doneLabel ?? preview.channelLabel ?? "" })}
+          <span className="block">{turnBackOnHint(preview.channel)}</span>
         </p>
         <Link to="/" className={buttonVariants()}>
           {m.unsubscribe_go_home()}
@@ -85,6 +90,7 @@ export function UnsubscribePage() {
       <Shell title={m.unsubscribe_already_title()}>
         <p className="text-muted-foreground text-sm">
           {m.unsubscribe_already_body({ channel: preview.channelLabel ?? "" })}
+          <span className="block">{turnBackOnHint(preview.channel)}</span>
         </p>
         <Link to="/" className={buttonVariants()}>
           {m.unsubscribe_go_home()}
@@ -97,6 +103,7 @@ export function UnsubscribePage() {
     <Shell title={m.unsubscribe_confirm_title()}>
       <p className="text-muted-foreground text-sm">
         {m.unsubscribe_confirm_body({ channel: preview.channelLabel ?? "" })}
+        <span className="block">{turnBackOnHint(preview.channel)}</span>
       </p>
       {status === "error" && (
         <Alert variant="destructive">

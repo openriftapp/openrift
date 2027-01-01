@@ -160,6 +160,13 @@ const setStoreOnListsFn = createServerFn({ method: "POST" })
     await apiOrpcClient(friendGroupsContract, context.cookie).setStoreOnLists(data);
   });
 
+const setStoreStockEmailsFn = createServerFn({ method: "POST" })
+  .validator((input: { slug: string; userId: string; enabled: boolean }) => input)
+  .middleware([withCookies])
+  .handler(async ({ context, data }): Promise<void> => {
+    await apiOrpcClient(friendGroupsContract, context.cookie).setStoreStockEmails(data);
+  });
+
 const kickMemberFn = createServerFn({ method: "POST" })
   .validator((input: { slug: string; userId: string }) => input)
   .middleware([withCookies])
@@ -341,6 +348,14 @@ export function useUpdateGroupStoreOnLists() {
   return useMutationWithInvalidation<unknown, { slug: string; userId: string; show: boolean }>({
     mutationFn: (data) => setStoreOnListsFn({ data }),
     invalidates: () => [friendGroupsKeys.all(userId), STORES_ON_LISTS_KEY],
+  });
+}
+
+export function useUpdateGroupStoreStockEmails() {
+  const userId = useRequiredUserId();
+  return useMutationWithInvalidation<unknown, { slug: string; userId: string; enabled: boolean }>({
+    mutationFn: (data) => setStoreStockEmailsFn({ data }),
+    invalidates: () => [friendGroupsKeys.all(userId)],
   });
 }
 

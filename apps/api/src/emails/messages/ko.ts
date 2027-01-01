@@ -14,6 +14,7 @@ export const ko: EmailMessages = {
       groupApprovals: "그룹 환영 메일",
       submissionAccepted: "제출 관련 메일",
       storeRequests: "매장 요청 관련 메일",
+      storeStock: "내 그룹 매장의 새 카드 알림 메일",
       tradeRequests: "교환 요청 메일",
       tradeStatus: "교환 상태 메일",
       tradeMatches: "일일 매칭 요약",
@@ -228,4 +229,13 @@ export const ko: EmailMessages = {
     "매장에서 수락하기 전에는 아무것도 예약되지 않습니다. 요청은 7일 후 만료됩니다.",
   storeRequestButton: "요청에 답하기",
   storeRequestFooter: "OpenRift에서 매장을 관리하고 계시기 때문에 보내드리는 메일입니다.",
+  storeStockSubject: (storeName, moreStores) =>
+    moreStores === 0
+      ? `${storeName} 신규 입고: 위시리스트 카드`
+      : `${storeName} 외 ${moreStores}곳 신규 입고: 위시리스트 카드`,
+  storeStockHeading: "위시리스트 카드 신규 입고",
+  storeStockLead: (storeHtml) => `${storeHtml}에서 다음 카드를 새로 판매합니다.`,
+  storeStockNote: "매장이 요청을 수락하면 카드가 예약됩니다.",
+  storeStockButton: (storeName) => `${storeName} 카드 보기`,
+  storeStockFooter: "이 매장들의 새 카드 알림 메일을 신청하셨기 때문에 보내드리는 메일입니다.",
 };

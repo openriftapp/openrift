@@ -95,6 +95,14 @@ export interface StoreAccountsTable {
   createdAt: CreatedAt;
 }
 
+/** What a member of a store's groups chose about that store. No row means the defaults. */
+export interface StoreMemberChoicesTable {
+  userId: string;
+  storeId: string;
+  isShowingOnLists: Generated<boolean>;
+  isGettingStockEmails: Generated<boolean>;
+}
+
 /** How often a store's team used a paid feature on one day. */
 export interface StoreUsageTable {
   storeId: string;

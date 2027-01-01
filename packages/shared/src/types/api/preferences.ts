@@ -118,6 +118,7 @@ export type EmailNotificationChannel =
   | "metaSubmissions"
   | "storeClaims"
   | "storeRequests"
+  | "storeStock"
   | "groupJoinRequests"
   | "groupApprovals"
   | "submissionAccepted";
@@ -134,6 +135,7 @@ export const EMAIL_NOTIFICATION_CHANNEL_LABELS: Record<EmailNotificationChannel,
   metaSubmissions: "meta deck submission alerts",
   storeClaims: "store claim alerts",
   storeRequests: "emails about requests to your store",
+  storeStock: "emails about new cards at the stores of your groups",
   groupJoinRequests: "group join requests",
   groupApprovals: "group welcome emails",
   submissionAccepted: "emails about your reviewed submissions",
@@ -176,6 +178,11 @@ export function isStoreRequestEmailEnabled(
   prefs: EmailNotificationPreference | undefined,
 ): boolean {
   return prefs?.storeRequests !== false;
+}
+
+/** On unless switched off: the member opts in for each store, and this stops all of them at once. */
+export function isStoreStockEmailEnabled(prefs: EmailNotificationPreference | undefined): boolean {
+  return prefs?.storeStock !== false;
 }
 
 /** Default-on, unlike {@link isCardSubmissionEmailEnabled}: creating the group made you the addressee of the request. */

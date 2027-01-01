@@ -4,6 +4,7 @@ import type {
   FriendGroupListResponse,
   FriendGroupResponse,
 } from "@openrift/shared/types/api/friend-group";
+import { isStoreStockEmailEnabled } from "@openrift/shared/types/api/preferences";
 import { implement } from "@orpc/server";
 
 import { conflict } from "../../../errors.js";
@@ -28,6 +29,26 @@ import {
 import { hasRole, loadGroupBySlug, loadGroupForMember, requireRole } from "../lib/group-access.js";
 import { loadGroupStore, purgePageOfGroup } from "../services/group-store.js";
 import { requestToJoinGroup } from "../services/join-request.js";
+
+/** Null for a group without a store and for the store's own people, who have no choice to make. */
+async function storeChoicesOf(
+  repos: ApiContext["repos"],
+  storeId: string | null,
+  membership: { userId: string; isStoreStaff: boolean },
+): Promise<{ showsOnLists: boolean | null; getsStockEmails: boolean }> {
+  if (storeId === null || membership.isStoreStaff) {
+    return { showsOnLists: null, getsStockEmails: false };
+  }
+  const [choice, prefs] = await Promise.all([
+    repos.storeRequests.memberChoice(membership.userId, storeId),
+    repos.userPreferences.getByUserId(membership.userId),
+  ]);
+  return {
+    showsOnLists: choice.isShowingOnLists,
+    getsStockEmails:
+      choice.isGettingStockEmails && isStoreStockEmailEnabled(prefs?.data.emailNotifications),
+  };
+}
 
 async function rejectTakenSlug<T>(write: () => Promise<T>): Promise<T> {
   try {
@@ -107,6 +128,7 @@ export const friendGroupsCoreRouter = {
         viewerStatus: "pending",
         viewerRole: null,
         viewerShowsStoreOnLists: null,
+        viewerGetsStoreStockEmails: false,
         members: [],
         shares: [],
         collectionShares: [],
@@ -129,6 +151,7 @@ export const friendGroupsCoreRouter = {
       cardsTradedByMember,
       store,
       offeredTo,
+      storeChoices,
     ] = await Promise.all([
       friendGroups.listMembers(group.id),
       friendGroups.listSharesForGroup(group.id),
@@ -141,6 +164,7 @@ export const friendGroupsCoreRouter = {
       membership.role === "owner" && group.storeId === null
         ? context.repos.storeGroups.offeredTo(group.id, viewerId)
         : undefined,
+      storeChoicesOf(context.repos, group.storeId, membership),
     ]);
 
     // The materialized `entryCount` counts only manual rows, so rule-based lists
@@ -164,8 +188,8 @@ export const friendGroupsCoreRouter = {
       storeOffer: offeredTo === undefined ? null : { storeName: offeredTo },
       viewerStatus: "member",
       viewerRole: membership.role,
-      viewerShowsStoreOnLists:
-        group.storeId === null || membership.isStoreStaff ? null : membership.isShowingStoreOnLists,
+      viewerShowsStoreOnLists: storeChoices.showsOnLists,
+      viewerGetsStoreStockEmails: storeChoices.getsStockEmails,
       members: members.map((row) => toMember(row, contactsByUser.get(row.userId) ?? [])),
       shares: shares.map((row) =>
         toShare({ ...row, entryCount: expandedCounts.get(row.listId) ?? row.entryCount }),

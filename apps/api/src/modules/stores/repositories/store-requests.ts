@@ -1,7 +1,9 @@
+import type { DisplayLocale } from "@openrift/shared/types/api/preferences";
 import type { Kysely } from "kysely";
 import { sql } from "kysely";
 
 import type { Database } from "../../../db/tables.js";
+import { resolveDisplayLocale } from "../../../lib/display-locale.js";
 import type { StoreAccount } from "./store-accounts.js";
 import type { StorePageRow } from "./store-pages.js";
 
@@ -64,6 +66,23 @@ export type StoreOnListsRow = Pick<
   "id" | "slug" | "name" | "managedSince" | "proPaidUntil"
 >;
 
+export interface StoreMemberChoice {
+  isShowingOnLists: boolean;
+  isGettingStockEmails: boolean;
+}
+
+export interface StockNoticeRecipientRow {
+  userId: string;
+  email: string;
+  name: string | null;
+  displayLocale: DisplayLocale;
+  storeId: string;
+  storeSlug: string;
+  storeName: string;
+  managedSince: Date | null;
+  proPaidUntil: string | null;
+}
+
 export function storeRequestsRepo(db: Kysely<Database>) {
   return {
     memberGroups(storeId: string, userId: string): Promise<StoreGroupRef[]> {
@@ -84,21 +103,14 @@ export function storeRequestsRepo(db: Kysely<Database>) {
         .innerJoin("friendGroups as g", "g.id", "m.groupId")
         .innerJoin("stores as s", "s.id", "g.storeId")
         .innerJoin("storeAccounts as a", "a.storeId", "s.id")
+        .leftJoin("storeMemberChoices as c", (join) =>
+          join.onRef("c.storeId", "=", "s.id").onRef("c.userId", "=", "m.userId"),
+        )
         .select(["s.id", "s.slug", "s.name", "s.managedSince", "s.proPaidUntil"])
         .distinct()
         .where("m.userId", "=", userId)
         .where((eb) =>
-          eb.not(
-            eb.exists(
-              eb
-                .selectFrom("friendGroupMembers as off")
-                .innerJoin("friendGroups as og", "og.id", "off.groupId")
-                .select("off.groupId")
-                .whereRef("og.storeId", "=", "s.id")
-                .where("off.userId", "=", userId)
-                .where("off.isShowingStoreOnLists", "=", false),
-            ),
-          ),
+          eb.or([eb("c.isShowingOnLists", "is", null), eb("c.isShowingOnLists", "=", true)]),
         )
         .where("m.isStoreStaff", "=", false)
         .where("s.isHidden", "=", false)
@@ -106,6 +118,84 @@ export function storeRequestsRepo(db: Kysely<Database>) {
         .orderBy("s.name")
         .orderBy("s.id")
         .execute();
+    },
+
+    /** One row per member and store the member asked for emails about, staff and hidden stores left out. */
+    async stockNoticeRecipients(): Promise<StockNoticeRecipientRow[]> {
+      const rows = await db
+        .selectFrom("friendGroupMembers as m")
+        .innerJoin("friendGroups as g", "g.id", "m.groupId")
+        .innerJoin("stores as s", "s.id", "g.storeId")
+        .innerJoin("users as u", "u.id", "m.userId")
+        .innerJoin("storeMemberChoices as c", (join) =>
+          join.onRef("c.storeId", "=", "s.id").onRef("c.userId", "=", "m.userId"),
+        )
+        .leftJoin("userPreferences as up", "up.userId", "u.id")
+        .select([
+          "u.id as userId",
+          "u.email",
+          "u.name",
+          sql<string | null>`up.data ->> 'displayLocale'`.as("displayLocale"),
+          "s.id as storeId",
+          "s.slug as storeSlug",
+          "s.name as storeName",
+          "s.managedSince",
+          "s.proPaidUntil",
+        ])
+        .distinct()
+        .where("c.isGettingStockEmails", "=", true)
+        .where("c.isShowingOnLists", "=", true)
+        .where("m.isStoreStaff", "=", false)
+        .where("u.emailVerified", "=", true)
+        .where("s.isHidden", "=", false)
+        .where("s.orgId", "is not", null)
+        .where(
+          sql<boolean>`coalesce(up.data -> 'emailNotifications' ->> 'storeStock', 'true') <> 'false'`,
+        )
+        .orderBy("u.id")
+        .orderBy("s.name")
+        .orderBy("s.id")
+        .execute();
+      return rows.map((row) => ({
+        ...row,
+        displayLocale: resolveDisplayLocale(row.displayLocale),
+      }));
+    },
+
+    async memberChoice(userId: string, storeId: string): Promise<StoreMemberChoice> {
+      const row = await db
+        .selectFrom("storeMemberChoices")
+        .select(["isShowingOnLists", "isGettingStockEmails"])
+        .where("userId", "=", userId)
+        .where("storeId", "=", storeId)
+        .executeTakeFirst();
+      return row ?? { isShowingOnLists: true, isGettingStockEmails: false };
+    },
+
+    async setMemberChoice(
+      userId: string,
+      storeId: string,
+      choice: Partial<StoreMemberChoice>,
+    ): Promise<void> {
+      await db
+        .insertInto("storeMemberChoices")
+        .values({ userId, storeId, ...choice })
+        .onConflict((oc) => oc.columns(["userId", "storeId"]).doUpdateSet(choice))
+        .execute();
+    },
+
+    async stopStockEmailsOfOtherStores(userId: string, storeId: string): Promise<void> {
+      await db
+        .updateTable("storeMemberChoices")
+        .set({ isGettingStockEmails: false })
+        .where("userId", "=", userId)
+        .where("storeId", "<>", storeId)
+        .execute();
+    },
+
+    async conditionLabels(): Promise<Map<string, string>> {
+      const rows = await db.selectFrom("conditions").select(["slug", "label"]).execute();
+      return new Map(rows.map((row) => [row.slug, row.label]));
     },
 
     groupsSharedWithAccount(viewerId: string, accountUserId: string): Promise<StoreGroupRef[]> {

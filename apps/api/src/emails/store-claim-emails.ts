@@ -209,3 +209,66 @@ export function buildStoreRequestEmail(input: {
     }),
   };
 }
+
+export interface StoreStockEmailSection {
+  storeName: string;
+  url: string;
+  currency: string;
+  lines: readonly {
+    cardName: string | null;
+    quantity: number;
+    condition: string | null;
+    priceCents: number | null;
+  }[];
+}
+
+export function buildStoreStockEmail(input: {
+  locale: DisplayLocale;
+  recipientName: string | null;
+  stores: readonly StoreStockEmailSection[];
+  unsubscribeUrl: string;
+}): Email {
+  const messages = emailMessages(input.locale);
+  const [first] = input.stores;
+  const sectionHtml = (section: StoreStockEmailSection) => {
+    const price = new Intl.NumberFormat(input.locale, {
+      style: "currency",
+      currency: section.currency,
+    });
+    const items = section.lines.map((line) => {
+      const details = [
+        line.condition,
+        line.priceCents === null ? null : price.format(line.priceCents / 100),
+      ].filter((detail) => detail !== null);
+      const card = escapeHtml(
+        messages.quantityLabel(line.quantity, line.cardName ?? messages.aCard),
+      );
+      const suffix =
+        details.length === 0
+          ? ""
+          : ` <span style="color:${MUTED_TEXT};">${escapeHtml(details.join(" · "))}</span>`;
+      return `<li style="margin:0 0 4px;"><strong>${card}</strong>${suffix}</li>`;
+    });
+    return [
+      paragraph(messages.storeStockLead(`<strong>${escapeHtml(section.storeName)}</strong>`)),
+      `<ul style="margin:0 0 16px;padding-left:20px;">${items.join("")}</ul>`,
+      `<p style="margin:0 0 24px;">${emailButton(messages.storeStockButton(section.storeName), section.url)}</p>`,
+    ].join("\n");
+  };
+  return {
+    subject: messages.storeStockSubject(first?.storeName ?? "", input.stores.length - 1),
+    html: renderEmailLayout({
+      locale: input.locale,
+      heading: messages.storeStockHeading,
+      bodyHtml: [
+        paragraph(
+          messages.greeting(input.recipientName === null ? null : escapeHtml(input.recipientName)),
+        ),
+        ...input.stores.map((section) => sectionHtml(section)),
+        `<p style="margin:0;color:${MUTED_TEXT};">${messages.storeStockNote}</p>`,
+      ].join("\n"),
+      footerNote: messages.storeStockFooter,
+      unsubscribe: { url: input.unsubscribeUrl, label: messages.unsubscribeLabel("storeStock") },
+    }),
+  };
+}

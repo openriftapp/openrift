@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict YwcRwgEibvFipVe5Yan5X3pIeKaKMpajSDJIds3JSxXdOGSDdqpDrMu8jhlP1Hu
+\restrict dYDLDbDLC4bUJVUEh3HR8ZgRlvgqGfcALTnRk0xwJPAQc33zAczlvQNahHqrO6c
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -2651,7 +2651,6 @@ CREATE TABLE public.friend_group_members (
     is_auto_accepting_requests boolean DEFAULT true NOT NULL,
     is_store_staff boolean DEFAULT false NOT NULL,
     role_without_store text,
-    is_showing_store_on_lists boolean DEFAULT true NOT NULL,
     CONSTRAINT chk_friend_group_members_role CHECK ((role = ANY (ARRAY['owner'::text, 'admin'::text, 'member'::text]))),
     CONSTRAINT chk_friend_group_members_role_without_store CHECK ((role_without_store = ANY (ARRAY['admin'::text, 'member'::text]))),
     CONSTRAINT chk_friend_group_members_store_staff CHECK ((is_store_staff = (role_without_store IS NOT NULL)))
@@ -4719,6 +4718,18 @@ CREATE TABLE public.store_distinctions (
 
 
 --
+-- Name: store_member_choices; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.store_member_choices (
+    user_id text NOT NULL,
+    store_id uuid NOT NULL,
+    is_showing_on_lists boolean DEFAULT true NOT NULL,
+    is_getting_stock_emails boolean DEFAULT false NOT NULL
+);
+
+
+--
 -- Name: store_profiles; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6649,6 +6660,14 @@ ALTER TABLE ONLY public.store_distinctions
 
 
 --
+-- Name: store_member_choices pk_store_member_choices; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_member_choices
+    ADD CONSTRAINT pk_store_member_choices PRIMARY KEY (user_id, store_id);
+
+
+--
 -- Name: store_profiles pk_store_profiles; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8518,6 +8537,13 @@ CREATE INDEX idx_store_distinctions_created_by ON public.store_distinctions USIN
 --
 
 CREATE INDEX idx_store_distinctions_second_store ON public.store_distinctions USING btree (second_store_id);
+
+
+--
+-- Name: idx_store_member_choices_store; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_store_member_choices_store ON public.store_member_choices USING btree (store_id);
 
 
 --
@@ -12334,6 +12360,22 @@ ALTER TABLE ONLY public.store_distinctions
 
 
 --
+-- Name: store_member_choices fk_store_member_choices_store; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_member_choices
+    ADD CONSTRAINT fk_store_member_choices_store FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
+-- Name: store_member_choices fk_store_member_choices_user; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_member_choices
+    ADD CONSTRAINT fk_store_member_choices_user FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: store_profiles fk_store_profiles_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12729,5 +12771,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict YwcRwgEibvFipVe5Yan5X3pIeKaKMpajSDJIds3JSxXdOGSDdqpDrMu8jhlP1Hu
+\unrestrict dYDLDbDLC4bUJVUEh3HR8ZgRlvgqGfcALTnRk0xwJPAQc33zAczlvQNahHqrO6c
 

@@ -38,7 +38,6 @@ export interface FriendGroupMembersTable {
   joinedAt: ColumnType<Date, Date | undefined, Date>;
   isAutoAcceptingOffers: Generated<boolean>;
   isAutoAcceptingRequests: Generated<boolean>;
-  isShowingStoreOnLists: Generated<boolean>;
   /** The role comes from the store's organization; database triggers keep it in step. */
   isStoreStaff: Generated<boolean>;
   /** The role a store's person falls back to when they leave the store; null for everyone else. */

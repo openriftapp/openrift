@@ -15,6 +15,7 @@ export const de: EmailMessages = {
       groupApprovals: "Willkommens-E-Mails für Gruppen",
       submissionAccepted: "E-Mails zu deinen Beiträgen",
       storeRequests: "E-Mails zu Anfragen an deinen Laden",
+      storeStock: "E-Mails zu neuen Karten in den Läden deiner Gruppen",
       tradeRequests: "E-Mails zu Tauschanfragen",
       tradeStatus: "E-Mails zum Tauschstatus",
       tradeMatches: "Tägliche Treffer-Übersicht",
@@ -241,4 +242,14 @@ export const de: EmailMessages = {
     "Reserviert wird erst, wenn jemand aus dem Laden annimmt. Die Anfrage läuft nach 7 Tagen ab.",
   storeRequestButton: "Anfrage beantworten",
   storeRequestFooter: "Du erhältst diese E-Mail, weil du auf OpenRift einen Laden verwaltest.",
+  storeStockSubject: (storeName, moreStores) =>
+    moreStores === 0
+      ? `Neu bei ${storeName}: Karten von deinen Wunschlisten`
+      : `Neu bei ${storeName} und ${moreStores} weiteren: Karten von deinen Wunschlisten`,
+  storeStockHeading: "Neue Karten von deinen Wunschlisten",
+  storeStockLead: (storeHtml) => `${storeHtml} bietet diese Karten neu zum Verkauf an:`,
+  storeStockNote: "Eine Karte ist für dich reserviert, sobald der Laden deine Anfrage annimmt.",
+  storeStockButton: (storeName) => `Karten bei ${storeName} ansehen`,
+  storeStockFooter:
+    "Du erhältst diese E-Mail, weil du E-Mails zu neuen Karten in diesen Läden aktiviert hast.",
 };

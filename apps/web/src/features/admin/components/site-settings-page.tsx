@@ -67,6 +67,13 @@ const KNOWN_SETTINGS: KnownSetting[] = [
       "Trade-request emails, including requests to stores (ADR-030). Turn off to stop sending",
   },
   {
+    key: "store-stock-email",
+    scope: "api",
+    type: "boolean",
+    description:
+      "Emails to members about wished cards a store newly sells, sent with the daily match digest. Turn off to stop sending",
+  },
+  {
     key: "trade-match-digest",
     scope: "api",
     type: "boolean",

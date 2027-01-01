@@ -22,16 +22,16 @@ interface Matches {
 
 const NO_MATCHES: Matches = { cardIds: new Set(), printingIds: new Set() };
 
-type CardIdsOf = (printingId: string) => readonly string[];
+export type CardIdsOf = (printingId: string) => readonly string[];
 
-async function cardIdsOf(repos: Repos, printingIds: readonly string[]): Promise<CardIdsOf> {
+export async function cardIdsOf(repos: Repos, printingIds: readonly string[]): Promise<CardIdsOf> {
   const rows = await repos.lists.printingCardIds([...new Set(printingIds)]);
   const byId = new Map(rows.map((row) => [row.id, row.cardIds]));
   return (printingId) => byId.get(printingId) ?? [];
 }
 
 /** The viewer's own lists of one kind, rules included, whether they are shared or not. */
-async function loadViewerEntries(repos: Repos, userId: string, intent: "wish" | "trade") {
+export async function loadViewerEntries(repos: Repos, userId: string, intent: "wish" | "trade") {
   const lists = await repos.lists.listForUser(userId, intent);
   const entries: ListEntryRow[] = [];
   // One at a time: a player can have dozens of lists, and this runs on a page view.

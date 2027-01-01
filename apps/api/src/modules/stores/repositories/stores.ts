@@ -240,6 +240,12 @@ export function storesRepo(db: Kysely<Database>) {
         on conflict do nothing
       `.execute(db);
       await sql`
+        insert into store_member_choices (user_id, store_id, is_showing_on_lists, is_getting_stock_emails)
+        select user_id, ${intoId}::uuid, bool_and(is_showing_on_lists), bool_or(is_getting_stock_emails)
+          from store_member_choices where store_id = any (${mergedIds}::uuid[]) group by user_id
+        on conflict do nothing
+      `.execute(db);
+      await sql`
         insert into store_slug_redirects (slug, store_id)
         select slug, ${intoId}::uuid from stores where id = any (${mergedIds}::uuid[])
       `.execute(db);

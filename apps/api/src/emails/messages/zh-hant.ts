@@ -14,6 +14,7 @@ export const zhHant: EmailMessages = {
       groupApprovals: "社團歡迎郵件",
       submissionAccepted: "關於您的提交的郵件",
       storeRequests: "關於店家請求的郵件",
+      storeStock: "關於您所在群組的店家新上架卡牌的郵件",
       tradeRequests: "交換請求郵件",
       tradeStatus: "交換狀態郵件",
       tradeMatches: "每日配對摘要",
@@ -228,4 +229,13 @@ export const zhHant: EmailMessages = {
   storeRequestNote: "店家接受之前不會預留任何卡牌。請求將在 7 天後過期。",
   storeRequestButton: "回覆請求",
   storeRequestFooter: "您收到這封信是因為您在 OpenRift 上管理店家。",
+  storeStockSubject: (storeName, moreStores) =>
+    moreStores === 0
+      ? `${storeName} 新上架：您願望清單中的卡牌`
+      : `${storeName} 等 ${moreStores + 1} 間店家新上架：您願望清單中的卡牌`,
+  storeStockHeading: "願望清單中的卡牌新上架",
+  storeStockLead: (storeHtml) => `${storeHtml} 新上架了這些卡牌：`,
+  storeStockNote: "店家接受您的請求後，卡牌會為您保留。",
+  storeStockButton: (storeName) => `查看 ${storeName} 的卡牌`,
+  storeStockFooter: "您收到這封信是因為您開啟了這些店家的新卡牌郵件。",
 };

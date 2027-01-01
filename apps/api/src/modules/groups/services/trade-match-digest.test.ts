@@ -170,6 +170,45 @@ describe("runTradeMatchDigest", () => {
     expect(Number.isNaN(Date.parse(result.lastRunAt))).toBe(false);
   });
 
+  it("hands its window to the emails that share it, and survives their failure", async () => {
+    const first = runDeps();
+    const alongside = vi.fn(async (_since: Date, _until: Date) => ({
+      storeStock: { emailsSent: 3, failed: 0 },
+    }));
+    const result = await runTradeMatchDigest(first.deps, "run-1", undefined, alongside);
+
+    const [since, until] = alongside.mock.calls[0] ?? [];
+    expect(since).toEqual(new Date("2026-06-17T00:00:00.000Z"));
+    expect(until?.toISOString()).toBe(result.lastRunAt);
+    expect(result).toMatchObject({ emailsSent: 2, storeStock: { emailsSent: 3 } });
+
+    const second = runDeps();
+    const broken = (): Promise<{ storeStock: { emailsSent: number; failed: number } }> =>
+      Promise.reject(new Error("smtp down"));
+    const failing = await runTradeMatchDigest(second.deps, "run-2", undefined, broken);
+    expect(failing.emailsSent).toBe(2);
+  });
+
+  it("stores its watermark before the emails that share its window go out", async () => {
+    const { deps, jobRuns } = runDeps();
+    const stored: unknown[] = [];
+    await runTradeMatchDigest(deps, "run-1", undefined, async () => {
+      stored.push(...jobRuns.mergeResult.mock.calls);
+      return {};
+    });
+    expect(stored).toEqual([["run-1", { lastRunAt: expect.any(String) }]]);
+  });
+
+  it("counts a run that only sent or failed store emails as work done", () => {
+    const quiet = { recipients: 0, emailsSent: 0, matches: 0, failed: 0, matchesDropped: 0 };
+    expect(isTradeMatchDigestNoop(quiet)).toBe(true);
+    const withStock = (emailsSent: number, failed: number) =>
+      isTradeMatchDigestNoop({ ...quiet, storeStock: { emailsSent, failed } });
+    expect(withStock(0, 0)).toBe(true);
+    expect(withStock(1, 0)).toBe(false);
+    expect(withStock(0, 1)).toBe(false);
+  });
+
   it("mails the remaining recipients when one recipient's digest fails to build", async () => {
     let calls = 0;
     const { deps, jobRuns } = runDeps({

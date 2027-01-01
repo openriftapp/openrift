@@ -10,6 +10,7 @@ import {
   isMetaSubmissionEmailEnabled,
   isStoreClaimEmailEnabled,
   isStoreRequestEmailEnabled,
+  isStoreStockEmailEnabled,
   isSubmissionAcceptedEmailEnabled,
   isTradeMatchDigestEnabled,
   isTradeRequestEmailEnabled,
@@ -25,6 +26,7 @@ export interface EmailNotificationGates {
   metaSubmissions: boolean;
   storeClaims: boolean;
   storeRequests: boolean;
+  storeStock: boolean;
   groupJoinRequests: boolean;
   groupApprovals: boolean;
   submissionAccepted: boolean;
@@ -42,6 +44,7 @@ export function resolveEmailNotificationGates(
     metaSubmissions: isMetaSubmissionEmailEnabled(prefs),
     storeClaims: isStoreClaimEmailEnabled(prefs),
     storeRequests: isStoreRequestEmailEnabled(prefs),
+    storeStock: isStoreStockEmailEnabled(prefs),
     groupJoinRequests: isGroupJoinRequestEmailEnabled(prefs),
     groupApprovals: isGroupApprovalEmailEnabled(prefs),
     submissionAccepted: isSubmissionAcceptedEmailEnabled(prefs),

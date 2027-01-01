@@ -25,6 +25,7 @@ beforeEach(() => {
       metaSubmissions: false,
       storeClaims: false,
       storeRequests: true,
+      storeStock: true,
       groupJoinRequests: true,
       groupApprovals: true,
       submissionAccepted: true,

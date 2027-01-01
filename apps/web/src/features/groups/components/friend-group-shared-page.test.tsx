@@ -149,6 +149,7 @@ function makeDetail(overrides: Partial<FriendGroupDetailResponse> = {}): FriendG
     viewerStatus: "member",
     viewerRole: "member",
     viewerShowsStoreOnLists: null,
+    viewerGetsStoreStockEmails: false,
     members: [makeMember("viewer-1", "Viewer")],
     shares: [],
     collectionShares: [],

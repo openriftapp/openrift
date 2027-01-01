@@ -78,6 +78,7 @@ function makeDetail(
     viewerStatus: "member",
     viewerRole: "owner",
     viewerShowsStoreOnLists: null,
+    viewerGetsStoreStockEmails: false,
     members: [],
     shares: [],
     collectionShares: [],

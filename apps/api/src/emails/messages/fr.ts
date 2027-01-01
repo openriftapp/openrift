@@ -1,3 +1,5 @@
+import { countNoun } from "@openrift/shared/strings";
+
 import type { EmailMessages } from "./shared.js";
 import { joinParts, num } from "./shared.js";
 
@@ -15,6 +17,7 @@ export const fr: EmailMessages = {
       groupApprovals: "E-mails de bienvenue de groupe",
       submissionAccepted: "E-mails sur vos contributions",
       storeRequests: "E-mails sur les demandes adressées à votre boutique",
+      storeStock: "E-mails sur les nouvelles cartes des boutiques de vos groupes",
       tradeRequests: "E-mails de demande d'échange",
       tradeStatus: "E-mails de statut d'échange",
       tradeMatches: "Résumé quotidien des correspondances",
@@ -247,4 +250,14 @@ export const fr: EmailMessages = {
     "Rien n'est réservé tant que la boutique n'a pas accepté. La demande expire après 7 jours.",
   storeRequestButton: "Répondre à la demande",
   storeRequestFooter: "Vous recevez cet e-mail car vous gérez une boutique sur OpenRift.",
+  storeStockSubject: (storeName, moreStores) =>
+    moreStores === 0
+      ? `Nouveau chez ${storeName} : des cartes de vos listes de souhaits`
+      : `Nouveau chez ${storeName} et ${countNoun(moreStores, "autre")} : des cartes de vos listes de souhaits`,
+  storeStockHeading: "Nouvelles cartes de vos listes de souhaits",
+  storeStockLead: (storeHtml) => `${storeHtml} vient de mettre ces cartes en vente :`,
+  storeStockNote: "Une carte vous est réservée dès que la boutique accepte votre demande.",
+  storeStockButton: (storeName) => `Voir les cartes chez ${storeName}`,
+  storeStockFooter:
+    "Vous recevez cet e-mail car vous avez demandé à être prévenu des nouvelles cartes de ces boutiques.",
 };

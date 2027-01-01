@@ -12,7 +12,8 @@ type EmailUnsubscribeChannel =
   | "tradeStatus"
   | "tradeMatches"
   | "submissionAccepted"
-  | "storeRequests";
+  | "storeRequests"
+  | "storeStock";
 
 interface StatusCounts {
   reserved: number;
@@ -146,6 +147,12 @@ export interface EmailMessages {
   storeRequestNote: string;
   storeRequestButton: string;
   storeRequestFooter: string;
+  storeStockSubject: (storeName: string, moreStores: number) => string;
+  storeStockHeading: string;
+  storeStockLead: (storeHtml: string) => string;
+  storeStockNote: string;
+  storeStockButton: (storeName: string) => string;
+  storeStockFooter: string;
 }
 
 const numberFormats = new Map<DisplayLocale, Intl.NumberFormat>();

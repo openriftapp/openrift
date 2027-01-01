@@ -16,6 +16,7 @@ const VALID_CHANNELS: readonly EmailNotificationChannel[] = [
   "metaSubmissions",
   "storeClaims",
   "storeRequests",
+  "storeStock",
   "groupJoinRequests",
   "groupApprovals",
   "submissionAccepted",

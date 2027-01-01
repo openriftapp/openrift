@@ -313,6 +313,18 @@ export function listEntriesRepo(db: Kysely<Database>) {
         .execute();
     },
 
+    async entryCreatedAt(entryIds: readonly string[]): Promise<Map<string, Date>> {
+      if (entryIds.length === 0) {
+        return new Map();
+      }
+      const rows = await db
+        .selectFrom("listEntries")
+        .select(["id", "createdAt"])
+        .where("id", "in", [...entryIds])
+        .execute();
+      return new Map(rows.map((row) => [row.id, row.createdAt]));
+    },
+
     listsOwningEntries(
       entryIds: readonly string[],
       userId: string,

@@ -133,6 +133,7 @@ function makeDetail(
     viewerStatus: "member",
     viewerRole,
     viewerShowsStoreOnLists: null,
+    viewerGetsStoreStockEmails: false,
     members: [],
     shares: [],
     collectionShares: [],

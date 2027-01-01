@@ -62,6 +62,7 @@ import {
 import { rebuildScanBank } from "./modules/scan/services/scan-bank.js";
 import { isMatchStoresNoop, matchStores } from "./modules/stores/services/match-stores.js";
 import { flushStoreRequestEmails } from "./modules/stores/services/store-request-emails.js";
+import { sendStoreStockNotices } from "./modules/stores/services/store-stock-notice.js";
 import {
   extractWatermark,
   postChangelogToDiscord,
@@ -291,9 +292,15 @@ export function createJobDefinitions(deps: JobDefinitionDeps): AnyJobDefinition[
     defineJob(log, {
       kind: JOB_KIND.emailTradeMatchDigest,
       title: "Trade match digest",
-      description: "Emails each member the new trade matches found since the last digest.",
+      description:
+        "Emails each member the new trade matches found since the last digest, and the cards from their wishlists that stores newly sell.",
       suggestedSchedule: "0 8 * * *",
-      execute: (runId, jobLog) => runTradeMatchDigest({ ...emailDeps, repos, log: jobLog }, runId),
+      execute: (runId, jobLog) => {
+        const digestDeps = { ...emailDeps, repos, log: jobLog };
+        return runTradeMatchDigest(digestDeps, runId, undefined, async (since, until) => ({
+          storeStock: await sendStoreStockNotices(digestDeps, since, until),
+        }));
+      },
       classifyNoop: isTradeMatchDigestNoop,
     }),
     defineJob(log, {

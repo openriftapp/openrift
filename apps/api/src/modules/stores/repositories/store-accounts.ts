@@ -14,6 +14,14 @@ export type NewStoreAccount = Omit<
   "createdAt" | "sellingVisibility" | "buyingVisibility"
 >;
 
+export interface NewSellingRow {
+  printingId: string;
+  condition: string | null;
+  priceCents: number | null;
+  quantity: number;
+  listedAt: Date;
+}
+
 export interface SellingRow {
   printingId: string;
   condition: string | null;
@@ -120,6 +128,30 @@ export function storeAccountsRepo(db: Kysely<Database>) {
          where e.list_id = ${account.sellListId}::uuid ${unreserved}
          group by 1, 2, 3
          order by listed_at, cp.printing_id
+      `.execute(db);
+      return rows;
+    },
+
+    /**
+     * The lines first put up within `(since, until]` that still have a free copy. A line's age
+     * counts its reserved copies, so a copy added to a line that is spoken for is not a new line.
+     */
+    async sellingListedBetween(
+      account: StoreAccount,
+      since: Date,
+      until: Date,
+    ): Promise<NewSellingRow[]> {
+      const { rows } = await sql<NewSellingRow>`
+        select cp.printing_id, cp.condition, e.price_absolute_cents as price_cents,
+               (count(*) filter (where p.copy_id is null))::int as quantity,
+               min(e.created_at) as listed_at
+          from list_entries e join copies cp on cp.id = e.copy_id
+          left join (select distinct copy_id from card_trade_copies) p on p.copy_id = cp.id
+         where e.list_id = ${account.sellListId}::uuid
+         group by 1, 2, 3
+        having min(e.created_at) > ${since} and min(e.created_at) <= ${until}
+           and count(*) filter (where p.copy_id is null) > 0
+         order by min(e.created_at), cp.printing_id
       `.execute(db);
       return rows;
     },

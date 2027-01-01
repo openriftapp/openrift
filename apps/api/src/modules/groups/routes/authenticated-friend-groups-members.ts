@@ -4,6 +4,7 @@ import type {
   FriendGroupMemberDetailResponse,
   FriendGroupMemberResponse,
 } from "@openrift/shared/types/api/friend-group";
+import { isStoreStockEmailEnabled } from "@openrift/shared/types/api/preferences";
 import { implement } from "@orpc/server";
 import type { Hono } from "hono";
 
@@ -30,6 +31,22 @@ function assertNotStoreStaff(membership: GroupMember): void {
   if (membership.isStoreStaff) {
     throw conflict("This person runs the store. Change that in the store's People section");
   }
+}
+
+/** The store whose choice the viewer may change: their own, in a group that a store runs. */
+async function ownStoreChoiceTarget(
+  repos: ApiContext["repos"],
+  viewerId: string,
+  input: { slug: string; userId: string },
+): Promise<string> {
+  if (input.userId !== viewerId) {
+    throw forbidden("Members can only edit their own settings");
+  }
+  const { group, membership } = await loadGroupForMember(repos, input.slug, viewerId);
+  if (group.storeId === null || membership.isStoreStaff) {
+    throw notFound("Store not found");
+  }
+  return group.storeId;
 }
 
 const os = implement(friendGroupsContract).$context<ApiContext>().use(requireAuthedUser);
@@ -238,12 +255,25 @@ export const friendGroupsMembersRouter = {
   ),
 
   setStoreOnLists: os.setStoreOnLists.handler(async ({ input, context }): Promise<void> => {
+    const storeId = await ownStoreChoiceTarget(context.repos, context.userId, input);
+    await context.repos.storeRequests.setMemberChoice(context.userId, storeId, {
+      isShowingOnLists: input.show,
+    });
+  }),
+
+  setStoreStockEmails: os.setStoreStockEmails.handler(async ({ input, context }): Promise<void> => {
+    const { storeRequests, userPreferences } = context.repos;
     const viewerId = context.userId;
-    if (input.userId !== viewerId) {
-      throw forbidden("Members can only edit their own settings");
+    const storeId = await ownStoreChoiceTarget(context.repos, context.userId, input);
+    if (input.enabled) {
+      const prefs = await userPreferences.getByUserId(viewerId);
+      // After an unsubscribe, only the store asked for now starts again.
+      if (!isStoreStockEmailEnabled(prefs?.data.emailNotifications)) {
+        await storeRequests.stopStockEmailsOfOtherStores(viewerId, storeId);
+        await userPreferences.upsert(viewerId, { emailNotifications: { storeStock: true } });
+      }
     }
-    const ctx = await loadGroupForMember(context.repos, input.slug, viewerId);
-    await context.repos.friendGroups.setShowingStoreOnLists(ctx.group.id, viewerId, input.show);
+    await storeRequests.setMemberChoice(viewerId, storeId, { isGettingStockEmails: input.enabled });
   }),
 
   kickMember: os.kickMember.handler(async ({ input, context }): Promise<void> => {

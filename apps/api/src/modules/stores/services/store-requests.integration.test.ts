@@ -118,13 +118,38 @@ describe.skipIf(!ctx)("store requests (integration)", () => {
       .insertInto("friendGroupMembers")
       .values({ groupId: second.id, userId: playerId, role: "member" })
       .execute();
-    await repos.friendGroups.setShowingStoreOnLists(group.id, playerId, false);
-    expect(await repos.storeRequests.shownOnListsOf(playerId)).toEqual([]);
-    const other = await repos.friendGroups.getMembership(second.id, playerId);
-    expect(other?.isShowingStoreOnLists).toBe(false);
+    const choose = (choice: { isShowingOnLists?: boolean; isGettingStockEmails?: boolean }) =>
+      repos.storeRequests.setMemberChoice(playerId, store.id, choice);
+    const mine = async () => {
+      const rows = await repos.storeRequests.stockNoticeRecipients();
+      return rows.filter((row) => row.userId === playerId);
+    };
 
-    await repos.friendGroups.setShowingStoreOnLists(second.id, playerId, true);
+    await choose({ isShowingOnLists: false });
+    expect(await repos.storeRequests.shownOnListsOf(playerId)).toEqual([]);
+    await choose({ isShowingOnLists: true });
     expect(await repos.storeRequests.shownOnListsOf(playerId)).toHaveLength(1);
+    expect(await mine()).toEqual([]);
+
+    await choose({ isGettingStockEmails: true });
+    expect(await mine()).toMatchObject([{ storeId: store.id, storeSlug: store.slug }]);
+    expect(await repos.storeRequests.memberChoice(playerId, store.id)).toEqual({
+      isShowingOnLists: true,
+      isGettingStockEmails: true,
+    });
+
+    await repos.userPreferences.upsert(playerId, { emailNotifications: { storeStock: false } });
+    expect(await mine()).toEqual([]);
+    await repos.userPreferences.upsert(playerId, { emailNotifications: { storeStock: true } });
+    await choose({ isShowingOnLists: false });
+    expect(await mine()).toEqual([]);
+    await choose({ isShowingOnLists: true });
+
+    await repos.storeRequests.stopStockEmailsOfOtherStores(playerId, store.id);
+    expect(await mine()).toHaveLength(1);
+    await repos.storeRequests.stopStockEmailsOfOtherStores(playerId, crypto.randomUUID());
+    expect(await mine()).toEqual([]);
+
     await db.deleteFrom("friendGroups").where("id", "=", second.id).execute();
   });
 

@@ -26,8 +26,16 @@ export interface TradeMatchDigestResult {
   matchesDropped: number;
 }
 
-export function isTradeMatchDigestNoop(result: TradeMatchDigestResult): boolean {
-  return result.recipients === 0 && result.emailsSent === 0 && result.matches === 0;
+export function isTradeMatchDigestNoop(
+  result: TradeMatchDigestResult & { storeStock?: { emailsSent: number; failed: number } },
+): boolean {
+  return (
+    result.recipients === 0 &&
+    result.emailsSent === 0 &&
+    result.matches === 0 &&
+    (result.storeStock?.emailsSent ?? 0) === 0 &&
+    (result.storeStock?.failed ?? 0) === 0
+  );
 }
 
 export function extractDigestWatermark(result: unknown): Date | null {
@@ -47,18 +55,20 @@ export function extractDigestWatermark(result: unknown): Date | null {
  * mailed nobody, so it keeps the window it started from for the next run.
  * Without `sinceTimestamp`, the window starts at the previous run's watermark.
  */
-export async function runTradeMatchDigest(
+export async function runTradeMatchDigest<Extra extends object = object>(
   deps: Omit<TradeMatchDigestDeps, "sinceTimestamp">,
   runId: string,
   sinceTimestamp?: Date,
-): Promise<TradeMatchDigestResult & { lastRunAt: string }> {
+  alongside?: (since: Date, until: Date) => Promise<Extra>,
+): Promise<TradeMatchDigestResult & { lastRunAt: string } & Partial<Extra>> {
   const previousRun =
     sinceTimestamp === undefined
       ? await deps.repos.jobRuns.getLatestForResume(JOB_KIND.emailTradeMatchDigest)
       : null;
   const prior = sinceTimestamp ?? extractDigestWatermark(previousRun?.result);
   // From the run start, not its end, so matches created mid-run are not skipped.
-  const watermark = { lastRunAt: new Date().toISOString() };
+  const startedAt = new Date();
+  const watermark = { lastRunAt: startedAt.toISOString() };
   let result: TradeMatchDigestResult;
   try {
     result = await sendTradeMatchDigest({ ...deps, sinceTimestamp: prior });
@@ -68,7 +78,17 @@ export async function runTradeMatchDigest(
     }
     throw error;
   }
-  return { ...result, ...watermark };
+  let extra: Partial<Extra> = {};
+  if (alongside !== undefined && prior !== null) {
+    // Stored first: a run that dies in the emails below must not mail the digest again.
+    await deps.repos.jobRuns.mergeResult(runId, watermark);
+    try {
+      extra = await alongside(prior, startedAt);
+    } catch (error) {
+      deps.log.error({ err: error }, "Failed to send the emails that share the digest window");
+    }
+  }
+  return { ...result, ...watermark, ...extra };
 }
 
 interface PendingGroup {

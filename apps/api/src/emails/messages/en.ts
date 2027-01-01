@@ -14,6 +14,7 @@ export const en: EmailMessages = {
       groupApprovals: "Group welcome emails",
       submissionAccepted: "Emails about your submissions",
       storeRequests: "Emails about requests to your store",
+      storeStock: "Emails about new cards at the stores of your groups",
       tradeRequests: "Trade-request emails",
       tradeStatus: "Trade-status emails",
       tradeMatches: "Daily match digest",
@@ -238,4 +239,14 @@ export const en: EmailMessages = {
     "Nothing is reserved until someone at the store accepts. The request expires after 7 days.",
   storeRequestButton: "Answer the request",
   storeRequestFooter: "You're receiving this because you manage a store on OpenRift.",
+  storeStockSubject: (storeName, moreStores) =>
+    moreStores === 0
+      ? `New at ${storeName}: cards from your wishlists`
+      : `New at ${storeName} and ${moreStores} more: cards from your wishlists`,
+  storeStockHeading: "New cards from your wishlists",
+  storeStockLead: (storeHtml) => `${storeHtml} has put these cards up for sale:`,
+  storeStockNote: "A card is held for you once the store accepts your request.",
+  storeStockButton: (storeName) => `See the cards at ${storeName}`,
+  storeStockFooter:
+    "You're receiving this because you asked for emails about new cards at these stores.",
 };

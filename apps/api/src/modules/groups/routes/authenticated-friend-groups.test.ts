@@ -39,7 +39,6 @@ const ownerMembership = {
   joinedAt: now,
   isAutoAcceptingOffers: true,
   isAutoAcceptingRequests: true,
-  isShowingStoreOnLists: true,
   isStoreStaff: false,
   roleWithoutStore: null,
 };
@@ -67,6 +66,7 @@ function makeApp(overrides: {
   printingImages?: Record<string, unknown>;
   storeGroups?: Record<string, unknown>;
   storePages?: Record<string, unknown>;
+  storeRequests?: Record<string, unknown>;
   user?: { id: string };
 }) {
   const friendGroups = {
@@ -163,6 +163,8 @@ function makeApp(overrides: {
       friendGroupMatches,
       storeGroups,
       storePages: overrides.storePages,
+      storeRequests: overrides.storeRequests,
+      storeProfiles: { get: vi.fn(() => Promise.resolve(undefined)) },
       lists,
       collections,
       copies,
@@ -673,7 +675,6 @@ describe("friend-groups route", () => {
       joinedAt: now,
       isAutoAcceptingOffers: true,
       isAutoAcceptingRequests: true,
-      isShowingStoreOnLists: true,
       isStoreStaff: false,
       roleWithoutStore: null,
       userName: "Other Member",
@@ -961,29 +962,99 @@ describe("friend-groups route", () => {
     expect(await res.json()).toMatchObject({ autoAcceptOffers: false, autoAcceptRequests: true });
   });
 
-  it("PUT /{slug}/members/{userId}/store-on-lists saves the viewer's own choice only", async () => {
-    const setShowingStoreOnLists = vi.fn();
-    const { app } = makeApp({
-      friendGroups: {
-        getBySlug: vi.fn(() => Promise.resolve(group)),
-        getMembership: vi.fn(() => Promise.resolve(ownerMembership)),
-        setShowingStoreOnLists,
-      },
-    });
-    const put = (userId: string) =>
-      app.request(`/api/v1/friend-groups/playgroup/members/${userId}/store-on-lists`, {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ show: false }),
+  describe("the viewer's choices about the store that runs the group", () => {
+    const STORE_ID = "store-1";
+    function storeApp(options: { storeId?: string | null; isStaff?: boolean; isOff?: boolean }) {
+      const storeRequests = {
+        setMemberChoice: vi.fn(),
+        stopStockEmailsOfOtherStores: vi.fn(),
+        memberChoice: vi.fn(() =>
+          Promise.resolve({ isShowingOnLists: true, isGettingStockEmails: true }),
+        ),
+      };
+      const upsert = vi.fn();
+      const storeId = options.storeId === undefined ? STORE_ID : options.storeId;
+      const { app } = makeApp({
+        friendGroups: {
+          getBySlug: vi.fn(() => Promise.resolve({ ...group, storeId })),
+          getMembership: vi.fn(() =>
+            Promise.resolve({ ...memberMembership, isStoreStaff: options.isStaff === true }),
+          ),
+        },
+        storeRequests,
+        userPreferences: {
+          getByUserId: vi.fn(() =>
+            Promise.resolve(
+              options.isOff ? { data: { emailNotifications: { storeStock: false } } } : undefined,
+            ),
+          ),
+          upsert,
+        },
       });
+      const put = (userId: string, setting: string, body: object) =>
+        app.request(`/api/v1/friend-groups/playgroup/members/${userId}/${setting}`, {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      return { app, put, storeRequests, upsert };
+    }
 
-    const other = await put("someone-else");
-    expect(other.status).toBe(403);
-    expect(setShowingStoreOnLists).not.toHaveBeenCalled();
+    it("saves the viewer's own choices for the store", async () => {
+      const { put, storeRequests, upsert } = storeApp({});
 
-    const own = await put(USER_ID);
-    expect(own.status).toBe(204);
-    expect(setShowingStoreOnLists).toHaveBeenCalledWith(group.id, USER_ID, false);
+      const hidden = await put(USER_ID, "store-on-lists", { show: false });
+      expect(hidden.status).toBe(204);
+      expect(storeRequests.setMemberChoice).toHaveBeenLastCalledWith(USER_ID, STORE_ID, {
+        isShowingOnLists: false,
+      });
+      const asked = await put(USER_ID, "store-stock-emails", { enabled: true });
+      expect(asked.status).toBe(204);
+      expect(storeRequests.setMemberChoice).toHaveBeenLastCalledWith(USER_ID, STORE_ID, {
+        isGettingStockEmails: true,
+      });
+      expect(upsert).not.toHaveBeenCalled();
+      expect(storeRequests.stopStockEmailsOfOtherStores).not.toHaveBeenCalled();
+    });
+
+    it("refuses another member, the store's own people and a group without a store", async () => {
+      const cases = [
+        { app: storeApp({}), userId: "someone-else", status: 403 },
+        { app: storeApp({ isStaff: true }), userId: USER_ID, status: 404 },
+        { app: storeApp({ storeId: null }), userId: USER_ID, status: 404 },
+      ];
+      for (const { app, userId, status } of cases) {
+        const answers = await Promise.all([
+          app.put(userId, "store-on-lists", { show: false }),
+          app.put(userId, "store-stock-emails", { enabled: true }),
+        ]);
+        expect(answers.map((res) => res.status)).toEqual([status, status]);
+        expect(app.storeRequests.setMemberChoice).not.toHaveBeenCalled();
+      }
+    });
+
+    it("starts only the store asked for after the member unsubscribed from all of them", async () => {
+      const { put, storeRequests, upsert } = storeApp({ isOff: true });
+
+      await put(USER_ID, "store-stock-emails", { enabled: false });
+      expect(upsert).not.toHaveBeenCalled();
+
+      await put(USER_ID, "store-stock-emails", { enabled: true });
+      expect(storeRequests.stopStockEmailsOfOtherStores).toHaveBeenCalledWith(USER_ID, STORE_ID);
+      expect(upsert).toHaveBeenCalledWith(USER_ID, { emailNotifications: { storeStock: true } });
+    });
+
+    it("reports the email choice as off once the member unsubscribed", async () => {
+      const detail = async (options: Parameters<typeof storeApp>[0]) => {
+        const res = await storeApp(options).app.request("/api/v1/friend-groups/playgroup");
+        const body = (await res.json()) as Record<string, unknown>;
+        return [body.viewerShowsStoreOnLists, body.viewerGetsStoreStockEmails];
+      };
+      expect(await detail({})).toEqual([true, true]);
+      expect(await detail({ isOff: true })).toEqual([true, false]);
+      expect(await detail({ isStaff: true })).toEqual([null, false]);
+      expect(await detail({ storeId: null })).toEqual([null, false]);
+    });
   });
 
   it("PUT /{slug}/members/{userId}/trade-auto-accept refuses another member's settings", async () => {
