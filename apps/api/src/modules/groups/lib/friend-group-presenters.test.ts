@@ -113,6 +113,7 @@ describe("toMember", () => {
       joinedAt: new Date("2026-02-10T08:00:00.000Z"),
       isAutoAcceptingOffers: true,
       isAutoAcceptingRequests: false,
+      isShowingStoreOnLists: true,
       isStoreStaff: false,
       roleWithoutStore: null,
     };

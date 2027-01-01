@@ -334,6 +334,8 @@ export const friendGroupDetailResponseSchema = z.object({
   storeOffer: z.object({ storeName: z.string() }).nullable(),
   viewerStatus: friendGroupViewerStatusSchema,
   viewerRole: friendGroupRoleSchema.nullable(),
+  /** Null when the viewer has no such choice: no store runs the group, or the viewer is its staff. */
+  viewerShowsStoreOnLists: z.boolean().nullable().default(null),
   members: z.array(friendGroupMemberResponseSchema),
   shares: z.array(friendGroupShareResponseSchema),
   collectionShares: z.array(friendGroupCollectionShareResponseSchema),
@@ -667,6 +669,15 @@ export const friendGroupsContract = {
     .input(withParams(friendGroupSlugAndUserParamSchema, setTradeAutoAcceptSchema))
     .errors({ NOT_FOUND: { message: "Member not found" } })
     .output(friendGroupMemberResponseSchema),
+  setStoreOnLists: authedRoute
+    .route({
+      method: "PUT",
+      path: `${FG}/{slug}/members/{userId}/store-on-lists`,
+      tags: [TAG],
+      successStatus: 204,
+    })
+    .input(withParams(friendGroupSlugAndUserParamSchema, z.object({ show: z.boolean() })))
+    .errors({ NOT_FOUND: { message: "Member not found" } }),
   kickMember: authedRoute
     .route({
       method: "DELETE",

@@ -20,6 +20,7 @@ function membership(role: FriendGroupRole): GroupMember {
     joinedAt: new Date(),
     isAutoAcceptingOffers: true,
     isAutoAcceptingRequests: true,
+    isShowingStoreOnLists: true,
     isStoreStaff: false,
     roleWithoutStore: null,
   };

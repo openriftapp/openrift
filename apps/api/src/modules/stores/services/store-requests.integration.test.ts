@@ -102,6 +102,32 @@ describe.skipIf(!ctx)("store requests (integration)", () => {
     expect(members.map((member) => member.userId)).not.toContain(account.userId);
   });
 
+  it("shows the store on a member's lists until the member hides it, and never to staff", async () => {
+    const shown = await repos.storeRequests.shownOnListsOf(playerId);
+    expect(shown.map((row) => row.id)).toEqual([store.id]);
+    expect(await repos.storeRequests.shownOnListsOf(ownerId)).toEqual([]);
+
+    const second = await repos.storeGroups.create(store.id, {
+      name: "SRQ Piltover",
+      slug: `${group.slug}-2`,
+      description: null,
+      code: null,
+      isOpen: true,
+    });
+    await db
+      .insertInto("friendGroupMembers")
+      .values({ groupId: second.id, userId: playerId, role: "member" })
+      .execute();
+    await repos.friendGroups.setShowingStoreOnLists(group.id, playerId, false);
+    expect(await repos.storeRequests.shownOnListsOf(playerId)).toEqual([]);
+    const other = await repos.friendGroups.getMembership(second.id, playerId);
+    expect(other?.isShowingStoreOnLists).toBe(false);
+
+    await repos.friendGroups.setShowingStoreOnLists(second.id, playerId, true);
+    expect(await repos.storeRequests.shownOnListsOf(playerId)).toHaveLength(1);
+    await db.deleteFrom("friendGroups").where("id", "=", second.id).execute();
+  });
+
   it("sells a requested card: staff accept, both hand over, the stock shrinks", async () => {
     const sent = await sale(2);
     expect(sent).toMatchObject({ role: "receiver", status: "pending", quantity: 2 });

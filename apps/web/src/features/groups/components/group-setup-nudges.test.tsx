@@ -67,6 +67,7 @@ function makeDetail(
     storeOffer: null,
     viewerStatus: "member",
     viewerRole: "member",
+    viewerShowsStoreOnLists: null,
     members: [makeMember()],
     shares: [],
     collectionShares: [],

@@ -13,6 +13,7 @@ import {
   createListEntriesStore,
   ListEntriesStoreContext,
 } from "@/features/lists/stores/list-entries-store";
+import { buildStoreListIndex } from "@/features/stores/lib/stores-on-lists";
 import { layoutStoresWrapper } from "@/test/collection-layout-stores";
 import { stubPrinting } from "@/test/factories";
 
@@ -79,6 +80,7 @@ function renderCell(showLibrary: boolean) {
           display={{} as never}
           showImages={false}
           tradeIndex={{} as never}
+          storeIndex={buildStoreListIndex([], new Map())}
         />
       </CardRowActionsStoreContext>
     </ListEntriesStoreContext>,

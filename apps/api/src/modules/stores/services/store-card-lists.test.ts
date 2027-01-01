@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { Repos } from "../../../deps.js";
-import { loadStoreCardLists } from "./store-card-lists.js";
+import { loadStoreCardLists, loadStoresOnLists } from "./store-card-lists.js";
 
 const STORE = { id: "store-1", name: "Hexgate" };
 const LISTED = new Date("2026-12-29T10:00:00Z");
@@ -29,9 +29,13 @@ function makeRepos(options: {
   entries?: object[];
   shared?: Record<string, string[]>;
   requests?: object[];
+  shownStores?: object[];
+  proStartsOn?: string;
 }) {
   const { entries = [], isMember = true, shared = {} } = options;
-  const listForUser = vi.fn(() => Promise.resolve([{ id: "list-1", kind: "card" }]));
+  const listForUser = vi.fn((_userId: string, _intent: string) =>
+    Promise.resolve([{ id: "list-1", kind: "card" }]),
+  );
   const repos = {
     storeAccounts: {
       get: () =>
@@ -44,7 +48,9 @@ function makeRepos(options: {
       selling: () => Promise.resolve(selling),
       buying: () => Promise.resolve(buying),
     },
+    siteSettings: { getValue: () => Promise.resolve(options.proStartsOn ?? null) },
     storeRequests: {
+      shownOnListsOf: () => Promise.resolve(options.shownStores ?? []),
       saleRequestsOf: () => Promise.resolve(options.requests ?? []),
       offersOf: () => Promise.resolve([{ entryId: "e-2", status: "pending", quantity: 1 }]),
       memberGroups: () =>
@@ -145,5 +151,64 @@ describe("loadStoreCardLists", () => {
       ["p-ahri", 1, null],
       ["p-ekko", 0, { status: "reserved", quantity: 2 }],
     ]);
+  });
+});
+
+describe("loadStoresOnLists", () => {
+  const shop = { ...STORE, slug: "hexgate", managedSince: null, proPaidUntil: null };
+  const wish = { kind: "printing", printingId: "p-jinx" };
+
+  it("keeps only the lines that are on the viewer's own lists", async () => {
+    const { repos } = makeRepos({ shownStores: [shop], entries: [wish] });
+
+    expect(await loadStoresOnLists(repos, "user-1")).toEqual([
+      {
+        slug: "hexgate",
+        name: "Hexgate",
+        currency: "EUR",
+        groupName: "Regulars",
+        accountUserId: "store-account",
+        selling: [expect.objectContaining({ printingId: "p-jinx", quantity: 1, priceCents: 250 })],
+        buying: [],
+      },
+    ]);
+  });
+
+  it("reads the viewer's lists once for several stores", async () => {
+    const second = { ...shop, id: "store-2", slug: "zaun-cards", name: "Zaun Cards" };
+    const { repos, listForUser } = makeRepos({ shownStores: [shop, second], entries: [wish] });
+
+    expect(await loadStoresOnLists(repos, "user-1")).toHaveLength(2);
+    expect(listForUser.mock.calls).toEqual([
+      ["user-1", "wish"],
+      ["user-1", "trade"],
+    ]);
+  });
+
+  it("leaves out a store without Store Pro, a hidden list, a sold-out card and a store without a match", async () => {
+    const lapsed = makeRepos({
+      shownStores: [{ ...shop, managedSince: new Date("2020-01-01T00:00:00Z") }],
+      entries: [wish],
+      proStartsOn: "2020-01-01",
+    });
+    expect(await loadStoresOnLists(lapsed.repos, "user-1")).toEqual([]);
+
+    const hidden = makeRepos({
+      shownStores: [shop],
+      entries: [wish],
+      sellingVisibility: "private",
+    });
+    expect(await loadStoresOnLists(hidden.repos, "user-1")).toEqual([]);
+
+    const requested = { printingId: "p-garen", condition: null, priceCents: 900 };
+    const soldOut = makeRepos({
+      shownStores: [shop],
+      entries: [{ kind: "printing", printingId: "p-garen" }],
+      requests: [{ ...requested, status: "reserved", quantity: 1 }],
+    });
+    expect(await loadStoresOnLists(soldOut.repos, "user-1")).toEqual([]);
+
+    const unmatched = makeRepos({ shownStores: [shop] });
+    expect(await loadStoresOnLists(unmatched.repos, "user-1")).toEqual([]);
   });
 });

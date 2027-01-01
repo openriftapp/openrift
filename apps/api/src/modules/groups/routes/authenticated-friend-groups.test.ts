@@ -39,6 +39,7 @@ const ownerMembership = {
   joinedAt: now,
   isAutoAcceptingOffers: true,
   isAutoAcceptingRequests: true,
+  isShowingStoreOnLists: true,
   isStoreStaff: false,
   roleWithoutStore: null,
 };
@@ -672,6 +673,7 @@ describe("friend-groups route", () => {
       joinedAt: now,
       isAutoAcceptingOffers: true,
       isAutoAcceptingRequests: true,
+      isShowingStoreOnLists: true,
       isStoreStaff: false,
       roleWithoutStore: null,
       userName: "Other Member",
@@ -957,6 +959,31 @@ describe("friend-groups route", () => {
       autoAcceptRequests: true,
     });
     expect(await res.json()).toMatchObject({ autoAcceptOffers: false, autoAcceptRequests: true });
+  });
+
+  it("PUT /{slug}/members/{userId}/store-on-lists saves the viewer's own choice only", async () => {
+    const setShowingStoreOnLists = vi.fn();
+    const { app } = makeApp({
+      friendGroups: {
+        getBySlug: vi.fn(() => Promise.resolve(group)),
+        getMembership: vi.fn(() => Promise.resolve(ownerMembership)),
+        setShowingStoreOnLists,
+      },
+    });
+    const put = (userId: string) =>
+      app.request(`/api/v1/friend-groups/playgroup/members/${userId}/store-on-lists`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ show: false }),
+      });
+
+    const other = await put("someone-else");
+    expect(other.status).toBe(403);
+    expect(setShowingStoreOnLists).not.toHaveBeenCalled();
+
+    const own = await put(USER_ID);
+    expect(own.status).toBe(204);
+    expect(setShowingStoreOnLists).toHaveBeenCalledWith(group.id, USER_ID, false);
   });
 
   it("PUT /{slug}/members/{userId}/trade-auto-accept refuses another member's settings", async () => {

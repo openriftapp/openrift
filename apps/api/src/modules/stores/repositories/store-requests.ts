@@ -3,6 +3,7 @@ import { sql } from "kysely";
 
 import type { Database } from "../../../db/tables.js";
 import type { StoreAccount } from "./store-accounts.js";
+import type { StorePageRow } from "./store-pages.js";
 
 export interface StoreGroupRef {
   id: string;
@@ -58,6 +59,11 @@ export interface StoreTradeRef {
   line: SaleLine;
 }
 
+export type StoreOnListsRow = Pick<
+  StorePageRow,
+  "id" | "slug" | "name" | "managedSince" | "proPaidUntil"
+>;
+
 export function storeRequestsRepo(db: Kysely<Database>) {
   return {
     memberGroups(storeId: string, userId: string): Promise<StoreGroupRef[]> {
@@ -69,6 +75,36 @@ export function storeRequestsRepo(db: Kysely<Database>) {
         .where("m.userId", "=", userId)
         .orderBy("m.joinedAt")
         .orderBy("g.id")
+        .execute();
+    },
+
+    shownOnListsOf(userId: string): Promise<StoreOnListsRow[]> {
+      return db
+        .selectFrom("friendGroupMembers as m")
+        .innerJoin("friendGroups as g", "g.id", "m.groupId")
+        .innerJoin("stores as s", "s.id", "g.storeId")
+        .innerJoin("storeAccounts as a", "a.storeId", "s.id")
+        .select(["s.id", "s.slug", "s.name", "s.managedSince", "s.proPaidUntil"])
+        .distinct()
+        .where("m.userId", "=", userId)
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("friendGroupMembers as off")
+                .innerJoin("friendGroups as og", "og.id", "off.groupId")
+                .select("off.groupId")
+                .whereRef("og.storeId", "=", "s.id")
+                .where("off.userId", "=", userId)
+                .where("off.isShowingStoreOnLists", "=", false),
+            ),
+          ),
+        )
+        .where("m.isStoreStaff", "=", false)
+        .where("s.isHidden", "=", false)
+        .where("s.orgId", "is not", null)
+        .orderBy("s.name")
+        .orderBy("s.id")
         .execute();
     },
 

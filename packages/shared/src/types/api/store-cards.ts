@@ -6,6 +6,7 @@ import type {
   storeCardsResponseSchema,
   storeCurrencySchema,
   storeListVisibilitySchema,
+  storeOnListsSchema,
   storeSellingSchema,
 } from "../../contracts/store-cards.js";
 
@@ -20,3 +21,5 @@ export type StoreCardsResponse = z.infer<typeof storeCardsResponseSchema>;
 export type StoreListVisibility = z.infer<typeof storeListVisibilitySchema>;
 
 export type StoreCardListsResponse = z.infer<typeof storeCardListsResponseSchema>;
+
+export type StoreOnLists = z.infer<typeof storeOnListsSchema>;

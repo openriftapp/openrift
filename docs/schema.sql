@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 1gyvgeOqtoDH8trEVcvVZCu8Lhih1zCSqcrdQXUFOqJ27dUsQOs6KIhSmJm3EdS
+\restrict YwcRwgEibvFipVe5Yan5X3pIeKaKMpajSDJIds3JSxXdOGSDdqpDrMu8jhlP1Hu
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -2651,6 +2651,7 @@ CREATE TABLE public.friend_group_members (
     is_auto_accepting_requests boolean DEFAULT true NOT NULL,
     is_store_staff boolean DEFAULT false NOT NULL,
     role_without_store text,
+    is_showing_store_on_lists boolean DEFAULT true NOT NULL,
     CONSTRAINT chk_friend_group_members_role CHECK ((role = ANY (ARRAY['owner'::text, 'admin'::text, 'member'::text]))),
     CONSTRAINT chk_friend_group_members_role_without_store CHECK ((role_without_store = ANY (ARRAY['admin'::text, 'member'::text]))),
     CONSTRAINT chk_friend_group_members_store_staff CHECK ((is_store_staff = (role_without_store IS NOT NULL)))
@@ -12728,5 +12729,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 1gyvgeOqtoDH8trEVcvVZCu8Lhih1zCSqcrdQXUFOqJ27dUsQOs6KIhSmJm3EdS
+\unrestrict YwcRwgEibvFipVe5Yan5X3pIeKaKMpajSDJIds3JSxXdOGSDdqpDrMu8jhlP1Hu
 

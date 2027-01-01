@@ -1,10 +1,13 @@
-import { publicStoreCardsContract } from "@openrift/shared/contracts/store-cards";
+import {
+  publicStoreCardsContract,
+  storesOnListsContract,
+} from "@openrift/shared/contracts/store-cards";
 import type { StoreCardListsResponse } from "@openrift/shared/types/api/store-cards";
 import { implement } from "@orpc/server";
 
-import { requireUser } from "../../../orpc/base.js";
+import { requireAuthedUser, requireUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
-import { loadStoreCardLists } from "../services/store-card-lists.js";
+import { loadStoreCardLists, loadStoresOnLists } from "../services/store-card-lists.js";
 
 const os = implement(publicStoreCardsContract).$context<ApiContext>().use(requireUser);
 
@@ -17,4 +20,12 @@ export const publicStoreCardsRouter = {
     const viewer = await context.loadUser();
     return await loadStoreCardLists(context.repos, store, viewer?.id ?? null);
   }),
+};
+
+const onLists = implement(storesOnListsContract).$context<ApiContext>().use(requireAuthedUser);
+
+export const storesOnListsRouter = {
+  get: onLists.get.handler(async ({ context }) => ({
+    stores: await loadStoresOnLists(context.repos, context.userId),
+  })),
 };

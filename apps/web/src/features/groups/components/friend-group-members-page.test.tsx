@@ -145,6 +145,7 @@ function makeDetail(overrides: Partial<FriendGroupDetailResponse> = {}): FriendG
     storeOffer: null,
     viewerStatus: "member",
     viewerRole: "owner",
+    viewerShowsStoreOnLists: null,
     members: [],
     shares: [],
     collectionShares: [],
@@ -506,6 +507,7 @@ describe("MembersPageContent pending requests", () => {
         slug="bothfeld"
         data={makeDetail({
           viewerRole: "admin",
+          viewerShowsStoreOnLists: null,
           members: [makeMember("viewer-1", "admin")],
           pendingRequests: [makeRequest("u9")],
         })}
@@ -523,6 +525,7 @@ describe("MembersPageContent pending requests", () => {
         slug="bothfeld"
         data={makeDetail({
           viewerRole: "member",
+          viewerShowsStoreOnLists: null,
           members: [makeMember("viewer-1", "member")],
           pendingRequests: [makeRequest("u9")],
         })}

@@ -237,6 +237,15 @@ export const friendGroupsMembersRouter = {
     },
   ),
 
+  setStoreOnLists: os.setStoreOnLists.handler(async ({ input, context }): Promise<void> => {
+    const viewerId = context.userId;
+    if (input.userId !== viewerId) {
+      throw forbidden("Members can only edit their own settings");
+    }
+    const ctx = await loadGroupForMember(context.repos, input.slug, viewerId);
+    await context.repos.friendGroups.setShowingStoreOnLists(ctx.group.id, viewerId, input.show);
+  }),
+
   kickMember: os.kickMember.handler(async ({ input, context }): Promise<void> => {
     const viewerId = context.userId;
     const { friendGroups } = context.repos;

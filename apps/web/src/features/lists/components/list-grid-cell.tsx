@@ -40,6 +40,9 @@ import { entryAddsCopies, ruleEntryRef } from "@/features/lists/lib/list-move";
 import type { ListTradeIndex } from "@/features/lists/lib/list-trade-status";
 import { listEntryTrades, listEntryTradeStatus } from "@/features/lists/lib/list-trade-status";
 import { useListEntriesStore } from "@/features/lists/stores/list-entries-store";
+import { StoreOnListChip } from "@/features/stores/components/store-on-list-chip";
+import type { EntryStoreHits, StoreListIndex } from "@/features/stores/lib/stores-on-lists";
+import { listEntryStoreHits } from "@/features/stores/lib/stores-on-lists";
 import type { CardRenderContext } from "@/lib/card-viewer-types";
 import { m } from "@/paraglide/messages.js";
 
@@ -66,6 +69,7 @@ interface ListGridCellProps {
   showImages: boolean;
   priceRange?: { min: number; max: number };
   tradeIndex: ListTradeIndex;
+  storeIndex: StoreListIndex;
 }
 
 // Every prop must stay primitive or reference-stable, or React.memo below
@@ -92,6 +96,7 @@ export const ListGridCell = memo(function ListGridCell({
   showImages,
   priceRange,
   tradeIndex,
+  storeIndex,
 }: ListGridCellProps) {
   const rowDispatch = useCardRowDispatch();
   const {
@@ -141,6 +146,7 @@ export const ListGridCell = memo(function ListGridCell({
 
   const tradeStatus = entry ? listEntryTradeStatus(entry, tradeIndex) : null;
   const trades = tradeStatus ? listEntryTrades(tradeStatus, tradeIndex) : NO_TRADES;
+  const storeHits = entry ? listEntryStoreHits(entry, intent, storeIndex) : null;
 
   const strip = inSelectMode
     ? undefined
@@ -155,6 +161,7 @@ export const ListGridCell = memo(function ListGridCell({
         supportsTradePrefs,
         tradeStatus,
         trades,
+        storeHits,
         quantityPending,
         rowDispatch,
       });
@@ -261,6 +268,7 @@ interface BuildStripArgs {
   supportsTradePrefs: boolean;
   tradeStatus: CardTradeLiveAnnotation | null;
   trades: readonly CardTradeResponse[];
+  storeHits: EntryStoreHits | null;
   quantityPending: boolean;
   rowDispatch: CardRowDispatch;
 }
@@ -276,6 +284,7 @@ function buildStrip({
   supportsTradePrefs,
   tradeStatus,
   trades,
+  storeHits,
   quantityPending,
   rowDispatch,
 }: BuildStripArgs): ReactNode {
@@ -287,13 +296,18 @@ function buildStrip({
     dispatchRemoveEntry,
     dispatchSetPreference,
   } = rowDispatch;
-  const tradeChip = tradeStatus ? (
-    <TradeStatusChip
-      annotation={tradeStatus}
-      trades={trades}
-      detail={kind === "copy" ? "word" : "label"}
-    />
-  ) : null;
+  const tradeChip = (
+    <>
+      {tradeStatus && (
+        <TradeStatusChip
+          annotation={tradeStatus}
+          trades={trades}
+          detail={kind === "copy" ? "word" : "label"}
+        />
+      )}
+      {storeHits && <StoreOnListChip found={storeHits} detail={tradeStatus ? "icon" : "short"} />}
+    </>
+  );
   if (showLibrary) {
     // The stepper edits only the manual part; the rule's contribution can't be
     // stepped below and shows in the chip instead.

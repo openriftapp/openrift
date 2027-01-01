@@ -31,6 +31,7 @@ import {
   publicListQueryOptions,
 } from "@/features/lists/lib/lists-queries";
 import { listsKeys } from "@/features/lists/lib/lists-query-keys";
+import { STORES_ON_LISTS_KEY } from "@/features/stores/lib/store-queries";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { useOptimisticMutation } from "@/hooks/use-optimistic-mutation";
 import { useRequiredUserId } from "@/hooks/use-session";
@@ -88,7 +89,11 @@ export function useCreateList() {
   const userId = useRequiredUserId();
   return useMutationWithInvalidation({
     mutationFn: (body: CreateListInput) => listsApi().create(body),
-    invalidates: (variables) => [listsKeys.all(userId), listsKeys.all(userId, variables.intent)],
+    invalidates: (variables) => [
+      listsKeys.all(userId),
+      listsKeys.all(userId, variables.intent),
+      STORES_ON_LISTS_KEY,
+    ],
   });
 }
 
@@ -126,7 +131,11 @@ export function useSaveListRules() {
   const userId = useRequiredUserId();
   return useMutationWithInvalidation<SaveListRulesResult, SaveListRulesInput>({
     mutationFn: (input) => saveListRules(input),
-    invalidates: (variables) => [listsKeys.all(userId), listsKeys.detail(userId, variables.listId)],
+    invalidates: (variables) => [
+      listsKeys.all(userId),
+      listsKeys.detail(userId, variables.listId),
+      STORES_ON_LISTS_KEY,
+    ],
     meta: { inlineError: true },
   });
 }
@@ -203,7 +212,7 @@ export function useBulkAddListEntries() {
       }
       return { ...cached, entries };
     },
-    invalidates: [listsKeys.all(userId)],
+    invalidates: [listsKeys.all(userId), STORES_ON_LISTS_KEY],
     pendingWrites: (mutationCache, vars) => listEntryWritesInFlight(mutationCache, vars.listId),
   });
 }
@@ -216,7 +225,11 @@ export function useBulkAddCopiesToList() {
   >({
     mutationFn: (vars) =>
       listsApi().bulkAddFromCopies({ id: vars.listId, copyIds: vars.copyIds, cardId: vars.cardId }),
-    invalidates: (variables) => [listsKeys.all(userId), listsKeys.detail(userId, variables.listId)],
+    invalidates: (variables) => [
+      listsKeys.all(userId),
+      listsKeys.detail(userId, variables.listId),
+      STORES_ON_LISTS_KEY,
+    ],
   });
 }
 
@@ -246,6 +259,7 @@ export function useMoveListEntries() {
       listsKeys.all(userId),
       listsKeys.detail(userId, variables.fromListId),
       listsKeys.detail(userId, variables.toListId),
+      STORES_ON_LISTS_KEY,
     ],
   });
 }

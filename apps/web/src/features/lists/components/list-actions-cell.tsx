@@ -16,6 +16,9 @@ import { ruleBadgeAction } from "@/features/lists/hooks/rule-entry-actions";
 import { manualQuantity } from "@/features/lists/lib/list-entry-writes";
 import type { ListTradeIndex } from "@/features/lists/lib/list-trade-status";
 import { listEntryTrades, listEntryTradeStatus } from "@/features/lists/lib/list-trade-status";
+import { StoreOnListChip } from "@/features/stores/components/store-on-list-chip";
+import type { StoreListIndex } from "@/features/stores/lib/stores-on-lists";
+import { listEntryStoreHits } from "@/features/stores/lib/stores-on-lists";
 
 interface ListActionsCellProps extends TableRowSlotProps {
   kind: ListKind;
@@ -23,6 +26,7 @@ interface ListActionsCellProps extends TableRowSlotProps {
   entryByItemId: Map<string, ListEntryDetailResponse>;
   entriesBySideKey: Map<string, ListEntryDetailResponse[]>;
   tradeIndex: ListTradeIndex;
+  storeIndex: StoreListIndex;
   supportsTradePrefs: boolean;
   listTradeDefaults: TradePreference;
   listCurrency: Currency | null;
@@ -42,6 +46,7 @@ export function ListActionsCell({
   entryByItemId,
   entriesBySideKey,
   tradeIndex,
+  storeIndex,
   supportsTradePrefs,
   listTradeDefaults,
   listCurrency,
@@ -61,13 +66,19 @@ export function ListActionsCell({
     return null;
   }
   const tradeStatus = listEntryTradeStatus(entry, tradeIndex);
-  const tradeChip = tradeStatus ? (
-    <TradeStatusChip
-      annotation={tradeStatus}
-      trades={listEntryTrades(tradeStatus, tradeIndex)}
-      detail={entry.kind === "copy" ? "word" : "label"}
-    />
-  ) : null;
+  const storeHits = listEntryStoreHits(entry, intent, storeIndex);
+  const tradeChip = (
+    <>
+      {tradeStatus && (
+        <TradeStatusChip
+          annotation={tradeStatus}
+          trades={listEntryTrades(tradeStatus, tradeIndex)}
+          detail={entry.kind === "copy" ? "word" : "label"}
+        />
+      )}
+      {storeHits && <StoreOnListChip found={storeHits} detail="full" />}
+    </>
+  );
   // Rule-derived entries have no list_entries row, so they can only be
   // excluded, never edited or removed.
   if (entry.id === null) {

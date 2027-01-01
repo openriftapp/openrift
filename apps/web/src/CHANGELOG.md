@@ -6,6 +6,7 @@
 
 - feat(Groups): **Stores see what their players want** — in a group that a store runs, its team sees which cards members want and offer in the lists shared there, and who offers them. The group page and the sharing dialog say so, and lists shared before count from seven days later.
 - feat(Groups): **Request a card from a store** — in a group that a store runs, you request a card the store sells or offer one it buys, on the store's Buying and selling page. The store's team answers on its own Requests page and gets an email about new requests, an accepted card is reserved until you pick it up, and the request shows up among your trades.
+- feat(Collection): **Stores on your wishlist and tradelist** — your lists mark the cards a store of your groups has in stock or buys, with a button to request or offer them.
 
 ## 2026-12-30
 

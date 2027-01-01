@@ -6,7 +6,11 @@ import type {
 import { createServerFn } from "@tanstack/react-start";
 
 import { badgesKeys, friendGroupsKeys } from "@/features/groups/lib/groups-query-keys";
-import { STORE_CARD_LISTS_KEY, storeKeys } from "@/features/stores/lib/store-queries";
+import {
+  STORE_CARD_LISTS_KEY,
+  STORES_ON_LISTS_KEY,
+  storeKeys,
+} from "@/features/stores/lib/store-queries";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { useRequiredUserId } from "@/hooks/use-session";
 import { withCookies } from "@/lib/server-fns/middleware";
@@ -148,6 +152,13 @@ const setTradeAutoAcceptFn = createServerFn({ method: "POST" })
   .handler(({ context, data }): Promise<FriendGroupMemberResponse> =>
     apiOrpcClient(friendGroupsContract, context.cookie).setTradeAutoAccept(data),
   );
+
+const setStoreOnListsFn = createServerFn({ method: "POST" })
+  .validator((input: { slug: string; userId: string; show: boolean }) => input)
+  .middleware([withCookies])
+  .handler(async ({ context, data }): Promise<void> => {
+    await apiOrpcClient(friendGroupsContract, context.cookie).setStoreOnLists(data);
+  });
 
 const kickMemberFn = createServerFn({ method: "POST" })
   .validator((input: { slug: string; userId: string }) => input)
@@ -322,6 +333,14 @@ export function useUpdateGroupTradeAutoAccept() {
   >({
     mutationFn: (data) => setTradeAutoAcceptFn({ data }),
     invalidates: (variables) => [friendGroupsKeys.detail(userId, variables.slug)],
+  });
+}
+
+export function useUpdateGroupStoreOnLists() {
+  const userId = useRequiredUserId();
+  return useMutationWithInvalidation<unknown, { slug: string; userId: string; show: boolean }>({
+    mutationFn: (data) => setStoreOnListsFn({ data }),
+    invalidates: () => [friendGroupsKeys.all(userId), STORES_ON_LISTS_KEY],
   });
 }
 

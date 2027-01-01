@@ -132,6 +132,7 @@ function makeDetail(
     storeOffer: null,
     viewerStatus: "member",
     viewerRole,
+    viewerShowsStoreOnLists: null,
     members: [],
     shares: [],
     collectionShares: [],

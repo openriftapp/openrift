@@ -106,6 +106,7 @@ export const friendGroupsCoreRouter = {
         storeOffer: null,
         viewerStatus: "pending",
         viewerRole: null,
+        viewerShowsStoreOnLists: null,
         members: [],
         shares: [],
         collectionShares: [],
@@ -163,6 +164,8 @@ export const friendGroupsCoreRouter = {
       storeOffer: offeredTo === undefined ? null : { storeName: offeredTo },
       viewerStatus: "member",
       viewerRole: membership.role,
+      viewerShowsStoreOnLists:
+        group.storeId === null || membership.isStoreStaff ? null : membership.isShowingStoreOnLists,
       members: members.map((row) => toMember(row, contactsByUser.get(row.userId) ?? [])),
       shares: shares.map((row) =>
         toShare({ ...row, entryCount: expandedCounts.get(row.listId) ?? row.entryCount }),

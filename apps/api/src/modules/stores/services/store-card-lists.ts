@@ -1,10 +1,12 @@
 import type {
   StoreCardListsResponse,
   StoreListVisibility,
+  StoreOnLists,
 } from "@openrift/shared/types/api/store-cards";
 
 import type { Repos } from "../../../deps.js";
 import type { ListEntryRow } from "../../lists/repositories/lists-shared.js";
+import { loadStorePro } from "../lib/store-pro.js";
 import type { BuyingRow, SellingRow } from "../repositories/store-accounts.js";
 import type { StorePageRow } from "../repositories/store-pages.js";
 import type {
@@ -58,6 +60,21 @@ async function offeredBy(repos: Repos, userId: string): Promise<Matches> {
   return {
     cardIds: new Set(printingIds.flatMap((id) => cardIds(id))),
     printingIds: new Set(printingIds),
+  };
+}
+
+export interface ViewerLists {
+  wished: () => Promise<Matches>;
+  offered: () => Promise<Matches>;
+}
+
+/** Reads each kind of the viewer's lists once, however many stores are compared with them. */
+export function viewerListsOf(repos: Repos, userId: string): ViewerLists {
+  let wished: Promise<Matches> | undefined;
+  let offered: Promise<Matches> | undefined;
+  return {
+    wished: () => (wished ??= wishedBy(repos, userId)),
+    offered: () => (offered ??= offeredBy(repos, userId)),
   };
 }
 
@@ -127,6 +144,7 @@ export async function loadStoreCardLists(
   repos: Repos,
   store: Pick<StorePageRow, "id" | "name">,
   viewerId: string | null,
+  viewerLists = viewerId === null ? null : viewerListsOf(repos, viewerId),
 ): Promise<StoreCardListsResponse> {
   const { storeAccounts } = repos;
   const account = await storeAccounts.get(store.id);
@@ -175,8 +193,8 @@ export async function loadStoreCardLists(
     }
   }
   const [wished, offered, cardIds] = await Promise.all([
-    viewerId !== null && selling?.length ? wishedBy(repos, viewerId) : NO_MATCHES,
-    viewerId !== null && buying?.length ? offeredBy(repos, viewerId) : NO_MATCHES,
+    viewerLists !== null && selling?.length ? viewerLists.wished() : NO_MATCHES,
+    viewerLists !== null && buying?.length ? viewerLists.offered() : NO_MATCHES,
     cardIdsOf(
       repos,
       viewerId === null
@@ -196,4 +214,34 @@ export async function loadStoreCardLists(
     selling: selling && shownSelling(selling, requests, wished, cardIds),
     buying: buying && shownBuying(buying, offered, shared, offers, cardIds),
   };
+}
+
+export async function loadStoresOnLists(repos: Repos, viewerId: string): Promise<StoreOnLists[]> {
+  const stores = await repos.storeRequests.shownOnListsOf(viewerId);
+  const viewerLists = viewerListsOf(repos, viewerId);
+  const shown: StoreOnLists[] = [];
+  for (const store of stores) {
+    const pro = await loadStorePro(repos, store);
+    if (pro.status === "free") {
+      continue;
+    }
+    const lists = await loadStoreCardLists(repos, store, viewerId, viewerLists);
+    const selling = (lists.selling ?? []).filter((line) => line.isMatch && line.quantity > 0);
+    const buying = (lists.buying ?? []).filter((line) => line.isMatch);
+    if (lists.requestGroup === null || lists.accountUserId === null) {
+      continue;
+    }
+    if (selling.length > 0 || buying.length > 0) {
+      shown.push({
+        slug: store.slug,
+        name: store.name,
+        currency: lists.currency,
+        groupName: lists.requestGroup.name,
+        accountUserId: lists.accountUserId,
+        selling,
+        buying,
+      });
+    }
+  }
+  return shown;
 }

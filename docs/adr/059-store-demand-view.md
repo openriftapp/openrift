@@ -71,11 +71,11 @@ A second owner column on lists, collections and trades would avoid the special a
 
 There is no "See who wants it". "We have this" reaches every member who wishes for the card, and each of them can send the store a request. Staff can still open shared wishlists by name.
 
-**Notifications.** The match on the wishlist is passive and stays as long as the list is shared. A digest of wishlist cards available at the store is opt-in per store. The daily match digest leaves store matches out unless the member has opted in for that store.
+**Notifications.** The match on the member's own lists is passive. The store's lists are compared with every wishlist and tradelist of the member, shared with the group or not, and only the member sees the result. A wished card names the store that has it with its conditions and prices, a free copy on a tradelist names the store that buys it, and each line carries the button for a request or an offer. Staff of the store see no such marks. A digest of wishlist cards available at the store is opt-in per store. The daily match digest leaves store matches out unless the member has opted in for that store.
 
 **Contact.** The member always starts it. Staff cannot send a member a trade request, an offer or a message, also not from the member's shared lists. The store account can only answer a request that a member sent. A store that could write to every member behind a count would turn a shared list into a mailing list.
 
-**Hiding the store.** Each membership in a store group has a switch that hides the store's matches on the member's wishlist and tradelist and stops the digest. The member stays in the group, and their lists stay shared and counted.
+**Hiding the store.** Each membership in a store group has a switch that hides the store's matches on the member's wishlist and tradelist and stops the digest. The choice is one per store: it is written to every group of that store the member is in, and the store stays hidden while any of those memberships has it off. Other members and the store's staff cannot read it. The member stays in the group, and their lists stay shared and counted.
 
 **Staff lists.** The store account's lists are left out of both counts. Otherwise the store's buylist would appear as player demand and its own cards as player supply. A staff member's private lists count like any player's.
 

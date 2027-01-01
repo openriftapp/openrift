@@ -91,32 +91,40 @@ const viewerRequestSchema = z
   .object({ status: z.enum(["pending", "reserved"]), quantity: z.number().int() })
   .nullable();
 
+const shownSellingSchema = shownCardSchema.extend({
+  printingId: z.string(),
+  condition: z.string().nullable(),
+  request: viewerRequestSchema,
+});
+
+const shownBuyingSchema = shownCardSchema.extend({
+  cardId: z.string(),
+  printingId: z.string().nullable(),
+  request: viewerRequestSchema,
+  offerable: z.array(z.object({ printingId: z.string(), quantity: z.number().int() })),
+});
+
 export const storeCardListsResponseSchema = z.object({
   storeName: z.string(),
   currency: storeCurrencySchema,
   requestGroup: z.object({ slug: z.string(), name: z.string() }).nullable(),
   accountUserId: z.string().nullable(),
   /** Null when the viewer may not see the list. */
-  selling: z
-    .array(
-      shownCardSchema.extend({
-        printingId: z.string(),
-        condition: z.string().nullable(),
-        request: viewerRequestSchema,
-      }),
-    )
-    .nullable(),
-  buying: z
-    .array(
-      shownCardSchema.extend({
-        cardId: z.string(),
-        printingId: z.string().nullable(),
-        request: viewerRequestSchema,
-        offerable: z.array(z.object({ printingId: z.string(), quantity: z.number().int() })),
-      }),
-    )
-    .nullable(),
+  selling: z.array(shownSellingSchema).nullable(),
+  buying: z.array(shownBuyingSchema).nullable(),
 });
+
+export const storeOnListsSchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  currency: storeCurrencySchema,
+  groupName: z.string(),
+  accountUserId: z.string(),
+  selling: z.array(shownSellingSchema),
+  buying: z.array(shownBuyingSchema),
+});
+
+export const storesOnListsResponseSchema = z.object({ stores: z.array(storeOnListsSchema) });
 
 /** Not cached: what it returns depends on the viewer. */
 export const publicStoreCardsContract = {
@@ -131,6 +139,12 @@ export const publicStoreCardsContract = {
 export type StoreImportMode = z.infer<typeof importModeSchema>;
 export type StoreImportResult = z.infer<typeof importResultSchema>;
 export type StoreBuyTarget = z.infer<typeof buyTargetSchema>;
+
+export const storesOnListsContract = {
+  get: authedRoute
+    .route({ method: "GET", path: "/api/v1/me/stores-on-lists", tags: ["Stores"] })
+    .output(storesOnListsResponseSchema),
+};
 
 export const storeCardsContract = {
   get: authedRoute

@@ -3,6 +3,7 @@ import type {
   CardTradeResponse,
 } from "@openrift/shared/types/api/card-trade";
 import type { ListEntryDetailResponse } from "@openrift/shared/types/api/list";
+import type { StoreOnLists } from "@openrift/shared/types/api/store-cards";
 import type { Printing } from "@openrift/shared/types/catalog";
 import { render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
@@ -10,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ListActionsCell } from "@/features/lists/components/list-actions-cell";
 import { buildListTradeIndex } from "@/features/lists/lib/list-trade-status";
+import { buildStoreListIndex } from "@/features/stores/lib/stores-on-lists";
 import { EMPTY_TRADE_PREFERENCE, stubPrinting } from "@/test/factories";
 import { rowActionsWrapper } from "@/test/row-actions";
 
@@ -127,6 +129,7 @@ function renderCell(
   entry: ListEntryDetailResponse,
   annotations: CardTradeLiveAnnotation[],
   trades: CardTradeResponse[] = [],
+  stores: StoreOnLists[] = [],
 ) {
   render(
     <ListActionsCell
@@ -137,6 +140,7 @@ function renderCell(
       entryByItemId={new Map([["item-1", entry]])}
       entriesBySideKey={new Map()}
       tradeIndex={buildListTradeIndex(annotations, CATALOG, trades)}
+      storeIndex={buildStoreListIndex(stores, CATALOG)}
       supportsTradePrefs={false}
       listTradeDefaults={EMPTY_TRADE_PREFERENCE}
       listCurrency={null}
@@ -204,5 +208,41 @@ describe("ListActionsCell trade status", () => {
     );
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.getByText("Reserved")).toBeInTheDocument();
+  });
+});
+
+describe("ListActionsCell store mark", () => {
+  const hexgate: StoreOnLists = {
+    slug: "hexgate",
+    name: "Hexgate",
+    currency: "EUR",
+    groupName: "Regulars",
+    accountUserId: "store-account",
+    selling: [],
+    buying: [
+      {
+        cardId: "card-a",
+        printingId: null,
+        quantity: 2,
+        priceCents: 400,
+        request: null,
+        isMatch: true,
+        offerable: [],
+      },
+    ],
+  };
+
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("names the store that buys a free copy on a tradelist", () => {
+    renderCell({ ...copyRow, reserved: false }, [], [], [hexgate]);
+    expect(screen.getByRole("button", { name: "Hexgate buys this" })).toBeInTheDocument();
+  });
+
+  it("leaves a reserved copy unmarked", () => {
+    renderCell(copyRow, [], [], [hexgate]);
+    expect(screen.queryByRole("button", { name: "Hexgate buys this" })).not.toBeInTheDocument();
   });
 });

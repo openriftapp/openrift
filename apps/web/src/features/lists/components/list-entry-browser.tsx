@@ -4,6 +4,7 @@ import type {
   CardTradeResponse,
 } from "@openrift/shared/types/api/card-trade";
 import type { ListEntryDetailResponse, ListKind } from "@openrift/shared/types/api/list";
+import type { StoreOnLists } from "@openrift/shared/types/api/store-cards";
 import type { Currency, TradePreference } from "@openrift/shared/types/api/trade-preferences";
 import type { Printing } from "@openrift/shared/types/catalog";
 import type { ListRule, ListRuleCombine } from "@openrift/shared/types/list-rule";
@@ -47,6 +48,8 @@ import { useListEntryBrowserSelection } from "@/features/lists/hooks/use-list-en
 import { selectedCopyIds, visibleCopyIds } from "@/features/lists/lib/list-entries";
 import { entryAddsCopies } from "@/features/lists/lib/list-move";
 import { buildListTradeIndex } from "@/features/lists/lib/list-trade-status";
+import { useStoresOnLists } from "@/features/stores/hooks/use-store-card-lists";
+import { buildStoreListIndex } from "@/features/stores/lib/stores-on-lists";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { CardRenderContext, CardViewerItem } from "@/lib/card-viewer-types";
 import { m } from "@/paraglide/messages.js";
@@ -58,6 +61,7 @@ const LIST_HIDDEN_FILTER_SECTIONS: ReadonlySet<string> = new Set(["customTags"])
 // render and break the grid cells' memo.
 const NO_TRADE_ANNOTATIONS: readonly CardTradeLiveAnnotation[] = [];
 const NO_TRADES: readonly CardTradeResponse[] = [];
+const NO_STORES: readonly StoreOnLists[] = [];
 
 export interface ListMoveCopiesAction {
   count: number;
@@ -147,6 +151,8 @@ export function ListEntryBrowser({
   const { sidesByPrinting } = useCards();
   const { data: liveTrades } = useLiveTradesByPrinting();
   const { data: userTrades } = useUserTrades();
+  const { data: storesOnLists } = useStoresOnLists(intent !== "organize");
+  const storeIndex = buildStoreListIndex(storesOnLists ?? NO_STORES, sidesByPrinting);
   const tradeIndex = buildListTradeIndex(
     liveTrades?.annotations ?? NO_TRADE_ANNOTATIONS,
     sidesByPrinting,
@@ -251,6 +257,7 @@ export function ListEntryBrowser({
       showImages={showImages}
       priceRange={priceRangeByCardId?.get(item.printing.cardId)}
       tradeIndex={tradeIndex}
+      storeIndex={storeIndex}
     />
   );
 
@@ -410,6 +417,7 @@ export function ListEntryBrowser({
                   entryByItemId={entryByItemId}
                   entriesBySideKey={entriesBySideKey}
                   tradeIndex={tradeIndex}
+                  storeIndex={storeIndex}
                   supportsTradePrefs={supportsTradePrefs}
                   listTradeDefaults={listTradeDefaults}
                   listCurrency={listCurrency}

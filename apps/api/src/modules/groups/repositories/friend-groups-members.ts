@@ -112,6 +112,29 @@ export function friendGroupMembersRepo(db: Kysely<Database>) {
       return rows.map((row) => ({ id: row.id, type: row.type, value: row.value }));
     },
 
+    /** One choice per store: it is written to every group of that store the member is in. */
+    async setShowingStoreOnLists(groupId: string, userId: string, show: boolean): Promise<void> {
+      await db
+        .updateTable("friendGroupMembers")
+        .set({ isShowingStoreOnLists: show })
+        .where("userId", "=", userId)
+        .where((eb) =>
+          eb.or([
+            eb("groupId", "=", groupId),
+            eb(
+              "groupId",
+              "in",
+              eb
+                .selectFrom("friendGroups as g")
+                .innerJoin("friendGroups as sibling", "sibling.storeId", "g.storeId")
+                .select("sibling.id")
+                .where("g.id", "=", groupId),
+            ),
+          ]),
+        )
+        .execute();
+    },
+
     async setTradeAutoAccept(
       groupId: string,
       userId: string,

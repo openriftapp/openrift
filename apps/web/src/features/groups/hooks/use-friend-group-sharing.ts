@@ -14,6 +14,7 @@ import {
 import { friendGroupsKeys } from "@/features/groups/lib/groups-query-keys";
 import { withTradeCancelConsent } from "@/features/groups/stores/trade-cancel-consent-store";
 import { listsKeys } from "@/features/lists/lib/lists-query-keys";
+import { STORES_ON_LISTS_KEY } from "@/features/stores/lib/store-queries";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { useRequiredUserId } from "@/hooks/use-session";
 import { withCookies } from "@/lib/server-fns/middleware";
@@ -93,6 +94,7 @@ export function useShareListWithFriendGroup() {
       friendGroupsKeys.shareableLists(userId, variables.slug),
       friendGroupsKeys.matches(userId, variables.slug),
       listsKeys.groupShares(userId, variables.listId),
+      STORES_ON_LISTS_KEY,
     ],
   });
 }
@@ -109,6 +111,7 @@ export function useUnshareListFromFriendGroup() {
       friendGroupsKeys.shareableLists(userId, variables.slug),
       friendGroupsKeys.matches(userId, variables.slug),
       listsKeys.groupShares(userId, variables.listId),
+      STORES_ON_LISTS_KEY,
     ],
   });
 }
