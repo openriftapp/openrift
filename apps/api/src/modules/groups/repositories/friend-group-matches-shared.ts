@@ -650,6 +650,46 @@ export async function assembleDemand(
   return demand;
 }
 
+/** Every copy the lists offer, once for each list, with what is known about the copies. */
+export async function assembleSupply(
+  db: Kysely<Database>,
+  providers: ListRuleProviders | undefined,
+  lists: readonly MatchSharedList[],
+  manualByList: ReadonlyMap<string, ManualEntryWithMeta[]>,
+  evalContextFor: RuleEvalContextFor,
+): Promise<{ supply: SupplyEntry[]; copyMeta: Map<string, CopyMeta> }> {
+  // Evaluate each ruled list's copies exactly once and reuse the result for both the copy-id
+  // batch below and `buildSupply` (a `filterCards` pass over the full catalog is not free).
+  const ruleEntries = new Map<string, ReturnType<typeof evaluateListRules>>();
+  for (const list of lists) {
+    if (list.rules.length > 0 && providers) {
+      ruleEntries.set(
+        list.listId,
+        evaluateListRules(list.rules, "copy", evalContextFor(list.ownerUserId), list.ruleCombine),
+      );
+    }
+  }
+  const copyIds = new Set(
+    lists.flatMap((list) =>
+      [...(manualByList.get(list.listId) ?? []), ...(ruleEntries.get(list.listId) ?? [])].flatMap(
+        (entry) => entry.copyId ?? [],
+      ),
+    ),
+  );
+  const copyMeta = await loadCopyMeta(db, [...copyIds]);
+  return {
+    supply: lists.flatMap((list) =>
+      buildSupply(
+        list,
+        manualByList.get(list.listId) ?? [],
+        ruleEntries.get(list.listId) ?? [],
+        copyMeta,
+      ),
+    ),
+    copyMeta,
+  };
+}
+
 /**
  * A want a firm live trade already covers must not keep advertising — in any
  * group, against any counterparty. Reserved copies already vanish from the

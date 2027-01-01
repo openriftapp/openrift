@@ -11344,6 +11344,72 @@
   ],
   "stores_scan_set_prices": "Saisir les prix",
   "stores_scan_local_note": "Les cartes restent sur cet appareil jusqu'à ce que vous les ajoutiez à votre liste.",
+  "store_demand_title": "Recherché et proposé",
+  "store_demand_intro": "D'après les listes de souhaits et d'échange que les membres partagent avec vos groupes.",
+  "store_demand_wanted": "Recherché",
+  "store_demand_offered": "Proposé",
+  "store_demand_order": "Trier par",
+  "store_demand_order_players": "Plus de joueurs d'abord",
+  "store_demand_order_newest": "Derniers ajouts d'abord",
+  "store_demand_new": "Nouveau",
+  "store_demand_sell": "Nous l'avons",
+  "store_demand_buy": "Nous l'achetons",
+  "store_demand_offerers": "Voir qui la propose",
+  "store_demand_offerers_title": "Qui propose {card}",
+  "store_demand_offerers_hint": "Ajoutez la carte à votre liste d'achat pour leur montrer qu'elle vous intéresse.",
+  "store_demand_version_some": "Certaines versions",
+  "store_demand_offerers_empty": "Plus personne ne propose cette carte.",
+  "store_demand_printing": "Version",
+  "store_demand_not_included": "Les cartes recherchées et proposées font partie de Store Pro",
+  "store_demand_no_group": "Votre boutique n'a pas encore de groupe",
+  "store_demand_no_group_hint": "Les joueurs partagent leurs listes avec un groupe géré par votre boutique.",
+  "store_demand_upcoming": "Les listes partagées avec {group} comptent à partir du {day}. D'ici là, ses membres peuvent lire un avis à ce sujet.",
+  "store_demand_note": "{store} gère {group}. La boutique voit quelles cartes sont recherchées et proposées dans les listes de souhaits et d'échange partagées, et qui les propose.",
+  "store_demand_note_from": "{store} gère {group}. À partir du {day}, la boutique voit quelles cartes sont recherchées et proposées dans les listes de souhaits et d'échange partagées, et qui les propose.",
+  "store_demand_you_sell": "vous en vendez {count}",
+  "store_demand_you_buy": "vous en achetez {count}",
+  "store_demand_players": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 joueur",
+        "countPlural=*": "{countFormatted} joueurs"
+      }
+    }
+  ],
+  "store_demand_copies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 exemplaire",
+        "countPlural=*": "{countFormatted} exemplaires"
+      }
+    }
+  ],
+  "store_demand_versions": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 version",
+        "countPlural=*": "{countFormatted} versions"
+      }
+    }
+  ],
   "stores_import_open": "Importer un fichier",
   "stores_import_download": "Télécharger la liste",
   "stores_import_template": "Télécharger le modèle",
@@ -11584,6 +11650,7 @@
   "help_stores_add_people_desc": "Ajoutez vos collègues avec l'adresse e-mail de leur compte OpenRift. Les propriétaires et les gestionnaires modifient la page et gèrent les tournois de la boutique. Seul un propriétaire peut ajouter un autre propriétaire.",
   "help_stores_add_groups_desc": "Créez un groupe pour vos joueurs ou reprenez un groupe qu'ils animent déjà. Les joueurs le rejoignent depuis la page de la boutique, et les membres y partagent leurs listes de souhaits et d'échange.",
   "help_stores_add_cards_desc": "Une liste des cartes que vous vendez et une liste des cartes que vous achetez, avec quantité, état et prix. Pour chaque liste, vous choisissez qui la voit : vous uniquement, les membres de vos groupes ou tout le monde.",
+  "help_stores_add_demand_desc": "Voyez combien de membres de vos groupes recherchent ou proposent une carte, d'après les listes qu'ils y partagent. Vous pouvez ajouter une carte à vos propres listes depuis cette page.",
   "help_stores_cards_note_title": "Vous remplissez les listes à la main, en scannant ou avec un fichier",
   "help_stores_cards_note_p": "Vous ajoutez des cartes une par une, scannez une pile avec votre téléphone ou importez un fichier CSV, par exemple un export de votre logiciel. Les listes ne sont reliées ni à une caisse ni à une boutique en ligne : vous modifiez vous-même les quantités ou importez un nouveau fichier.",
   "help_stores_platform_heading": "Ce qui vient des plateformes d'événements",

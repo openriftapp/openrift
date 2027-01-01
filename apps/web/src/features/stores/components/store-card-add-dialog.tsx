@@ -23,6 +23,8 @@ import { PrintingThumbnail } from "@/features/cards/components/printing-option-c
 import { StoreConditionField } from "@/features/stores/components/store-condition-field";
 import { useBuyCard, useSellCard } from "@/features/stores/hooks/use-store-cards";
 import { parsePriceInput } from "@/features/stores/lib/price-input";
+import { useEnumOrders } from "@/hooks/use-enums";
+import { formatImportPrintingLabel } from "@/lib/format";
 import { runReportedMutation } from "@/lib/run-reported-mutation";
 import { m } from "@/paraglide/messages.js";
 
@@ -31,10 +33,22 @@ interface AddDialogProps {
   printing: Printing;
   currency: StoreCurrency;
   maxQuantity: number;
+  /** Versions to pick from; `printing` is the one picked first. */
+  choices?: readonly Printing[];
+  onAdded?: () => void;
   onClose: () => void;
 }
 
-export function SellCardDialog({ slug, printing, currency, maxQuantity, onClose }: AddDialogProps) {
+export function SellCardDialog({
+  slug,
+  printing: firstPrinting,
+  currency,
+  maxQuantity,
+  choices,
+  onAdded,
+  onClose,
+}: AddDialogProps) {
+  const [printing, setPrinting] = useState(firstPrinting);
   const sell = useSellCard({ inlineError: true });
   const [condition, setCondition] = useState<string | null>(null);
   return (
@@ -45,6 +59,7 @@ export function SellCardDialog({ slug, printing, currency, maxQuantity, onClose 
       maxQuantity={maxQuantity}
       isPending={sell.isPending}
       error={sell.error}
+      onAdded={onAdded}
       onClose={onClose}
       onSubmit={(quantity, priceCents) =>
         sell.mutateAsync({
@@ -56,6 +71,7 @@ export function SellCardDialog({ slug, printing, currency, maxQuantity, onClose 
         })
       }
     >
+      <PrintingField printing={printing} choices={choices} onChange={setPrinting} />
       <StoreConditionField value={condition} onChange={setCondition} />
     </CardDialog>
   );
@@ -63,7 +79,16 @@ export function SellCardDialog({ slug, printing, currency, maxQuantity, onClose 
 
 type Version = "any" | "this";
 
-export function BuyCardDialog({ slug, printing, currency, maxQuantity, onClose }: AddDialogProps) {
+export function BuyCardDialog({
+  slug,
+  printing: firstPrinting,
+  currency,
+  maxQuantity,
+  choices,
+  onAdded,
+  onClose,
+}: AddDialogProps) {
+  const [printing, setPrinting] = useState(firstPrinting);
   const buy = useBuyCard({ inlineError: true });
   const [version, setVersion] = useState<Version>("any");
   return (
@@ -74,6 +99,7 @@ export function BuyCardDialog({ slug, printing, currency, maxQuantity, onClose }
       maxQuantity={maxQuantity}
       isPending={buy.isPending}
       error={buy.error}
+      onAdded={onAdded}
       onClose={onClose}
       onSubmit={(quantity, priceCents) =>
         buy.mutateAsync({
@@ -100,7 +126,42 @@ export function BuyCardDialog({ slug, printing, currency, maxQuantity, onClose }
           className="w-full"
         />
       </Field>
+      {version === "this" && (
+        <PrintingField printing={printing} choices={choices} onChange={setPrinting} />
+      )}
     </CardDialog>
+  );
+}
+
+function PrintingField({
+  printing,
+  choices = [],
+  onChange,
+}: {
+  printing: Printing;
+  choices?: readonly Printing[];
+  onChange: (printing: Printing) => void;
+}) {
+  const { labels } = useEnumOrders();
+  if (choices.length < 2) {
+    return null;
+  }
+  return (
+    <Field>
+      <FieldLabel htmlFor="store-card-printing">{m.store_demand_printing()}</FieldLabel>
+      <SimpleSelect
+        id="store-card-printing"
+        items={choices.map((choice) => ({
+          value: choice.printingId,
+          label: formatImportPrintingLabel(choice, labels),
+        }))}
+        value={printing.printingId}
+        onChange={(printingId) =>
+          onChange(choices.find((choice) => choice.printingId === printingId) ?? printing)
+        }
+        className="w-full"
+      />
+    </Field>
   );
 }
 
@@ -111,6 +172,7 @@ function CardDialog({
   maxQuantity,
   isPending,
   error,
+  onAdded,
   onClose,
   onSubmit,
   children,
@@ -121,6 +183,7 @@ function CardDialog({
   maxQuantity: number;
   isPending: boolean;
   error: unknown;
+  onAdded?: () => void;
   onClose: () => void;
   onSubmit: (quantity: number, priceCents: number | null) => Promise<unknown>;
   children: React.ReactNode;
@@ -134,6 +197,7 @@ function CardDialog({
       return;
     }
     if (await runReportedMutation(() => onSubmit(quantity, priceCents))) {
+      onAdded?.();
       onClose();
     }
   }

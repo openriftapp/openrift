@@ -11335,6 +11335,69 @@
   ],
   "stores_scan_set_prices": "가격 입력",
   "stores_scan_local_note": "카드는 목록에 추가하기 전까지 이 기기에만 남아 있습니다.",
+  "store_demand_title": "찾는 카드와 내놓은 카드",
+  "store_demand_intro": "회원들이 매장 그룹에 공유한 위시리스트와 교환 목록을 바탕으로 합니다.",
+  "store_demand_wanted": "찾는 카드",
+  "store_demand_offered": "내놓은 카드",
+  "store_demand_order": "정렬",
+  "store_demand_order_players": "플레이어 많은 순",
+  "store_demand_order_newest": "최근 추가순",
+  "store_demand_new": "신규",
+  "store_demand_sell": "매장에 있음",
+  "store_demand_buy": "매장에서 매입",
+  "store_demand_offerers": "내놓은 사람 보기",
+  "store_demand_offerers_title": "{card} 카드를 내놓은 사람",
+  "store_demand_offerers_hint": "매입 목록에 카드를 추가하면 매장에서 찾고 있다는 것을 알릴 수 있습니다.",
+  "store_demand_version_some": "특정 버전",
+  "store_demand_offerers_empty": "이제 이 카드를 내놓은 사람이 없습니다.",
+  "store_demand_printing": "버전",
+  "store_demand_not_included": "찾는 카드와 내놓은 카드는 Store Pro에 포함됩니다",
+  "store_demand_no_group": "매장에 아직 그룹이 없습니다",
+  "store_demand_no_group_hint": "플레이어는 매장이 운영하는 그룹에 목록을 공유합니다.",
+  "store_demand_upcoming": "{group} 그룹에 공유된 목록은 {day}부터 집계됩니다. 그때까지 회원들에게 안내문이 표시됩니다.",
+  "store_demand_note": "{store} 매장이 {group} 그룹을 운영합니다. 매장은 공유된 위시리스트와 교환 목록에서 찾는 카드와 내놓은 카드, 그리고 누가 내놓았는지 볼 수 있습니다.",
+  "store_demand_note_from": "{store} 매장이 {group} 그룹을 운영합니다. {day}부터 매장은 공유된 위시리스트와 교환 목록에서 찾는 카드와 내놓은 카드, 그리고 누가 내놓았는지 볼 수 있습니다.",
+  "store_demand_you_sell": "판매 중 {count}장",
+  "store_demand_you_buy": "매입 희망 {count}장",
+  "store_demand_players": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "플레이어 {countFormatted}명"
+      }
+    }
+  ],
+  "store_demand_copies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{countFormatted}장"
+      }
+    }
+  ],
+  "store_demand_versions": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "버전 {countFormatted}개"
+      }
+    }
+  ],
   "stores_import_open": "파일 업로드",
   "stores_import_download": "목록 다운로드",
   "stores_import_template": "양식 다운로드",
@@ -11575,6 +11638,7 @@
   "help_stores_add_people_desc": "동료를 OpenRift 계정의 이메일 주소로 추가하세요. 소유자와 관리자는 페이지를 편집하고 매장의 대회를 운영합니다. 소유자만 다른 소유자를 추가할 수 있습니다.",
   "help_stores_add_groups_desc": "플레이어를 위한 그룹을 만들거나 플레이어가 이미 운영 중인 그룹을 넘겨받으세요. 플레이어는 매장 페이지에서 가입하고, 멤버는 그룹 안에서 위시리스트와 교환 목록를 공유합니다.",
   "help_stores_add_cards_desc": "판매하는 카드 목록과 매입하는 카드 목록을 수량, 상태, 가격과 함께 관리합니다. 목록마다 볼 수 있는 사람을 정합니다. 매장만, 매장 그룹의 멤버, 또는 누구나 중에서 고를 수 있습니다.",
+  "help_stores_add_demand_desc": "그룹에 공유된 목록을 바탕으로 카드를 찾거나 내놓은 회원 수를 볼 수 있습니다. 그 화면에서 카드를 매장 목록에 바로 추가할 수 있습니다.",
   "help_stores_cards_note_title": "목록은 직접 입력, 스캔 또는 파일로 채웁니다",
   "help_stores_cards_note_p": "카드를 한 장씩 추가하거나, 휴대폰으로 여러 장을 스캔하거나, CSV 파일을 업로드할 수 있습니다. 사용 중인 프로그램에서 내보낸 파일도 됩니다. 목록은 계산대나 온라인 쇼핑몰과 연결되지 않으므로 수량을 직접 바꾸거나 새 파일을 업로드하세요.",
   "help_stores_platform_heading": "이벤트 플랫폼에서 가져오는 정보",

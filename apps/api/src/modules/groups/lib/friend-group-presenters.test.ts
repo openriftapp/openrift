@@ -41,6 +41,7 @@ function groupRow(overrides: Partial<Group> = {}): Group {
     code: "ABCDEFGHIJKL",
     storeId: null,
     isOpen: false,
+    demandFrom: null,
     codeRotatedAt: new Date("2026-03-01T10:00:00.000Z"),
     bannerUrl: null,
     bannerPosition: 50,
@@ -241,6 +242,7 @@ describe("toGroupSummary", () => {
       memberPreviews: [],
       recentTradedCardCount: 4,
       tradedCardCount: 9,
+      storeName: null,
     });
     expect(summary.code).toBeNull();
     expect(summary).toMatchObject({
@@ -251,6 +253,7 @@ describe("toGroupSummary", () => {
       memberPreviews: [],
       recentTradedCardCount: 4,
       tradedCardCount: 9,
+      storeDemand: null,
     });
   });
 });

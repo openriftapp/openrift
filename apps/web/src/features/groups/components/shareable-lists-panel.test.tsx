@@ -1,6 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/features/groups/components/store-demand-note", () => ({
+  StoreDemandNote: () => null,
+}));
 vi.mock("@/features/groups/hooks/use-friend-group-sharing", () => ({
   useFriendGroupShareableLists: () => ({
     data: {

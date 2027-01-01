@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { TextLink } from "@/components/ui/text-link";
+import { StoreDemandNote } from "@/features/groups/components/store-demand-note";
 import {
   useFriendGroupShareableLists,
   useShareListWithFriendGroup,
@@ -61,6 +62,7 @@ export function ShareableListsPanel({ slug }: { slug: string }) {
       title={m.share_lists_title()}
       description={m.share_lists_description()}
     >
+      <StoreDemandNote slug={slug} />
       <RowList>
         {data.items.map((row) => (
           <ShareableListRow

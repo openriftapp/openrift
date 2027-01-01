@@ -31,7 +31,7 @@ A list shared with a group is visible by name to every member. A group admin can
 
 We implement option 1.
 
-**Player data.** Every wishlist and tradelist shared with a verified store group counts. The share dialog in such a group carries a notice that the store sees the counts and can open the list of members who offer a card. It also says who can open the shared list: all members, or store staff only. Members who share lists with a group before it is verified are told before the view opens there. Unsharing a list or leaving the group removes it from the counts.
+**Player data.** Every wishlist and tradelist shared with a verified store group counts. The share dialog in such a group carries a notice that the store sees the counts and can open the list of members who offer a card. It also says who can open the shared list: all members, or store staff only. The same notice stands on the group's page, without an email. When a store takes over a group whose members share lists already, those lists count from seven days later, and the notice names that day. Unsharing a list or leaving the group removes it from the counts.
 
 **Member visibility.** A verified group has one setting for whether members see each other.
 
@@ -65,7 +65,7 @@ A second owner column on lists, collections and trades would avoid the special a
 **Acting on an offered card.** The view itself shows no player names. Each offered card has two actions:
 
 - "We buy this" puts the card on the store's wishlist, which is shared with the group. Members who offer the card see the match on their tradelist and can send the store a request (ADR-019).
-- "See who offers it" lists the members who offer the card and links to their shared tradelists. Staff can read them and cannot send a request from there.
+- "See who offers it" lists the members who offer the card, with the names of their tradelists and no links, because a group's list page offers to send a request.
 
 **Acting on a wanted card.** "We have this" asks for the printing and the number of copies and puts them on the store's tradelist, which is shared with the group. Members who wish for the card see on their wishlist that the store has it, with a link to the store's product page where one exists. The link must point to the website confirmed with the store's claim. Tradelists hold only copies from a collection, so the action also adds the copies to one of the store account's collections.
 
@@ -79,7 +79,9 @@ There is no "See who wants it". "We have this" reaches every member who wishes f
 
 **Staff lists.** The store account's lists are left out of both counts. Otherwise the store's buylist would appear as player demand and its own cards as player supply. A staff member's private lists count like any player's.
 
-**Export.** Each of the two lists can be downloaded as a general CSV without names: card name, set code, number, finish, language, players, copies. Each printing has its own row, and "any version" wishes have a row marked as such.
+**Usage.** For each store and day, OpenRift counts how often its staff open the view, download it, look up who offers a card, and put a card on one of the store's lists. Nobody's name is stored with it.
+
+**Export.** Each of the two lists can be downloaded without names in the OpenRift format (docs/export.md), with the number of players as the last column. Each printing has its own row, and "any version" wishes have a row marked as such.
 
 Option 2 gives clearer consent, but it adds a second sharing setting and leaves fewer lists to count in groups that are already small. Option 3 would count lists of users who never shared them with a store, and a site-wide "most wanted" ranking comes close to the banned statistics.
 
@@ -104,4 +106,3 @@ These points are open:
 
 - **Role for employees.** The organization has no role that sees store data without managing the organization. Until there is one, an employee who works with the demand view has to be a manager.
 - **Product page links.** No table holds a store's product URLs. The store could enter a link per card or supply a feed.
-- **Notice to existing sharers.** The channel (email, in-app message or both) and the wording are not settled.

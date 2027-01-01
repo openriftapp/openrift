@@ -3,6 +3,7 @@ import type { Kysely } from "kysely";
 import type { Database } from "../../../db/tables.js";
 import type { ListRuleProviders } from "../../lists/repositories/lists-rules.js";
 import { friendGroupBoxWantsRepo } from "./friend-group-matches-box-wants.js";
+import { friendGroupStockRepo } from "./friend-group-matches-stock.js";
 import { friendGroupTradeSupplyRepo } from "./friend-group-matches-supply.js";
 import { friendGroupMatchViewRepo } from "./friend-group-matches-view.js";
 
@@ -28,5 +29,6 @@ export function friendGroupMatchesRepo(db: Kysely<Database>, providers?: ListRul
     ...friendGroupMatchViewRepo(db, providers),
     ...friendGroupTradeSupplyRepo(db, providers),
     ...friendGroupBoxWantsRepo(db, providers),
+    ...friendGroupStockRepo(db, providers),
   };
 }

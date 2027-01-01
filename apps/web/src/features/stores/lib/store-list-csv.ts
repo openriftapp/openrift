@@ -1,4 +1,5 @@
 import type { StoreBuying, StoreSelling } from "@openrift/shared/types/api/store-cards";
+import type { StoreDemandCard } from "@openrift/shared/types/api/store-demand";
 import type { Printing } from "@openrift/shared/types/catalog";
 
 import type { OpenRiftCsvRow } from "@/features/collections/lib/csv-export";
@@ -9,6 +10,10 @@ interface Catalog {
   printingsByCardId: ReadonlyMap<string, Printing[]>;
 }
 
+function separatorFor(decimalSign: string): string {
+  return decimalSign === "," ? ";" : ",";
+}
+
 /**
  * The OpenRift format with prices. A spreadsheet opens it in columns when the separator and the
  * decimal sign are the ones of the reader's own language.
@@ -16,7 +21,7 @@ interface Catalog {
 function storeCsv(rows: readonly OpenRiftCsvRow[], decimalSign: string): string {
   return writeOpenRiftCsv(rows, {
     hasPrices: true,
-    separator: decimalSign === "," ? ";" : ",",
+    separator: separatorFor(decimalSign),
   });
 }
 
@@ -28,6 +33,19 @@ function stackOf(printingId: string, { sidesByPrinting }: Catalog): OpenRiftCsvR
   const sides = sidesByPrinting.get(printingId)?.toSorted((a, b) => a.side - b.side) ?? [];
   const [printing] = sides;
   return printing === undefined ? [] : [{ printing, sides }];
+}
+
+/** For any version, one printing stands for the card. */
+function stacksFor(
+  cardId: string,
+  printingId: string | null,
+  catalog: Catalog,
+): OpenRiftCsvRow["stack"][] {
+  if (printingId !== null) {
+    return stackOf(printingId, catalog);
+  }
+  const [anyVersion] = catalog.printingsByCardId.get(cardId) ?? [];
+  return anyVersion === undefined ? [] : [{ printing: anyVersion }];
 }
 
 export function decimalSignOf(locale: string): string {
@@ -61,17 +79,35 @@ export function buyingCsv(
   decimalSign: string,
 ): string {
   return storeCsv(
-    rows.flatMap(({ cardId, printingId, quantity, priceCents }) => {
-      const [anyVersion] = catalog.printingsByCardId.get(cardId) ?? [];
-      const anyStacks = anyVersion === undefined ? [] : [{ printing: anyVersion }];
-      const stacks = printingId === null ? anyStacks : stackOf(printingId, catalog);
-      return stacks.map((stack) => ({
+    rows.flatMap(({ cardId, printingId, quantity, priceCents }) =>
+      stacksFor(cardId, printingId, catalog).map((stack) => ({
         stack,
         isAnyVersion: printingId === null,
         quantity,
         price: priceText(priceCents, decimalSign),
-      }));
-    }),
+      })),
+    ),
     decimalSign,
+  );
+}
+
+/** One row for each version, without names. The "Offered" list can be uploaded again with prices. */
+export function demandCsv(
+  rows: readonly StoreDemandCard[],
+  catalog: Catalog,
+  decimalSign: string,
+): string {
+  return writeOpenRiftCsv(
+    rows.flatMap(({ cardId, versions }) =>
+      versions.flatMap(({ printingId, players, copies }) =>
+        stacksFor(cardId, printingId, catalog).map((stack) => ({
+          stack,
+          isAnyVersion: printingId === null,
+          quantity: copies,
+          players,
+        })),
+      ),
+    ),
+    { hasPlayers: true, separator: separatorFor(decimalSign) },
   );
 }

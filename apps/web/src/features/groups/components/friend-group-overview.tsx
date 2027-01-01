@@ -45,6 +45,7 @@ import { FriendGroupActivityFeed } from "./friend-group-activity-feed";
 import { GroupSetupNudges } from "./group-setup-nudges";
 import { GroupStoreCard } from "./group-store-card";
 import { PendingRequestsBand } from "./pending-requests-band";
+import { StoreDemandNote } from "./store-demand-note";
 import { TradesHubBand } from "./trades-hub-band";
 
 export function OverviewContent({ slug, data }: { slug: string; data: FriendGroupDetailResponse }) {
@@ -56,6 +57,7 @@ export function OverviewContent({ slug, data }: { slug: string; data: FriendGrou
       {data.store !== null && (
         <div className="flex flex-col gap-4">
           <GroupStoreCard store={data.store} />
+          <StoreDemandNote slug={slug} />
           {data.store.slug !== null && <StoreCardTiles slug={data.store.slug} />}
         </div>
       )}

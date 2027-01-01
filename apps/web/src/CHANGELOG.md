@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01
+
+### Highlights
+
+- feat(Groups): **Stores see what their players want** — in a group that a store runs, its team sees which cards members want and offer in the lists shared there, and who offers them. The group page and the sharing dialog say so, and lists shared before count from seven days later.
+
 ## 2026-12-30
 
 ### Other

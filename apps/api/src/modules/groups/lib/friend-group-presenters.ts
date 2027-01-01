@@ -176,6 +176,10 @@ export function toGroupSummary(row: GroupSummary): FriendGroupSummaryResponse {
     memberPreviews: row.memberPreviews.map((preview) => toMemberPreview(preview)),
     recentTradedCardCount: row.recentTradedCardCount,
     tradedCardCount: row.tradedCardCount,
+    storeDemand:
+      row.storeName === null || row.demandFrom === null
+        ? null
+        : { storeName: row.storeName, from: row.demandFrom },
   };
 }
 

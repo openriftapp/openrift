@@ -224,6 +224,7 @@ describe("friend-groups route", () => {
               ],
               recentTradedCardCount: 4,
               tradedCardCount: 19,
+              storeName: null,
             },
           ]),
         ),

@@ -20,6 +20,8 @@ export interface FriendGroupsTable {
   storeId: string | null;
   /** Anyone may join without a request. Only read while a store runs the group. */
   isOpen: Generated<boolean>;
+  /** First day the store that runs the group sees the demand in its lists, `YYYY-MM-DD`. */
+  demandFrom: string | null;
   bannerUrl: string | null;
   /** Vertical crop focus, percent from the top. */
   bannerPosition: Generated<number>;

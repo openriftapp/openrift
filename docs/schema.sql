@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict bTiEe5olJgh8Oaazl1NR7XtP1foePB4ct9AAbJcCLMJSfdQZeKUSYh8JQeVaTZZ
+\restrict 1W7saayAESSinPTxQXEt4TjdQ8MXLgZ1IPqFhHaK6L6NH0ZDvqAnyIItiThhhyd
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -2683,6 +2683,7 @@ CREATE TABLE public.friend_groups (
     banner_uploaded_at timestamp with time zone,
     store_id uuid,
     is_open boolean DEFAULT false NOT NULL,
+    demand_from date,
     CONSTRAINT chk_friend_groups_banner_position CHECK (((banner_position >= 0) AND (banner_position <= 100))),
     CONSTRAINT chk_friend_groups_banner_url CHECK (((banner_url IS NULL) OR (banner_url ~ '^/media/group-banners/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$'::text))),
     CONSTRAINT chk_friend_groups_description CHECK (((description IS NULL) OR (length(description) <= 500))),
@@ -4733,6 +4734,20 @@ CREATE TABLE public.store_slug_redirects (
 
 
 --
+-- Name: store_usage; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.store_usage (
+    store_id uuid NOT NULL,
+    day date NOT NULL,
+    action text NOT NULL,
+    count integer DEFAULT 1 NOT NULL,
+    CONSTRAINT chk_store_usage_action CHECK ((action = ANY (ARRAY['demand-open'::text, 'demand-export'::text, 'demand-offerers'::text, 'demand-sell'::text, 'demand-buy'::text]))),
+    CONSTRAINT chk_store_usage_count CHECK ((count > 0))
+);
+
+
+--
 -- Name: stores; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6629,6 +6644,14 @@ ALTER TABLE ONLY public.store_profiles
 
 ALTER TABLE ONLY public.store_slug_redirects
     ADD CONSTRAINT pk_store_slug_redirects PRIMARY KEY (slug);
+
+
+--
+-- Name: store_usage pk_store_usage; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_usage
+    ADD CONSTRAINT pk_store_usage PRIMARY KEY (store_id, day, action);
 
 
 --
@@ -12294,6 +12317,14 @@ ALTER TABLE ONLY public.store_slug_redirects
 
 
 --
+-- Name: store_usage fk_store_usage_store_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.store_usage
+    ADD CONSTRAINT fk_store_usage_store_id FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
 -- Name: stores fk_stores_org_id; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12665,5 +12696,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict bTiEe5olJgh8Oaazl1NR7XtP1foePB4ct9AAbJcCLMJSfdQZeKUSYh8JQeVaTZZ
+\unrestrict 1W7saayAESSinPTxQXEt4TjdQ8MXLgZ1IPqFhHaK6L6NH0ZDvqAnyIItiThhhyd
 

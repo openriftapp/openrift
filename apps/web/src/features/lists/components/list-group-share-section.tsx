@@ -1,6 +1,7 @@
 import type { ListIntent } from "@openrift/shared/types/api/list";
 
 import { GroupVisibilitySection } from "@/features/groups/components/group-visibility-section";
+import { StoreDemandNotes } from "@/features/groups/components/store-demand-note";
 import {
   useShareListWithFriendGroup,
   useUnshareListFromFriendGroup,
@@ -16,19 +17,22 @@ export function ListGroupShareSection({ listId, intent }: { listId: string; inte
   const unshare = useUnshareListFromFriendGroup();
 
   return (
-    <GroupVisibilitySection
-      groups={groups.items}
-      sharedGroupIds={new Set(sharedWith.items.map((row) => row.groupId))}
-      onShare={(group) => share.mutate({ slug: group.slug, listId })}
-      onUnshare={(group) => unshare.mutate({ slug: group.slug, listId })}
-      pending={share.isPending || unshare.isPending}
-      description={
-        intent === "organize"
-          ? m.lists_share_groups_description_organize()
-          : m.lists_share_groups_description()
-      }
-      emptyNote={m.lists_share_groups_empty()}
-      idPrefix="list-group"
-    />
+    <div className="flex flex-col gap-3">
+      <GroupVisibilitySection
+        groups={groups.items}
+        sharedGroupIds={new Set(sharedWith.items.map((row) => row.groupId))}
+        onShare={(group) => share.mutate({ slug: group.slug, listId })}
+        onUnshare={(group) => unshare.mutate({ slug: group.slug, listId })}
+        pending={share.isPending || unshare.isPending}
+        description={
+          intent === "organize"
+            ? m.lists_share_groups_description_organize()
+            : m.lists_share_groups_description()
+        }
+        emptyNote={m.lists_share_groups_empty()}
+        idPrefix="list-group"
+      />
+      {intent !== "organize" && <StoreDemandNotes groups={groups.items} />}
+    </div>
   );
 }

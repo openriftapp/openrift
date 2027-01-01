@@ -1,5 +1,6 @@
 import type { StoreOpeningHours } from "@openrift/shared/contracts/stores";
 import type { StoreListVisibility } from "@openrift/shared/types/api/store-cards";
+import type { StoreUsageAction } from "@openrift/shared/types/api/store-demand";
 import type { ColumnType, Generated } from "kysely";
 
 import type { CreatedAt, UpdatedAt } from "./columns.js";
@@ -92,4 +93,13 @@ export interface StoreAccountsTable {
   sellingVisibility: Generated<StoreListVisibility>;
   buyingVisibility: Generated<StoreListVisibility>;
   createdAt: CreatedAt;
+}
+
+/** How often a store's team used a paid feature on one day. */
+export interface StoreUsageTable {
+  storeId: string;
+  /** `YYYY-MM-DD` */
+  day: string;
+  action: StoreUsageAction;
+  count: Generated<number>;
 }

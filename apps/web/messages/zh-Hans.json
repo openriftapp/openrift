@@ -11335,6 +11335,69 @@
   ],
   "stores_scan_set_prices": "填写价格",
   "stores_scan_local_note": "在你把卡牌加入清单之前，它们只保存在此设备上。",
+  "store_demand_title": "想要与提供的卡牌",
+  "store_demand_intro": "来自成员分享给你小组的心愿单和交换清单。",
+  "store_demand_wanted": "想要的卡牌",
+  "store_demand_offered": "提供的卡牌",
+  "store_demand_order": "排序",
+  "store_demand_order_players": "玩家最多优先",
+  "store_demand_order_newest": "最近添加优先",
+  "store_demand_new": "新",
+  "store_demand_sell": "我们有货",
+  "store_demand_buy": "我们收购",
+  "store_demand_offerers": "查看谁在提供",
+  "store_demand_offerers_title": "谁在提供 {card}",
+  "store_demand_offerers_hint": "把卡牌加入收购清单，他们就能看到你想要它。",
+  "store_demand_version_some": "特定版本",
+  "store_demand_offerers_empty": "已经没有人提供这张卡牌。",
+  "store_demand_printing": "版本",
+  "store_demand_not_included": "想要与提供的卡牌属于 Store Pro",
+  "store_demand_no_group": "你的店铺还没有小组",
+  "store_demand_no_group_hint": "玩家会把清单分享给由你店铺管理的小组。",
+  "store_demand_upcoming": "分享给 {group} 的清单从 {day} 起计入。在此之前，成员可以看到相关说明。",
+  "store_demand_note": "{store} 管理 {group}。店铺可以看到在那里分享的心愿单和交换清单中想要和提供的卡牌，以及由谁提供。",
+  "store_demand_note_from": "{store} 管理 {group}。从 {day} 起，店铺可以看到在那里分享的心愿单和交换清单中想要和提供的卡牌，以及由谁提供。",
+  "store_demand_you_sell": "你在售 {count} 张",
+  "store_demand_you_buy": "你收购 {count} 张",
+  "store_demand_players": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{countFormatted} 名玩家"
+      }
+    }
+  ],
+  "store_demand_copies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{countFormatted} 张"
+      }
+    }
+  ],
+  "store_demand_versions": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{countFormatted} 个版本"
+      }
+    }
+  ],
   "stores_import_open": "上传文件",
   "stores_import_download": "下载清单",
   "stores_import_template": "下载模板",
@@ -11575,6 +11638,7 @@
   "help_stores_add_people_desc": "通过同事的 OpenRift 账号电子邮件地址添加他们。所有者和管理员可以编辑页面并管理店铺的赛事。只有所有者可以添加其他所有者。",
   "help_stores_add_groups_desc": "为你的玩家创建一个小组，或接手他们已在运营的小组。玩家从店铺页面加入，成员在小组内分享心愿单和交换清单。",
   "help_stores_add_cards_desc": "一份出售卡牌的清单和一份收购卡牌的清单，包含数量、品相和价格。你可以为每份清单选择谁能看到：仅你们自己、你们小组的成员或所有人。",
+  "help_stores_add_demand_desc": "根据小组里分享的清单，查看有多少成员想要或提供某张卡牌，并可直接把卡牌加入你自己的清单。",
   "help_stores_cards_note_title": "手动、扫描或用文件填写清单",
   "help_stores_cards_note_p": "你可以逐张添加卡牌、用手机扫描一叠卡牌，或上传 CSV 文件，例如从自己的软件导出的文件。清单不与收银系统或网店连接，因此需要自行修改数量或上传新文件。",
   "help_stores_platform_heading": "来自活动平台的内容",

@@ -1,6 +1,7 @@
 import { ParaglideMessage } from "@inlang/paraglide-js-react";
 import {
   ClockIcon,
+  HeartIcon,
   ImageIcon,
   LinkIcon,
   PencilLineIcon,
@@ -106,6 +107,11 @@ export default function StoresArticle() {
             icon={<TagsIcon className="size-4" />}
             title={m.stores_cards_title()}
             description={m.help_stores_add_cards_desc()}
+          />
+          <ArticleFeatureCard
+            icon={<HeartIcon className="size-4" />}
+            title={m.store_demand_title()}
+            description={m.help_stores_add_demand_desc()}
           />
         </div>
         <Alert className="mt-3">

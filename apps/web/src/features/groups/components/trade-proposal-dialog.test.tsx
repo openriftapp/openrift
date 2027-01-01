@@ -22,6 +22,9 @@ const state = vi.hoisted(() => ({
   autoAccept: undefined as { offers: boolean; requests: boolean } | undefined,
 }));
 
+vi.mock("@/features/groups/components/store-demand-note", () => ({
+  StoreDemandNote: () => null,
+}));
 vi.mock("@/features/groups/hooks/use-friend-group-sharing", () => ({
   useFriendGroupShareableLists: () => ({
     data: {

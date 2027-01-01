@@ -4,17 +4,14 @@ import type { Printing } from "@openrift/shared/types/catalog";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import { SearchXIcon } from "lucide-react";
-import type { ReactNode } from "react";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 
 import { EmptyState } from "@/components/empty-state";
 import { PageTopBar, PageTopBarActions, PageTopBarSticky } from "@/components/layout/page-top-bar";
 import { TopBarBreadcrumbTrail } from "@/components/layout/top-bar-breadcrumb";
-import { ShowMoreButton } from "@/components/show-more-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { RowList, RowListItem } from "@/components/ui/row-list";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { RowListItem } from "@/components/ui/row-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CatalogTailNote } from "@/features/cards/components/catalog-tail-note";
 import { ImportPrintingLabel } from "@/features/cards/components/printing-label";
@@ -23,6 +20,7 @@ import {
   PrintingThumbnail,
 } from "@/features/cards/components/printing-option-content";
 import { useCatalogTailStatus, useFullCatalog } from "@/features/cards/hooks/use-cards";
+import { StoreCardList } from "@/features/stores/components/store-card-list";
 import { useStoreCardLists } from "@/features/stores/hooks/use-store-card-lists";
 import { useMyStores } from "@/features/stores/hooks/use-store-management";
 import { countCards, matchesFirst } from "@/features/stores/lib/store-card-lists";
@@ -32,8 +30,6 @@ import { useScopeEffect } from "@/hooks/use-scope-effect";
 import { formatCentsInLocale } from "@/lib/format";
 import { cn, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
-
-const PREVIEW_ROWS = 50;
 
 export function StoreCardsPage({ slug }: { slug: string }) {
   const { data: detail } = useSuspenseQuery(storeQueryOptions(slug));
@@ -55,6 +51,13 @@ export function StoreCardsPage({ slug }: { slug: string }) {
           </div>
           {isManager && (
             <PageTopBarActions>
+              <Link
+                to="/stores/$slug/cards/demand"
+                params={{ slug }}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                {m.store_demand_title()}
+              </Link>
               <Link
                 to="/stores/$slug/cards/edit"
                 params={{ slug }}
@@ -121,7 +124,7 @@ function CardLists({ data, isManager }: { data: StoreCardListsResponse; isManage
         />
       )}
       {selling !== null && selling.length > 0 && (
-        <CardList id="selling" title={m.stores_cards_selling()} count={countCards(selling)}>
+        <StoreCardList id="selling" title={m.stores_cards_selling()} count={countCards(selling)}>
           {matchesFirst(selling).map((row) => {
             const condition = conditions.find((option) => option.slug === row.condition)?.label;
             return (
@@ -136,10 +139,10 @@ function CardLists({ data, isManager }: { data: StoreCardListsResponse; isManage
               />
             );
           })}
-        </CardList>
+        </StoreCardList>
       )}
       {buying !== null && buying.length > 0 && (
-        <CardList id="buying" title={m.stores_cards_buying()} count={countCards(buying)}>
+        <StoreCardList id="buying" title={m.stores_cards_buying()} count={countCards(buying)}>
           {matchesFirst(buying).map((row) => (
             <CardRow
               key={row.printingId ?? row.cardId}
@@ -155,36 +158,9 @@ function CardLists({ data, isManager }: { data: StoreCardListsResponse; isManage
               currency={currency}
             />
           ))}
-        </CardList>
+        </StoreCardList>
       )}
     </>
-  );
-}
-
-function CardList({
-  id,
-  title,
-  count,
-  children,
-}: {
-  id: string;
-  title: string;
-  count: number;
-  children: ReactNode[];
-}) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  return (
-    <section id={id} className="flex scroll-mt-28 flex-col gap-3">
-      <SectionHeading count={count}>{title}</SectionHeading>
-      <RowList variant="divided">{isExpanded ? children : children.slice(0, PREVIEW_ROWS)}</RowList>
-      {children.length > PREVIEW_ROWS && (
-        <ShowMoreButton
-          count={children.length}
-          expanded={isExpanded}
-          onClick={() => setIsExpanded((value) => !value)}
-        />
-      )}
-    </section>
   );
 }
 

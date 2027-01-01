@@ -245,6 +245,8 @@ export const friendGroupSummaryResponseSchema = friendGroupResponseSchema.extend
   sharedListCount: z.number().int().nonnegative(),
   recentTradedCardCount: z.number().int().nonnegative(),
   tradedCardCount: z.number().int().nonnegative(),
+  /** The store that sees the demand in the lists shared here, and the first day it does. */
+  storeDemand: z.object({ storeName: z.string(), from: z.string() }).nullable(),
 });
 
 // A pending join request the viewer sent. Only member count is exposed; the

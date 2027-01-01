@@ -7,6 +7,7 @@ import {
   ShareWithGroupDialog,
   ShareWithGroupPicker,
 } from "@/features/groups/components/share-with-group-dialog";
+import { StoreDemandNote } from "@/features/groups/components/store-demand-note";
 import {
   useFriendGroupShareableLists,
   useShareListWithFriendGroup,
@@ -35,6 +36,7 @@ export function ShareListsWithGroupDialog({
       description={m.share_lists_dialog_description()}
       loadingLabel={m.share_lists_dialog_loading()}
     >
+      <StoreDemandNote slug={slug} />
       <ShareListsBody slug={slug} onOpenChange={onOpenChange} flow={flow} />
     </ShareWithGroupDialog>
   );

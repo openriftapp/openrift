@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 
 import { adminStoresContract } from "@openrift/shared/contracts/admin/stores";
+import { DAY_MS, formatDay } from "@openrift/shared/format-date";
 import type {
   AdminStoreDetailResponse,
   AdminStoreDuplicatesResponse,
@@ -37,6 +38,8 @@ import { deleteStoreLogo } from "../services/store-logos.js";
 
 const os = implement(adminStoresContract).$context<ApiContext>().use(requireAuthedUser);
 
+const USAGE_DAYS = 30;
+
 export const adminStoresRouter = {
   list: os.list.handler(async ({ input, context }): Promise<AdminStoreListResponse> => {
     const rows = await context.repos.storeAdmin.list(input.q ?? "", input.filter);
@@ -65,15 +68,19 @@ export const adminStoresRouter = {
       if (store === undefined) {
         throw errors.NOT_FOUND();
       }
-      const [briefs, records, organization] = await Promise.all([
+      const [briefs, records, organization, usage] = await Promise.all([
         storeAdmin.byIds([store.id]),
         context.repos.stores.sourceRecords(store.id),
         store.orgId === null ? undefined : organizations.getById(store.orgId),
+        context.repos.storeUsage.since(
+          store.id,
+          formatDay(new Date(Date.now() - USAGE_DAYS * DAY_MS)),
+        ),
       ]);
       const brief = briefs.get(store.id);
       assertFound(brief, "Store not found");
       const storePro = store.orgId === null ? null : await loadStorePro(context.repos, store);
-      return toAdminStoreDetail(brief, store, records, organization?.name ?? null, storePro);
+      return toAdminStoreDetail(brief, store, records, organization?.name ?? null, storePro, usage);
     },
   ),
 

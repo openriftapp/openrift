@@ -25,6 +25,7 @@ import { RadioOptionRow } from "@/components/ui/radio-option-row";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PrintingVariantLine } from "@/features/cards/components/printing-row";
 import { printingDisplayName } from "@/features/cards/lib/card-meta";
+import { StoreDemandNote } from "@/features/groups/components/store-demand-note";
 import { useCreateTrade } from "@/features/groups/hooks/use-card-trades";
 import {
   useFriendGroupShareableLists,
@@ -339,6 +340,7 @@ function ProposalBody({
             {m.trades_share_list_description({ list: chosenListName, group: groupName })}
           </DialogDescription>
         </DialogHeader>
+        <StoreDemandNote slug={groupSlug} />
         <DialogFooter>
           <Button variant="outline" disabled={pending} onClick={() => setPhase("pick")}>
             {m.trades_back()}

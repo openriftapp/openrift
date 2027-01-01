@@ -1,4 +1,3 @@
-import { evaluateListRules } from "@openrift/shared/list-rule-eval";
 import type { EffectiveTradePreference } from "@openrift/shared/types/api/trade-preferences";
 import type { Finish, Rarity } from "@openrift/shared/types/enums";
 import type { Kysely } from "kysely";
@@ -9,9 +8,8 @@ import { printingSideDetailsByIds } from "../../../repositories/query-helpers.js
 import type { ListRuleProviders } from "../../lists/repositories/lists-rules.js";
 import {
   assembleDemand,
+  assembleSupply,
   buildRuleEvalContexts,
-  buildSupply,
-  loadCopyMeta,
   loadManualEntries,
   loadPendingOffers,
   loadSharedLists,
@@ -199,46 +197,13 @@ async function runMatchQuery(
     scopedSupply.map((list) => list.listId),
   );
   const rawDemand = await assembleDemand(db, providers, scopedDemand, evalContextFor);
-
-  // Evaluate each ruled supply list's copies exactly once and reuse the result
-  // for both the copy-id batch below and `buildSupply` (a `filterCards` pass
-  // over the full catalog is not free).
-  const supplyRuleEntries = new Map<string, ReturnType<typeof evaluateListRules>>();
-  for (const list of scopedSupply) {
-    if (list.rules.length > 0 && providers) {
-      supplyRuleEntries.set(
-        list.listId,
-        evaluateListRules(list.rules, "copy", evalContextFor(list.ownerUserId), list.ruleCombine),
-      );
-    }
-  }
-
-  const allCopyIds = new Set<string>();
-  for (const list of scopedSupply) {
-    for (const entry of supplyManual.get(list.listId) ?? []) {
-      if (entry.copyId) {
-        allCopyIds.add(entry.copyId);
-      }
-    }
-    for (const entry of supplyRuleEntries.get(list.listId) ?? []) {
-      if (entry.copyId) {
-        allCopyIds.add(entry.copyId);
-      }
-    }
-  }
-  const copyMeta = await loadCopyMeta(db, [...allCopyIds]);
-
-  const offeredSupply: SupplyEntry[] = [];
-  for (const list of scopedSupply) {
-    offeredSupply.push(
-      ...buildSupply(
-        list,
-        supplyManual.get(list.listId) ?? [],
-        supplyRuleEntries.get(list.listId) ?? [],
-        copyMeta,
-      ),
-    );
-  }
+  const { supply: offeredSupply, copyMeta } = await assembleSupply(
+    db,
+    providers,
+    scopedSupply,
+    supplyManual,
+    evalContextFor,
+  );
   const demand = await netDemandAgainstLiveTrades(db, rawDemand);
 
   // The supply-side counterpart of the demand netting: a copy one of the

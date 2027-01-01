@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { authedRoute } from "../_base.js";
+import { storeUsageActionSchema } from "../store-demand.js";
 import { storeClaimAnswerSchema } from "../store-management.js";
 
 const TAG = "Admin - Stores";
@@ -120,6 +121,14 @@ export const adminStoreDetailResponseSchema = adminStoreBriefSchema.extend({
       paidUntil: z.string().nullable(),
     })
     .nullable(),
+  /** The last 30 days. */
+  usage: z.array(
+    z.object({
+      action: storeUsageActionSchema,
+      days: z.number().int(),
+      count: z.number().int(),
+    }),
+  ),
   records: z.array(
     z.object({
       source: storeSourceSchema,

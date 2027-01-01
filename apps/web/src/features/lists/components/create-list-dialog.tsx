@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { RadioOptionRow } from "@/components/ui/radio-option-row";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { StoreDemandNotes } from "@/features/groups/components/store-demand-note";
 import { TradePreferenceEditor } from "@/features/groups/components/trade-preference-editor";
 import { useShareListWithFriendGroup } from "@/features/groups/hooks/use-friend-group-sharing";
 import { useFriendGroupsList } from "@/features/groups/hooks/use-friend-groups";
@@ -282,6 +283,7 @@ export function CreateListDialog({
                     );
                   })}
                 </FieldGroup>
+                {intent !== "organize" && <StoreDemandNotes groups={groups} />}
               </div>
             )}
             {supportsPrefs && (

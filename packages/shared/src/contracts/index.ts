@@ -118,6 +118,7 @@ export * from "./site-settings.js";
 export * from "./sitemap.js";
 export * from "./stage-presets.js";
 export * from "./store-cards.js";
+export * from "./store-demand.js";
 export * from "./store-groups.js";
 export * from "./store-management.js";
 export * from "./stores.js";

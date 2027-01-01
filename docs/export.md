@@ -50,6 +50,8 @@ A store downloads its lists of cards for sale and cards it buys in the same form
 
 A row without a Card ID and OpenRift ID stands for any version of the card and appears only in the list of cards the store buys. The importer reads all of this in every import, and also tab-separated cells, header names in any case, and files in the Windows-1252 encoding.
 
+The lists of wanted and offered cards a store downloads use the format without `Price` and with a last column `Players`: how many players want or offer that version. `Quantity` is their copies together, and no names appear. A row without a Card ID stands for wishes that name no version; some of those accept only certain versions.
+
 ## Card ID format
 
 The Card ID is the printing's `shortCode`. The general structure is:

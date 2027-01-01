@@ -1,3 +1,4 @@
+import { DAY_MS, formatDay } from "@openrift/shared/format-date";
 import type { Kysely } from "kysely";
 import { sql } from "kysely";
 
@@ -19,6 +20,19 @@ export interface GroupOfferRow {
   name: string;
   memberCount: number;
   offeredBy: string | null;
+}
+
+export interface DemandGroupRow {
+  id: string;
+  name: string;
+  demandFrom: string | null;
+}
+
+/** Days that members who shared lists before a store took the group over have to react. */
+const DEMAND_NOTICE_DAYS = 7;
+
+function dayFromNow(days: number): string {
+  return formatDay(new Date(Date.now() + days * DAY_MS));
 }
 
 export interface GroupStoreRow {
@@ -64,6 +78,16 @@ export function storeGroupsRepo(db: Kysely<Database>) {
         .execute();
     },
 
+    listForDemand(storeId: string): Promise<DemandGroupRow[]> {
+      return db
+        .selectFrom("friendGroups")
+        .select(["id", "name", "demandFrom"])
+        .where("storeId", "=", storeId)
+        .orderBy("name")
+        .orderBy("id")
+        .execute();
+    },
+
     create(storeId: string, values: NewGroupValues & { isOpen: boolean }): Promise<Group> {
       return inTransaction(db, async (trx) => {
         const { id } = await trx
@@ -74,7 +98,7 @@ export function storeGroupsRepo(db: Kysely<Database>) {
         await followStore(trx, id, storeId);
         return await trx
           .updateTable("friendGroups")
-          .set({ storeId })
+          .set({ storeId, demandFrom: dayFromNow(0) })
           .where("id", "=", id)
           .returningAll()
           .executeTakeFirstOrThrow();
@@ -200,7 +224,7 @@ export function storeGroupsRepo(db: Kysely<Database>) {
         await followStore(trx, groupId, storeId);
         return await trx
           .updateTable("friendGroups")
-          .set({ storeId })
+          .set({ storeId, demandFrom: dayFromNow(DEMAND_NOTICE_DAYS) })
           .where("id", "=", groupId)
           .where("storeId", "is", null)
           .returningAll()

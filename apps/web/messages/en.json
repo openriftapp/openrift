@@ -11351,6 +11351,72 @@
   ],
   "stores_scan_set_prices": "Enter prices",
   "stores_scan_local_note": "The cards stay on this device until you add them to your list.",
+  "store_demand_title": "Wanted and offered",
+  "store_demand_intro": "From the wishlists and tradelists that members share with your groups.",
+  "store_demand_wanted": "Wanted",
+  "store_demand_offered": "Offered",
+  "store_demand_order": "Sort by",
+  "store_demand_order_players": "Most players first",
+  "store_demand_order_newest": "Added last first",
+  "store_demand_new": "New",
+  "store_demand_sell": "We have this",
+  "store_demand_buy": "We buy this",
+  "store_demand_offerers": "See who offers it",
+  "store_demand_offerers_title": "Who offers {card}",
+  "store_demand_offerers_hint": "Put the card on your buying list to show them that you want it.",
+  "store_demand_version_some": "Certain versions",
+  "store_demand_offerers_empty": "Nobody offers this card any more.",
+  "store_demand_printing": "Version",
+  "store_demand_not_included": "Wanted and offered cards are part of Store Pro",
+  "store_demand_no_group": "Your store has no group yet",
+  "store_demand_no_group_hint": "Players share their lists with a group that your store runs.",
+  "store_demand_upcoming": "Lists shared with {group} count from {day}. Until then, its members can read a notice about it.",
+  "store_demand_note": "{store} runs {group}. It sees which cards are wanted and offered in the wishlists and tradelists shared there, and who offers them.",
+  "store_demand_note_from": "{store} runs {group}. From {day}, it sees which cards are wanted and offered in the wishlists and tradelists shared there, and who offers them.",
+  "store_demand_you_sell": "you sell {count}",
+  "store_demand_you_buy": "you buy {count}",
+  "store_demand_players": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 player",
+        "countPlural=*": "{countFormatted} players"
+      }
+    }
+  ],
+  "store_demand_copies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 copy",
+        "countPlural=*": "{countFormatted} copies"
+      }
+    }
+  ],
+  "store_demand_versions": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 version",
+        "countPlural=*": "{countFormatted} versions"
+      }
+    }
+  ],
   "stores_import_open": "Upload a file",
   "stores_import_download": "Download list",
   "stores_import_template": "Download template",
@@ -11591,6 +11657,7 @@
   "help_stores_add_people_desc": "Add colleagues by the email address of their OpenRift account. Owners and managers edit the page and run the store's tournaments. Only an owner can add another owner.",
   "help_stores_add_groups_desc": "Create a group for your players or take over one they already run. Players join from the store's page, and members share wishlists and tradelists inside the group.",
   "help_stores_add_cards_desc": "A list of the cards you sell and a list of the cards you buy, with quantity, condition and price. For each list you choose who sees it: only you, the members of your groups, or everyone.",
+  "help_stores_add_demand_desc": "See how many members of your groups want or offer a card, based on the lists they share there. You can put a card on your own lists from there.",
   "help_stores_cards_note_title": "You fill the lists by hand, by scanning or from a file",
   "help_stores_cards_note_p": "You add single cards, scan a stack with your phone, or upload a CSV file, for example an export from your own software. The lists are not connected to a till or an online shop, so you change a quantity yourself or upload a fresh file.",
   "help_stores_platform_heading": "What comes from the event platforms",

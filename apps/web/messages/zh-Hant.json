@@ -11335,6 +11335,69 @@
   ],
   "stores_scan_set_prices": "填寫價格",
   "stores_scan_local_note": "在你把卡牌加入清單之前，它們只會留在這台裝置上。",
+  "store_demand_title": "想要與提供的卡牌",
+  "store_demand_intro": "來自成員分享給你社團的願望清單和交換清單。",
+  "store_demand_wanted": "想要的卡牌",
+  "store_demand_offered": "提供的卡牌",
+  "store_demand_order": "排序",
+  "store_demand_order_players": "玩家最多優先",
+  "store_demand_order_newest": "最近新增優先",
+  "store_demand_new": "新",
+  "store_demand_sell": "我們有貨",
+  "store_demand_buy": "我們收購",
+  "store_demand_offerers": "查看誰在提供",
+  "store_demand_offerers_title": "誰在提供 {card}",
+  "store_demand_offerers_hint": "把卡牌加入收購清單，他們就能看到你想要它。",
+  "store_demand_version_some": "特定版本",
+  "store_demand_offerers_empty": "已經沒有人提供這張卡牌。",
+  "store_demand_printing": "版本",
+  "store_demand_not_included": "想要與提供的卡牌屬於 Store Pro",
+  "store_demand_no_group": "你的店家還沒有社團",
+  "store_demand_no_group_hint": "玩家會把清單分享給由你店家管理的社團。",
+  "store_demand_upcoming": "分享給 {group} 的清單從 {day} 起計入。在此之前，成員可以看到相關說明。",
+  "store_demand_note": "{store} 管理 {group}。店家可以看到在那裡分享的願望清單和交換清單中想要和提供的卡牌，以及由誰提供。",
+  "store_demand_note_from": "{store} 管理 {group}。從 {day} 起，店家可以看到在那裡分享的願望清單和交換清單中想要和提供的卡牌，以及由誰提供。",
+  "store_demand_you_sell": "你在售 {count} 張",
+  "store_demand_you_buy": "你收購 {count} 張",
+  "store_demand_players": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{countFormatted} 名玩家"
+      }
+    }
+  ],
+  "store_demand_copies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{countFormatted} 張"
+      }
+    }
+  ],
+  "store_demand_versions": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{countFormatted} 個版本"
+      }
+    }
+  ],
   "stores_import_open": "上傳檔案",
   "stores_import_download": "下載清單",
   "stores_import_template": "下載範本",
@@ -11575,6 +11638,7 @@
   "help_stores_add_people_desc": "透過同事的 OpenRift 帳號電子郵件地址加入他們。擁有者和管理員可以編輯頁面並管理店家的賽事。只有擁有者可以加入其他擁有者。",
   "help_stores_add_groups_desc": "為你的玩家建立一個社團，或接手他們已在經營的社團。玩家從店家頁面加入，成員在社團內分享願望清單和交換清單。",
   "help_stores_add_cards_desc": "一份出售卡牌的清單和一份收購卡牌的清單，包含數量、品相和價格。你可以為每份清單選擇誰能看到：僅你們自己、你們社團的成員或所有人。",
+  "help_stores_add_demand_desc": "根據社團裡分享的清單，查看有多少成員想要或提供某張卡牌，並可直接把卡牌加入你自己的清單。",
   "help_stores_cards_note_title": "手動、掃描或用檔案填寫清單",
   "help_stores_cards_note_p": "你可以逐張新增卡牌、用手機掃描一疊卡牌，或上傳 CSV 檔案，例如從自己的軟體匯出的檔案。清單不與收銀系統或網路商店連接，因此需要自行修改數量或上傳新檔案。",
   "help_stores_platform_heading": "來自活動平台的內容",

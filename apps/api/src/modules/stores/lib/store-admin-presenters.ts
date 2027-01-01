@@ -28,6 +28,7 @@ export function toAdminStoreDetail(
   records: readonly StoreSourceRow[],
   organizationName: string | null,
   storePro: StorePro | null,
+  usage: AdminStoreDetailResponse["usage"],
 ): AdminStoreDetailResponse {
   const { latitude, longitude } = store;
   return {
@@ -42,6 +43,7 @@ export function toAdminStoreDetail(
     },
     organizationName,
     storePro: storePro && { ...storePro, paidUntil: store.proPaidUntil },
+    usage,
     records: records.map(({ source, sourceId, name, address, website, email }) => ({
       source,
       sourceId,

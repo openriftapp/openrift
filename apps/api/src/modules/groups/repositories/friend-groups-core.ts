@@ -28,6 +28,7 @@ export interface GroupSummary extends Group {
   recentTradedCardCount: number;
   /** Cards traded in the group ever. */
   tradedCardCount: number;
+  storeName: string | null;
 }
 
 /** How many member profiles the index tiles show before the "+N" overflow. */
@@ -285,9 +286,11 @@ export function friendGroupRecordsRepo(db: Kysely<Database>) {
       const rows = await db
         .selectFrom("friendGroupMembers as m")
         .innerJoin("friendGroups as g", "g.id", "m.groupId")
+        .leftJoin("stores as st", "st.id", "g.storeId")
         .selectAll("g")
         .select((eb) => [
           eb.ref("m.role").as("viewerRole"),
+          eb.ref("st.name").as("storeName"),
           eb
             .selectFrom("friendGroupMembers as mc")
             .select(eb.fn.countAll<number>().as("count"))

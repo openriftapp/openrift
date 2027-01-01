@@ -49,7 +49,9 @@ export function AdminStorePage({ slug }: { slug: string }) {
       />
       <Facts data={data} />
       <VisibilitySection data={data} />
-      {data.storePro !== null && <StoreProSection slug={data.slug} storePro={data.storePro} />}
+      {data.storePro !== null && (
+        <StoreProSection slug={data.slug} storePro={data.storePro} usage={data.usage} />
+      )}
       <Records data={data} />
       <MergeSection data={data} />
     </div>
@@ -129,12 +131,22 @@ const STORE_PRO_TEXT = {
   free: "On the free plan.",
 } as const;
 
+const USAGE_TEXT = {
+  "demand-open": "opened",
+  "demand-export": "downloaded",
+  "demand-offerers": "looked who offers",
+  "demand-sell": "card put up for sale",
+  "demand-buy": "card added to buy",
+} as const;
+
 function StoreProSection({
   slug,
   storePro,
+  usage,
 }: {
   slug: string;
   storePro: NonNullable<AdminStoreDetailResponse["storePro"]>;
+  usage: AdminStoreDetailResponse["usage"];
 }) {
   const update = useSetStoreProPaidUntil();
   const [paidUntil, setPaidUntil] = useState(storePro.paidUntil ?? "");
@@ -172,6 +184,13 @@ function StoreProSection({
           </Button>
         </form>
       </SettingsRow>
+      <p className="text-muted-foreground">
+        {usage.length === 0
+          ? "The demand view was not used in the last 30 days."
+          : `Demand view in the last 30 days: ${usage
+              .map(({ action, days, count }) => `${USAGE_TEXT[action]} ${count}× on ${days} d`)
+              .join(", ")}.`}
+      </p>
     </SettingsSection>
   );
 }

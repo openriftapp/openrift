@@ -88,6 +88,7 @@ function makeSummary(
     sharedListCount: 0,
     recentTradedCardCount: 0,
     tradedCardCount: 0,
+    storeDemand: null,
     ...overrides,
   };
 }

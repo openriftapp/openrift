@@ -18,6 +18,9 @@ let currentItems: MockListItem[] = [];
 const shareMutateAsync = vi.fn().mockResolvedValue(undefined);
 let sharePending = false;
 
+vi.mock("@/features/groups/components/store-demand-note", () => ({
+  StoreDemandNote: () => null,
+}));
 vi.mock("@/features/groups/hooks/use-friend-group-sharing", () => ({
   useFriendGroupShareableLists: () => ({ data: { items: currentItems } }),
   useShareListWithFriendGroup: () => ({ mutateAsync: shareMutateAsync, isPending: sharePending }),

@@ -182,6 +182,7 @@ import type { OverlayChannelsTable, StagePresetsTable, TierListsTable } from "./
 import type {
   MetaEventStoresView,
   StoreAccountsTable,
+  StoreUsageTable,
   StoreClaimsTable,
   StoreDistinctionsTable,
   StoreProfilesTable,
@@ -338,6 +339,7 @@ export interface Database {
 
   stores: StoresTable;
   storeAccounts: StoreAccountsTable;
+  storeUsage: StoreUsageTable;
   storeClaims: StoreClaimsTable;
   storeDistinctions: StoreDistinctionsTable;
   storeProfiles: StoreProfilesTable;

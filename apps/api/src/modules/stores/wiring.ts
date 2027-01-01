@@ -9,6 +9,7 @@ import { storeClaimsRepo } from "./repositories/store-claims.js";
 import { storeGroupsRepo } from "./repositories/store-groups.js";
 import { storePagesRepo } from "./repositories/store-pages.js";
 import { storeProfilesRepo } from "./repositories/store-profiles.js";
+import { storeUsageRepo } from "./repositories/store-usage.js";
 import { storesRepo } from "./repositories/stores.js";
 import {
   notifyAdminsOfStoreClaim,
@@ -25,6 +26,7 @@ export interface StoresRepos {
   storeGroups: ReturnType<typeof storeGroupsRepo>;
   storePages: ReturnType<typeof storePagesRepo>;
   storeProfiles: ReturnType<typeof storeProfilesRepo>;
+  storeUsage: ReturnType<typeof storeUsageRepo>;
 }
 
 export interface StoresServices {
@@ -43,6 +45,7 @@ export function createStoresRepos(db: Kysely<Database>): StoresRepos {
     storeGroups: storeGroupsRepo(db),
     storePages: storePagesRepo(db),
     storeProfiles: storeProfilesRepo(db),
+    storeUsage: storeUsageRepo(db),
   };
 }
 

@@ -11345,6 +11345,72 @@
   ],
   "stores_scan_set_prices": "Preise eintragen",
   "stores_scan_local_note": "Die Karten bleiben auf diesem Gerät, bis du sie zu deiner Liste hinzufügst.",
+  "store_demand_title": "Gesucht und angeboten",
+  "store_demand_intro": "Aus den Wunsch- und Tauschlisten, die Mitglieder mit deinen Gruppen teilen.",
+  "store_demand_wanted": "Gesucht",
+  "store_demand_offered": "Angeboten",
+  "store_demand_order": "Sortieren nach",
+  "store_demand_order_players": "Meiste Spieler zuerst",
+  "store_demand_order_newest": "Zuletzt hinzugefügt zuerst",
+  "store_demand_new": "Neu",
+  "store_demand_sell": "Haben wir",
+  "store_demand_buy": "Kaufen wir",
+  "store_demand_offerers": "Wer bietet sie an?",
+  "store_demand_offerers_title": "Wer {card} anbietet",
+  "store_demand_offerers_hint": "Setz die Karte auf deine Ankaufsliste, damit sie sehen, dass du sie suchst.",
+  "store_demand_version_some": "Bestimmte Versionen",
+  "store_demand_offerers_empty": "Niemand bietet diese Karte mehr an.",
+  "store_demand_printing": "Version",
+  "store_demand_not_included": "Gesuchte und angebotene Karten gehören zu Store Pro",
+  "store_demand_no_group": "Dein Laden hat noch keine Gruppe",
+  "store_demand_no_group_hint": "Spieler teilen ihre Listen mit einer Gruppe, die dein Laden führt.",
+  "store_demand_upcoming": "Listen, die mit {group} geteilt sind, zählen ab {day}. Bis dahin können die Mitglieder einen Hinweis dazu lesen.",
+  "store_demand_note": "{store} führt {group}. Der Laden sieht, welche Karten in den dort geteilten Wunsch- und Tauschlisten gesucht und angeboten werden und wer sie anbietet.",
+  "store_demand_note_from": "{store} führt {group}. Ab {day} sieht der Laden, welche Karten in den dort geteilten Wunsch- und Tauschlisten gesucht und angeboten werden und wer sie anbietet.",
+  "store_demand_you_sell": "du verkaufst {count}",
+  "store_demand_you_buy": "du kaufst {count}",
+  "store_demand_players": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 Spieler",
+        "countPlural=*": "{countFormatted} Spieler"
+      }
+    }
+  ],
+  "store_demand_copies": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 Exemplar",
+        "countPlural=*": "{countFormatted} Exemplare"
+      }
+    }
+  ],
+  "store_demand_versions": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 Version",
+        "countPlural=*": "{countFormatted} Versionen"
+      }
+    }
+  ],
   "stores_import_open": "Datei hochladen",
   "stores_import_download": "Liste herunterladen",
   "stores_import_template": "Vorlage herunterladen",
@@ -11585,6 +11651,7 @@
   "help_stores_add_people_desc": "Füge Kolleginnen und Kollegen über die E-Mail-Adresse ihres OpenRift-Kontos hinzu. Inhaber und Manager bearbeiten die Seite und leiten die Turniere des Ladens. Nur ein Inhaber kann einen weiteren Inhaber hinzufügen.",
   "help_stores_add_groups_desc": "Erstelle eine Gruppe für deine Spieler oder übernimm eine, die sie schon führen. Spieler treten über die Seite des Ladens bei, und Mitglieder teilen in der Gruppe Wunschlisten und Tauschlisten.",
   "help_stores_add_cards_desc": "Eine Liste der Karten, die du verkaufst, und eine der Karten, die du ankaufst, mit Anzahl, Zustand und Preis. Für jede Liste legst du fest, wer sie sieht: nur ihr, die Mitglieder eurer Gruppen oder alle.",
+  "help_stores_add_demand_desc": "Sieh, wie viele Mitglieder deiner Gruppen eine Karte suchen oder anbieten, anhand der dort geteilten Listen. Von dort setzt du eine Karte direkt auf deine eigenen Listen.",
   "help_stores_cards_note_title": "Du füllst die Listen von Hand, per Scan oder per Datei",
   "help_stores_cards_note_p": "Du fügst einzelne Karten hinzu, scannst einen Stapel mit dem Handy oder lädst eine CSV-Datei hoch, zum Beispiel einen Export aus deiner eigenen Software. Die Listen sind nicht mit einer Kasse oder einem Onlineshop verbunden, deshalb änderst du Anzahlen selbst oder lädst eine neue Datei hoch.",
   "help_stores_platform_heading": "Was von den Event-Plattformen kommt",

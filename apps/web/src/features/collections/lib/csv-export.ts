@@ -150,6 +150,8 @@ export interface OpenRiftCsvRow {
   copy?: Partial<RowCopy>;
   /** Written only with `hasPrices`. */
   price?: string;
+  /** Written only with `hasPlayers`. */
+  players?: number;
 }
 
 function openRiftFields({ stack, isAnyVersion, quantity, copy }: OpenRiftCsvRow): string[] {
@@ -182,12 +184,16 @@ function openRiftFields({ stack, isAnyVersion, quantity, copy }: OpenRiftCsvRow)
 /** The one writer of the OpenRift format (docs/export.md), for collections, lists and stores. */
 export function writeOpenRiftCsv(
   rows: readonly OpenRiftCsvRow[],
-  options: { hasPrices?: boolean; separator?: string } = {},
+  options: { hasPrices?: boolean; hasPlayers?: boolean; separator?: string } = {},
 ): string {
-  const { hasPrices = false, separator = "," } = options;
+  const { hasPrices = false, hasPlayers = false, separator = "," } = options;
   const lines: string[][] = [
-    [...HEADERS, ...(hasPrices ? ["Price"] : [])],
-    ...rows.map((row) => [...openRiftFields(row), ...(hasPrices ? [row.price ?? ""] : [])]),
+    [...HEADERS, ...(hasPrices ? ["Price"] : []), ...(hasPlayers ? ["Players"] : [])],
+    ...rows.map((row) => [
+      ...openRiftFields(row),
+      ...(hasPrices ? [row.price ?? ""] : []),
+      ...(hasPlayers ? [String(row.players ?? "")] : []),
+    ]),
   ];
   return lines
     .map((line) => line.map((field) => escapeCsvField(field, separator)).join(separator))
