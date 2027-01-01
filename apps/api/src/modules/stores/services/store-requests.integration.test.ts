@@ -19,6 +19,7 @@ import { answerStoreRequest, listStoreRequests, sendStoreRequest } from "./store
 
 const ownerId = crypto.randomUUID();
 const playerId = crypto.randomUUID();
+const otherPlayerId = crypto.randomUUID();
 const ctx = createDbContext(ownerId);
 
 describe.skipIf(!ctx)("store requests (integration)", () => {
@@ -95,7 +96,7 @@ describe.skipIf(!ctx)("store requests (integration)", () => {
     await db.deleteFrom("friendGroups").where("id", "=", group.id).execute();
     await db.deleteFrom("stores").where("id", "=", store.id).execute();
     await repos.organizations.deleteById(orgId);
-    await db.deleteFrom("users").where("id", "in", [ownerId, playerId]).execute();
+    await db.deleteFrom("users").where("id", "in", [ownerId, playerId, otherPlayerId]).execute();
   });
 
   it("keeps the store's account out of the group's members", async () => {
@@ -206,7 +207,16 @@ describe.skipIf(!ctx)("store requests (integration)", () => {
     const lists = await readStoreLists(repos, account, store.name);
     expect(lists.selling).toMatchObject([{ card: "OGS-001", quantity: 2, reserved: 0 }]);
 
-    const second = await sale(2);
+    await seedTestUser(db, { id: otherPlayerId });
+    await db
+      .insertInto("friendGroupMembers")
+      .values({ groupId: group.id, userId: otherPlayerId, role: "member" })
+      .execute();
+    const second = await sendStoreRequest(deps, {
+      store,
+      callerUserId: otherPlayerId,
+      line: { list: "selling", printingId, condition: null, priceCents: 250, quantity: 2 },
+    });
     const offList = await syncSelling(deps, account, [], "all");
     expect(offList).toMatchObject({ added: 0, removed: 0, held: 2 });
 
@@ -221,6 +231,7 @@ describe.skipIf(!ctx)("store requests (integration)", () => {
 
     await answer(sent.id, "decline");
     await answer(second.id, "decline");
+    await db.deleteFrom("friendGroupMembers").where("userId", "=", otherPlayerId).execute();
     const lowered = await syncSelling(deps, account, [{ ...line, quantity: 1 }], "sent-lines");
     expect(lowered).toMatchObject({ removed: 1, held: 0 });
     expect(await forSale()).toHaveLength(1);

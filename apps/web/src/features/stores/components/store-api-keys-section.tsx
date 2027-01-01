@@ -4,12 +4,11 @@ import type { StoreApiKey } from "@openrift/shared/types/api/store-cards";
 import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { ApiKeyListItem } from "@/components/api-key-list-item";
-import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { MintedKeyDialog } from "@/components/minted-key-dialog";
+import { RevokeKeyButton } from "@/components/revoke-key-button";
 import { SaveError } from "@/components/save-error";
 import { TextFieldDialog } from "@/components/text-field-dialog";
 import { Button } from "@/components/ui/button";
@@ -90,15 +89,6 @@ export function StoreApiKeysSection({ slug, hasStorePro }: { slug: string; hasSt
 
 function StoreApiKeyRow({ slug, apiKey }: { slug: string; apiKey: StoreApiKey }) {
   const revoke = useRevokeStoreApiKey(slug);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-
-  async function handleRevoke() {
-    if (await runReportedMutation(() => revoke.mutateAsync(apiKey.id))) {
-      setConfirmOpen(false);
-      toast.success(m.profile_deck_check_toast_revoked());
-    }
-  }
-
   return (
     <ApiKeyListItem
       name={apiKey.name ?? m.profile_deck_check_unnamed()}
@@ -110,17 +100,10 @@ function StoreApiKeyRow({ slug, apiKey }: { slug: string; apiKey: StoreApiKey })
           : m.profile_deck_check_never_used(),
       ]}
     >
-      <Button size="sm" variant="destructive" onClick={() => setConfirmOpen(true)}>
-        {m.profile_deck_check_revoke()}
-      </Button>
-      <ConfirmActionDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        title={m.profile_deck_check_revoke_confirm_title()}
+      <RevokeKeyButton
         description={m.stores_api_revoke_confirm_description()}
-        confirmLabel={m.profile_deck_check_revoke()}
         isPending={revoke.isPending}
-        onConfirm={() => void handleRevoke()}
+        onRevoke={() => revoke.mutateAsync(apiKey.id)}
       />
     </ApiKeyListItem>
   );

@@ -12,7 +12,7 @@ import type { BuyImportLine } from "./store-cards.js";
 import { importBuying, importSelling } from "./store-cards.js";
 
 /** A version as a store's own system names it. */
-export interface CardRef {
+interface CardRef {
   id?: string;
   card?: string;
   finish?: string;

@@ -142,7 +142,7 @@ export async function sendStoreRequest(
   return toCardTradeResponse(row, callerUserId);
 }
 
-export type StoreRequestAction = "accept" | "decline" | "cancel" | "settle";
+export type StoreRequestStep = "accept" | "decline" | "cancel" | "settle";
 
 /** A sale is agreed with copies from the line of the list the player asked for, and no other. */
 async function acceptForStore(
@@ -196,7 +196,7 @@ export async function answerStoreRequest(
     account: StoreAccount;
     staffUserId: string;
     tradeId: string;
-    action: StoreRequestAction;
+    action: StoreRequestStep;
   },
 ): Promise<StoreRequest> {
   const { account, staffUserId, action } = answer;

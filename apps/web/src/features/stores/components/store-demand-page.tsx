@@ -9,8 +9,6 @@ import type { ReactNode } from "react";
 import { Suspense, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
-import { PageTopBar, PageTopBarActions, PageTopBarSticky } from "@/components/layout/page-top-bar";
-import { TopBarBreadcrumbTrail } from "@/components/layout/top-bar-breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ExpandToggle } from "@/components/ui/expand-toggle";
@@ -25,6 +23,7 @@ import {
 import { useCatalogTailStatus, useFullCatalog } from "@/features/cards/hooks/use-cards";
 import { BuyCardDialog, SellCardDialog } from "@/features/stores/components/store-card-add-dialog";
 import { StoreCardList } from "@/features/stores/components/store-card-list";
+import { StoreCardsSubPage } from "@/features/stores/components/store-cards-sub-page";
 import { StoreOfferersDialog } from "@/features/stores/components/store-offerers-dialog";
 import { useStoreCards } from "@/features/stores/hooks/use-store-cards";
 import { useRecordStoreUsage, useStoreDemand } from "@/features/stores/hooks/use-store-demand";
@@ -34,7 +33,6 @@ import { decimalSignOf, demandCsv } from "@/features/stores/lib/store-list-csv";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useScopeEffect } from "@/hooks/use-scope-effect";
 import { downloadCsv } from "@/lib/download";
-import { cn, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
@@ -57,44 +55,17 @@ export function StoreDemandPage({ slug }: { slug: string }) {
   });
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <PageTopBarSticky width="capped">
-        <PageTopBar className="gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <TopBarBreadcrumbTrail
-              segments={[
-                { label: lists.storeName, link: <Link to="/stores/$slug" params={{ slug }} /> },
-                {
-                  label: m.stores_cards_title(),
-                  link: <Link to="/stores/$slug/cards" params={{ slug }} />,
-                },
-                { label: m.store_demand_title() },
-              ]}
-            />
-          </div>
-          <PageTopBarActions>
-            <Link
-              to="/stores/$slug/cards/edit"
-              params={{ slug }}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              {m.stores_cards_edit()}
-            </Link>
-          </PageTopBarActions>
-        </PageTopBar>
-      </PageTopBarSticky>
-      <div className={cn(PAGE_WIDTH.capped, "px-safe flex flex-col gap-10 pt-3 pb-10")}>
-        {data === undefined && isError ? (
-          <EmptyState icon={SearchXIcon} title={m.common_error_generic()} />
-        ) : data === undefined || !hydrated ? (
-          <Skeleton className="h-64 w-full" />
-        ) : (
-          <Suspense fallback={<Skeleton className="h-64 w-full" />}>
-            <Demand slug={slug} data={data} recordUsage={recordUsage} />
-          </Suspense>
-        )}
-      </div>
-    </div>
+    <StoreCardsSubPage slug={slug} storeName={lists.storeName} title={m.store_demand_title()}>
+      {data === undefined && isError ? (
+        <EmptyState icon={SearchXIcon} title={m.common_error_generic()} />
+      ) : data === undefined || !hydrated ? (
+        <Skeleton className="h-64 w-full" />
+      ) : (
+        <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+          <Demand slug={slug} data={data} recordUsage={recordUsage} />
+        </Suspense>
+      )}
+    </StoreCardsSubPage>
   );
 }
 

@@ -9,7 +9,7 @@ import type { StockNoticeRecipientRow } from "../repositories/store-requests.js"
 import type { CardIdsOf } from "./store-card-lists.js";
 import { cardIdsOf, loadViewerEntries } from "./store-card-lists.js";
 
-export const STORE_STOCK_EMAIL_SETTING = "store-stock-email";
+const STORE_STOCK_EMAIL_SETTING = "store-stock-email";
 
 export interface StoreStockNoticeResult {
   recipients: number;

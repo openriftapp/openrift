@@ -5,13 +5,12 @@ import type { ApiKeyResponse } from "@openrift/shared/types/api/api-key";
 import type { DeckCheckKeyResponse } from "@openrift/shared/types/api/deck-check";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { ApiKeyListItem } from "@/components/api-key-list-item";
-import { ConfirmActionDialog } from "@/components/confirm-action-dialog";
 import { SettingsRow } from "@/components/layout/settings-row";
 import { SettingsSection } from "@/components/layout/settings-section";
 import { MintedKeyDialog } from "@/components/minted-key-dialog";
+import { RevokeKeyButton } from "@/components/revoke-key-button";
 import { SaveError } from "@/components/save-error";
 import { TextFieldDialog } from "@/components/text-field-dialog";
 import { Button } from "@/components/ui/button";
@@ -157,15 +156,6 @@ export function ApiKeysSection() {
 
 function AccountKeyRow({ apiKey }: { apiKey: ApiKeyResponse }) {
   const deleteKey = useDeleteApiKey();
-  const [confirmOpen, setConfirmOpen] = useState(false);
-
-  async function handleRevoke() {
-    if (await runReportedMutation(() => deleteKey.mutateAsync({ keyId: apiKey.id }))) {
-      setConfirmOpen(false);
-      toast.success(m.profile_deck_check_toast_revoked());
-    }
-  }
-
   return (
     <ApiKeyListItem
       name={apiKey.name ?? m.profile_deck_check_unnamed()}
@@ -181,17 +171,10 @@ function AccountKeyRow({ apiKey }: { apiKey: ApiKeyResponse }) {
           : m.profile_deck_check_never_used(),
       ]}
     >
-      <Button size="sm" variant="destructive" onClick={() => setConfirmOpen(true)}>
-        {m.profile_deck_check_revoke()}
-      </Button>
-      <ConfirmActionDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        title={m.profile_deck_check_revoke_confirm_title()}
+      <RevokeKeyButton
         description={m.profile_api_keys_revoke_confirm_description()}
-        confirmLabel={m.profile_deck_check_revoke()}
         isPending={deleteKey.isPending}
-        onConfirm={() => void handleRevoke()}
+        onRevoke={() => deleteKey.mutateAsync({ keyId: apiKey.id })}
       />
     </ApiKeyListItem>
   );

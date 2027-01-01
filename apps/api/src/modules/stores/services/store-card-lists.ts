@@ -69,7 +69,7 @@ export interface ViewerLists {
 }
 
 /** Reads each kind of the viewer's lists once, however many stores are compared with them. */
-export function viewerListsOf(repos: Repos, userId: string): ViewerLists {
+function viewerListsOf(repos: Repos, userId: string): ViewerLists {
   let wished: Promise<Matches> | undefined;
   let offered: Promise<Matches> | undefined;
   return {

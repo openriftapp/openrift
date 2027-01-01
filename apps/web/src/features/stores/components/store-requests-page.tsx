@@ -1,14 +1,11 @@
 import { legendDisplayName } from "@openrift/shared/card-name";
 import type { StoreRequest } from "@openrift/shared/contracts/store-requests";
-import { Link } from "@tanstack/react-router";
 import { SearchXIcon } from "lucide-react";
 import { Suspense } from "react";
 
 import { EmptyState } from "@/components/empty-state";
-import { PageTopBar, PageTopBarActions, PageTopBarSticky } from "@/components/layout/page-top-bar";
-import { TopBarBreadcrumbTrail } from "@/components/layout/top-bar-breadcrumb";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { RowList, RowListItem } from "@/components/ui/row-list";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,6 +14,7 @@ import { ImportPrintingLabel } from "@/features/cards/components/printing-label"
 import { PrintingThumbnail } from "@/features/cards/components/printing-option-content";
 import { useCatalogTailStatus, useFullCatalog } from "@/features/cards/hooks/use-cards";
 import { tradePrinting } from "@/features/groups/lib/trade-printing";
+import { StoreCardsSubPage } from "@/features/stores/components/store-cards-sub-page";
 import { useStoreCards } from "@/features/stores/hooks/use-store-cards";
 import type { StoreRequestAnswer } from "@/features/stores/hooks/use-store-requests";
 import {
@@ -28,7 +26,6 @@ import { useConditionList } from "@/hooks/use-enums";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatCentsInLocale } from "@/lib/format";
 import { memberName } from "@/lib/member-name";
-import { cn, PAGE_WIDTH } from "@/lib/utils";
 import { m } from "@/paraglide/messages.js";
 
 export function StoreRequestsPage({ slug }: { slug: string }) {
@@ -37,49 +34,22 @@ export function StoreRequestsPage({ slug }: { slug: string }) {
   const hydrated = useHydrated();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <PageTopBarSticky width="capped">
-        <PageTopBar className="gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <TopBarBreadcrumbTrail
-              segments={[
-                { label: lists.storeName, link: <Link to="/stores/$slug" params={{ slug }} /> },
-                {
-                  label: m.stores_cards_title(),
-                  link: <Link to="/stores/$slug/cards" params={{ slug }} />,
-                },
-                { label: m.stores_requests_title() },
-              ]}
-            />
-          </div>
-          <PageTopBarActions>
-            <Link
-              to="/stores/$slug/cards/edit"
-              params={{ slug }}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              {m.stores_cards_edit()}
-            </Link>
-          </PageTopBarActions>
-        </PageTopBar>
-      </PageTopBarSticky>
-      <div className={cn(PAGE_WIDTH.capped, "px-safe flex flex-col gap-10 pt-3 pb-10")}>
-        {data === undefined && isError ? (
-          <EmptyState icon={SearchXIcon} title={m.common_error_generic()} />
-        ) : data === undefined || !hydrated ? (
-          <Skeleton className="h-64 w-full" />
-        ) : data.items.length === 0 ? (
-          <EmptyState
-            title={m.stores_requests_empty()}
-            description={m.stores_requests_empty_description()}
-          />
-        ) : (
-          <Suspense fallback={<Skeleton className="h-64 w-full" />}>
-            <Requests slug={slug} currency={lists.currency} requests={data.items} />
-          </Suspense>
-        )}
-      </div>
-    </div>
+    <StoreCardsSubPage slug={slug} storeName={lists.storeName} title={m.stores_requests_title()}>
+      {data === undefined && isError ? (
+        <EmptyState icon={SearchXIcon} title={m.common_error_generic()} />
+      ) : data === undefined || !hydrated ? (
+        <Skeleton className="h-64 w-full" />
+      ) : data.items.length === 0 ? (
+        <EmptyState
+          title={m.stores_requests_empty()}
+          description={m.stores_requests_empty_description()}
+        />
+      ) : (
+        <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+          <Requests slug={slug} currency={lists.currency} requests={data.items} />
+        </Suspense>
+      )}
+    </StoreCardsSubPage>
   );
 }
 

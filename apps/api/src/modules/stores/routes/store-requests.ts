@@ -10,7 +10,7 @@ import { notFound } from "../../../errors.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
 import { loadManagedStore } from "../lib/managed-store.js";
-import type { StoreRequestAction } from "../services/store-requests.js";
+import type { StoreRequestStep } from "../services/store-requests.js";
 import { answerStoreRequest, listStoreRequests } from "../services/store-requests.js";
 
 const os = implement(storeRequestsContract).$context<ApiContext>().use(requireAuthedUser);
@@ -18,7 +18,7 @@ const os = implement(storeRequestsContract).$context<ApiContext>().use(requireAu
 async function answer(
   context: ApiContext & { userId: string },
   input: { slug: string; id: string },
-  action: StoreRequestAction,
+  action: StoreRequestStep,
 ): Promise<StoreRequest> {
   const store = await loadManagedStore(context, input.slug);
   const account = await context.repos.storeAccounts.get(store.id);

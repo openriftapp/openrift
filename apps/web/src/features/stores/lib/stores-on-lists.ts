@@ -2,12 +2,12 @@ import type { ListEntryDetailResponse, ListIntent } from "@openrift/shared/types
 import type { StoreOnLists } from "@openrift/shared/types/api/store-cards";
 import type { Printing } from "@openrift/shared/types/catalog";
 
-export interface StoreSaleHit {
+interface StoreSaleHit {
   store: StoreOnLists;
   line: StoreOnLists["selling"][number];
 }
 
-export interface StoreBuyHit {
+interface StoreBuyHit {
   store: StoreOnLists;
   line: StoreOnLists["buying"][number];
 }
