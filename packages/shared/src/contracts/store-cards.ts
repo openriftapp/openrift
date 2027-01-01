@@ -76,6 +76,8 @@ export const storeCardsResponseSchema = z.object({
   currency: storeCurrencySchema,
   sellingVisibility: storeListVisibilitySchema,
   buyingVisibility: storeListVisibilitySchema,
+  /** True for the store's owners. */
+  canManageApiKeys: z.boolean().default(false),
   selling: z.array(storeSellingSchema),
   buying: z.array(storeBuyingSchema),
 });

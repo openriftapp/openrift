@@ -35,6 +35,51 @@ export function mergeSellLines(lines: readonly SellLine[]): SellLine[] {
   });
 }
 
+/** The listed lines, with those of every sent printing and condition replaced by the sent ones. */
+export function overrideSellLines(
+  listed: readonly ListedCopies[],
+  sent: readonly SellLine[],
+): SellLine[] {
+  const merged = mergeSellLines(sent);
+  const replaced = new Set(merged.map((line) => itemKey(line)));
+  const untouched = listed
+    .filter((line) => !replaced.has(itemKey(line)))
+    .map(({ copyIds, ...line }) => ({ ...line, quantity: copyIds.length }));
+  return [...untouched, ...merged].filter((line) => line.quantity > 0);
+}
+
+/**
+ * Raises each wanted line to the copies that `held` needs of it, and counts the copies kept.
+ * A kept copy comes out of the same card's other prices first, so the card's total stays as sent.
+ */
+export function keepHeldLines(
+  wanted: readonly SellLine[],
+  held: readonly SellLine[],
+): { lines: SellLine[]; held: number } {
+  const lines = new Map(mergeSellLines(wanted).map((line) => [lineKey(line), { ...line }]));
+  const needs = new Map(mergeSellLines(held).map((line) => [lineKey(line), line]));
+  let kept = 0;
+  for (const [key, need] of needs) {
+    let missing = need.quantity - (lines.get(key)?.quantity ?? 0);
+    if (missing <= 0) {
+      continue;
+    }
+    kept += missing;
+    lines.set(key, { ...need });
+    for (const [otherKey, other] of lines) {
+      if (otherKey === key || itemKey(other) !== itemKey(need)) {
+        continue;
+      }
+      const spare = Math.min(missing, other.quantity - (needs.get(otherKey)?.quantity ?? 0));
+      if (spare > 0) {
+        other.quantity -= spare;
+        missing -= spare;
+      }
+    }
+  }
+  return { lines: [...lines.values()].filter((line) => line.quantity > 0), held: kept };
+}
+
 /**
  * What turns the listed copies into the wanted lines. A copy whose price changes stays, so it
  * keeps the day it was listed; of too many copies at one price, the newest go.
@@ -88,6 +133,15 @@ export interface BuyLine {
 
 export function buyKey(line: Pick<BuyLine, "cardId" | "printingId">): string {
   return line.printingId ?? `card:${line.cardId}`;
+}
+
+/** The listed lines with the sent ones set to their new quantity and price; 0 drops a line. */
+export function overrideBuyLines(listed: readonly BuyLine[], sent: readonly BuyLine[]): BuyLine[] {
+  const lines = new Map(listed.map((line) => [buyKey(line), line]));
+  for (const line of sent) {
+    lines.set(buyKey(line), line);
+  }
+  return [...lines.values()].filter((line) => line.quantity > 0);
 }
 
 /** Lines for the same card or version become one, at the last price given. */

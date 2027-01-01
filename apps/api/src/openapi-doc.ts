@@ -48,6 +48,7 @@ interface ContractMeta {
   auth?: AuthLevel;
   developerApi?: boolean;
   apiKeyScope?: string;
+  storeKey?: boolean;
   apiKeyDocumented?: boolean;
 }
 
@@ -111,6 +112,8 @@ function applySecurity(doc: OpenAPI.Document, metaByOperation: Map<string, Contr
         operation.security = [];
       } else if (auth === "bearer") {
         operation.security = [{ bearerAuth: [] }];
+      } else if (meta?.storeKey === true) {
+        operation.security = [{ apiKeyAuth: [] }];
       } else if (meta?.apiKeyScope !== undefined) {
         operation.security = [{ cookieAuth: [] }, { apiKeyAuth: [] }];
       }
@@ -190,6 +193,9 @@ const developerDocInfo: DocInfo = {
     "The collection, list and deck endpoints act on your own account and need an",
     "API key sent as `x-api-key`. Each key carries scopes (read or write per area).",
     "These endpoints are unstable and may change without notice.",
+    "",
+    "The store list endpoints keep a store's own two lists up to date from its till or",
+    "stock system. They need a key that an owner of the store creates on the store's page.",
     "",
     "Every error is `{ defined, code, status, message, data }`. A rejected",
     "input is a `400` whose `data.issues` lists each field as `{ path, message }`.",

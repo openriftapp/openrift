@@ -92,6 +92,14 @@ export function apiKeyGate(resolveRoute: ApiRouteResolver): MiddlewareHandler<{
       }
     }
 
+    if (route?.meta.storeKey === true) {
+      if (permissions.store === undefined) {
+        return refuse(c, "Only a store's own API key reaches its lists");
+      }
+      await next();
+      return;
+    }
+
     const scope = route?.meta.apiKeyScope;
     if (isApiKeyScope(scope) && apiKeyHoldsScope(permissions, scope)) {
       c.set("apiKeyLimited", true);

@@ -8,6 +8,7 @@
 - feat(Groups): **Request a card from a store** — in a group that a store runs, you request a card the store sells or offer one it buys, on the store's Buying and selling page. The store's team answers on its own Requests page and gets an email about new requests, an accepted card is reserved until you pick it up, and the request shows up among your trades.
 - feat(Collection): **Stores on your wishlist and tradelist** — your lists mark the cards a store of your groups has in stock or buys, with a button to request or offer them.
 - feat(Groups): **Emails about new cards at a store** — in a group that a store runs, you can ask for an email when the store lists a card from your wishlists.
+- feat(Groups): **Store lists from your own system** — a store with Store Pro creates a key and keeps its two lists up to date from its own till or stock system.
 
 ## 2026-12-30
 

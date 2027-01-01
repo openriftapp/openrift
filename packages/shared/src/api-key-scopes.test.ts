@@ -32,6 +32,13 @@ describe("parseApiKeyPermissions", () => {
     expect(parseApiKeyPermissions("42")).toEqual({});
   });
 
+  it("reads the permission of a store's own key", () => {
+    expect(parseApiKeyPermissions(JSON.stringify({ store: ["lists"] }))).toEqual({
+      store: ["lists"],
+    });
+    expect(parseApiKeyPermissions(JSON.stringify({ store: ["people"] }))).toEqual({});
+  });
+
   it("ignores unknown areas and actions", () => {
     const stored = JSON.stringify({ trades: ["write"], decks: ["read", "delete"], admin: ["yes"] });
     expect(parseApiKeyPermissions(stored)).toEqual({ decks: ["read"] });

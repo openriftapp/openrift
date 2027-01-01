@@ -9,7 +9,15 @@ export type ApiKeyScope = `${ApiKeyArea}:${ApiKeyAccess}`;
 
 export type ApiKeyPermissions = Partial<Record<ApiKeyArea, ApiKeyAccess[]>> & {
   admin?: ["access"];
+  /** Held only by a key of a store's own account; it reaches that store's two lists. */
+  store?: ["lists"];
 };
+
+export const STORE_API_KEY_PERMISSIONS = { store: ["lists"] } satisfies ApiKeyPermissions;
+
+export const MAX_API_KEYS_PER_STORE = 2;
+
+export const STORE_API_CALLS_PER_HOUR = 600;
 
 export type ApiKeyAreaGrant = ApiKeyAccess | "none";
 
@@ -63,6 +71,10 @@ export function parseApiKeyPermissions(raw: string | null | undefined): ApiKeyPe
   const admin = record.admin;
   if (Array.isArray(admin) && admin.includes("access")) {
     permissions.admin = ["access"];
+  }
+  const store = record.store;
+  if (Array.isArray(store) && store.includes("lists")) {
+    permissions.store = ["lists"];
   }
   return permissions;
 }

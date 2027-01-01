@@ -37,6 +37,7 @@ import {
 } from "@/features/cards/components/printing-option-content";
 import { PrintingSearch } from "@/features/cards/components/printing-search";
 import { useCatalogTailStatus, useFullCatalog } from "@/features/cards/hooks/use-cards";
+import { StoreApiKeysSection } from "@/features/stores/components/store-api-keys-section";
 import { BuyCardDialog, SellCardDialog } from "@/features/stores/components/store-card-add-dialog";
 import { StoreImportDialog } from "@/features/stores/components/store-import-dialog";
 import type { StoreListSide } from "@/features/stores/components/store-import-dialog";
@@ -223,6 +224,7 @@ function CardSections({ slug, data }: { slug: string; data: StoreCardsResponse }
           />
         ))}
       </CardSection>
+      {data.canManageApiKeys && <StoreApiKeysSection slug={slug} hasStorePro={!isFree} />}
       {importing !== null && (
         <StoreImportDialog
           slug={slug}

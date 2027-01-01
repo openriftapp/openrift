@@ -13,8 +13,11 @@ import type {
 import type { BuyLine, SellLine } from "@openrift/shared/store-list-plan";
 import {
   buyKey,
+  keepHeldLines,
   mergeBuyLines,
   mergeSellLines,
+  overrideBuyLines,
+  overrideSellLines,
   planSellReplace,
 } from "@openrift/shared/store-list-plan";
 import type { StoreCurrency } from "@openrift/shared/types/api/store-cards";
@@ -26,7 +29,7 @@ import { assertExisted } from "../../../lib/assertions.js";
 import { keyBatches } from "../../../lib/bind-batches.js";
 import { addCopies, disposeCopiesInTransaction } from "../../collections/services/copies.js";
 import { consentedTradeCancels } from "../../groups/services/trade-supply.js";
-import type { StoreAccount } from "../repositories/store-accounts.js";
+import type { SellingRow, StoreAccount } from "../repositories/store-accounts.js";
 
 const DOLLAR_COUNTRIES: ReadonlySet<string> = new Set(["US", "CA"]);
 
@@ -238,6 +241,21 @@ export async function assertRequestsFillable(repos: Repos, account: StoreAccount
   }
 }
 
+export interface ListSyncOptions {
+  /** The sent lines are set on their own; every other line stays. */
+  onlySentLines?: boolean;
+  /** Copies of open and accepted requests stay for sale, whatever was sent. */
+  keepsRequested?: boolean;
+}
+
+/** Reserved copies first, so that of too many copies the free ones go. */
+function reservedFirst(listed: readonly SellingRow[], reserved: ReadonlySet<string>): SellingRow[] {
+  return listed.map((row) => ({
+    ...row,
+    copyIds: row.copyIds.toSorted((a, b) => Number(reserved.has(b)) - Number(reserved.has(a))),
+  }));
+}
+
 export async function importSelling(
   transact: Transact,
   account: StoreAccount,
@@ -245,9 +263,11 @@ export async function importSelling(
   lines: readonly SellLine[],
   expected?: StoreImportResult,
   batchId?: string,
-): Promise<StoreImportResult> {
-  const wanted = mergeSellLines(lines);
-  if (wanted.reduce((sum, line) => sum + line.quantity, 0) > STORE_IMPORT_COPIES_MAX) {
+  options: ListSyncOptions = {},
+): Promise<StoreImportResult & { held: number }> {
+  const sent = mergeSellLines(lines);
+  const copiesOf = (all: readonly SellLine[]) => all.reduce((sum, line) => sum + line.quantity, 0);
+  if (copiesOf(sent) > STORE_IMPORT_COPIES_MAX) {
     throw badRequest(`One upload can hold ${STORE_IMPORT_COPIES_MAX} copies`);
   }
   return await transact(async (repos) => {
@@ -258,17 +278,30 @@ export async function importSelling(
       batchId !== undefined &&
       (await repos.storeAccounts.wasEverListed(account, batchId))
     ) {
-      return {
-        added: wanted.reduce((sum, line) => sum + line.quantity, 0),
-        changed: 0,
-        removed: 0,
-      };
+      return { added: copiesOf(sent), changed: 0, removed: 0, held: 0 };
     }
     await assertPrintingsExist(
       repos,
-      wanted.map((line) => line.printingId),
+      sent.map((line) => line.printingId),
     );
-    const listed = await repos.storeAccounts.selling(account);
+    const stored = await repos.storeAccounts.selling(account);
+    const [reserved, heldLines] = options.keepsRequested
+      ? await Promise.all([
+          repos.storeListSync.reservedCopyIds(account),
+          repos.storeListSync.heldLines(account),
+        ])
+      : [new Set<string>(), []];
+    const listed = reservedFirst(stored, reserved);
+    const kept = keepHeldLines(
+      options.onlySentLines ? overrideSellLines(listed, sent) : sent,
+      heldLines,
+    );
+    const wanted = kept.lines;
+    const before = stored.reduce((sum, row) => sum + row.copyIds.length, 0);
+    const after = copiesOf(wanted) + (mode === "add" ? before : 0);
+    if (after > STORE_IMPORT_COPIES_MAX && after > before) {
+      throw badRequest(`A list can hold ${STORE_IMPORT_COPIES_MAX} copies`);
+    }
     const counts = new Map<string, number>();
     const count = (printingId: string, copies: number) =>
       counts.set(printingId, (counts.get(printingId) ?? 0) + copies);
@@ -287,7 +320,7 @@ export async function importSelling(
         ? planSellReplace(listed, wanted)
         : { add: wanted, reprice: [], removeCopyIds: [] };
     const result = {
-      added: plan.add.reduce((sum, line) => sum + line.quantity, 0),
+      added: copiesOf(plan.add),
       changed: plan.reprice.reduce((sum, change) => sum + change.copyIds.length, 0),
       removed: plan.removeCopyIds.length,
     };
@@ -301,7 +334,7 @@ export async function importSelling(
       await assertRequestsFillable(repos, account);
     }
     await addForSale(repos, account, plan.add, mode === "add" ? batchId : undefined);
-    return result;
+    return { ...result, held: kept.held };
   });
 }
 
@@ -317,8 +350,9 @@ export async function importBuying(
   mode: StoreImportMode,
   lines: readonly BuyImportLine[],
   expected?: StoreImportResult,
+  options: Pick<ListSyncOptions, "onlySentLines"> = {},
 ): Promise<StoreImportResult> {
-  const wanted = mergeBuyLines(
+  const sent = mergeBuyLines(
     lines.map(({ target, ...line }) => ({
       ...line,
       cardId: target.kind === "card" ? target.cardId : "",
@@ -329,15 +363,18 @@ export async function importBuying(
   return await transact(async (repos) => {
     const { storeAccounts } = repos;
     await storeAccounts.lockStore(account.storeId);
-    const cardIds = wanted.filter((line) => line.printingId === null).map((line) => line.cardId);
+    const cardIds = sent.filter((line) => line.printingId === null).map((line) => line.cardId);
     const known = await storeAccounts.knownCards(cardIds);
     assertExisted(known.size === cardIds.length, "Card not found");
     await assertPrintingsExist(
       repos,
-      wanted.flatMap((line) => line.printingId ?? []),
+      sent.flatMap((line) => line.printingId ?? []),
     );
 
     const rows = await storeAccounts.buying(account);
+    const wanted = options.onlySentLines
+      ? overrideBuyLines(rows, sent)
+      : sent.filter((line) => line.quantity > 0);
     const listed = new Map(rows.map((row) => [buyKey(row), row]));
     const isChanged = (line: BuyLine) => {
       const row = listed.get(buyKey(line));

@@ -9,6 +9,12 @@ import type {
   storeOnListsSchema,
   storeSellingSchema,
 } from "../../contracts/store-cards.js";
+import type {
+  storeApiKeySchema,
+  storeListSkipReasonSchema,
+  storeListSyncResultSchema,
+  storeListsResponseSchema,
+} from "../../contracts/store-list-api.js";
 
 export type StoreCurrency = z.infer<typeof storeCurrencySchema>;
 
@@ -23,3 +29,11 @@ export type StoreListVisibility = z.infer<typeof storeListVisibilitySchema>;
 export type StoreCardListsResponse = z.infer<typeof storeCardListsResponseSchema>;
 
 export type StoreOnLists = z.infer<typeof storeOnListsSchema>;
+
+export type StoreListsResponse = z.infer<typeof storeListsResponseSchema>;
+
+export type StoreListSyncResult = z.infer<typeof storeListSyncResultSchema>;
+
+export type StoreListSkipReason = z.infer<typeof storeListSkipReasonSchema>;
+
+export type StoreApiKey = z.infer<typeof storeApiKeySchema>;

@@ -48,6 +48,7 @@ import { mountScanReportsMiddleware } from "./modules/scan/routes/authenticated-
 import { mountBoardStatesRateLimit } from "./modules/stage/routes/authenticated-board-states-rate-limit.js";
 import { tierListImageRoute } from "./modules/stage/routes/authenticated-tier-list-image.js";
 import { publicStoreCalendarRoute } from "./modules/stores/routes/public-store-calendar.js";
+import { mountStoreListApiLimit } from "./modules/stores/routes/store-list-api.js";
 import {
   mountStoreClaimsMiddleware,
   mountStoreLogoMiddleware,
@@ -400,6 +401,7 @@ export function createApp(deps: AppDeps) {
   mountStoreClaimsMiddleware(app);
   mountStoreOffersMiddleware(app);
   mountStoreLogoMiddleware(app);
+  mountStoreListApiLimit(app);
   mountScanReportsMiddleware(app);
   mountBoardStatesRateLimit(app);
   mountMetaSubmissionsMiddleware(app);

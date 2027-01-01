@@ -9,6 +9,7 @@ import { badRequest, forbidden } from "../../../errors.js";
 import { assertExisted } from "../../../lib/assertions.js";
 import { requireAuthedUser } from "../../../orpc/base.js";
 import type { ApiContext } from "../../../orpc/context.js";
+import { hasOrgRole } from "../../tournaments/lib/org-access.js";
 import { loadManagedStore } from "../lib/managed-store.js";
 import { loadStorePro } from "../lib/store-pro.js";
 import type { StoreAccount } from "../repositories/store-accounts.js";
@@ -102,6 +103,7 @@ export const storeCardsRouter = {
       currency: currency === "USD" ? "USD" : "EUR",
       sellingVisibility: account.sellingVisibility,
       buyingVisibility: account.buyingVisibility,
+      canManageApiKeys: hasOrgRole(store.viewerRole, "owner"),
       selling: selling.map((row) => ({ ...row, listedAt: row.listedAt.toISOString() })),
       buying: buying.map((row) => ({ ...row, listedAt: row.listedAt.toISOString() })),
     };

@@ -105,6 +105,7 @@ import { storeCardsRouter } from "../modules/stores/routes/store-cards.js";
 import { storeClaimConfirmationRouter } from "../modules/stores/routes/store-claim-confirmation.js";
 import { storeDemandRouter } from "../modules/stores/routes/store-demand.js";
 import { storeGroupsRouter } from "../modules/stores/routes/store-groups.js";
+import { storeApiKeysRouter, storeListApiRouter } from "../modules/stores/routes/store-list-api.js";
 import { storeManagementRouter } from "../modules/stores/routes/store-management.js";
 import { storeRequestsRouter } from "../modules/stores/routes/store-requests.js";
 import { adminAuditEventsRouter } from "../modules/system/routes/admin-audit-events.js";
@@ -259,6 +260,8 @@ const apiRouter = {
   publicStoreCardsRouter,
   storesOnListsRouter,
   storeCardsRouter,
+  storeListApiRouter,
+  storeApiKeysRouter,
   storeDemandRouter,
   storeClaimConfirmationRouter,
   storeGroupsRouter,

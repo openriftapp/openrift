@@ -6,6 +6,7 @@ import {
   InboxIcon,
   ListChecksIcon,
   MailIcon,
+  PlugIcon,
   LinkIcon,
   PencilLineIcon,
   TagsIcon,
@@ -130,6 +131,11 @@ export default function StoresArticle() {
             icon={<MailIcon className="size-4" />}
             title={m.help_stores_add_stock_emails_title()}
             description={m.help_stores_add_stock_emails_desc()}
+          />
+          <ArticleFeatureCard
+            icon={<PlugIcon className="size-4" />}
+            title={m.help_stores_add_api_title()}
+            description={m.help_stores_add_api_desc()}
           />
         </div>
         <Alert className="mt-3">

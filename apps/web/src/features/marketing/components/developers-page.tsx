@@ -224,6 +224,25 @@ export function DevelopersPage() {
           <Paragraph>{m.developers_account_limits_p()}</Paragraph>
         </Section>
 
+        <Section heading={m.developers_store_heading()}>
+          <Paragraph>
+            <ParaglideMessage
+              message={m.developers_store_p}
+              markup={{ ...PROSE_MARKUP, link: linkMarkup("/api/developers/ui#/Store%20lists") }}
+            />
+          </Paragraph>
+          <Paragraph>
+            <ParaglideMessage message={m.developers_store_lines_p} markup={PROSE_MARKUP} />
+          </Paragraph>
+          <CodeBlock className="mt-3 text-sm">
+            {[
+              `curl -A "${userAgent}" -X PATCH -H "x-api-key: orift_…" -H "content-type: application/json" \\`,
+              `  -d '{"lines":[{"card":"OGN-001","finish":"foil","language":"EN","condition":"near-mint","priceCents":400,"quantity":2}]}' \\`,
+              `  ${origin}/api/v1/store-lists/selling`,
+            ].join("\n")}
+          </CodeBlock>
+        </Section>
+
         <Section heading={m.developers_links_heading()}>
           <Paragraph>{m.developers_prices_p()}</Paragraph>
           <Paragraph>

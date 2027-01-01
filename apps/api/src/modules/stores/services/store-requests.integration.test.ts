@@ -14,6 +14,7 @@ import {
   stopSelling,
   storeAccount,
 } from "./store-cards.js";
+import { readStoreLists, syncSelling } from "./store-list-api.js";
 import { answerStoreRequest, listStoreRequests, sendStoreRequest } from "./store-requests.js";
 
 const ownerId = crypto.randomUUID();
@@ -185,6 +186,44 @@ describe.skipIf(!ctx)("store requests (integration)", () => {
     expect(refusal.status).toBe(409);
     expect(await forSale()).toHaveLength(1);
     await answer(sent.id, "decline");
+  });
+
+  it("keeps a requested copy when the store's own system drops its line", async () => {
+    const sent = await sale(1);
+    const line = { id: printingId, condition: null, priceCents: 250 };
+    const dropped = await syncSelling(deps, account, [{ ...line, quantity: 0 }], "sent-lines");
+    expect(dropped).toMatchObject({ removed: 0, held: 1 });
+    expect(await forSale()).toHaveLength(1);
+
+    const byCode = { card: "ogs-001", finish: "normal", language: "EN" };
+    const raised = await syncSelling(
+      deps,
+      account,
+      [{ ...byCode, condition: null, priceCents: 250, quantity: 2 }],
+      "all",
+    );
+    expect(raised).toMatchObject({ added: 1, removed: 0, held: 0, skipped: [] });
+    const lists = await readStoreLists(repos, account, store.name);
+    expect(lists.selling).toMatchObject([{ card: "OGS-001", quantity: 2, reserved: 0 }]);
+
+    const second = await sale(2);
+    const offList = await syncSelling(deps, account, [], "all");
+    expect(offList).toMatchObject({ added: 0, removed: 0, held: 2 });
+
+    const repriced = await syncSelling(
+      deps,
+      account,
+      [{ ...line, priceCents: 300, quantity: 2 }],
+      "all",
+    );
+    expect(repriced).toMatchObject({ added: 0, changed: 0, removed: 0, held: 2 });
+    expect(await forSale()).toHaveLength(2);
+
+    await answer(sent.id, "decline");
+    await answer(second.id, "decline");
+    const lowered = await syncSelling(deps, account, [{ ...line, quantity: 1 }], "sent-lines");
+    expect(lowered).toMatchObject({ removed: 1, held: 0 });
+    expect(await forSale()).toHaveLength(1);
   });
 
   it("ties a request to its condition and price, and never hands over another copy", async () => {

@@ -151,7 +151,7 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
     const before = await repos.storeAccounts.selling(account);
     const kept = before[0]!.copyIds[0];
     const result = await importSelling(transact, account, "replace", [item(2, 999)]);
-    expect(result).toEqual({ added: 0, changed: 2, removed: 0 });
+    expect(result).toEqual({ added: 0, changed: 2, removed: 0, held: 0 });
     expect(await selling()).toEqual([[2, 999]]);
     const after = await repos.storeAccounts.selling(account);
     expect(after[0]!.copyIds).toContain(kept);
@@ -160,6 +160,7 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
       added: 2,
       changed: 0,
       removed: 0,
+      held: 0,
     });
     expect(await selling()).toEqual([
       [3, 999],
@@ -171,6 +172,7 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
       added: 0,
       changed: 0,
       removed: 0,
+      held: 0,
     });
   });
 
@@ -201,8 +203,8 @@ describe.skipIf(!ctx)("store cards (integration)", () => {
     await importSelling(transact, account, "replace", [item(1, 100)]);
     const batchId = crypto.randomUUID();
     const send = () => importSelling(transact, account, "add", [item(2, 100)], undefined, batchId);
-    expect(await send()).toEqual({ added: 2, changed: 0, removed: 0 });
-    expect(await send()).toEqual({ added: 2, changed: 0, removed: 0 });
+    expect(await send()).toEqual({ added: 2, changed: 0, removed: 0, held: 0 });
+    expect(await send()).toEqual({ added: 2, changed: 0, removed: 0, held: 0 });
     expect(await selling()).toEqual([[3, 100]]);
 
     await importSelling(transact, account, "replace", [item(1, 250)]);

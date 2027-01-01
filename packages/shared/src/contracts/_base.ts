@@ -19,6 +19,9 @@ export const authedRoute = oc.errors({
 /** Key management: refused to every API key, admin-scoped ones included. */
 export const keyManagementRoute = authedRoute.meta({ keyManagement: true });
 
+/** Reached only with a key of a store's own account, and listed in the developer spec. */
+export const storeKeyRoute = authedRoute.meta({ storeKey: true, apiKeyDocumented: true });
+
 /**
  * Opens a session-gated procedure to API keys holding `scope`; a procedure without it refuses keys.
  * `documented` lists it in the developer spec, which needs an operationId, summary and description.

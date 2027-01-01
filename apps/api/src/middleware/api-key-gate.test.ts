@@ -182,6 +182,31 @@ describe("apiKeyGate", () => {
     }
   });
 
+  it("opens a store's lists to the store's own key only", async () => {
+    grant({ store: ["lists"] });
+    const own = await request("/api/v1/store-lists");
+    expect(own.status).toBe(200);
+    const put = await request("/api/v1/store-lists/selling", { method: "PUT", body: {} });
+    expect(put.status).toBe(200);
+
+    grant({ collection: ["read", "write"], lists: ["read", "write"], decks: ["read", "write"] });
+    const personal = await request("/api/v1/store-lists");
+    expect(personal.status).toBe(403);
+  });
+
+  it("keeps a store's key away from every other signed-in route", async () => {
+    grant({ store: ["lists"] });
+    for (const path of ["/api/v1/collections", "/api/v1/stores/hexgate/cards", "/api/v1/loans"]) {
+      const res = await request(path);
+      expect(res.status, path).toBe(403);
+    }
+    const keys = await request("/api/v1/stores/hexgate/cards/api-keys", {
+      method: "POST",
+      body: { name: "Till system" },
+    });
+    expect(keys.status).toBe(403);
+  });
+
   it("drops the admin bypass once the owner lost admin access", async () => {
     grant({ admin: ["access"] });
     const res = await request("/api/v1/loans");
