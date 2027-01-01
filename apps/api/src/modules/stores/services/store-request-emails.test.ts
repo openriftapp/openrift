@@ -34,10 +34,11 @@ const row = (id: string, ageMinutes: number, event: "request" | "cancelled" = "r
   event,
 });
 
-function makeDeps(rows: object[]) {
+function makeDeps(rows: object[], isSwitchedOff = false) {
   const claimRequestEmails = vi.fn(async (ids: string[]) => ids);
   const claimStatusEmails = vi.fn(async (_marker: string, ids: string[]) => ids);
   const repos = {
+    siteSettings: { getBool: async () => (isSwitchedOff ? false : undefined) },
     storeRequests: {
       unannounced: async () => rows,
       staffUserIds: async () => ["staff-on", "staff-off", "staff-unverified"],
@@ -114,6 +115,19 @@ describe("flushStoreRequestEmails", () => {
 
     expect(made.claimStatusEmails).toHaveBeenCalledWith("closedEmailSentAt", ["t-3"]);
     expect(sentEmail().html).toContain("cancelled the agreed request");
+  });
+
+  it("sends and claims nothing while request emails are switched off", async () => {
+    const made = makeDeps([row("t-1", 8), row("t-3", 0, "cancelled")], true);
+
+    expect(await flushStoreRequestEmails(made.deps)).toEqual({
+      emailsSent: 0,
+      requests: 0,
+      failed: 0,
+    });
+    expect(made.claimRequestEmails).not.toHaveBeenCalled();
+    expect(made.claimStatusEmails).not.toHaveBeenCalled();
+    expect(sendChannelEmail).not.toHaveBeenCalled();
   });
 
   it("sends nothing for rows another run has claimed", async () => {

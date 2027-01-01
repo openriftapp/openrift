@@ -63,7 +63,8 @@ const KNOWN_SETTINGS: KnownSetting[] = [
     key: "trade-request-email",
     scope: "api",
     type: "boolean",
-    description: "Instant trade-request emails (ADR-030). Turn off to stop sending",
+    description:
+      "Trade-request emails, including requests to stores (ADR-030). Turn off to stop sending",
   },
   {
     key: "trade-match-digest",

@@ -4,7 +4,10 @@ import type { Repos } from "../../../deps.js";
 import type { EmailDeps } from "../../../email.js";
 import { sendChannelEmail } from "../../../email.js";
 import { buildStoreRequestEmail } from "../../../emails/store-claim-emails.js";
-import { isRequestGroupDue } from "../../groups/services/trade-notifications.js";
+import {
+  isRequestGroupDue,
+  TRADE_REQUEST_EMAIL_SETTING,
+} from "../../groups/services/trade-notifications.js";
 import type { StoreRequestNoticeRow } from "../repositories/store-requests.js";
 
 export interface StoreRequestFlushResult {
@@ -78,6 +81,10 @@ export async function flushStoreRequestEmails(
 ): Promise<StoreRequestFlushResult> {
   const { repos } = deps;
   const result = { emailsSent: 0, requests: 0, failed: 0 };
+  // Rows stay queued while the switch is off and go out once it is back on.
+  if ((await repos.siteSettings.getBool(TRADE_REQUEST_EMAIL_SETTING)) === false) {
+    return result;
+  }
   const pending = await repos.storeRequests.unannounced();
   const now = new Date();
   for (const rows of Map.groupBy(pending, (row) => row.storeId).values()) {
