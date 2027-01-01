@@ -21,6 +21,7 @@ export const emailNotificationPreferenceSchema = z.object({
   cardSubmissions: z.boolean().optional(),
   metaSubmissions: z.boolean().optional(),
   storeClaims: z.boolean().optional(),
+  storeRequests: z.boolean().optional(),
   groupJoinRequests: z.boolean().optional(),
   groupApprovals: z.boolean().optional(),
   submissionAccepted: z.boolean().optional(),

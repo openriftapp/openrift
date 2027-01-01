@@ -14,6 +14,7 @@ const channelSchema = z.enum([
   "cardSubmissions",
   "metaSubmissions",
   "storeClaims",
+  "storeRequests",
   "groupJoinRequests",
   "groupApprovals",
   "submissionAccepted",

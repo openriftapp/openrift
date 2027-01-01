@@ -74,7 +74,15 @@ function OpeningHours({ week, note }: { week: StoreOpeningHours | null; note: st
 
 type StoreGroup = StoreProfile["groups"][number];
 
-function PlayerGroup({ slug, group }: { slug: string; group: StoreGroup }) {
+export function PlayerGroup({
+  slug,
+  group,
+  signInRedirect,
+}: {
+  slug: string;
+  group: StoreGroup;
+  signInRedirect?: string;
+}) {
   const userId = useUserId();
 
   return (
@@ -92,7 +100,7 @@ function PlayerGroup({ slug, group }: { slug: string; group: StoreGroup }) {
         <Link
           rel="nofollow"
           to="/login"
-          search={{ redirect: `/stores/${slug}`, email: undefined }}
+          search={{ redirect: signInRedirect ?? `/stores/${slug}`, email: undefined }}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           {m.stores_group_sign_in()}

@@ -103,6 +103,7 @@ import { storeClaimConfirmationRouter } from "../modules/stores/routes/store-cla
 import { storeDemandRouter } from "../modules/stores/routes/store-demand.js";
 import { storeGroupsRouter } from "../modules/stores/routes/store-groups.js";
 import { storeManagementRouter } from "../modules/stores/routes/store-management.js";
+import { storeRequestsRouter } from "../modules/stores/routes/store-requests.js";
 import { adminAuditEventsRouter } from "../modules/system/routes/admin-audit-events.js";
 import { adminCacheRouter } from "../modules/system/routes/admin-cache.js";
 import { adminChangelogRouter } from "../modules/system/routes/admin-changelog.js";
@@ -258,6 +259,7 @@ const apiRouter = {
   storeClaimConfirmationRouter,
   storeGroupsRouter,
   storeManagementRouter,
+  storeRequestsRouter,
   publicFriendGroupsRouter,
   publicListsRouter,
   publicOverlayRouter,

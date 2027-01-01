@@ -147,3 +147,65 @@ export function buildGroupOfferEmail(input: {
     }),
   };
 }
+
+export interface StoreRequestEmailLine {
+  event: "request" | "cancelled";
+  playerName: string | null;
+  cardName: string | null;
+  quantity: number;
+  list: "selling" | "buying";
+  condition: string | null;
+  priceCents: number | null;
+}
+
+export function buildStoreRequestEmail(input: {
+  locale: DisplayLocale;
+  recipientName: string | null;
+  storeName: string;
+  currency: string;
+  lines: readonly StoreRequestEmailLine[];
+  url: string;
+  unsubscribeUrl: string;
+}): Email {
+  const messages = emailMessages(input.locale);
+  const strong = (text: string) => `<strong>${escapeHtml(text)}</strong>`;
+  const price = new Intl.NumberFormat(input.locale, {
+    style: "currency",
+    currency: input.currency,
+  });
+  const lineHtml = (line: StoreRequestEmailLine) => {
+    const player = strong(line.playerName ?? messages.someone);
+    const card = strong(messages.quantityLabel(line.quantity, line.cardName ?? messages.aCard));
+    if (line.event === "cancelled") {
+      return messages.storeRequestCancelled(player, card);
+    }
+    const details = [
+      line.condition,
+      line.priceCents === null ? null : price.format(line.priceCents / 100),
+    ].filter((detail) => detail !== null);
+    const suffix =
+      details.length === 0
+        ? ""
+        : ` <span style="color:${MUTED_TEXT};">${escapeHtml(details.join(" · "))}</span>`;
+    return messages.storeRequestLead(player, card, strong(input.storeName), line.list) + suffix;
+  };
+  return {
+    subject: messages.storeRequestSubject(input.storeName),
+    html: renderEmailLayout({
+      locale: input.locale,
+      heading: messages.storeRequestHeading,
+      bodyHtml: [
+        paragraph(
+          messages.greeting(input.recipientName === null ? null : escapeHtml(input.recipientName)),
+        ),
+        ...input.lines.map((line) => paragraph(lineHtml(line))),
+        ...(input.lines.some((line) => line.event === "request")
+          ? [paragraph(messages.storeRequestNote)]
+          : []),
+        `<p style="margin:0;">${emailButton(messages.storeRequestButton, input.url)}</p>`,
+      ].join("\n"),
+      footerNote: messages.storeRequestFooter,
+      unsubscribe: { url: input.unsubscribeUrl, label: messages.unsubscribeLabel("storeRequests") },
+    }),
+  };
+}

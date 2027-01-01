@@ -130,6 +130,36 @@ export async function loadSharedLists(
   return rows.map((row) => toSharedListRow(row));
 }
 
+/**
+ * The list of cards for sale of the store that runs the group. It is in no share table, the
+ * match view leaves it out, and who may see it does not matter for a trade under way.
+ */
+export async function loadStoreLists(
+  db: Kysely<Database>,
+  groupId: string,
+): Promise<MatchSharedList[]> {
+  const rows = await db
+    .selectFrom("friendGroups as g")
+    .innerJoin("storeAccounts as a", "a.storeId", "g.storeId")
+    .innerJoin("lists as l", "l.id", "a.sellListId")
+    .select([
+      "l.id as listId",
+      "l.name as listName",
+      "l.userId as ownerUserId",
+      "l.kind as kind",
+      "l.createdAt as sharedAt",
+      "l.defaultPricePref",
+      "l.defaultPriceAbsoluteCents",
+      "l.defaultTradeType",
+      "l.currency",
+      "l.rules",
+      "l.ruleCombine",
+    ])
+    .where("g.id", "=", groupId)
+    .execute();
+  return rows.map((row) => toSharedListRow(row));
+}
+
 /** `sharedAt` carries the list's creation time; no owner-scoped caller reads it. */
 export async function loadOwnedLists(
   db: Kysely<Database>,

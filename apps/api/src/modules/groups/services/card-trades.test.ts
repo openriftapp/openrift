@@ -304,6 +304,7 @@ function supplyRepos(supplyByGroup: Record<string, string[]>, pending: Pending[]
     lists: {
       raiseEntryQuantityTo: vi.fn(async () => undefined),
     },
+    users: { isStoreAccount: vi.fn(async () => false) },
   } as unknown as Repos;
   return {
     repos,
@@ -733,6 +734,23 @@ describe("setTradeQuantity against the receiver's demand", () => {
 
     expect(repos.friendGroupMatches.othersWantYourHaves).not.toHaveBeenCalled();
     expect(setPendingQuantity).toHaveBeenCalledWith(OFFER.id, OFFER.giverUserId, 2);
+  });
+
+  it("refuses to resize a request to or from a store", async () => {
+    const { repos, setPendingQuantity } = supplyRepos(FOUR);
+    vi.mocked(repos.users.isStoreAccount).mockImplementation(
+      async (userId) => userId === OFFER.receiverUserId,
+    );
+
+    const result = await setTradeQuantity(
+      mockTransact(repos),
+      OFFER.id,
+      OFFER.giverUserId,
+      1,
+    ).catch((error: unknown) => error);
+
+    expect((result as AppError).status).toBe(409);
+    expect(setPendingQuantity).not.toHaveBeenCalled();
   });
 
   it("still raises the requester's own wish when they grow their request", async () => {

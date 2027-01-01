@@ -384,6 +384,48 @@ async function createCheckedTrade(
   return created;
 }
 
+export interface StoreTradeInput {
+  groupId: string;
+  callerUserId: string;
+  storeUserId: string;
+  role: CardTradeRole;
+  printingId: string;
+  cardId: string;
+  quantity: number;
+  copyIds?: string[];
+  wish: { entryId: string | null; quantity: number };
+}
+
+/**
+ * A trade between a member and the store that runs the group. The store is no member and has
+ * no match rows, so the caller has checked its list. Never accepted automatically.
+ */
+export async function createStoreTrade(
+  trxRepos: Repos,
+  input: StoreTradeInput,
+): Promise<LiveCardTrade> {
+  const { groupId, callerUserId, storeUserId, role, printingId, quantity, copyIds } = input;
+  const giverUserId = role === "giver" ? callerUserId : storeUserId;
+  const receiverUserId = role === "giver" ? storeUserId : callerUserId;
+  await trxRepos.cardTrades.lockIncoming(receiverUserId);
+  await trxRepos.cardTrades.lockSupply(groupId, giverUserId, printingId);
+  return await createCheckedTrade(trxRepos, {
+    groupId,
+    callerUserId,
+    giverUserId,
+    receiverUserId,
+    role,
+    printingId,
+    quantity,
+    copyIds,
+    primaryMatch: {
+      cardId: input.cardId,
+      buyEntryId: input.wish.entryId,
+      buyQuantity: input.wish.quantity,
+    },
+  });
+}
+
 /**
  * Without an explicit pick the plainest copies go first. A pick is honoured
  * only once every id is confirmed to be in `availableCopyIds`.
@@ -695,6 +737,12 @@ export function setTradeQuantity(
     assertTradeStatus(trade, "pending", "This request can no longer be changed");
     if (role !== trade.initiator) {
       throw forbidden("Only the initiator can change this request");
+    }
+    if (
+      (await trxRepos.users.isStoreAccount(trade.giverUserId)) ||
+      (await trxRepos.users.isStoreAccount(trade.receiverUserId))
+    ) {
+      throw conflict("Cancel this request and send a new one to change it");
     }
 
     await trxRepos.cardTrades.lockSupply(trade.groupId, trade.giverUserId, trade.printingId);

@@ -87,15 +87,34 @@ const shownCardSchema = z.object({
   isMatch: z.boolean(),
 });
 
+const viewerRequestSchema = z
+  .object({ status: z.enum(["pending", "reserved"]), quantity: z.number().int() })
+  .nullable();
+
 export const storeCardListsResponseSchema = z.object({
   storeName: z.string(),
   currency: storeCurrencySchema,
+  requestGroup: z.object({ slug: z.string(), name: z.string() }).nullable(),
+  accountUserId: z.string().nullable(),
   /** Null when the viewer may not see the list. */
   selling: z
-    .array(shownCardSchema.extend({ printingId: z.string(), condition: z.string().nullable() }))
+    .array(
+      shownCardSchema.extend({
+        printingId: z.string(),
+        condition: z.string().nullable(),
+        request: viewerRequestSchema,
+      }),
+    )
     .nullable(),
   buying: z
-    .array(shownCardSchema.extend({ cardId: z.string(), printingId: z.string().nullable() }))
+    .array(
+      shownCardSchema.extend({
+        cardId: z.string(),
+        printingId: z.string().nullable(),
+        request: viewerRequestSchema,
+        offerable: z.array(z.object({ printingId: z.string(), quantity: z.number().int() })),
+      }),
+    )
     .nullable(),
 });
 
@@ -199,7 +218,7 @@ export const storeCardsContract = {
 
   setSellingPrice: authedRoute
     .route({ method: "POST", path: `${BASE}/selling/price`, tags: [TAG], successStatus: 204 })
-    .errors(NOT_FOUND)
+    .errors({ ...NOT_FOUND, CONFLICT: { message: "A player has an open request at this price" } })
     .input(slugParam.extend({ copyIds: copyIdsSchema, priceCents: priceSchema })),
 
   stopSelling: authedRoute

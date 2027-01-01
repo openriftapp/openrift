@@ -13,6 +13,7 @@ export const zhHant: EmailMessages = {
       groupJoinRequests: "社團加入申請",
       groupApprovals: "社團歡迎郵件",
       submissionAccepted: "關於您的提交的郵件",
+      storeRequests: "關於店家請求的郵件",
       tradeRequests: "交換請求郵件",
       tradeStatus: "交換狀態郵件",
       tradeMatches: "每日配對摘要",
@@ -216,4 +217,15 @@ export const zhHant: EmailMessages = {
     `${offeredBy ?? "一位玩家"} 想把社團 ${groupHtml} 交給 ${storeHtml}。接受後，由您的店家管理該社團。`,
   groupOfferButton: "查看提議",
   groupOfferFooter: "您收到這封信是因為您在 OpenRift 上擁有店家。",
+  storeRequestSubject: (storeName) => `${storeName} 收到的請求`,
+  storeRequestCancelled: (playerHtml, cardHtml) =>
+    `${playerHtml} 取消了已約定的 ${cardHtml} 請求。卡牌已恢復可用。`,
+  storeRequestHeading: "發給您店家的請求",
+  storeRequestLead: (playerHtml, cardHtml, storeHtml, list) =>
+    list === "selling"
+      ? `${playerHtml} 想在 ${storeHtml} 購買 ${cardHtml}。`
+      : `${playerHtml} 想把 ${cardHtml} 賣給 ${storeHtml}。`,
+  storeRequestNote: "店家接受之前不會預留任何卡牌。請求將在 7 天後過期。",
+  storeRequestButton: "回覆請求",
+  storeRequestFooter: "您收到這封信是因為您在 OpenRift 上管理店家。",
 };

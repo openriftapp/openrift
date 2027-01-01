@@ -18,6 +18,7 @@ import {
 import { badgesKeys, friendGroupsKeys, tradesKeys } from "@/features/groups/lib/groups-query-keys";
 import { runTradeSettlement } from "@/features/groups/lib/trade-settlement-request";
 import { listsKeys } from "@/features/lists/lib/lists-query-keys";
+import { STORE_CARD_LISTS_KEY } from "@/features/stores/lib/store-queries";
 import { useMutationWithInvalidation } from "@/hooks/use-mutation-with-invalidation";
 import { useRequiredUserId, useUserId } from "@/hooks/use-session";
 import { reportMutationError } from "@/lib/query-client";
@@ -204,6 +205,7 @@ function tradeInvalidationKeys(userId: string, groupSlug?: string): (readonly un
     badgesKeys.all(userId),
     copiesKeys.all(userId),
     listsKeys.all(userId),
+    STORE_CARD_LISTS_KEY,
   ];
   if (groupSlug !== undefined) {
     keys.push(friendGroupsKeys.matches(userId, groupSlug));

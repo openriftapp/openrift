@@ -24,6 +24,7 @@ beforeEach(() => {
       cardSubmissions: false,
       metaSubmissions: false,
       storeClaims: false,
+      storeRequests: true,
       groupJoinRequests: true,
       groupApprovals: true,
       submissionAccepted: true,

@@ -75,6 +75,9 @@ export function cardTradeEmailsRepo(db: Kysely<Database>) {
         JOIN faces tpf ON tpf.id = tp.face1_id
         JOIN friend_groups g ON g.id = t.group_id
         WHERE t.request_email_sent_at IS NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM store_accounts sa WHERE sa.user_id IN (t.giver_user_id, t.receiver_user_id)
+          )
           AND (
             (t.status = 'pending' AND t.expires_at > now())
             OR (t.status = 'reserved' AND t.is_auto_accepted)
@@ -133,6 +136,11 @@ export function cardTradeEmailsRepo(db: Kysely<Database>) {
         JOIN faces tpf ON tpf.id = tp.face1_id
         JOIN friend_groups g ON g.id = t.group_id
         WHERE t.last_actor_user_id IS NOT NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM store_accounts sa
+             WHERE sa.user_id IN (t.giver_user_id, t.receiver_user_id)
+               AND sa.user_id <> t.last_actor_user_id
+          )
           AND (
             (t.status = 'reserved' AND t.reserved_email_sent_at IS NULL)
             OR (t.status IN ('declined', 'cancelled') AND t.closed_email_sent_at IS NULL)

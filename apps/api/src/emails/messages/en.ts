@@ -13,6 +13,7 @@ export const en: EmailMessages = {
       groupJoinRequests: "Group join requests",
       groupApprovals: "Group welcome emails",
       submissionAccepted: "Emails about your submissions",
+      storeRequests: "Emails about requests to your store",
       tradeRequests: "Trade-request emails",
       tradeStatus: "Trade-status emails",
       tradeMatches: "Daily match digest",
@@ -225,4 +226,16 @@ export const en: EmailMessages = {
     `${offeredBy ?? "A player"} would like to hand the group ${groupHtml} over to ${storeHtml}. If you accept, your store runs it.`,
   groupOfferButton: "View the offer",
   groupOfferFooter: "You're receiving this because you own a store on OpenRift.",
+  storeRequestSubject: (storeName) => `Requests for ${storeName}`,
+  storeRequestCancelled: (playerHtml, cardHtml) =>
+    `${playerHtml} cancelled the agreed request for ${cardHtml}. The card is free again.`,
+  storeRequestHeading: "Requests to your store",
+  storeRequestLead: (playerHtml, cardHtml, storeHtml, list) =>
+    list === "selling"
+      ? `${playerHtml} would like to buy ${cardHtml} from ${storeHtml}.`
+      : `${playerHtml} offers ${cardHtml} to ${storeHtml}.`,
+  storeRequestNote:
+    "Nothing is reserved until someone at the store accepts. The request expires after 7 days.",
+  storeRequestButton: "Answer the request",
+  storeRequestFooter: "You're receiving this because you manage a store on OpenRift.",
 };

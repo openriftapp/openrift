@@ -9,6 +9,7 @@ import { storeClaimsRepo } from "./repositories/store-claims.js";
 import { storeGroupsRepo } from "./repositories/store-groups.js";
 import { storePagesRepo } from "./repositories/store-pages.js";
 import { storeProfilesRepo } from "./repositories/store-profiles.js";
+import { storeRequestsRepo } from "./repositories/store-requests.js";
 import { storeUsageRepo } from "./repositories/store-usage.js";
 import { storesRepo } from "./repositories/stores.js";
 import {
@@ -17,6 +18,7 @@ import {
   sendStoreClaimOutcome,
   sendStoreConfirmation,
 } from "./services/store-claim-notifications.js";
+import { sendStoreRequest } from "./services/store-requests.js";
 
 export interface StoresRepos {
   stores: ReturnType<typeof storesRepo>;
@@ -26,6 +28,7 @@ export interface StoresRepos {
   storeGroups: ReturnType<typeof storeGroupsRepo>;
   storePages: ReturnType<typeof storePagesRepo>;
   storeProfiles: ReturnType<typeof storeProfilesRepo>;
+  storeRequests: ReturnType<typeof storeRequestsRepo>;
   storeUsage: ReturnType<typeof storeUsageRepo>;
 }
 
@@ -34,6 +37,7 @@ export interface StoresServices {
   notifyStoreOfGroupOffer: typeof notifyStoreOfGroupOffer;
   sendStoreClaimOutcome: typeof sendStoreClaimOutcome;
   sendStoreConfirmation: typeof sendStoreConfirmation;
+  sendStoreRequest: typeof sendStoreRequest;
 }
 
 export function createStoresRepos(db: Kysely<Database>): StoresRepos {
@@ -45,6 +49,7 @@ export function createStoresRepos(db: Kysely<Database>): StoresRepos {
     storeGroups: storeGroupsRepo(db),
     storePages: storePagesRepo(db),
     storeProfiles: storeProfilesRepo(db),
+    storeRequests: storeRequestsRepo(db),
     storeUsage: storeUsageRepo(db),
   };
 }
@@ -55,5 +60,6 @@ export function createStoresServices(emailDeps?: EmailDeps): StoresServices {
     notifyStoreOfGroupOffer: bindEmailDeps(notifyStoreOfGroupOffer, emailDeps),
     sendStoreClaimOutcome: bindEmailDeps(sendStoreClaimOutcome, emailDeps),
     sendStoreConfirmation: (message) => sendStoreConfirmation(message, emailDeps),
+    sendStoreRequest,
   };
 }

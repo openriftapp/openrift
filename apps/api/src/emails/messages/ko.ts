@@ -13,6 +13,7 @@ export const ko: EmailMessages = {
       groupJoinRequests: "그룹 가입 신청",
       groupApprovals: "그룹 환영 메일",
       submissionAccepted: "제출 관련 메일",
+      storeRequests: "매장 요청 관련 메일",
       tradeRequests: "교환 요청 메일",
       tradeStatus: "교환 상태 메일",
       tradeMatches: "일일 매칭 요약",
@@ -215,4 +216,16 @@ export const ko: EmailMessages = {
     `${offeredBy ?? "한 플레이어"} 님이 ${groupHtml} 그룹을 ${storeHtml}에 넘기려고 합니다. 수락하면 매장이 그룹을 운영합니다.`,
   groupOfferButton: "제안 보기",
   groupOfferFooter: "OpenRift에서 매장을 소유하고 계시기 때문에 보내드리는 메일입니다.",
+  storeRequestSubject: (storeName) => `${storeName} 요청`,
+  storeRequestCancelled: (playerHtml, cardHtml) =>
+    `${playerHtml} 님이 합의된 ${cardHtml} 요청을 취소했습니다. 카드는 다시 판매할 수 있습니다.`,
+  storeRequestHeading: "매장에 온 요청",
+  storeRequestLead: (playerHtml, cardHtml, storeHtml, list) =>
+    list === "selling"
+      ? `${playerHtml} 님이 ${storeHtml}에서 ${cardHtml} 구매를 원합니다.`
+      : `${playerHtml} 님이 ${storeHtml}에 ${cardHtml} 판매를 제안합니다.`,
+  storeRequestNote:
+    "매장에서 수락하기 전에는 아무것도 예약되지 않습니다. 요청은 7일 후 만료됩니다.",
+  storeRequestButton: "요청에 답하기",
+  storeRequestFooter: "OpenRift에서 매장을 관리하고 계시기 때문에 보내드리는 메일입니다.",
 };

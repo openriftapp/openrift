@@ -113,6 +113,9 @@ export function cardTradeWritesRepo(db: Kysely<Database>) {
           // Both halves were announced by the original's emails.
           requestEmailSentAt: from.requestEmailSentAt,
           reservedEmailSentAt: from.reservedEmailSentAt,
+          storeStaffUserId: from.storeStaffUserId,
+          storeCondition: from.storeCondition,
+          storePriceCents: from.storePriceCents,
         })
         .returningAll()
         .executeTakeFirstOrThrow();

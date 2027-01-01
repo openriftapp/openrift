@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 1W7saayAESSinPTxQXEt4TjdQ8MXLgZ1IPqFhHaK6L6NH0ZDvqAnyIItiThhhyd
+\restrict 1gyvgeOqtoDH8trEVcvVZCu8Lhih1zCSqcrdQXUFOqJ27dUsQOs6KIhSmJm3EdS
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -88,6 +88,7 @@ CREATE FUNCTION public.apply_group_store_change() RETURNS trigger
     AS $$
       DECLARE
         successor text;
+        doomed uuid[];
       BEGIN
         IF NEW.store_id IS NOT NULL THEN
           -- Waits for a change of the store's people that is under way, as the release below does.
@@ -104,6 +105,19 @@ CREATE FUNCTION public.apply_group_store_change() RETURNS trigger
 
         PERFORM 1 FROM organizations o JOIN stores s ON s.org_id = o.id
           WHERE s.id = OLD.store_id FOR NO KEY UPDATE OF o;
+        -- Locks the trades first: an accept under way finishes before its pins are looked for.
+        PERFORM 1 FROM card_trades t JOIN store_accounts a ON a.store_id = OLD.store_id
+          WHERE t.group_id = NEW.id AND a.user_id IN (t.giver_user_id, t.receiver_user_id)
+          FOR UPDATE OF t;
+        SELECT array_agg(t.id) INTO doomed
+          FROM card_trades t JOIN store_accounts a ON a.store_id = OLD.store_id
+         WHERE t.group_id = NEW.id AND a.user_id IN (t.giver_user_id, t.receiver_user_id)
+           AND t.status IN ('pending', 'reserved')
+           AND t.giver_sync_applied_at IS NULL AND t.receiver_sync_applied_at IS NULL;
+        DELETE FROM card_trade_copies WHERE trade_id = ANY (doomed);
+        UPDATE card_trades
+           SET status = 'cancelled', closed_at = now(), expires_at = NULL, last_actor_user_id = NULL
+         WHERE id = ANY (doomed);
         SELECT user_id INTO successor
           FROM friend_group_members
          WHERE group_id = NEW.id
@@ -1845,6 +1859,9 @@ CREATE TABLE public.card_trades (
     is_receiver_account_closed boolean DEFAULT false CONSTRAINT card_trades_receiver_account_closed_not_null NOT NULL,
     is_auto_accepted boolean DEFAULT false NOT NULL,
     recipient_seen_at timestamp with time zone,
+    store_staff_user_id text,
+    store_condition text,
+    store_price_cents integer,
     CONSTRAINT chk_card_trades_closed_shape CHECK (((status = ANY (ARRAY['declined'::text, 'cancelled'::text, 'expired'::text])) = (closed_at IS NOT NULL))),
     CONSTRAINT chk_card_trades_completed_shape CHECK (((status = 'completed'::text) = (completed_at IS NOT NULL))),
     CONSTRAINT chk_card_trades_distinct_parties CHECK ((giver_user_id <> receiver_user_id)),
@@ -7705,6 +7722,13 @@ CREATE INDEX idx_card_trades_reserved_email_pending ON public.card_trades USING 
 
 
 --
+-- Name: idx_card_trades_store_staff_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_card_trades_store_staff_user_id ON public.card_trades USING btree (store_staff_user_id) WHERE (store_staff_user_id IS NOT NULL);
+
+
+--
 -- Name: idx_cards_norm_name; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10725,6 +10749,14 @@ ALTER TABLE ONLY public.card_trades
 
 
 --
+-- Name: card_trades fk_card_trades_store_staff_user_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.card_trades
+    ADD CONSTRAINT fk_card_trades_store_staff_user_id FOREIGN KEY (store_staff_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: collection_deckbuilding_prefs fk_collection_deckbuilding_prefs_collection; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12696,5 +12728,5 @@ ALTER TABLE ONLY public.uvsgames_stores
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 1W7saayAESSinPTxQXEt4TjdQ8MXLgZ1IPqFhHaK6L6NH0ZDvqAnyIItiThhhyd
+\unrestrict 1gyvgeOqtoDH8trEVcvVZCu8Lhih1zCSqcrdQXUFOqJ27dUsQOs6KIhSmJm3EdS
 

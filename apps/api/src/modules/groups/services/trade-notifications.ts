@@ -266,6 +266,10 @@ export async function flushCoalescedTradeRequests(
             labelsByGroup.set(row.groupId, labels);
           }
           senderLabel = labelsByGroup.get(row.groupId)?.get(senderUserId) ?? null;
+          if (senderLabel === null) {
+            const sender = await repos.users.getById(senderUserId);
+            senderLabel = sender?.name ?? null;
+          }
         }
       }
 

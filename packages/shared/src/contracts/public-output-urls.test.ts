@@ -21,6 +21,7 @@ const ALLOWED_URL_KEYS = new Set([
   "card-trades.ts:image",
   "loans.ts:image",
   "public-pod-tournaments.ts:image",
+  "store-requests.ts:image",
   "tournaments.ts:image",
   "tournament-playriftbound.ts:image",
   "card-submissions.ts:url",

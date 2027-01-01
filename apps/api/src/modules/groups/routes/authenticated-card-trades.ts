@@ -107,14 +107,28 @@ export const cardTradesRouter = {
       throw badRequest("Cannot open a trade sheet with yourself");
     }
 
-    const { friendGroups, friendGroupMatches } = context.repos;
+    const { friendGroups, friendGroupMatches, storeRequests, users } = context.repos;
 
     // No shared group is the same answer as no such user: the viewer can see
     // nothing of either, and two different answers would turn the route into an
     // account-existence probe.
     const groups = await friendGroups.sharedGroups(viewerId, counterpartyUserId);
     const [primaryGroup] = groups;
-    assertFound(primaryGroup, "Member not found");
+    if (primaryGroup === undefined) {
+      // A store's account is in no group; its trades run in the groups the store runs.
+      const storeGroups = await storeRequests.groupsSharedWithAccount(viewerId, counterpartyUserId);
+      const store = storeGroups.length > 0 ? await users.getById(counterpartyUserId) : undefined;
+      assertFound(store, "Member not found");
+      return {
+        counterparty: toCardTradeCounterparty(
+          { userId: store.id, name: store.name, email: store.email, image: null },
+          [],
+        ),
+        groups: storeGroups,
+        othersHaveYourWants: [],
+        othersWantYourHaves: [],
+      };
+    }
 
     // The profile is the same in every shared group, so one roster answers it;
     // revealed contacts are per group, so those are read from all of them.

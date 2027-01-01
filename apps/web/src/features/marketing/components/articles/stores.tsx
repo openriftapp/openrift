@@ -3,6 +3,7 @@ import {
   ClockIcon,
   HeartIcon,
   ImageIcon,
+  InboxIcon,
   LinkIcon,
   PencilLineIcon,
   TagsIcon,
@@ -112,6 +113,11 @@ export default function StoresArticle() {
             icon={<HeartIcon className="size-4" />}
             title={m.store_demand_title()}
             description={m.help_stores_add_demand_desc()}
+          />
+          <ArticleFeatureCard
+            icon={<InboxIcon className="size-4" />}
+            title={m.stores_requests_title()}
+            description={m.help_stores_add_requests_desc()}
           />
         </div>
         <Alert className="mt-3">

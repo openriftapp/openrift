@@ -61,6 +61,7 @@ import {
 } from "./modules/meta/services/meta-sync/index.js";
 import { rebuildScanBank } from "./modules/scan/services/scan-bank.js";
 import { isMatchStoresNoop, matchStores } from "./modules/stores/services/match-stores.js";
+import { flushStoreRequestEmails } from "./modules/stores/services/store-request-emails.js";
 import {
   extractWatermark,
   postChangelogToDiscord,
@@ -300,8 +301,17 @@ export function createJobDefinitions(deps: JobDefinitionDeps): AnyJobDefinition[
       title: "Trade request emails",
       description: "Sends the follow-up email once a burst of trade requests has settled.",
       suggestedSchedule: "* * * * *",
-      execute: (_runId, jobLog) =>
-        flushCoalescedTradeRequests({ ...emailDeps, repos, log: jobLog }),
+      execute: async (_runId, jobLog) => {
+        const flushDeps = { ...emailDeps, repos, log: jobLog };
+        const stores = await flushStoreRequestEmails(flushDeps);
+        const members = await flushCoalescedTradeRequests(flushDeps);
+        return {
+          ...members,
+          emailsSent: members.emailsSent + stores.emailsSent,
+          requests: members.requests + stores.requests,
+          failed: members.failed + stores.failed,
+        };
+      },
       classifyNoop: isTradeRequestFlushNoop,
     }),
     defineJob(log, {

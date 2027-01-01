@@ -16,13 +16,22 @@ vi.mock("@/hooks/use-session", () => ({ useUserId: () => session.userId }));
 
 const { StoreCardTiles } = await import("./store-card-tiles");
 
-const card = { printingId: "p-1", condition: null, priceCents: 250, quantity: 3, isMatch: true };
+const card = {
+  printingId: "p-1",
+  condition: null,
+  priceCents: 250,
+  quantity: 3,
+  isMatch: true,
+  request: null,
+};
 
 function renderTiles(lists: Partial<StoreCardListsResponse>) {
   const client = new QueryClient();
   client.setQueryData(storeCardListsQueryOptions("hexgate", session.userId).queryKey, {
     storeName: "Hexgate",
     currency: "EUR",
+    requestGroup: null,
+    accountUserId: null,
     selling: null,
     buying: null,
     ...lists,

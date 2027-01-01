@@ -156,6 +156,10 @@ export async function flushTradeStatusEmails(
             labelsByGroup.set(row.groupId, labels);
           }
           actorLabel = labelsByGroup.get(row.groupId)?.get(actorUserId) ?? null;
+          if (actorLabel === null) {
+            const actor = await repos.users.getById(actorUserId);
+            actorLabel = actor?.name ?? null;
+          }
         }
       }
 

@@ -33,6 +33,9 @@ export interface CardTradesTable {
   closedEmailSentAt: Date | null;
   isAutoAccepted: Generated<boolean>;
   recipientSeenAt: Date | null;
+  storeStaffUserId: string | null;
+  storeCondition: string | null;
+  storePriceCents: number | null;
 }
 
 export interface TradeSuggestionDismissalsTable {

@@ -13,6 +13,7 @@ export const zhHans: EmailMessages = {
       groupJoinRequests: "小组加入申请",
       groupApprovals: "小组欢迎邮件",
       submissionAccepted: "关于你的提交的邮件",
+      storeRequests: "关于店铺请求的邮件",
       tradeRequests: "交换请求邮件",
       tradeStatus: "交换状态邮件",
       tradeMatches: "每日匹配摘要",
@@ -216,4 +217,15 @@ export const zhHans: EmailMessages = {
     `${offeredBy ?? "一位玩家"} 想把小组 ${groupHtml} 交给 ${storeHtml}。接受后，由你的店铺管理该小组。`,
   groupOfferButton: "查看提议",
   groupOfferFooter: "你收到此邮件是因为你在 OpenRift 上拥有店铺。",
+  storeRequestSubject: (storeName) => `${storeName} 收到的请求`,
+  storeRequestCancelled: (playerHtml, cardHtml) =>
+    `${playerHtml} 取消了已约定的 ${cardHtml} 请求。卡牌已恢复可用。`,
+  storeRequestHeading: "发给你店铺的请求",
+  storeRequestLead: (playerHtml, cardHtml, storeHtml, list) =>
+    list === "selling"
+      ? `${playerHtml} 想在 ${storeHtml} 购买 ${cardHtml}。`
+      : `${playerHtml} 想把 ${cardHtml} 卖给 ${storeHtml}。`,
+  storeRequestNote: "店铺接受之前不会预留任何卡牌。请求将在 7 天后过期。",
+  storeRequestButton: "回复请求",
+  storeRequestFooter: "你收到此邮件是因为你在 OpenRift 上管理店铺。",
 };

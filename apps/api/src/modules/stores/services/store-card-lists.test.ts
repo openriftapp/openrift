@@ -27,20 +27,33 @@ function makeRepos(options: {
   buyingVisibility?: Visibility;
   isMember?: boolean;
   entries?: object[];
+  shared?: Record<string, string[]>;
+  requests?: object[];
 }) {
-  const { entries = [], isMember = true } = options;
+  const { entries = [], isMember = true, shared = {} } = options;
   const listForUser = vi.fn(() => Promise.resolve([{ id: "list-1", kind: "card" }]));
   const repos = {
     storeAccounts: {
       get: () =>
         Promise.resolve({
+          userId: "store-account",
           sellingVisibility: options.sellingVisibility ?? "groups",
           buyingVisibility: options.buyingVisibility ?? "groups",
         }),
-      isGroupMember: () => Promise.resolve(isMember),
       currencyOf: () => Promise.resolve("EUR"),
       selling: () => Promise.resolve(selling),
       buying: () => Promise.resolve(buying),
+    },
+    storeRequests: {
+      saleRequestsOf: () => Promise.resolve(options.requests ?? []),
+      offersOf: () => Promise.resolve([{ entryId: "e-2", status: "pending", quantity: 1 }]),
+      memberGroups: () =>
+        Promise.resolve(
+          isMember ? [{ id: "g-1", slug: "hexgate-regulars", name: "Regulars" }] : [],
+        ),
+    },
+    friendGroupMatches: {
+      giverSupplyByPrinting: () => Promise.resolve(new Map(Object.entries(shared))),
     },
     lists: {
       listForUser,
@@ -91,5 +104,46 @@ describe("loadStoreCardLists", () => {
     expect(await matches(copy)).toEqual([true, false]);
     expect(await matches({ ...copy, reserved: true })).toEqual([false, false]);
     expect(await matches({ ...copy, onLoan: true })).toEqual([false, false]);
+  });
+
+  it("names the group for requests and the store's account to members only", async () => {
+    const member = await loadStoreCardLists(makeRepos({}).repos, STORE, "user-1");
+    expect(member.requestGroup).toEqual({ slug: "hexgate-regulars", name: "Regulars" });
+    expect(member.accountUserId).toBe("store-account");
+
+    const outside = makeRepos({ isMember: false, sellingVisibility: "public" });
+    expect(await loadStoreCardLists(outside.repos, STORE, "user-1")).toMatchObject({
+      requestGroup: null,
+      accountUserId: null,
+    });
+  });
+
+  it("offers the copies on a shared tradelist that fit a line the store buys", async () => {
+    const shared = { "p-yasuo-1": ["c-7", "c-8"], "p-yasuo-2": ["c-9"], "p-jinx": ["c-5"] };
+    const seen = await loadStoreCardLists(makeRepos({ shared }).repos, STORE, "user-1");
+
+    expect(seen.buying?.map((row) => row.request)).toEqual([
+      null,
+      { status: "pending", quantity: 1 },
+    ]);
+    expect(seen.buying?.map((row) => row.offerable)).toEqual([
+      [{ printingId: "p-yasuo-1", quantity: 2 }],
+      [{ printingId: "p-yasuo-2", quantity: 1 }],
+    ]);
+  });
+
+  it("marks the line the viewer asked for, and keeps it once its last copy is reserved", async () => {
+    const line = { condition: null, status: "pending", quantity: 1 };
+    const requests = [
+      { ...line, printingId: "p-jinx", priceCents: 250 },
+      { ...line, printingId: "p-ekko", priceCents: 900, status: "reserved", quantity: 2 },
+    ];
+    const seen = await loadStoreCardLists(makeRepos({ requests }).repos, STORE, "user-1");
+
+    expect(seen.selling?.map((row) => [row.printingId, row.quantity, row.request])).toEqual([
+      ["p-jinx", 1, { status: "pending", quantity: 1 }],
+      ["p-ahri", 1, null],
+      ["p-ekko", 0, { status: "reserved", quantity: 2 }],
+    ]);
   });
 });

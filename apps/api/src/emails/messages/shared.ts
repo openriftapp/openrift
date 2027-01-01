@@ -11,7 +11,8 @@ type EmailUnsubscribeChannel =
   | "tradeRequests"
   | "tradeStatus"
   | "tradeMatches"
-  | "submissionAccepted";
+  | "submissionAccepted"
+  | "storeRequests";
 
 interface StatusCounts {
   reserved: number;
@@ -133,6 +134,18 @@ export interface EmailMessages {
   groupOfferLead: (offeredBy: string | null, groupHtml: string, storeHtml: string) => string;
   groupOfferButton: string;
   groupOfferFooter: string;
+  storeRequestSubject: (storeName: string) => string;
+  storeRequestCancelled: (playerHtml: string, cardHtml: string) => string;
+  storeRequestHeading: string;
+  storeRequestLead: (
+    playerHtml: string,
+    cardHtml: string,
+    storeHtml: string,
+    list: "selling" | "buying",
+  ) => string;
+  storeRequestNote: string;
+  storeRequestButton: string;
+  storeRequestFooter: string;
 }
 
 const numberFormats = new Map<DisplayLocale, Intl.NumberFormat>();

@@ -25,6 +25,14 @@ const mockFriendGroupMatchesRepo = {
   othersWantYourHaves: vi.fn(() => Promise.resolve([] as object[])),
 };
 
+const mockStoreRequestsRepo = {
+  groupsSharedWithAccount: vi.fn(() => Promise.resolve([] as object[])),
+};
+
+const mockUsersRepo = {
+  getById: vi.fn(() => Promise.resolve(undefined as object | undefined)),
+};
+
 const mockDismissalsRepo = {
   listForUser: vi.fn(() => Promise.resolve([] as object[])),
   add: vi.fn(() => Promise.resolve()),
@@ -70,6 +78,8 @@ app.use("*", async (c, next) => {
     cardTrades: mockCardTradesRepo,
     friendGroups: mockFriendGroupsRepo,
     friendGroupMatches: mockFriendGroupMatchesRepo,
+    storeRequests: mockStoreRequestsRepo,
+    users: mockUsersRepo,
     tradeSuggestionDismissals: mockDismissalsRepo,
   } as never);
   c.set("services", {
@@ -360,6 +370,28 @@ describe("GET /api/v1/trades/with/:userId", () => {
     const json = await readJson(res);
     expect(json.message).toBe("Member not found");
     expect(mockFriendGroupMatchesRepo.othersHaveYourWants).not.toHaveBeenCalled();
+  });
+
+  it("opens the sheet of a store that runs one of the viewer's groups", async () => {
+    mockFriendGroupsRepo.sharedGroups.mockResolvedValue([]);
+    mockStoreRequestsRepo.groupsSharedWithAccount.mockResolvedValueOnce([GROUP_A]);
+    mockUsersRepo.getById.mockResolvedValueOnce({
+      id: COUNTERPARTY_ID,
+      name: "Hexgate Games",
+      email: "store-1@stores.invalid",
+    });
+
+    const res = await app.request(`/api/v1/trades/with/${COUNTERPARTY_ID}`);
+
+    expect(res.status).toBe(200);
+    const json = await readJson(res);
+    expect(json.counterparty).toMatchObject({ userId: COUNTERPARTY_ID, name: "Hexgate Games" });
+    expect(json.groups.map((group: { slug: string }) => group.slug)).toEqual(["arcane-nights"]);
+    expect(json.othersHaveYourWants).toEqual([]);
+    expect(mockStoreRequestsRepo.groupsSharedWithAccount).toHaveBeenCalledWith(
+      USER_ID,
+      COUNTERPARTY_ID,
+    );
   });
 
   it("returns the shared groups in the repo's sorted order, with rows tagged", async () => {

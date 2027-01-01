@@ -13,7 +13,13 @@ vi.mock("@/features/account/hooks/use-email-notifications", () => ({
   useEmailNotifications: () => hookValue,
 }));
 
+let stores: { slug: string }[];
+vi.mock("@/features/stores/hooks/use-store-management", () => ({
+  useMyStores: () => ({ data: { stores } }),
+}));
+
 beforeEach(() => {
+  stores = [];
   setChannel.mockReset();
   hookValue = {
     gates: {
@@ -24,6 +30,7 @@ beforeEach(() => {
       cardSubmissions: false,
       metaSubmissions: false,
       storeClaims: false,
+      storeRequests: true,
       groupJoinRequests: true,
       groupApprovals: true,
       submissionAccepted: true,
@@ -101,5 +108,16 @@ describe("GroupNotificationsSection", () => {
       "aria-checked",
       "false",
     );
+  });
+
+  it("offers the store request switch only to people who manage a store", async () => {
+    const { unmount } = render(<GroupNotificationsSection />);
+    expect(screen.queryByRole("switch", { name: "Requests to your store" })).toBeNull();
+    unmount();
+
+    stores = [{ slug: "hexgate" }];
+    render(<GroupNotificationsSection />);
+    await userEvent.click(screen.getByRole("switch", { name: "Requests to your store" }));
+    expect(setChannel).toHaveBeenCalledWith("storeRequests", false);
   });
 });

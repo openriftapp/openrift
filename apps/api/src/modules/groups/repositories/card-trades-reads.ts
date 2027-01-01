@@ -305,6 +305,21 @@ export function cardTradeReadsRepo(db: Kysely<Database>) {
         .where("t.groupId", "=", groupId)
         .where("t.status", "=", "completed")
         .where("t.completedAt", "is not", null)
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("storeAccounts as a")
+                .select("a.storeId")
+                .where((inner) =>
+                  inner.or([
+                    inner("a.userId", "=", inner.ref("t.giverUserId")),
+                    inner("a.userId", "=", inner.ref("t.receiverUserId")),
+                  ]),
+                ),
+            ),
+          ),
+        )
         .orderBy("t.completedAt", "desc")
         .limit(limit)
         .execute();

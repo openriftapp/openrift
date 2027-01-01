@@ -121,6 +121,7 @@ export * from "./store-cards.js";
 export * from "./store-demand.js";
 export * from "./store-groups.js";
 export * from "./store-management.js";
+export * from "./store-requests.js";
 export * from "./stores.js";
 export * from "./tier-lists.js";
 export * from "./tournament-archive-lists.js";

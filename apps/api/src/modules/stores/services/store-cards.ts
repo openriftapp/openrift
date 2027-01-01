@@ -21,7 +21,7 @@ import type { StoreCurrency } from "@openrift/shared/types/api/store-cards";
 
 import type { Repos, Transact } from "../../../deps.js";
 import type { AppError } from "../../../errors.js";
-import { badRequest, conflict } from "../../../errors.js";
+import { badRequest, conflict, TradeCancelConsentRequiredError } from "../../../errors.js";
 import { assertExisted } from "../../../lib/assertions.js";
 import { keyBatches } from "../../../lib/bind-batches.js";
 import { addCopies, disposeCopiesInTransaction } from "../../collections/services/copies.js";
@@ -217,6 +217,27 @@ function assertAsPreviewed(result: StoreImportResult, expected?: StoreImportResu
   }
 }
 
+const OPEN_REQUESTS = "Players have open requests for these cards. Answer the requests first.";
+
+async function takeOffSale(repos: Repos, account: StoreAccount, copyIds: string[]): Promise<void> {
+  try {
+    await disposeCopiesInTransaction(repos, account.userId, copyIds, consentedTradeCancels());
+  } catch (error) {
+    if (error instanceof TradeCancelConsentRequiredError) {
+      throw conflict(OPEN_REQUESTS);
+    }
+    throw error;
+  }
+  await assertRequestsFillable(repos, account);
+}
+
+/** Call after a change to the cards for sale, inside its transaction. */
+export async function assertRequestsFillable(repos: Repos, account: StoreAccount): Promise<void> {
+  if (await repos.storeRequests.hasUnfillableSaleRequest(account)) {
+    throw conflict(OPEN_REQUESTS);
+  }
+}
+
 export async function importSelling(
   transact: Transact,
   account: StoreAccount,
@@ -273,9 +294,12 @@ export async function importSelling(
     assertAsPreviewed(result, expected);
     await repos.storeAccounts.deleteForSale(account, plan.removeCopyIds);
     for (const copyIds of chunk(plan.removeCopyIds, MAX_COPIES_PER_REQUEST)) {
-      await disposeCopiesInTransaction(repos, account.userId, copyIds, consentedTradeCancels());
+      await takeOffSale(repos, account, copyIds);
     }
     await repos.storeAccounts.repriceCopies(account, plan.reprice);
+    if (plan.reprice.length > 0) {
+      await assertRequestsFillable(repos, account);
+    }
     await addForSale(repos, account, plan.add, mode === "add" ? batchId : undefined);
     return result;
   });
@@ -360,6 +384,6 @@ export async function stopSelling(
     await repos.storeAccounts.lockStore(account.storeId);
     // The account can also write to the shared collections of its groups.
     assertExisted(await repos.storeAccounts.areForSale(account, copyIds), "Card not found");
-    await disposeCopiesInTransaction(repos, account.userId, copyIds, consentedTradeCancels());
+    await takeOffSale(repos, account, copyIds);
   });
 }

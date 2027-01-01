@@ -13,6 +13,7 @@ import { loadManagedStore } from "../lib/managed-store.js";
 import { loadStorePro } from "../lib/store-pro.js";
 import type { StoreAccount } from "../repositories/store-accounts.js";
 import {
+  assertRequestsFillable,
   assertRoomToBuy,
   buyCard,
   importBuying,
@@ -143,9 +144,16 @@ export const storeCardsRouter = {
 
   setSellingPrice: os.setSellingPrice.handler(async ({ input, context }): Promise<void> => {
     const account = await accountFor(context, input.slug);
-    const updated = await withStoreLock(context, account, (accounts) =>
-      accounts.priceCopies(account, input.copyIds, input.priceCents),
-    );
+    const updated = await context.transact(async (repos) => {
+      await repos.storeAccounts.lockStore(account.storeId);
+      const changed = await repos.storeAccounts.priceCopies(
+        account,
+        input.copyIds,
+        input.priceCents,
+      );
+      await assertRequestsFillable(repos, account);
+      return changed;
+    });
     assertExisted(updated > 0, "Card not found");
   }),
 

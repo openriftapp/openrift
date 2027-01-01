@@ -10,6 +10,7 @@ import {
   loadCopyMeta,
   loadManualEntries,
   loadSharedLists,
+  loadStoreLists,
   loadUsers,
   withoutProxyRows,
 } from "./friend-group-matches-shared.js";
@@ -20,24 +21,19 @@ export interface GiverSupplyScope {
   printingId: string;
 }
 
-/**
- * Resolves the giver's reservable supply of one printing within a group, using
- * the exact supply-building path as the match view (`buildSupply`): manual
- * `copy` entries and dynamic trade-rule output both participate, reserved copies
- * drop out of the reservable set. `hasAny` stays reservation-agnostic so the
- * accept path can tell a stack merely exhausted by competing reservations
- * (copies still exist, request stays pending) apart from a vanished basis (the
- * giver deleted/unshared the copies, request auto-cancels).
- */
-export async function resolveGiverPrintingSupply(
+async function collectGiverSupply(
   db: Kysely<Database>,
   providers: ListRuleProviders | undefined,
-  scope: GiverSupplyScope,
-): Promise<{ unreservedCopyIds: string[]; hasAny: boolean }> {
-  const allTradeLists = await loadSharedLists(db, scope.groupId, "trade");
-  const tradeLists = allTradeLists.filter((list) => list.ownerUserId === scope.giverUserId);
+  groupId: string,
+  giverUserId: string,
+) {
+  const allTradeLists = [
+    ...(await loadSharedLists(db, groupId, "trade")),
+    ...(await loadStoreLists(db, groupId)),
+  ];
+  const tradeLists = allTradeLists.filter((list) => list.ownerUserId === giverUserId);
   if (tradeLists.length === 0) {
-    return { unreservedCopyIds: [], hasAny: false };
+    return;
   }
 
   const hasRules = tradeLists.some((list) => list.rules.length > 0);
@@ -68,7 +64,7 @@ export async function resolveGiverPrintingSupply(
     catalog: ruleCatalog?.printings ?? [],
     ownedCopies:
       hasRules && providers
-        ? withoutProxyRows(await providers.ownedCopies(scope.giverUserId, [...giverScope]))
+        ? withoutProxyRows(await providers.ownedCopies(giverUserId, [...giverScope]))
         : [],
     customTagAssignments: ruleCatalog?.customTagAssignments,
     vocabulary: ruleCatalog?.vocabulary,
@@ -109,7 +105,7 @@ export async function resolveGiverPrintingSupply(
 
   // buildSupply drops reserved copies, mirroring the match view exactly so the
   // reservable count equals the displayed availability.
-  const unreserved = new Set<string>();
+  const unreservedByPrinting = new Map<string, Set<string>>();
   for (const list of tradeLists) {
     for (const entry of buildSupply(
       list,
@@ -117,11 +113,33 @@ export async function resolveGiverPrintingSupply(
       ruleByList.get(list.listId) ?? [],
       copyMeta,
     )) {
-      if (entry.printingId === scope.printingId) {
-        unreserved.add(entry.copyId);
-      }
+      const copyIds = unreservedByPrinting.get(entry.printingId) ?? new Set<string>();
+      copyIds.add(entry.copyId);
+      unreservedByPrinting.set(entry.printingId, copyIds);
     }
   }
+  return { unreservedByPrinting, offeredCopyIds, copyMeta };
+}
+
+/**
+ * Resolves the giver's reservable supply of one printing within a group, using
+ * the exact supply-building path as the match view (`buildSupply`): manual
+ * `copy` entries and dynamic trade-rule output both participate, reserved copies
+ * drop out of the reservable set. `hasAny` stays reservation-agnostic so the
+ * accept path can tell a stack merely exhausted by competing reservations
+ * (copies still exist, request stays pending) apart from a vanished basis (the
+ * giver deleted/unshared the copies, request auto-cancels).
+ */
+export async function resolveGiverPrintingSupply(
+  db: Kysely<Database>,
+  providers: ListRuleProviders | undefined,
+  scope: GiverSupplyScope,
+): Promise<{ unreservedCopyIds: string[]; hasAny: boolean }> {
+  const supply = await collectGiverSupply(db, providers, scope.groupId, scope.giverUserId);
+  if (supply === undefined) {
+    return { unreservedCopyIds: [], hasAny: false };
+  }
+  const { unreservedByPrinting, offeredCopyIds, copyMeta } = supply;
 
   // Altered copies and proxies are outside matching entirely (see buildSupply);
   // they don't count as an offered basis either.
@@ -131,7 +149,7 @@ export async function resolveGiverPrintingSupply(
       meta !== undefined && meta.printingId === scope.printingId && !meta.altered && !meta.proxy
     );
   });
-  return { unreservedCopyIds: [...unreserved], hasAny };
+  return { unreservedCopyIds: [...(unreservedByPrinting.get(scope.printingId) ?? [])], hasAny };
 }
 
 interface PrintingSupplyBucket {
@@ -290,6 +308,19 @@ export function friendGroupTradeSupplyRepo(db: Kysely<Database>, providers?: Lis
       scope: GiverSupplyScope,
     ): Promise<{ unreservedCopyIds: string[]; hasAny: boolean }> {
       return resolveGiverPrintingSupply(db, providers, scope);
+    },
+
+    async giverSupplyByPrinting(scope: {
+      groupId: string;
+      giverUserId: string;
+    }): Promise<Map<string, string[]>> {
+      const supply = await collectGiverSupply(db, providers, scope.groupId, scope.giverUserId);
+      return new Map(
+        [...(supply?.unreservedByPrinting ?? [])].map(([printingId, ids]) => [
+          printingId,
+          [...ids],
+        ]),
+      );
     },
 
     /**

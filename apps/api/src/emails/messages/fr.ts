@@ -14,6 +14,7 @@ export const fr: EmailMessages = {
       groupJoinRequests: "Demandes d'adhésion au groupe",
       groupApprovals: "E-mails de bienvenue de groupe",
       submissionAccepted: "E-mails sur vos contributions",
+      storeRequests: "E-mails sur les demandes adressées à votre boutique",
       tradeRequests: "E-mails de demande d'échange",
       tradeStatus: "E-mails de statut d'échange",
       tradeMatches: "Résumé quotidien des correspondances",
@@ -234,4 +235,16 @@ export const fr: EmailMessages = {
   groupOfferButton: "Voir la proposition",
   groupOfferFooter:
     "Vous recevez cet e-mail car vous êtes propriétaire d'une boutique sur OpenRift.",
+  storeRequestSubject: (storeName) => `Demandes pour ${storeName}`,
+  storeRequestCancelled: (playerHtml, cardHtml) =>
+    `${playerHtml} a annulé la demande convenue pour ${cardHtml}. La carte est de nouveau disponible.`,
+  storeRequestHeading: "Demandes adressées à votre boutique",
+  storeRequestLead: (playerHtml, cardHtml, storeHtml, list) =>
+    list === "selling"
+      ? `${playerHtml} souhaite acheter ${cardHtml} chez ${storeHtml}.`
+      : `${playerHtml} propose ${cardHtml} à ${storeHtml}.`,
+  storeRequestNote:
+    "Rien n'est réservé tant que la boutique n'a pas accepté. La demande expire après 7 jours.",
+  storeRequestButton: "Répondre à la demande",
+  storeRequestFooter: "Vous recevez cet e-mail car vous gérez une boutique sur OpenRift.",
 };

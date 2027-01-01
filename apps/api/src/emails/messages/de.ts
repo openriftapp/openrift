@@ -14,6 +14,7 @@ export const de: EmailMessages = {
       groupJoinRequests: "Gruppen-Beitrittsanfragen",
       groupApprovals: "Willkommens-E-Mails für Gruppen",
       submissionAccepted: "E-Mails zu deinen Beiträgen",
+      storeRequests: "E-Mails zu Anfragen an deinen Laden",
       tradeRequests: "E-Mails zu Tauschanfragen",
       tradeStatus: "E-Mails zum Tauschstatus",
       tradeMatches: "Tägliche Treffer-Übersicht",
@@ -228,4 +229,16 @@ export const de: EmailMessages = {
     `${offeredBy ?? "Jemand"} möchte die Gruppe ${groupHtml} an ${storeHtml} übergeben. Wenn du annimmst, führt dein Laden die Gruppe.`,
   groupOfferButton: "Angebot ansehen",
   groupOfferFooter: "Du erhältst diese E-Mail, weil dir auf OpenRift ein Laden gehört.",
+  storeRequestSubject: (storeName) => `Anfragen an ${storeName}`,
+  storeRequestCancelled: (playerHtml, cardHtml) =>
+    `${playerHtml} hat die vereinbarte Anfrage für ${cardHtml} storniert. Die Karte ist wieder frei.`,
+  storeRequestHeading: "Anfragen an deinen Laden",
+  storeRequestLead: (playerHtml, cardHtml, storeHtml, list) =>
+    list === "selling"
+      ? `${playerHtml} möchte ${cardHtml} bei ${storeHtml} kaufen.`
+      : `${playerHtml} bietet ${storeHtml} ${cardHtml} an.`,
+  storeRequestNote:
+    "Reserviert wird erst, wenn jemand aus dem Laden annimmt. Die Anfrage läuft nach 7 Tagen ab.",
+  storeRequestButton: "Anfrage beantworten",
+  storeRequestFooter: "Du erhältst diese E-Mail, weil du auf OpenRift einen Laden verwaltest.",
 };

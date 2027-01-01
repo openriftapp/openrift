@@ -9,6 +9,7 @@ import {
   isGroupApprovalEmailEnabled,
   isMetaSubmissionEmailEnabled,
   isStoreClaimEmailEnabled,
+  isStoreRequestEmailEnabled,
   isGroupJoinRequestEmailEnabled,
   isSubmissionAcceptedEmailEnabled,
   isTradeMatchDigestEnabled,
@@ -44,6 +45,9 @@ function isChannelOff(
     }
     case "storeClaims": {
       return !isStoreClaimEmailEnabled(prefs);
+    }
+    case "storeRequests": {
+      return !isStoreRequestEmailEnabled(prefs);
     }
     case "groupJoinRequests": {
       return !isGroupJoinRequestEmailEnabled(prefs);

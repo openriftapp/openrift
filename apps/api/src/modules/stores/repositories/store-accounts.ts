@@ -106,27 +106,18 @@ export function storeAccountsRepo(db: Kysely<Database>) {
         .execute();
     },
 
-    /** Whether the user is in one of the groups the store runs. */
-    async isGroupMember(storeId: string, userId: string): Promise<boolean> {
-      const row = await db
-        .selectFrom("friendGroups as g")
-        .innerJoin("friendGroupMembers as m", "m.groupId", "g.id")
-        .select("g.id")
-        .where("g.storeId", "=", storeId)
-        .where("m.userId", "=", userId)
-        .limit(1)
-        .executeTakeFirst();
-      return row !== undefined;
-    },
-
     /** One row for each printing, condition and price, those listed longest first. */
-    async selling(account: StoreAccount): Promise<SellingRow[]> {
+    async selling(account: StoreAccount, only?: "unreserved"): Promise<SellingRow[]> {
+      const unreserved =
+        only === undefined
+          ? sql``
+          : sql`and not exists (select 1 from card_trade_copies p where p.copy_id = cp.id)`;
       const { rows } = await sql<SellingRow>`
         select cp.printing_id, cp.condition, e.price_absolute_cents as price_cents,
                array_agg(cp.id order by e.created_at, cp.id) as copy_ids,
                min(e.created_at) as listed_at
           from list_entries e join copies cp on cp.id = e.copy_id
-         where e.list_id = ${account.sellListId}::uuid
+         where e.list_id = ${account.sellListId}::uuid ${unreserved}
          group by 1, 2, 3
          order by listed_at, cp.printing_id
       `.execute(db);
